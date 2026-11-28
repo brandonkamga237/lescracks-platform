@@ -1,175 +1,242 @@
-# Deploys a commit to the VPS.
-#
-#   - Every push to main: the commit just merged goes to production.
-#   - By hand (Actions > Deploy > Run workflow): redeploy any commit, branch or tag, for
-#     instance an earlier one to roll back. Images already on Docker Hub are reused as they
-#     are; missing ones are built from that commit.
-#
-# Deploying never creates a version: images are tagged with the commit they were built from
-# (sha-<12 hex>), and the maintainer decides when what runs in production becomes a version
-# (tag-version.yml).
-#
-# Secrets: DOCKER_USERNAME, DOCKER_TOKEN or DOCKER_PASSWORD, VPS_HOST, VPS_USER,
-#          VPS_SSH_KEY or VPS_SSH_KEY_griote
+
 name: Deploy
-# tag-version.yml reads the deployed ref from this title to find what runs in production.
+
 run-name: Deploy ${{ inputs.ref || github.sha }}
 
 on:
   push:
     branches: [main]
+
   workflow_dispatch:
     inputs:
       ref:
-        description: "Commit, branch or tag to deploy (an earlier one rolls back)"
+        description: "Commit, branch or tag to deploy"
         type: string
         required: true
 
 permissions:
   contents: read
 
-# One deployment at a time, and never cancel one halfway through.
+# Never run two production deployments simultaneously.
+# Do not cancel a deployment halfway through.
 concurrency:
   group: production
   cancel-in-progress: false
 
 env:
-  BACKEND_IMAGE:  brandoniscoding/backend-lescracks
+  BACKEND_IMAGE: brandoniscoding/backend-lescracks
   FRONTEND_IMAGE: brandoniscoding/frontend-lescracks
-  # A secret rather than a value in this public file: GitHub masks it in the public run logs.
-  DEPLOY_PATH:    ${{ secrets.DEPLOY_PATH }}
+  DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
 
 jobs:
+
+  # ==================================================
+  # 1. Resolve the exact commit and check images
+  # ==================================================
+
   plan:
-    name: Resolve the commit
+    name: Resolve deployment
     runs-on: ubuntu-latest
+
     outputs:
       commit: ${{ steps.resolve.outputs.commit }}
       image_tag: ${{ steps.resolve.outputs.image_tag }}
-      build: ${{ steps.images.outputs.build }}
+      backend_build: ${{ steps.images.outputs.backend_build }}
+      frontend_build: ${{ steps.images.outputs.frontend_build }}
+
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Ref names an existing commit
+      - name: Resolve deployment ref
         id: resolve
         env:
           REF: ${{ inputs.ref || github.sha }}
+        shell: bash
         run: |
-          commit=$(git rev-parse --verify --quiet "$REF^{commit}" || git rev-parse --verify --quiet "origin/$REF^{commit}") || {
-            echo "::error::'$REF' is not a commit, branch or tag of this repository."
+          set -euo pipefail
+
+          commit=$(
+            git rev-parse --verify --quiet "$REF^{commit}" ||
+            git rev-parse --verify --quiet "origin/$REF^{commit}"
+          ) || {
+            echo "::error::'$REF' is not a valid commit, branch or tag."
             exit 1
           }
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          echo "image_tag=sha-${commit:0:12}" >> "$GITHUB_OUTPUT"
-          echo "Deploying $REF -> $commit"
 
-      - uses: docker/login-action@v4
+          image_tag="sha-${commit:0:12}"
+
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "image_tag=$image_tag" >> "$GITHUB_OUTPUT"
+
+          echo "Resolved ref: $REF"
+          echo "Commit: $commit"
+          echo "Image tag: $image_tag"
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN || secrets.DOCKER_PASSWORD }}
 
-      - name: Images already on Docker Hub
+      - name: Check backend and frontend images independently
         id: images
         env:
           IMAGE_TAG: ${{ steps.resolve.outputs.image_tag }}
+        shell: bash
         run: |
-          if docker manifest inspect "$BACKEND_IMAGE:$IMAGE_TAG" >/dev/null 2>&1 &&
-             docker manifest inspect "$FRONTEND_IMAGE:$IMAGE_TAG" >/dev/null 2>&1; then
-            echo "Images $IMAGE_TAG found: deploying them as they are."
-            echo "build=false" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+
+          if docker manifest inspect \
+            "$BACKEND_IMAGE:$IMAGE_TAG" >/dev/null 2>&1; then
+            echo "backend_build=false" >> "$GITHUB_OUTPUT"
+            echo "Backend image already exists."
           else
-            echo "Images $IMAGE_TAG missing: building them."
-            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "backend_build=true" >> "$GITHUB_OUTPUT"
+            echo "Backend image is missing."
           fi
 
-  build:
-    name: Build ${{ matrix.service }} image
+          if docker manifest inspect \
+            "$FRONTEND_IMAGE:$IMAGE_TAG" >/dev/null 2>&1; then
+            echo "frontend_build=false" >> "$GITHUB_OUTPUT"
+            echo "Frontend image already exists."
+          else
+            echo "frontend_build=true" >> "$GITHUB_OUTPUT"
+            echo "Frontend image is missing."
+          fi
+
+  # ==================================================
+  # 2. Build only missing images, in parallel
+  # ==================================================
+
+  build-backend:
+    name: Build backend image
     runs-on: ubuntu-latest
     needs: plan
-    if: needs.plan.outputs.build == 'true'
-    strategy:
-      matrix:
-        include:
-          - service: backend
-            image: brandoniscoding/backend-lescracks
-            target: prod
-          - service: frontend
-            image: brandoniscoding/frontend-lescracks
-            target: ''
+
+    if: needs.plan.outputs.backend_build == 'true'
+
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout deployment commit
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.commit }}
 
-      - uses: docker/setup-buildx-action@v4
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v4
 
-      - uses: docker/login-action@v4
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN || secrets.DOCKER_PASSWORD }}
 
-      # latest only follows main: redeploying an old commit by hand must not move it back.
-      - uses: docker/build-push-action@v7
+      - name: Build and push backend
+        uses: docker/build-push-action@v7
         with:
-          context: ./${{ matrix.service }}
-          target:  ${{ matrix.target }}
-          push:    true
+          context: ./backend
+          file: ./backend/Dockerfile
+          target: prod
+          push: true
           tags: |
-            ${{ matrix.image }}:${{ needs.plan.outputs.image_tag }}
-            ${{ github.event_name == 'push' && format('{0}:latest', matrix.image) || '' }}
-          cache-from: type=gha,scope=${{ matrix.service }}
-          cache-to:   type=gha,scope=${{ matrix.service }},mode=max
+            ${{ env.BACKEND_IMAGE }}:${{ needs.plan.outputs.image_tag }}
+            ${{ github.event_name == 'push' && format('{0}:latest', env.BACKEND_IMAGE) || '' }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+  build-frontend:
+    name: Build frontend image
+    runs-on: ubuntu-latest
+    needs: plan
+
+    if: needs.plan.outputs.frontend_build == 'true'
+
+    steps:
+      - name: Checkout deployment commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN || secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v7
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:${{ needs.plan.outputs.image_tag }}
+            ${{ github.event_name == 'push' && format('{0}:latest', env.FRONTEND_IMAGE) || '' }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+  # ==================================================
+  # 3. Deploy to production
+  # ==================================================
 
   deploy:
     name: Deploy to production
     runs-on: ubuntu-latest
-    needs: [plan, build]
+
+    needs:
+      - plan
+      - build-backend
+      - build-frontend
+
     if: |
       always() &&
       needs.plan.result == 'success' &&
-      (needs.build.result == 'success' || needs.build.result == 'skipped')
+      (needs.build-backend.result == 'success' ||
+       needs.build-backend.result == 'skipped') &&
+      (needs.build-frontend.result == 'success' ||
+       needs.build-frontend.result == 'skipped')
+
     environment: production
+
     env:
       VERSION: ${{ needs.plan.outputs.image_tag }}
 
     steps:
-      # The compose file of the deployed commit travels with it, so a rollback also rolls
-      # back the stack definition.
-      - uses: actions/checkout@v7
+      - name: Checkout deployment commit
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.commit }}
 
-      - name: Deployment directory is configured
+      - name: Validate deployment configuration
+        shell: bash
         run: |
-          [[ "$DEPLOY_PATH" == /* ]] || {
-            echo "::error::Secret DEPLOY_PATH is missing or not an absolute path."
+          set -euo pipefail
+
+          [[ -n "$DEPLOY_PATH" && "$DEPLOY_PATH" == /* ]] || {
+            echo "::error::DEPLOY_PATH must be an absolute path."
             exit 1
           }
 
-      - name: Compose file is version-aware
-        run: |
           grep -q 'IMAGE_TAG' docker-compose.prod.yml || {
-            echo "::error::This commit predates versioned images: its compose file always runs :latest."
+            echo "::error::Compose file does not support versioned images."
             exit 1
           }
 
-      - name: Add VPS host key
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
-
-      - name: Upload docker-compose.prod.yml
+      # Fingerprint verification is performed by both Appleboy actions.
+      - name: Upload Compose file
         uses: appleboy/scp-action@v1.0.0
         with:
-          host:      ${{ secrets.VPS_HOST }}
-          username:  ${{ secrets.VPS_USER }}
-          key:       ${{ secrets.VPS_SSH_KEY_griote || secrets.VPS_SSH_KEY }}
-          source:    "docker-compose.prod.yml"
-          target:    "${{ env.DEPLOY_PATH }}/"
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY_griote || secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
+          source: docker-compose.prod.yml
+          target: ${{ env.DEPLOY_PATH }}/
           overwrite: true
 
       - name: Deploy via SSH
@@ -177,115 +244,195 @@ jobs:
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_TOKEN || secrets.DOCKER_PASSWORD }}
-        with:
-          host:            ${{ secrets.VPS_HOST }}
-          username:        ${{ secrets.VPS_USER }}
-          key:             ${{ secrets.VPS_SSH_KEY_griote || secrets.VPS_SSH_KEY }}
-          envs:            DOCKER_USERNAME,DOCKER_PASSWORD,VERSION
-          timeout:         60s
-          command_timeout: 20m
-          script: |
-            set -euo pipefail
-            cd ${{ env.DEPLOY_PATH }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          VERSION: ${{ needs.plan.outputs.image_tag }}
 
-            # Compose reads the image tag from here during this run; it is written to .env only
-            # once the new version is up, so a failed deploy leaves .env naming the last good one.
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY_griote || secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
+          envs: DOCKER_USERNAME,DOCKER_PASSWORD,DEPLOY_PATH,VERSION
+          timeout: 60s
+          command_timeout: 20m
+
+          script: |
+            set -Eeuo pipefail
+
+            cd "$DEPLOY_PATH"
+
             export IMAGE_TAG="$VERSION"
 
-            echo "══════════════════════════════════════════════════"
-            echo "  LesCracks Platform — Deployment $VERSION"
-            echo "  Date : $(date '+%Y-%m-%d %H:%M:%S UTC')"
-            echo "══════════════════════════════════════════════════"
+            echo "================================================"
+            echo " LesCracks Platform - Production deployment"
+            echo " Version: $VERSION"
+            echo " Date: $(date '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "================================================"
 
-            # ── 1. Traefik network ────────────────────────────────
-            echo ""
-            echo "-> [1/4] Checking traefik-public network..."
-            docker network inspect traefik-public >/dev/null 2>&1 || \
+            # 1. Validate Compose configuration before changing services.
+            docker compose -f docker-compose.prod.yml config --quiet
+
+            # Keep track of the last successfully recorded version.
+            PREVIOUS_VERSION=$(
+              sed -n 's/^IMAGE_TAG=//p' .env | tail -n 1 || true
+            )
+
+            echo "Previous recorded version: ${PREVIOUS_VERSION:-unknown}"
+
+            # Diagnostics if any critical command fails.
+            on_error() {
+              echo ""
+              echo "ERROR: Deployment failed."
+              echo "Current service status:"
+
+              docker compose -f docker-compose.prod.yml ps || true
+
+              echo ""
+              echo "Backend logs:"
+              docker logs --tail=100 lescracks-backend 2>&1 || true
+
+              echo ""
+              echo "Frontend logs:"
+              docker logs --tail=100 lescracks-frontend 2>&1 || true
+
+              docker logout >/dev/null 2>&1 || true
+            }
+
+            trap on_error ERR
+
+            # 2. Ensure Traefik network exists.
+            docker network inspect traefik-public >/dev/null 2>&1 ||
               docker network create traefik-public
 
-            # ── 2. Docker Hub auth + pull ─────────────────────────
+            # 3. Authenticate and pull exact application images.
             echo ""
-            echo "-> [2/4] Docker Hub authentication + image pull..."
-            # The VPS must be logged in to pull the images (its stored creds can
-            # expire); authenticate every deploy so the pull never fails on auth.
-            echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+            echo "-> Pulling application images..."
+
+            echo "$DOCKER_PASSWORD" |
+              docker login \
+                --username "$DOCKER_USERNAME" \
+                --password-stdin
+
             docker compose -f docker-compose.prod.yml pull backend frontend
 
-            # ── 3. Start infra + backend ──────────────────────────
+            # Images are local now; remove registry credentials from the VPS.
+            docker logout
+
+            # 4. Start persistent infrastructure without recreating it.
             echo ""
-            echo "-> [3/4] Starting infra (PostgreSQL, MinIO)..."
-            docker compose -f docker-compose.prod.yml up -d --no-recreate postgres minio
+            echo "-> Starting PostgreSQL and MinIO..."
 
-            echo "  Attente PostgreSQL..."
-            timeout 60 sh -c \
-              'until docker compose -f docker-compose.prod.yml exec -T postgres \
-                pg_isready -U "$DB_USERNAME" -d "$DB_NAME" >/dev/null 2>&1; \
-              do sleep 3; done'
+            docker compose -f docker-compose.prod.yml up \
+              -d --no-recreate postgres minio
 
-            echo "  Starting backend $VERSION (Spring Boot - may take ~60s)..."
-            docker compose -f docker-compose.prod.yml up -d backend --remove-orphans
+            # Compose waits for PostgreSQL and MinIO healthchecks
+            # because backend declares service_healthy dependencies.
+            # Keycloak is started as a service_started dependency.
 
-            echo "  Attente backend healthy (max 5 min)..."
-            BACKEND_OK=0
-            for i in $(seq 1 30); do
-              STATUS=$(docker inspect --format='{{.State.Health.Status}}' lescracks-backend 2>/dev/null || echo "unknown")
+            # 5. Deploy backend.
+            echo ""
+            echo "-> Starting backend $VERSION..."
+
+            docker compose -f docker-compose.prod.yml up -d backend
+
+            BACKEND_OK=false
+
+            # 60 attempts x 5 seconds = maximum 5 minutes.
+            for i in $(seq 1 60); do
+              STATUS=$(
+                docker inspect \
+                  --format='{{.State.Health.Status}}' \
+                  lescracks-backend 2>/dev/null || echo unknown
+              )
+
               if [ "$STATUS" = "healthy" ]; then
-                echo "  Backend healthy (tentative $i — statut Docker: healthy)"
-                BACKEND_OK=1
+                echo "Backend is healthy."
+                BACKEND_OK=true
                 break
               fi
-              echo "  Attempt $i/30 - status: $STATUS, retrying in 10s..."
-              sleep 10
+
+              echo "Backend status: $STATUS ($i/60)"
+              sleep 5
             done
 
-            if [ "$BACKEND_OK" -eq 0 ]; then
-              echo ""
-              echo "══════ ERROR: backend not healthy after 5 min ══════"
-              echo "  Last 100 lines of backend logs:"
-              echo "──────────────────────────────────────────────────────"
+            if [ "$BACKEND_OK" != true ]; then
+              echo "ERROR: Backend did not become healthy."
               docker logs --tail=100 lescracks-backend 2>&1 || true
-              echo "──────────────────────────────────────────────────────"
-              exit 1
+              false
             fi
 
-            # ── 4. Frontend ───────────────────────────────────────
+            # 6. Deploy frontend.
             echo ""
-            echo "-> [4/4] Deploying frontend $VERSION..."
-            docker compose -f docker-compose.prod.yml up -d frontend --remove-orphans
+            echo "-> Starting frontend $VERSION..."
 
-            # ── Remember the running version ──────────────────────
-            # A manual `docker compose up` on the VPS then keeps this version instead of :latest.
+            docker compose -f docker-compose.prod.yml up -d frontend
+
+            FRONTEND_OK=false
+
+            # Verify that Nginx actually responds inside its container.
+            for i in $(seq 1 20); do
+              if docker exec lescracks-frontend \
+                wget -q -T 3 -O /dev/null http://127.0.0.1/; then
+                echo "Frontend is responding."
+                FRONTEND_OK=true
+                break
+              fi
+
+              echo "Frontend not ready yet ($i/20)"
+              sleep 3
+            done
+
+            if [ "$FRONTEND_OK" != true ]; then
+              echo "ERROR: Frontend did not respond."
+              docker logs --tail=100 lescracks-frontend 2>&1 || true
+              false
+            fi
+
+            # 7. Persist the version only after both application checks pass.
             if grep -q '^IMAGE_TAG=' .env; then
               sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$VERSION/" .env
             else
               printf '\nIMAGE_TAG=%s\n' "$VERSION" >> .env
             fi
 
-            # ── Keycloak session lifetimes ────────────────────────
-            # --import-realm skips a realm that already exists, so the realm file alone never
-            # reaches production. Applied on every deploy; never fails the deploy.
+            # 8. Preserve existing Keycloak session configuration.
             echo ""
-            echo "-> Keycloak: Google/GitHub sessions last 30 days..."
+            echo "-> Updating Keycloak session lifetimes..."
+
             docker exec lescracks-keycloak sh -c '
               KCADM=/opt/keycloak/bin/kcadm.sh
-              $KCADM config credentials --config /tmp/kcadm.config --server http://localhost:8080 --realm master \
-                --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" &&
-              $KCADM update realms/lescracks --config /tmp/kcadm.config \
-                -s ssoSessionIdleTimeout=2592000 -s ssoSessionMaxLifespan=2592000 &&
-              $KCADM get realms/lescracks --config /tmp/kcadm.config --fields ssoSessionIdleTimeout,ssoSessionMaxLifespan
-            ' || echo "  WARNING: Keycloak sessions not updated (container down or admin credentials changed)"
 
-            # ── Cleanup ───────────────────────────────────────────
-            echo ""
-            echo "-> Pruning unused images..."
-            docker image prune -f --filter "until=24h" 2>/dev/null || true
+              $KCADM config credentials \
+                --config /tmp/kcadm.config \
+                --server http://localhost:8080 \
+                --realm master \
+                --user "$KC_BOOTSTRAP_ADMIN_USERNAME" \
+                --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" &&
 
-            # ── Final status ──────────────────────────────────────
+              $KCADM update realms/lescracks \
+                --config /tmp/kcadm.config \
+                -s ssoSessionIdleTimeout=2592000 \
+                -s ssoSessionMaxLifespan=2592000 &&
+
+              $KCADM get realms/lescracks \
+                --config /tmp/kcadm.config \
+                --fields ssoSessionIdleTimeout,ssoSessionMaxLifespan
+            ' || echo "WARNING: Keycloak sessions were not updated."
+
+            # 9. Remove dangling images only.
+            # Keep tagged images available for manual rollback.
             echo ""
-            echo "-> Service status:"
+            echo "-> Cleaning dangling images..."
+
+            docker image prune -f --filter "until=24h" || true
+
+            # 10. Final status.
+            echo ""
+            echo "-> Production service status:"
+
             docker compose -f docker-compose.prod.yml ps
 
             echo ""
-            echo "══════════════════════════════════════════════════"
-            echo "  $VERSION deployed - $(date '+%H:%M:%S UTC')"
-            echo "══════════════════════════════════════════════════"
+            echo "================================================"
+            echo " Deployment $VERSION completed successfully."
+            echo "================================================"
