@@ -17,8 +17,6 @@ on:
 permissions:
   contents: read
 
-# Never run two production deployments simultaneously.
-# Do not cancel a deployment halfway through.
 concurrency:
   group: production
   cancel-in-progress: false
@@ -31,7 +29,7 @@ env:
 jobs:
 
   # ==================================================
-  # 1. Resolve the exact commit and check images
+  # 1. Resolve deployment commit and check images
   # ==================================================
 
   plan:
@@ -227,7 +225,61 @@ jobs:
             exit 1
           }
 
-      # Fingerprint verification is performed by both Appleboy actions.
+      # ==================================================
+      # SSH diagnostic from the actual GitHub runner
+      # ==================================================
+
+      - name: Diagnose VPS SSH host key
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          EXPECTED_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+
+          echo "=== VPS DNS addresses ==="
+          getent ahosts "$VPS_HOST" | awk '{print $1}' | sort -u
+
+          MATCH_FOUND=false
+
+          for type in ed25519 ecdsa rsa; do
+            echo ""
+            echo "=== $type host key ==="
+
+            keys=$(
+              ssh-keyscan -T 5 -p 22 -t "$type" "$VPS_HOST" 2>/dev/null ||
+              true
+            )
+
+            if [[ -z "$keys" ]]; then
+              echo "No key returned."
+              continue
+            fi
+
+            fingerprints=$(printf '%s\n' "$keys" | ssh-keygen -lf -)
+
+            printf '%s\n' "$fingerprints"
+
+            while read -r fingerprint; do
+              if [[ "$fingerprint" == "$EXPECTED_FINGERPRINT" ]]; then
+                MATCH_FOUND=true
+                echo "Configured fingerprint matches $type."
+              fi
+            done < <(printf '%s\n' "$fingerprints" | awk '{print $2}')
+          done
+
+          if [[ "$MATCH_FOUND" != true ]]; then
+            echo "::error::Configured fingerprint does not match any SSH host key returned by the VPS."
+            exit 1
+          fi
+
+          echo ""
+          echo "SSH host key diagnostic passed."
+
+      # ==================================================
+      # Upload Compose file
+      # ==================================================
+
       - name: Upload Compose file
         uses: appleboy/scp-action@v1.0.0
         with:
@@ -238,6 +290,10 @@ jobs:
           source: docker-compose.prod.yml
           target: ${{ env.DEPLOY_PATH }}/
           overwrite: true
+
+      # ==================================================
+      # Deploy via SSH
+      # ==================================================
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.5
@@ -269,17 +325,14 @@ jobs:
             echo " Date: $(date '+%Y-%m-%d %H:%M:%S UTC')"
             echo "================================================"
 
-            # 1. Validate Compose configuration before changing services.
             docker compose -f docker-compose.prod.yml config --quiet
 
-            # Keep track of the last successfully recorded version.
             PREVIOUS_VERSION=$(
               sed -n 's/^IMAGE_TAG=//p' .env | tail -n 1 || true
             )
 
             echo "Previous recorded version: ${PREVIOUS_VERSION:-unknown}"
 
-            # Diagnostics if any critical command fails.
             on_error() {
               echo ""
               echo "ERROR: Deployment failed."
@@ -300,11 +353,11 @@ jobs:
 
             trap on_error ERR
 
-            # 2. Ensure Traefik network exists.
+            # 1. Ensure Traefik network exists.
             docker network inspect traefik-public >/dev/null 2>&1 ||
               docker network create traefik-public
 
-            # 3. Authenticate and pull exact application images.
+            # 2. Authenticate and pull exact application images.
             echo ""
             echo "-> Pulling application images..."
 
@@ -315,21 +368,16 @@ jobs:
 
             docker compose -f docker-compose.prod.yml pull backend frontend
 
-            # Images are local now; remove registry credentials from the VPS.
             docker logout
 
-            # 4. Start persistent infrastructure without recreating it.
+            # 3. Start persistent infrastructure.
             echo ""
             echo "-> Starting PostgreSQL and MinIO..."
 
             docker compose -f docker-compose.prod.yml up \
               -d --no-recreate postgres minio
 
-            # Compose waits for PostgreSQL and MinIO healthchecks
-            # because backend declares service_healthy dependencies.
-            # Keycloak is started as a service_started dependency.
-
-            # 5. Deploy backend.
+            # 4. Deploy backend.
             echo ""
             echo "-> Starting backend $VERSION..."
 
@@ -337,7 +385,6 @@ jobs:
 
             BACKEND_OK=false
 
-            # 60 attempts x 5 seconds = maximum 5 minutes.
             for i in $(seq 1 60); do
               STATUS=$(
                 docker inspect \
@@ -361,7 +408,7 @@ jobs:
               false
             fi
 
-            # 6. Deploy frontend.
+            # 5. Deploy frontend.
             echo ""
             echo "-> Starting frontend $VERSION..."
 
@@ -369,7 +416,6 @@ jobs:
 
             FRONTEND_OK=false
 
-            # Verify that Nginx actually responds inside its container.
             for i in $(seq 1 20); do
               if docker exec lescracks-frontend \
                 wget -q -T 3 -O /dev/null http://127.0.0.1/; then
@@ -388,14 +434,14 @@ jobs:
               false
             fi
 
-            # 7. Persist the version only after both application checks pass.
+            # 6. Persist version after successful health checks.
             if grep -q '^IMAGE_TAG=' .env; then
               sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$VERSION/" .env
             else
               printf '\nIMAGE_TAG=%s\n' "$VERSION" >> .env
             fi
 
-            # 8. Preserve existing Keycloak session configuration.
+            # 7. Update Keycloak session lifetimes.
             echo ""
             echo "-> Updating Keycloak session lifetimes..."
 
@@ -419,14 +465,13 @@ jobs:
                 --fields ssoSessionIdleTimeout,ssoSessionMaxLifespan
             ' || echo "WARNING: Keycloak sessions were not updated."
 
-            # 9. Remove dangling images only.
-            # Keep tagged images available for manual rollback.
+            # 8. Remove dangling images only.
             echo ""
             echo "-> Cleaning dangling images..."
 
             docker image prune -f --filter "until=24h" || true
 
-            # 10. Final status.
+            # 9. Final status.
             echo ""
             echo "-> Production service status:"
 
