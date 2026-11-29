@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CalendarDays, Clock3, Eye, Newspaper } from '@/components/icons';
+import { ArrowUpRight, CalendarDays, Clock3, Eye } from '@/components/icons';
 
 import { CategoryChip } from '@/components/ui/category-chip';
 import { articlePath } from '@/lib/slugs';
@@ -43,10 +43,10 @@ export default function ArticleCard({ article, wide = false, compactOnPhone = fa
         {cover
           ? <img src={article.coverImage} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="h-full w-full object-cover transition duration-700 group-hover:scale-105 motion-reduce:transition-none" />
           : (
-            // No cover: the theme stands in for it, so the card never opens on an empty block.
-            <div aria-hidden="true" className={cn('absolute inset-0 flex items-end justify-between bg-[radial-gradient(circle_at_80%_20%,rgba(245,184,61,0.22),transparent_55%),linear-gradient(135deg,#141414,#0a0a0a)]', compact ? 'justify-center p-0 sm:justify-between sm:p-4' : 'p-4', compact && 'items-center sm:items-end')}>
-              <span className={cn('max-w-[70%] text-2xl font-semibold leading-tight tracking-tight text-white/15', compact && 'hidden sm:block')}>{article.categoryName}</span>
-              <Newspaper className={cn('text-gold-400/40', compact ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-8 w-8')} />
+            // No cover: a typographic one stands in, so the card never opens on an empty block.
+            <div aria-hidden="true" className={cn('dots absolute inset-0 flex items-center justify-center bg-cover-sky font-mono text-sky', compact ? 'text-2xl sm:text-4xl' : 'text-4xl')}>
+              {'</>'}
+              <span className={cn('label absolute left-3 top-3 max-w-[70%] truncate !text-sky/70', compact && 'hidden sm:block')}>{article.categoryName}</span>
             </div>
           )}
       </div>
