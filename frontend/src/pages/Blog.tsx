@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 
 import ArticleCard from '@/components/blog/ArticleCard';
 import BlogFilterSheet from '@/components/blog/BlogFilterSheet';

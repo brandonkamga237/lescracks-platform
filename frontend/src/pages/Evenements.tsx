@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';

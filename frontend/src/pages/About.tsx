@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';

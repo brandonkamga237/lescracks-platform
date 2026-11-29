@@ -1,4 +1,4 @@
-import { ArrowRight, type LucideIcon } from 'lucide-react';
+import { ArrowRight, type IconType } from '@/components/icons';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
@@ -20,7 +20,7 @@ const circleVariants = cva('grid shrink-0 place-items-center rounded-full border
 interface ArrowCircleProps extends VariantProps<typeof circleVariants> {
   /** The `group` the circle reacts to: the whole row, or a `group/link` inside it. */
   hover?: keyof typeof HOVER;
-  icon?: LucideIcon;
+  icon?: IconType;
   className?: string;
 }
 

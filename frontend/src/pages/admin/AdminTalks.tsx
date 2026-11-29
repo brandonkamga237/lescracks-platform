@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ImagePlus, Loader2, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
+import { ImagePlus, Loader2, Pencil, Play, Plus, Trash2, X } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminModal, AdminPagination, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';

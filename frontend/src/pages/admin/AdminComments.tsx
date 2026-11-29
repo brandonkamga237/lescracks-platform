@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, EyeOff, ExternalLink, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, EyeOff, ExternalLink, RotateCcw, Trash2 } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminPagination, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { SEGMENT, Segmented } from '@/components/admin/viz';

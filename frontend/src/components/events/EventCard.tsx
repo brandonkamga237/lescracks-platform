@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Clock3, MapPin, Users, Video } from 'lucide-react';
+import { Check, Clock3, MapPin, Users, Video } from '@/components/icons';
 
 import { TYPE_LABEL } from '@/components/events/AgendaItem';
 import { PulseDot } from '@/components/ui/pulse-dot';

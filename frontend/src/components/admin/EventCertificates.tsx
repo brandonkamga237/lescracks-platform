@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, FileCheck2, Loader2, Send, Trash2, Undo2 } from 'lucide-react';
+import { Eye, FileCheck2, Loader2, Send, Trash2, Undo2 } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminState } from '@/components/admin/AdminTable';
 import CertificateDocument from '@/components/recognition/CertificateDocument';

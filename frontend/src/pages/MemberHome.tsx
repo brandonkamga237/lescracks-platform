@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, Sparkles, Target } from '@/components/icons';
 
 import ArticleCard from '@/components/blog/ArticleCard';
 import SEO from '@/components/common/SEO';

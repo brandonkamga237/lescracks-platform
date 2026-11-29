@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 
-import { ArrowRight, Check, Loader2, Send, Users } from 'lucide-react';
+import { ArrowRight, Check, Loader2, Send, Users } from '@/components/icons';
 
 import ShareButton from '@/components/common/ShareButton';
 import { buttonVariants } from '@/components/ui/button-variants';

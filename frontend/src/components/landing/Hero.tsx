@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 
 import TileGrid from '@/components/decor/TileGrid';
 import NextEventPill from '@/components/events/NextEventPill';

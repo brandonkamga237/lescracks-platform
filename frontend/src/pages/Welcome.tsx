@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from '@/components/icons';
 
 import PhoneField from '@/components/account/PhoneField';
 import LesCracksLogo from '@/components/common/LesCracksLogo';

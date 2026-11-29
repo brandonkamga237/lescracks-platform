@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Play } from 'lucide-react';
+import { Play } from '@/components/icons';
 
 import VideoPlayer from '@/components/media/VideoPlayer';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';

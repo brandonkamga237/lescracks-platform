@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 
 import { useSession } from '@/hooks/useSession';
 

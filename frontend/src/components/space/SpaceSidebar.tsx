@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, LogOut } from 'lucide-react';
+import { ArrowUpRight, LogOut } from '@/components/icons';
 
 import LesCracksLogo from '@/components/common/LesCracksLogo';
 import MemberAvatar from '@/components/space/MemberAvatar';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { MailCheck, X } from 'lucide-react';
+import { MailCheck, X } from '@/components/icons';
 
 import { useSession } from '@/hooks/useSession';
 import { api } from '@/services/api';

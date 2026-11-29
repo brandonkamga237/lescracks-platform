@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Gift, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Gift, Pencil, Plus, Trash2, Users } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import BadgeIcon from '@/components/recognition/BadgeIcon';

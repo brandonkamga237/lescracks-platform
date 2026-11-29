@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from '@/components/icons';
 
 import { Magnetic } from '@/components/motion/Magnetic';
 import { ParallaxImage } from '@/components/motion/Parallax';

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarCheck } from 'lucide-react';
+import { CalendarCheck } from '@/components/icons';
 
 import DashSection from '@/components/member/DashSection';
 import MyEventRow from '@/components/member/MyEventRow';

@@ -1,8 +1,8 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import {
   Bold, ChevronDown, ChevronUp, Code, Heading1, Heading2, ImagePlus,
-  Italic, Link2, List, Minus, Plus, Quote, Trash2, Type,
-} from 'lucide-react';
+  Italic, Link2, List, Minus, Plus, Quote, Trash2, Type, type IconType,
+} from '@/components/icons';
 
 import { adminApi } from '@/services/adminApi';
 import type { ArticleBlock } from '@/services/types';
@@ -21,7 +21,7 @@ type MenuInsert =
   | { kind: 'paragraph' } | { kind: 'heading'; level?: 2 | 3 } | { kind: 'quote' }
   | { kind: 'list' } | { kind: 'image' } | { kind: 'link' } | { kind: 'divider' };
 
-const MENU: { kind: MenuInsert['kind']; level?: 2 | 3; label: string; hint: string; icon: typeof Type }[] = [
+const MENU: { kind: MenuInsert['kind']; level?: 2 | 3; label: string; hint: string; icon: IconType }[] = [
   { kind: 'paragraph', label: 'Texte', hint: 'Un paragraphe simple', icon: Type },
   { kind: 'heading', level: 2, label: 'Grand titre', hint: 'Une section de l’article', icon: Heading1 },
   { kind: 'heading', level: 3, label: 'Sous-titre', hint: 'Une sous-section', icon: Heading2 },

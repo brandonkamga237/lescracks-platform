@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock } from '@/components/icons';
 
 import { formatScheduleLong, fromLocalInput, minScheduleInput, quickSchedules, toLocalInput } from '@/lib/schedule';
 

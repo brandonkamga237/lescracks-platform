@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@/components/icons';
 
 import LesCracksLogo from '@/components/common/LesCracksLogo';
 import TileGrid from '@/components/decor/TileGrid';

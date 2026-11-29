@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Eye, Info } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Eye, Info } from '@/components/icons';
 import { Link } from 'react-router-dom';
 
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';

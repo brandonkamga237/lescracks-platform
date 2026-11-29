@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Smartphone } from 'lucide-react';
+import { Smartphone } from '@/components/icons';
 
 import InstallGuide from '@/components/install/InstallGuide';
 import { Button } from '@/components/ui/button';

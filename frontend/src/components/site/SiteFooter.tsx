@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowUp, ArrowUpRight, BadgeCheck, Mail } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, BadgeCheck, Mail } from '@/components/icons';
 
 import LesCracksLogo from '@/components/common/LesCracksLogo';
 import TileGrid from '@/components/decor/TileGrid';

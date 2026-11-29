@@ -1,8 +1,8 @@
-import { Award, BookOpen, CalendarCheck, Code, Flame, Heart, Lightbulb, Medal, Megaphone, Rocket, Shield, Sparkles, Star, Trophy, Users } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Award, BookOpen, CalendarCheck, Code, Flame, Heart, Lightbulb, Medal, Megaphone, Rocket, Shield, Sparkles, Star, Trophy, Users } from '@/components/icons';
+import type { IconType } from '@/components/icons';
 
 /** The icon keys a badge may use: the same list the API accepts (BadgeServiceImpl.ICONS). */
-export const BADGE_ICONS: Record<string, LucideIcon> = {
+export const BADGE_ICONS: Record<string, IconType> = {
   award: Award,
   trophy: Trophy,
   medal: Medal,

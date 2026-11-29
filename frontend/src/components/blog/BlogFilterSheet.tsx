@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, SlidersHorizontal } from 'lucide-react';
+import { Check, SlidersHorizontal } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';

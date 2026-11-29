@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Loader2, MapPin } from 'lucide-react';
+import { ArrowRight, Loader2, MapPin } from '@/components/icons';
 
 import MemberAvatar from '@/components/community/MemberAvatar';
 import BadgeList from '@/components/recognition/BadgeList';

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, ChevronRight, Mic, Newspaper, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ChevronRight, Mic, Newspaper, type IconType } from '@/components/icons';
 
 import { cn } from '@/lib/utils';
 
@@ -14,7 +14,7 @@ export interface NewsItem {
   detail?: string;
 }
 
-const KIND: Record<NewsItem['kind'], { Icon: LucideIcon; tile: string }> = {
+const KIND: Record<NewsItem['kind'], { Icon: IconType; tile: string }> = {
   Article: { Icon: Newspaper, tile: 'bg-white/[0.06] text-white/75' },
   Talk: { Icon: Mic, tile: 'bg-white/[0.06] text-white/75' },
   'Rendez-vous': { Icon: CalendarDays, tile: 'bg-gold-400/15 text-gold-400' },

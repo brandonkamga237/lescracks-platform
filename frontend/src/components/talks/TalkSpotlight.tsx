@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Play } from 'lucide-react';
+import { Play } from '@/components/icons';
 
 import ShareButton from '@/components/common/ShareButton';
 import { Button } from '@/components/ui/button';

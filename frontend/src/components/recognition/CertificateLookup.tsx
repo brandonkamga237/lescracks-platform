@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 
 /** A field that opens the public page of a certificate from its code. */
 export default function CertificateLookup({ id = 'certificate-code' }: { id?: string }) {

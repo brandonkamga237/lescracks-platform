@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CalendarDays, Clock3, Eye, Newspaper } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Clock3, Eye, Newspaper } from '@/components/icons';
 
 import { CategoryChip } from '@/components/ui/category-chip';
 import { articlePath } from '@/lib/slugs';

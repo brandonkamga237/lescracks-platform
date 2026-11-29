@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
-import { Check, Link2, Mail, Send, Share2 } from 'lucide-react';
+import { Check, Link2, Mail, Send, Share2 } from '@/components/icons';
 import { FacebookIcon, LinkedInIcon, XIcon } from '@/components/icons/BrandIcons';
-import type { LucideIcon } from 'lucide-react';
+import type { IconType } from '@/components/icons';
 
 import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -25,7 +25,7 @@ interface ShareButtonProps {
   className?: string;
 }
 
-type Network = { name: string; icon: LucideIcon | ComponentType<{ className?: string }>; href: (url: string, title: string) => string };
+type Network = { name: string; icon: IconType | ComponentType<{ className?: string }>; href: (url: string, title: string) => string };
 
 // WhatsApp first: it is where the community lives and where most links get passed on.
 const NETWORKS: Network[] = [

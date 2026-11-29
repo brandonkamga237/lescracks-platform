@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Award, CalendarCheck, CalendarPlus, Lock, Medal, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, CalendarCheck, CalendarPlus, Lock, Medal, ShieldCheck, type IconType } from '@/components/icons';
 
 import AvatarPicker from '@/components/account/AvatarPicker';
 import ProfileDetails from '@/components/account/ProfileDetails';
@@ -27,7 +27,7 @@ const CARD = 'rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-6';
 const sinceFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 
-function Stat({ value, label, Icon }: { value: number | undefined; label: string; Icon: LucideIcon }) {
+function Stat({ value, label, Icon }: { value: number | undefined; label: string; Icon: IconType }) {
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-400/10 text-gold-400"><Icon className="h-5 w-5" aria-hidden="true" /></span>

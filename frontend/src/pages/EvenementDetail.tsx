@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, CalendarPlus, Clock3, Download, MapPin, Radio } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CalendarPlus, Clock3, Download, MapPin, Radio } from '@/components/icons';
 
 import Prose from '@/components/common/Prose';
 import SEO from '@/components/common/SEO';

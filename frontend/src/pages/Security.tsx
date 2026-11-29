@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { KeyRound, Loader2, Lock, LogOut } from 'lucide-react';
+import { KeyRound, Loader2, Lock, LogOut } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { Button } from '@/components/ui/button';

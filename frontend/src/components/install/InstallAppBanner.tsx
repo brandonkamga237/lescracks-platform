@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 
 import InstallGuide from '@/components/install/InstallGuide';
 import { Button } from '@/components/ui/button';

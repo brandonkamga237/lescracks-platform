@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, type IconType } from '@/components/icons';
 
 interface DashSectionProps {
   id: string;
   title: string;
   /** Read before the title: the block is found by its picture before its words. */
-  Icon?: LucideIcon;
+  Icon?: IconType;
   /** The page that holds the whole list. */
   more?: { to: string; label: string };
   children: ReactNode;
