@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Inbox } from 'lucide-react';
+import { Inbox } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 

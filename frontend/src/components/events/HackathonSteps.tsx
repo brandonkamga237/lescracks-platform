@@ -1,4 +1,4 @@
-import { Code2, Send, Trophy, UserPlus } from 'lucide-react';
+import { Code2, Send, Trophy, UserPlus } from '@/components/icons';
 
 import type { EventSummary } from '@/services/types';
 

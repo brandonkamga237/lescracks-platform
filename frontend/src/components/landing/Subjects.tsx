@@ -1,11 +1,11 @@
-import { Binary, Boxes, Brain, Cloud, FlaskConical, GitMerge, Hexagon, Infinity as InfinityIcon, Network, Plug, Shapes, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Binary, Boxes, Brain, Cloud, FlaskConical, GitMerge, Hexagon, InfinityIcon, Network, Plug, Shapes, ShieldCheck, type IconType } from '@/components/icons';
 
 import Marquee from '@/components/motion/Marquee';
 import { Reveal } from '@/components/motion/Reveal';
 import { Container } from '@/components/ui/container';
 import { TOOL_ICONS } from '@/components/landing/toolIcons';
 
-type Subject = { name: string; tool: keyof typeof TOOL_ICONS } | { name: string; icon: LucideIcon };
+type Subject = { name: string; tool: keyof typeof TOOL_ICONS } | { name: string; icon: IconType };
 
 // Tools carry their logo, concepts an icon; each row mixes the two so neither reads as the point.
 const FIRST_ROW: Subject[] = [
@@ -44,7 +44,7 @@ export default function Subjects() {
         <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <p className="text-sm font-medium text-gold-400">Les sujets</p>
         <h2 id="subjects-title" className="max-w-lg text-base font-normal leading-normal tracking-normal text-white/50 sm:text-right">
-          Des langages et des outils, mais surtout les concepts qui tiennent dans la durée.
+          Des outils, et surtout les concepts qui durent.
         </h2>
         </Reveal>
       </Container>

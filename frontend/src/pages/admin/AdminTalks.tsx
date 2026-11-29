@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ImagePlus, Loader2, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
+import { ImagePlus, Loader2, Pencil, Play, Plus, Trash2, X } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminModal, AdminPagination, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';
 import { adminApi } from '@/services/adminApi';
 import type { TalkRequest } from '@/services/adminApi';
-import { prepareImage } from '@/lib/image';
+import { fitCoverImage } from '@/lib/image';
 import { youtubeThumbnail } from '@/lib/youtube';
 import { ApiError } from '@/services/http';
 import type { TalkStatus, TalkVideo } from '@/services/types';
@@ -70,7 +70,7 @@ function TalkCoverField({ value, youtubeUrl, disabled, onChange }: TalkCoverFiel
     setUploading(true);
     setError('');
     try {
-      const { url } = await adminApi.uploadImage(await prepareImage(file, { jpeg: true }));
+      const { url } = await adminApi.uploadImage(await fitCoverImage(file));
       onChange(url);
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : 'L’envoi de l’image a échoué. Réessaie.');

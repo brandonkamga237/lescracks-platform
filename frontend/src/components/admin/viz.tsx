@@ -3,7 +3,7 @@
 // on dark backgrounds, gold stays reserved for the primary trend and states keep
 // their own hues so data colour never means status.
 import React from 'react';
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus } from '@/components/icons';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 import type { Comparison } from '@/lib/comparison';

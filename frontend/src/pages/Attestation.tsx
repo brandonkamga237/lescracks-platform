@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Check, Download, Link2, ShieldCheck } from 'lucide-react';
+import { Check, Download, Link2, ShieldCheck } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import CertificateDocument from '@/components/recognition/CertificateDocument';

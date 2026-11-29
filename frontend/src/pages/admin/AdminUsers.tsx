@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Eye, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Download, Eye, Search, SlidersHorizontal, Trash2 } from '@/components/icons';
 
 import { GOAL_LABEL, PROVIDER_LABEL as providerLabels, SITUATION_LABEL } from '@/lib/memberProfile';
 import { countryName, displayPhone } from '@/lib/phone';

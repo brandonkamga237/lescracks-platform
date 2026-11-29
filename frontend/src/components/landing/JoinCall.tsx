@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from '@/components/icons';
 
 import { Magnetic } from '@/components/motion/Magnetic';
 import { ParallaxImage } from '@/components/motion/Parallax';
@@ -14,7 +14,7 @@ import { COMMUNITY_URL, illustrationSrc } from '@/config/site';
 export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <Band overlap labelledBy="join-title" className="overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_70%_100%,rgba(212,175,55,0.10),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_70%_100%,rgba(245,184,61,0.10),transparent_70%)]" />
       <span className="pointer-events-none absolute right-[8%] top-1/2 hidden -translate-y-1/2 md:block">
         <ParallaxImage src={illustrationSrc('handshake')} rotate={-8} className="w-44 xl:w-60" />
       </span>
@@ -27,8 +27,8 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
         <Reveal>
           <p className="mt-6 max-w-lg text-lg text-white/55">
             {isSignedIn
-              ? 'La communauté échange chaque jour sur WhatsApp : questions, entraide et annonces des prochains rendez-vous.'
-              : 'Crée ton compte en une minute pour t’inscrire aux rendez-vous et garder tes attestations au même endroit.'}
+              ? 'Questions, entraide et annonces des rendez-vous, chaque jour sur WhatsApp.'
+              : 'Un compte pour t’inscrire aux rendez-vous et garder tes attestations.'}
           </p>
         </Reveal>
         <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row">

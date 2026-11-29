@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Check, Copy, Ellipsis, EllipsisVertical, ExternalLink, Share, SquarePlus, type LucideIcon } from 'lucide-react';
+import { Check, Copy, Ellipsis, EllipsisVertical, ExternalLink, Share, SquarePlus, type IconType } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { InstallRoute } from '@/lib/installPlatform';
 
 interface Step {
-  Icon: LucideIcon;
+  Icon: IconType;
   text: string;
   hint?: string;
 }

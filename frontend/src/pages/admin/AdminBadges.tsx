@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Gift, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Gift, Pencil, Plus, Trash2, Users } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import BadgeIcon from '@/components/recognition/BadgeIcon';
@@ -147,7 +147,7 @@ function AwardForm({ badge, onDone, onCancel }: AwardFormProps) {
                 </select>
               </label>
               <label className="flex items-center gap-2 text-sm text-t2">
-                <input type="checkbox" checked={presentOnly} onChange={(event) => setPresentOnly(event.target.checked)} className="h-4 w-4 accent-[#d4af37]" />
+                <input type="checkbox" checked={presentOnly} onChange={(event) => setPresentOnly(event.target.checked)} className="h-4 w-4 accent-[#f5b83d]" />
                 Seulement les personnes pointées « Présent »
               </label>
             </div>

@@ -11,7 +11,6 @@ export default {
   	extend: {
  fontFamily: {
   sans: [
-    'DM Sans',
     'Inter',
     '-apple-system',
     'BlinkMacSystemFont',
@@ -19,13 +18,13 @@ export default {
     'sans-serif'
   ],
   geist: [
-    'Geist',
-    'DM Sans',
+    'Inter',
+    '-apple-system',
     'system-ui',
     'sans-serif'
   ],
   display: [
-    'DM Sans',
+    'Space Grotesk',
     'Inter',
     'system-ui',
     'sans-serif'
@@ -46,8 +45,8 @@ export default {
   ]
 },
   colors: {
-    // ── TEXT RAMP — the only tints allowed for text. All WCAG AA on #000.
-    //    t1 21:1 · t2 12.5:1 · t3 7.4:1 · t4 5.3:1 (floor)
+    // ── TEXT RAMP — the only tints allowed for text. All WCAG AA on the #1f2229 card.
+    //    t1 13:1 · t2 8:1 · t3 6.5:1 · t4 5:1 (floor)
     t1: 'var(--text-1)',
     t2: 'var(--text-2)',
     t3: 'var(--text-3)',
@@ -61,40 +60,49 @@ export default {
     },
 
     // Section-aware surfaces: they flip inside .mode-light.
-    ink: '#0b1215',
-    graphite: '#394649',
-    fog: '#e0e0e0',
-    ash: '#757575',
-    charcoal: '#232424',
+    ink: '#15171c',
+    graphite: '#30343d',
+    fog: '#e7e7e2',
+    ash: '#8f95a1',
+    charcoal: '#1f2229',
 
-    // Jaune Or / Hirki (Accent principal)
+    // Pure black is retired: every `bg-black` and `text-black` lands on the anthracite ink.
+    black: '#15171c',
+
+    // Amber, the one accent: action, active state, the course type.
     gold: {
-      50: '#fdf8e7',
-      100: '#faecc5',
-      200: '#f5d98b',
-      300: '#f0c451',
-      400: '#d4af37',
-      500: '#b8962e',
-      600: '#9c7c25',
-      700: '#80631d',
-      800: '#644914',
-      900: '#48300c',
-      DEFAULT: '#d4af37',
-      light: '#e8c547',
-      dark: '#b8962e',
-      // Accent text that stays AA on both black and white sections.
+      50: '#fff8e6',
+      100: '#feedbf',
+      200: '#fcdc8a',
+      300: '#f9ca5e',
+      400: '#f5b83d',
+      500: '#d99a1e',
+      600: '#b87b12',
+      700: '#9a6410',
+      800: '#6e4710',
+      900: '#4a300c',
+      DEFAULT: '#f5b83d',
+      light: '#f9ca5e',
+      dark: '#d99a1e',
+      // Accent text that stays AA on both ink and light sections.
       ink: 'var(--gold-ink)',
     },
+    // Cover grounds: the content type's hue, very dark, under a dot grid.
+    cover: { amber: '#2a2416', sky: '#18222f', lavender: '#231d2e' },
+    // One colour per content type, each also named by a text label.
+    sky: '#7db8f7',
+    lavender: '#c3a6f7',
+    mint: '#6fd3a8',
     // The light band of the redesigned pages: warm, never pure white.
-    ivory: '#f4f3ee',
+    ivory: '#fafaf7',
     // Noir pur pour fond
     noir: {
-      950: '#000000',
+      950: '#15171c',
       900: 'var(--surface-1)',
       800: 'var(--surface-2)',
       700: 'var(--surface-3)',
       600: 'var(--surface-4)',
-      DEFAULT: '#000000',
+      DEFAULT: '#15171c',
     },
     // Blanc pour texte en mode sombre
     blanc: {
@@ -129,32 +137,32 @@ export default {
     },
     // Legacy - garder pour compatibilite
     primary: {
-      DEFAULT: '#d4af37',
-      foreground: '#000000',
+      DEFAULT: '#f5b83d',
+      foreground: '#14110a',
       blue: '#0a0f1e',
-      yellow: '#d4af37',
+      yellow: '#f5b83d',
     },
-    background: '#000000',
-    foreground: '#ffffff',
+    background: '#15171c',
+    foreground: '#eceef0',
     card: {
       DEFAULT: 'var(--card)',
       foreground: 'var(--text-1)',
     },
     popover: {
-      DEFAULT: '#111111',
-      foreground: '#ffffff',
+      DEFAULT: '#22252c',
+      foreground: '#eceef0',
     },
     secondary: {
-      DEFAULT: '#1a1a1a',
-      foreground: '#ffffff',
+      DEFAULT: '#272a32',
+      foreground: '#eceef0',
     },
     muted: {
-      DEFAULT: '#1a1a1a',
-      foreground: '#a3a3a3',
+      DEFAULT: '#272a32',
+      foreground: '#a3a9b5',
     },
     accent: {
-      DEFAULT: '#d4af37',
-      foreground: '#000000',
+      DEFAULT: '#f5b83d',
+      foreground: '#14110a',
     },
     destructive: {
       DEFAULT: '#ef4444',
@@ -162,7 +170,7 @@ export default {
     },
     border: 'var(--line-soft)',
     input: 'var(--line)',
-    ring: '#d4af37',
+    ring: '#f5b83d',
   },
     // Only what the app uses. `rise` staggers the hero in; `page-in` softens route changes.
     animation: {
@@ -199,8 +207,8 @@ export default {
       soft: '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
       medium: '0 4px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 30px -5px rgba(0, 0, 0, 0.05)',
       large: '0 10px 40px -10px rgba(0, 0, 0, 0.15), 0 20px 50px -10px rgba(0, 0, 0, 0.1)',
-      gold: '0 10px 40px -10px rgba(212, 175, 55, 0.3)',
-      'gold-lg': '0 20px 60px -10px rgba(212, 175, 55, 0.4)',
+      gold: '0 10px 40px -10px rgba(245, 184, 61, 0.28)',
+      'gold-lg': '0 20px 60px -10px rgba(245, 184, 61, 0.36)',
     },
     backdropBlur: {
       xs: '2px'
@@ -221,7 +229,12 @@ export default {
       'extra-tight': '1.1',
       'extra-loose': '2'
     },
+    // Buttons and fields 11px, cards 18px, chips 99px (`rounded-full`).
     borderRadius: {
+      DEFAULT: '0.6875rem',
+      xl: '0.875rem',
+      '2xl': '1rem',
+      '3xl': '1.125rem',
       '4xl': '2rem',
       '5xl': '2.5rem',
       '6xl': '3rem',

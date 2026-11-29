@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 
 import { Reveal } from '@/components/motion/Reveal';
 import { SplitText, type TextPart } from '@/components/motion/SplitText';

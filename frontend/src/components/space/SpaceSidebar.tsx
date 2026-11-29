@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, LogOut } from 'lucide-react';
+import { ArrowUpRight, LogOut } from '@/components/icons';
 
 import LesCracksLogo from '@/components/common/LesCracksLogo';
 import MemberAvatar from '@/components/space/MemberAvatar';
@@ -81,7 +81,7 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
         <nav aria-label="Navigation principale" className="mt-10 space-y-7">
           {sidebarGroups(member).map((group) => (
             <div key={group.title ?? 'home'}>
-              {group.title && <p className="mb-2 px-4 text-xs font-medium text-white/30">{group.title}</p>}
+              {group.title && <p className="label mb-2 px-3">{group.title}</p>}
               <ul className="space-y-1">
                 {group.tabs.map((tab) => {
                   const active = isTabActive(tab, pathname);
@@ -90,11 +90,11 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
                       <Link
                         to={tab.to}
                         aria-current={active ? 'page' : undefined}
-                        className={cn('group flex min-h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors', active ? 'bg-white/[0.08] text-white' : 'text-white/55 hover:bg-white/[0.04] hover:text-white')}
+                        className={cn('group flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors', active ? 'bg-line-soft font-semibold text-t1' : 'text-t2 hover:bg-noir-700 hover:text-t1')}
                       >
-                        <tab.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-gold-400' : 'text-white/40 group-hover:text-white/70')} aria-hidden="true" />
+                        <tab.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-gold-400' : 'text-t4 group-hover:text-t2')} aria-hidden="true" />
                         {tab.label}
-                        {tab.soon && <span className="ml-auto rounded-full bg-gold-400/15 px-2 py-0.5 text-[10px] font-medium text-gold-400">Bientôt</span>}
+                        {tab.soon && <span className="ml-auto rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-400">Bientôt</span>}
                       </Link>
                     </li>
                   );
@@ -103,9 +103,9 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
             </div>
           ))}
           <div>
-            <p className="mb-2 px-4 text-xs font-medium text-white/30">Communauté</p>
-            <a href={COMMUNITY_LINK.href} target="_blank" rel="noopener noreferrer" aria-label="Le groupe WhatsApp, nouvel onglet" className="group flex min-h-11 items-center gap-3 rounded-full px-4 text-[15px] text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white">
-              <COMMUNITY_LINK.Icon className="h-[18px] w-[18px] shrink-0 text-white/40 group-hover:text-white/70" />
+            <p className="label mb-2 px-3">Communauté</p>
+            <a href={COMMUNITY_LINK.href} target="_blank" rel="noopener noreferrer" aria-label="Le groupe WhatsApp, nouvel onglet" className="group flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] text-t2 transition-colors hover:bg-noir-700 hover:text-t1">
+              <COMMUNITY_LINK.Icon className="h-[18px] w-[18px] shrink-0 text-mint" />
               WhatsApp
               <ArrowUpRight className="ml-auto h-4 w-4 text-white/30 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </a>

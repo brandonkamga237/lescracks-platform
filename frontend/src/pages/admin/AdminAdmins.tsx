@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Plus, Shield, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Plus, Shield, Trash2 } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';

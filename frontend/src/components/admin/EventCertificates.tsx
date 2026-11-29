@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, FileCheck2, Loader2, Send, Trash2, Undo2 } from 'lucide-react';
+import { Eye, FileCheck2, Loader2, Send, Trash2, Undo2 } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminState } from '@/components/admin/AdminTable';
 import CertificateDocument from '@/components/recognition/CertificateDocument';
@@ -98,7 +98,7 @@ export default function EventCertificates({ eventId, acceptsSubmissions }: Event
           <AdminRow key={certificate.id}>
             {certificate.status === 'DRAFT' && (
               <input type="checkbox" checked={selected.has(certificate.id)} onChange={() => toggle(certificate.id)}
-                aria-label={`Sélectionner ${certificate.holderName}`} className="h-4 w-4 shrink-0 accent-[#d4af37]" />
+                aria-label={`Sélectionner ${certificate.holderName}`} className="h-4 w-4 shrink-0 accent-[#f5b83d]" />
             )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-t1">{certificate.holderName}</p>

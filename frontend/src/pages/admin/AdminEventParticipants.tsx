@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Download, ExternalLink, Info, Loader2 } from 'lucide-react';
+import { ArrowLeft, Download, ExternalLink, Info, Loader2 } from '@/components/icons';
 
 import { AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import EventCertificates from '@/components/admin/EventCertificates';

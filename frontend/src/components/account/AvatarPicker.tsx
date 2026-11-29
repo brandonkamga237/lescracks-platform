@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Pencil, UserRound } from 'lucide-react';
+import { Loader2, Pencil, UserRound } from '@/components/icons';
 
 import { squareImage } from '@/lib/squareImage';
 import { api } from '@/services/api';

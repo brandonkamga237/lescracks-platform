@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Mail } from 'lucide-react';
+import { Loader2, Mail } from '@/components/icons';
 
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';

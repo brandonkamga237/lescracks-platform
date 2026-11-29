@@ -1,23 +1,23 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Notice, TextField } from '@/components/ui/field';
 import { SpaceHeader } from '@/components/ui/space-header';
+import { TypeTag } from '@/components/ui/type-tag';
 import { useSession } from '@/hooks/useSession';
 import { track } from '@/lib/analytics';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
 
 const PROMISES = [
-  { title: 'Des parcours complets', text: 'Du premier pas jusqu’au projet, sans trou entre deux tutoriels.' },
-  { title: 'Des chapitres courts', text: 'Des exercices et un fil conducteur, à ton rythme.' },
-  { title: 'Ta progression suivie', text: 'Tu reprends là où tu t’es arrêté, d’un chapitre à l’autre.' },
+  { title: 'Des parcours complets', text: 'Du premier pas jusqu’au projet.' },
+  { title: 'Des chapitres courts', text: 'Des exercices, à ton rythme.' },
+  { title: 'Ta progression suivie', text: 'Tu reprends là où tu t’es arrêté.' },
 ] as const;
 
 /**
@@ -50,14 +50,14 @@ export default function Formations() {
   return (
     <>
       <SEO title="Cours" description="Les cours LesCracks arrivent : des parcours complets, étape par étape, pour passer à la pratique en tech." url="/cours" />
-      <SpaceHeader title="Cours" meta={<Badge>Bientôt</Badge>} lead="Des parcours complets, leçon après leçon. Certains en accès libre, d’autres en premium." />
+      <SpaceHeader title="Cours" meta={<TypeTag kind="course">Bientôt</TypeTag>} lead="Des parcours complets, leçon après leçon." />
 
       <Container className="pb-24">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-16">
           <Stagger className="border-t border-white/10">
             {PROMISES.map((promise) => (
               <StaggerItem key={promise.title} className="flex gap-4 border-b border-white/10 py-5">
-                <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
+                <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-400"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
                 <span>
                   <span className="block text-base font-medium sm:text-lg">{promise.title}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-white/55">{promise.text}</span>
@@ -67,7 +67,7 @@ export default function Formations() {
           </Stagger>
 
           <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-            <p className="text-sm font-medium text-gold-400">À l’ouverture</p>
+            <p className="label !text-gold-400">À l’ouverture</p>
             <h2 className="mt-2 text-lg font-semibold tracking-tight">Sois prévenu en premier.</h2>
             {state === 'done' && <Notice tone="info" className="mt-5">{isSignedIn ? 'C’est noté : tu recevras l’annonce par email.' : 'Presque fini : confirme ton adresse avec le lien reçu par email.'}</Notice>}
             {state !== 'done' && isAdmin && <p className="mt-4 text-sm text-white/55">L’annonce partira par la newsletter.</p>}

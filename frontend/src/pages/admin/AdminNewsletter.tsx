@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Clock, Download, Mail, Send, User } from 'lucide-react';
+import { Clock, Download, Mail, Send, User } from '@/components/icons';
 
 import { AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import BlockEditor, { type BlockEditorHandle } from '@/components/admin/BlockEditor';

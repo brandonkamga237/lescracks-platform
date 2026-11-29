@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Award, CalendarCheck, CalendarPlus, Lock, Medal, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, CalendarCheck, CalendarPlus, Lock, Medal, ShieldCheck, type IconType } from '@/components/icons';
 
 import AvatarPicker from '@/components/account/AvatarPicker';
 import ProfileDetails from '@/components/account/ProfileDetails';
@@ -27,12 +27,12 @@ const CARD = 'rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-6';
 const sinceFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 
-function Stat({ value, label, Icon }: { value: number | undefined; label: string; Icon: LucideIcon }) {
+function Stat({ value, label, Icon }: { value: number | undefined; label: string; Icon: IconType }) {
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-400/10 text-gold-400"><Icon className="h-5 w-5" aria-hidden="true" /></span>
       <span className="min-w-0">
-        <span className="block text-xl font-semibold leading-tight tabular-nums">{value ?? '–'}</span>
+        <span className="block font-display text-xl font-semibold leading-tight tabular-nums">{value ?? '–'}</span>
         <span className="block truncate text-xs text-white/50">{label}</span>
       </span>
     </li>
@@ -102,13 +102,13 @@ export default function Profile() {
         {user && (
           <div className="grid gap-6 lg:grid-cols-2">
             <section aria-labelledby="badges-title" className={CARD}>
-              <h2 id="badges-title" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><Medal className="h-5 w-5 text-gold-400" aria-hidden="true" />Mes badges</h2>
+              <h2 id="badges-title" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><span className="grid h-8 w-8 place-items-center rounded-lg bg-gold-400/[0.14] text-gold-400"><Medal className="h-[17px] w-[17px]" aria-hidden="true" /></span>Mes badges</h2>
               {badges.data?.length
                 ? <div className="mt-4"><BadgeList badges={badges.data} /></div>
-                : <p className="mt-2 text-sm text-white/55">Les badges récompensent ta participation à la communauté. Le premier arrive vite.</p>}
+                : <p className="mt-2 text-sm text-white/55">Les badges récompensent ta participation.</p>}
             </section>
             <section aria-labelledby="certificates-title" className={CARD}>
-              <h2 id="certificates-title" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><Award className="h-5 w-5 text-gold-400" aria-hidden="true" />Mes attestations</h2>
+              <h2 id="certificates-title" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><span className="grid h-8 w-8 place-items-center rounded-lg bg-gold-400/[0.14] text-gold-400"><Award className="h-[17px] w-[17px]" aria-hidden="true" /></span>Mes attestations</h2>
               {issued?.length ? (
                 <ul className="mt-4 space-y-2">
                   {issued.map((certificate) => (
@@ -123,7 +123,7 @@ export default function Profile() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="mt-2 text-sm text-white/55">Chaque rendez-vous suivi te vaut une attestation vérifiable, à partager avec un recruteur.</p>}
+              ) : <p className="mt-2 text-sm text-white/55">Chaque rendez-vous suivi te vaut une attestation vérifiable.</p>}
             </section>
           </div>
         )}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, CalendarDays, FileCheck2, MessageSquare } from 'lucide-react';
+import { Award, CalendarDays, FileCheck2, MessageSquare } from '@/components/icons';
 
 import BadgeIcon from '@/components/recognition/BadgeIcon';
 import { useApi } from '@/hooks/useApi';

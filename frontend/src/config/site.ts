@@ -41,7 +41,7 @@ export const SPACES: Space[] = [
     to: '/blog',
     illustration: 'memo',
     summary: 'Notions et retours d’expérience',
-    description: 'Des articles écrits par des praticiens : notions expliquées simplement, retours d’expérience, bonnes pratiques.',
+    description: 'Des articles de praticiens : notions claires, retours d’expérience.',
     action: 'Lire le blog',
   },
   {
@@ -49,7 +49,7 @@ export const SPACES: Space[] = [
     to: '/rendez-vous',
     illustration: 'calendar',
     summary: 'Ateliers, webinaires et conférences',
-    description: 'Ateliers, webinaires et conférences, en ligne ou sur place. Tu t’inscris en un clic, et chaque participation te vaut une attestation vérifiable.',
+    description: 'Ateliers et conférences, en ligne ou sur place. Chaque participation te vaut une attestation.',
     action: 'Voir l’agenda',
   },
   {
@@ -57,7 +57,7 @@ export const SPACES: Space[] = [
     to: '/talk',
     illustration: 'mic',
     summary: 'Des parcours réels, en vidéo',
-    description: 'Des conversations vidéo avec celles et ceux qui construisent la tech africaine : des parcours réels, pas des légendes.',
+    description: 'Des conversations vidéo avec celles et ceux qui construisent la tech africaine.',
     action: 'Regarder les épisodes',
   },
   {
@@ -65,7 +65,7 @@ export const SPACES: Space[] = [
     to: '/cours',
     illustration: 'cap',
     summary: 'Des parcours pas à pas',
-    description: 'Des parcours pour apprendre pas à pas, leçon après leçon. Certains en accès libre, d’autres en premium. Les premiers arrivent bientôt.',
+    description: 'Des parcours pour apprendre pas à pas. Les premiers arrivent bientôt.',
     soon: true,
   },
 ];

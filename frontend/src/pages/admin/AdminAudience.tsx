@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe2 } from 'lucide-react';
+import { Globe2 } from '@/components/icons';
 
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
 import ConversionsPanel from '@/components/admin/ConversionsPanel';

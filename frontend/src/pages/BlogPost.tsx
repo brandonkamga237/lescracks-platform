@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, MessageCircle } from '@/components/icons';
 
 import ArticleCover from '@/components/blog/ArticleCover';
 import ArticleRenderer from '@/components/blog/ArticleRenderer';
