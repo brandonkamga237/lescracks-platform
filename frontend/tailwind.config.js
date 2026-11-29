@@ -87,6 +87,8 @@ export default {
       // Accent text that stays AA on both ink and light sections.
       ink: 'var(--gold-ink)',
     },
+    // Cover grounds: the content type's hue, very dark, under a dot grid.
+    cover: { amber: '#2a2416', sky: '#18222f', lavender: '#231d2e' },
     // One colour per content type, each also named by a text label.
     sky: '#7db8f7',
     lavender: '#c3a6f7',

@@ -150,11 +150,6 @@
     @apply font-display font-bold tracking-tight;
   }
 
-  /* The redesigned pages set `font-geist` (Inter) on their root; without this the heading rule above would pull Space Grotesk in. */
-  .font-geist :where(h1, h2, h3, h4, h5, h6) {
-    font-family: inherit;
-  }
-
   h1 {
     @apply text-3xl leading-tight sm:text-4xl lg:text-5xl;
   }
@@ -180,7 +175,7 @@
 @layer components {
   /* ========== LABEL — ALL-CAPS metadata, 0.1em tracking ========== */
   .label {
-    @apply text-[11px] font-medium uppercase leading-[1.45] tracking-[0.1em] text-t4;
+    @apply font-mono text-[11px] font-medium uppercase leading-[1.45] tracking-[0.1em] text-t4;
   }
 
   /* Kicker keeps its name for existing markup; it is now the gold label. */
@@ -189,7 +184,7 @@
   }
 
   .kicker-muted {
-    @apply text-[11px] font-medium uppercase leading-[1.45] tracking-[0.1em] text-t4;
+    @apply font-mono text-[11px] font-medium uppercase leading-[1.45] tracking-[0.1em] text-t4;
   }
 
   .display {
@@ -239,6 +234,12 @@
   .link {
     /* Underlined at rest: a phone has no hover to reveal what is clickable. */
     @apply font-medium text-gold-ink underline decoration-gold-400/50 underline-offset-4 transition-colors duration-200 hover:decoration-gold-400;
+  }
+
+  /* ========== DOTS — the ground of a generated cover ========== */
+  .dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 12px 12px;
   }
 
   /* ========== TILE GRID — the squared ground of the landing hero and footer ========== */
