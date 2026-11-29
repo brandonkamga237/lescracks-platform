@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowUpRight, CalendarClock, Check, AlertCircle, Columns2, Eye, ListTree, Loader2, Monitor,
-  PenLine, Settings2, Smartphone, AlertTriangle, X, ChevronDown, ChevronUp, Maximize2, Minimize2,
+  PenLine, Settings2, Smartphone, AlertTriangle, X, ChevronDown, ChevronUp, Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen,
 } from '@/components/icons';
 
 import { htmlToBlocks } from '@/components/admin/BlockEditor';
@@ -465,6 +465,11 @@ export default function ArticleStudio() {
       <div className="flex min-h-0 flex-1">
         {showSide && (
           <aside aria-label="Plan et qualité" className={`hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-line-soft px-4 py-6 ${showSettings ? '2xl:flex' : 'xl:flex'}`}>
+            <div className="mb-3 flex items-center justify-between px-2">
+              <p className="text-sm font-medium text-t1">Plan et qualité</p>
+              <button type="button" onClick={toggleSide} aria-label="Réduire le plan" title="Réduire le plan"
+                className="flex h-8 w-8 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1"><PanelLeftClose className="h-4 w-4" aria-hidden /></button>
+            </div>
             <button type="button" onClick={togglePlanFold} aria-expanded={planFold} className="flex w-full items-center justify-between rounded px-2 py-1 text-left hover:bg-noir-800">
               <span className="label">Plan</span>
               {planFold ? <ChevronUp className="h-3.5 w-3.5 text-t4" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5 text-t4" aria-hidden />}
@@ -493,6 +498,14 @@ export default function ArticleStudio() {
             </ul>}
             <p className="mt-auto px-2 pt-8 text-xs leading-relaxed text-t4">{stats.words.toLocaleString('fr-FR')} mots · {stats.minutes} min de lecture. Raccourcis : Ctrl+S enregistrer, Ctrl+B gras, Ctrl+I italique, Ctrl+K lien.</p>
           </aside>
+        )}
+
+        {!sideOpen && !focus && (
+          <div className={`hidden w-11 shrink-0 flex-col items-center border-r border-line-soft py-3 ${showSettings ? '2xl:flex' : 'xl:flex'}`}>
+            <button type="button" onClick={toggleSide} aria-label="Afficher le plan" title="Afficher le plan"
+              className="flex h-9 w-9 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1"><PanelLeftOpen className="h-4 w-4" aria-hidden /></button>
+            {blocking.length > 0 && <span aria-label={`${blocking.length} points à corriger`} className="mt-2 grid h-5 min-w-5 place-items-center rounded-full bg-gold-400 px-1 text-[11px] font-semibold text-black">{blocking.length}</span>}
+          </div>
         )}
 
         {editor}
