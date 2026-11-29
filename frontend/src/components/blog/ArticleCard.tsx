@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarDays, Clock3, Eye } from '@/components/icons';
 
-import { CategoryChip } from '@/components/ui/category-chip';
+import { TypeTag } from '@/components/ui/type-tag';
 import { articlePath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
 import type { ArticleSummary } from '@/services/types';
@@ -63,7 +63,10 @@ export default function ArticleCard({ article, wide = false, compactOnPhone = fa
         <div aria-hidden="true" className={cn('flex-1', compact ? 'min-h-2 sm:min-h-5' : 'min-h-5')} />
 
         <div className={cn('mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2', compact ? 'sm:border-t sm:border-white/[0.07] sm:pt-4' : 'border-t border-white/[0.07] pt-4')}>
-          {article.categoryName && <CategoryChip name={article.categoryName} className={compact ? 'max-sm:px-2 max-sm:py-0.5 max-sm:text-[10px]' : undefined} />}
+          <p className="flex min-w-0 items-center gap-2">
+            <TypeTag kind="article">Article</TypeTag>
+            {article.categoryName && <span className={cn('truncate text-xs text-t3', compact && 'max-sm:hidden')}>{article.categoryName}</span>}
+          </p>
           <p className="flex items-center gap-3 text-xs text-white/45">
             <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /><time dateTime={published}>{dateFormat.format(new Date(published))}</time></span>
             <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{article.readingMinutes ?? 1} min</span>

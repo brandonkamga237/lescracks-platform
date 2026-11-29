@@ -3,6 +3,7 @@ import { Play } from '@/components/icons';
 
 import ShareButton from '@/components/common/ShareButton';
 import { Button } from '@/components/ui/button';
+import { TypeTag } from '@/components/ui/type-tag';
 import VideoPlayer from '@/components/media/VideoPlayer';
 import { youtubeThumbnail, youtubeWatchUrl } from '@/lib/youtube';
 import type { TalkVideo } from '@/services/types';
@@ -28,8 +29,8 @@ function TalkSpotlight({ video }: TalkSpotlightProps) {
       <VideoPlayer id={`episode-${video.id}`} url={video.youtubeUrl} title={video.title} poster={thumbnail} platform="YouTube" started={playing} onStart={() => setPlaying(true)} />
 
       <div className="min-w-0 p-2 sm:p-4">
-        <p className="text-sm font-medium text-gold-400">Dernier épisode</p>
-        <h3 className="mt-2 break-words text-xl font-semibold leading-tight tracking-tight sm:text-2xl">{video.title}</h3>
+        <TypeTag kind="talk">Dernier épisode</TypeTag>
+        <h3 className="mt-3 break-words text-xl font-semibold leading-tight tracking-tight sm:text-2xl">{video.title}</h3>
         <p className="mt-3 line-clamp-3 max-w-xl text-sm leading-relaxed text-white/55">{video.description}</p>
         {meta && <p className="mt-3 text-sm text-white/45">{meta}</p>}
         <div className="mt-5 flex flex-wrap items-center gap-3">

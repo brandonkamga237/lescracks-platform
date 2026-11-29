@@ -36,8 +36,8 @@ function EpisodeRow({ video }: EpisodeRowProps) {
           {thumbnail && !failedThumb ? (
             <img src={thumbnail} alt="" loading="lazy" onError={() => setFailedThumb(true)} className="h-full w-full object-cover" />
           ) : (
-            <span className="flex h-full items-center justify-center text-white/35" aria-hidden>
-              <Play className="h-4 w-4" />
+            <span className="dots flex h-full items-center justify-center bg-cover-lavender font-mono text-sm text-lavender sm:text-base" aria-hidden>
+              ~$_
             </span>
           )}
           <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden>
