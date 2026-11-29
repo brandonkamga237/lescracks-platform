@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import AuthCard from '@/components/site/AuthCard';

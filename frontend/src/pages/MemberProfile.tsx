@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { Award, ExternalLink, MapPin } from 'lucide-react';
+import { Award, ExternalLink, MapPin } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import MemberAvatar from '@/components/community/MemberAvatar';

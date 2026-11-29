@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 
-import { ArrowRight, Check, Loader2, Send, Users } from 'lucide-react';
+import { ArrowRight, Check, Loader2, Send, Users } from '@/components/icons';
 
 import ShareButton from '@/components/common/ShareButton';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -30,7 +30,7 @@ function scrollToProject() {
 export default function EventRegistrationAction({ event, state, variant }: EventRegistrationActionProps) {
   const { pathname } = useLocation();
   const bar = variant === 'bar';
-  const primary = cn(buttonVariants({ size: bar ? 'md' : 'lg' }), 'font-semibold', bar ? 'shrink-0' : 'w-full shadow-[0_0_0_6px_rgba(212,175,55,0.15)] sm:w-auto');
+  const primary = cn(buttonVariants({ size: bar ? 'md' : 'lg' }), 'font-semibold', bar ? 'shrink-0' : 'w-full shadow-[0_0_0_6px_rgba(245,184,61,0.15)] sm:w-auto');
   const deadline = event.acceptsSubmissions && event.submissionsCloseAt ? `Projets jusqu’au ${dayFormat.format(new Date(event.submissionsCloseAt))}` : null;
   const people = state.count > 0 ? `${state.count.toLocaleString('fr-FR')} ${state.count > 1 ? 'inscrits' : 'inscrit'}` : null;
 

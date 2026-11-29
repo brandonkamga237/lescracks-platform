@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, Lightbulb } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, Lightbulb } from '@/components/icons';
 
 import { headingId } from '@/lib/articleMarkdown';
 import type { ArticleBlock, ArticleSummary, CalloutTone } from '@/services/types';

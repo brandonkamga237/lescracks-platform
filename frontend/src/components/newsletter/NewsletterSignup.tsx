@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleCheck } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 import { useNewsletter } from '@/hooks/useNewsletter';

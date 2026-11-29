@@ -1,11 +1,11 @@
-import { CalendarDays, GraduationCap, LayoutDashboard, Lock, Mic, Newspaper, User, type LucideIcon } from 'lucide-react';
+import { CalendarDays, GraduationCap, LayoutDashboard, Lock, Mic, Newspaper, User, type IconType } from '@/components/icons';
 
 import { SPACES } from '@/config/site';
 
 export interface SpaceTab {
   label: string;
   to: string;
-  Icon: LucideIcon;
+  Icon: IconType;
   soon?: boolean;
 }
 
@@ -15,7 +15,7 @@ export interface TabGroup {
   tabs: SpaceTab[];
 }
 
-const ICON_OF: Record<string, LucideIcon> = { '/blog': Newspaper, '/rendez-vous': CalendarDays, '/talk': Mic, '/cours': GraduationCap };
+const ICON_OF: Record<string, IconType> = { '/blog': Newspaper, '/rendez-vous': CalendarDays, '/talk': Mic, '/cours': GraduationCap };
 
 const DASHBOARD: SpaceTab = { label: 'Dashboard', to: '/', Icon: LayoutDashboard };
 

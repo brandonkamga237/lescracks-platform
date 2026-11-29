@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { Button } from '@/components/ui/button';

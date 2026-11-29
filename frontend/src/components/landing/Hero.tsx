@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 
 import TileGrid from '@/components/decor/TileGrid';
 import NextEventPill from '@/components/events/NextEventPill';
@@ -22,7 +22,7 @@ interface HeroProps {
 export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
   return (
     <section aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(212,175,55,0.10),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
       <TileGrid fade="hero" spotlight />
 
       <div className="mx-auto w-full max-w-5xl px-4 text-center sm:px-8">
@@ -38,7 +38,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
         />
 
         <motion.p {...arrive(0.25)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 sm:text-lg">
-          Articles techniques, ateliers en direct, conversations avec des pros, et bientôt des cours. Une communauté qui apprend en pratiquant.
+          Articles, ateliers en direct et le Talk. Une communauté qui apprend en pratiquant.
         </motion.p>
 
         <motion.div {...arrive(0.37)} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">

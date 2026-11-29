@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from '@/components/icons';
 
 import PhoneField from '@/components/account/PhoneField';
 import LesCracksLogo from '@/components/common/LesCracksLogo';
@@ -106,7 +106,7 @@ export default function Welcome() {
 
   return (
     <div className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-black font-geist text-white antialiased">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(212,175,55,0.10),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
       <SEO title="Bienvenue" description="Finalise ton compte LesCracks." url="/bienvenue" />
       <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-6 sm:px-0">
         <LesCracksLogo height={34} className="w-auto" />
@@ -131,7 +131,7 @@ export default function Welcome() {
               <div className="mt-8 space-y-4">
                 <PhoneField value={phone ?? ''} onChange={setPhone} autoFocus hint="Le pays de ton compte est déduit de l’indicatif." />
                 <label className="flex items-start gap-3 text-sm text-white/55">
-                  <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
+                  <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#f5b83d]" />
                   <span>Je veux recevoir les nouveautés par WhatsApp ou SMS. Je peux arrêter à tout moment.</span>
                 </label>
               </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Mail } from 'lucide-react';
+import { Check, Mail } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/hooks/useSession';

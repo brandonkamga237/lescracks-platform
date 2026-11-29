@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ban, CalendarDays, CheckCircle2, Pencil, Plus, Search, Send, Trash2, Users } from 'lucide-react';
+import { Ban, CalendarDays, CheckCircle2, Pencil, Plus, Search, Send, Trash2, Users } from '@/components/icons';
 import { useNavigate } from 'react-router-dom';
 import { AdminAction, AdminConfirm, AdminPagination, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
 import EventForm from '@/components/admin/EventForm';

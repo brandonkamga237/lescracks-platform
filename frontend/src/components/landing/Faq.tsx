@@ -7,11 +7,11 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { COMMUNITY_URL, illustrationSrc } from '@/config/site';
 
 const QUESTIONS: AccordionItem[] = [
-  { title: 'LesCracks, c’est pour qui ?', content: 'Pour toute personne qui veut apprendre la tech ou progresser : étudiants, développeurs en poste, personnes en reconversion. Tu viens lire, tu viens aux ateliers, tu rencontres des gens qui font le métier.' },
-  { title: 'Comment se passent les rendez-vous ?', content: 'Chaque rendez-vous a sa page : date, lieu ou format, programme. Tu t’inscris depuis ton compte, et il apparaît dans ton espace avec tes autres inscriptions.' },
-  { title: 'À quoi sert une attestation ?', content: 'Elle prouve ta participation à un rendez-vous. Chaque attestation a un code unique : n’importe qui, un recruteur par exemple, peut la vérifier en ligne.' },
-  { title: 'Quand arrivent les cours ?', content: 'Les premiers parcours sont en préparation. Ils seront annoncés sur la plateforme et dans la newsletter.' },
-  { title: 'Comment proposer un sujet ou intervenir ?', content: 'Écris-nous sur le groupe WhatsApp de la communauté : un atelier à animer, un article à écrire, un parcours à raconter dans le Talk.' },
+  { title: 'LesCracks, c’est pour qui ?', content: 'Pour toute personne qui veut apprendre la tech ou progresser : étudiants, développeurs, reconversions.' },
+  { title: 'Comment se passent les rendez-vous ?', content: 'Chaque rendez-vous a sa page. Tu t’inscris depuis ton compte et il apparaît dans ton espace.' },
+  { title: 'À quoi sert une attestation ?', content: 'Elle prouve ta participation. Son code unique permet à n’importe qui de la vérifier en ligne.' },
+  { title: 'Quand arrivent les cours ?', content: 'Les premiers parcours sont en préparation, annoncés ici et dans la newsletter.' },
+  { title: 'Comment proposer un sujet ou intervenir ?', content: 'Écris-nous sur le groupe WhatsApp : un atelier, un article, un parcours à raconter dans le Talk.' },
 ];
 
 /** The questions people ask before signing up. */
@@ -23,7 +23,7 @@ export default function Faq() {
           <SectionHeading id="faq-title" tone="light" eyebrow="FAQ" title={['Questions fréquentes']} />
           <Reveal>
             <p className="mt-6 max-w-sm text-black/60">
-              Une autre question ? Pose-la à la communauté sur <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-black underline decoration-black/25 underline-offset-4 hover:decoration-black">WhatsApp</a>, on y répond vite.
+              Une autre question ? Pose-la sur <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-black underline decoration-black/25 underline-offset-4 hover:decoration-black">WhatsApp</a>.
             </p>
           </Reveal>
           <ParallaxImage src={illustrationSrc('speech')} rotate={10} className="mt-12 hidden w-48 lg:block" />

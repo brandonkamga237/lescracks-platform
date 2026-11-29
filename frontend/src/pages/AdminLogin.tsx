@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from '@/components/icons';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import SEO from '@/components/common/SEO';

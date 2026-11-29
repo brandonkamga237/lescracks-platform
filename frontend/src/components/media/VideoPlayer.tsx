@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, Play } from 'lucide-react';
+import { ExternalLink, Play } from '@/components/icons';
 
 import { videoSource } from '@/lib/videoEmbed';
 

@@ -1,4 +1,4 @@
-import { Target } from 'lucide-react';
+import { Target } from '@/components/icons';
 
 import ArticleRow from '@/components/blog/ArticleRow';
 import DashSection from '@/components/member/DashSection';

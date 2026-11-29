@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, type Variants } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 
 import NextEventCard from '@/components/events/NextEventCard';
 import NavItemLink from '@/components/site/NavItemLink';
@@ -60,7 +60,7 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
       transition={{ duration: 0.75, ease: CURTAIN }}
       className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-noir-900 px-5 pb-8 pt-28 sm:px-8 lg:hidden"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_70%_60%_at_85%_0%,rgba(212,175,55,0.14),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_70%_60%_at_85%_0%,rgba(245,184,61,0.14),transparent_70%)]" />
       <motion.ul variants={LIST} initial="closed" animate="open" className="relative space-y-1">
         {items.map((item) => (
           <motion.li key={item.label} variants={ITEM}>

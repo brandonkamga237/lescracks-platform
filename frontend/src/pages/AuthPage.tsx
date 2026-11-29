@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2 } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { GitHubIcon } from '@/components/icons/BrandIcons';
@@ -195,7 +195,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
               </div>
               {registering && (
                 <label className="flex items-start gap-3 text-sm leading-relaxed text-white/55">
-                  <input type="checkbox" checked={newsletter} onChange={(event) => setNewsletter(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
+                  <input type="checkbox" checked={newsletter} onChange={(event) => setNewsletter(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#f5b83d]" />
                   <span>Recevoir la newsletter : les nouveaux articles et les prochains ateliers, par email. Tu peux te désabonner à tout moment.</span>
                 </label>
               )}

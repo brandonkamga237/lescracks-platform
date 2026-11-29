@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, Sparkles, Target } from '@/components/icons';
 
 import ArticleCard from '@/components/blog/ArticleCard';
 import SEO from '@/components/common/SEO';
 import InterestShelf from '@/components/dashboard/InterestShelf';
 import NextUp from '@/components/dashboard/NextUp';
 import PlatformNews, { type NewsItem } from '@/components/dashboard/PlatformNews';
+import DashboardTools from '@/components/member/DashboardTools';
 import DashSection from '@/components/member/DashSection';
 import MyAgenda from '@/components/member/MyAgenda';
 import { CardRail } from '@/components/ui/card-rail';
@@ -55,9 +56,12 @@ export default function MemberHome() {
   return (
     <>
       <SEO title="Dashboard" url="/" />
-      <Container className="pb-6 pt-8 sm:pt-10">
-        <p className="text-sm text-white/45 first-letter:uppercase">{todayFormat.format(now)}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{user?.firstName ? `Bonjour ${user.firstName}` : 'Bonjour'}</h1>
+      <Container className="flex items-center justify-between gap-4 pb-6 pt-8 sm:pt-10">
+        <div className="min-w-0">
+          <p className="label">{todayFormat.format(now)}</p>
+          <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight sm:text-3xl">{user?.firstName ? `Bonjour ${user.firstName}` : 'Bonjour'}<span className="text-gold-400">.</span></h1>
+        </div>
+        <DashboardTools />
       </Container>
 
       <Container className="space-y-10 pb-20">

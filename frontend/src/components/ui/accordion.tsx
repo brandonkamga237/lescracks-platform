@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import { Plus } from '@/components/icons';
 
 import { EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';

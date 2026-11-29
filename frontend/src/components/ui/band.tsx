@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 const bandVariants = cva('relative rounded-t-4xl sm:rounded-t-6xl', {
   variants: {
     tone: {
-      ivory: 'bg-ivory text-[#0a0a0a]',
+      ivory: 'bg-ivory text-ink',
       black: 'bg-black text-white',
     },
     // A band laid over the previous one tucks under its rounded corners and sits above it.

@@ -3,8 +3,8 @@ import type { RefObject } from 'react';
 import {
   Bold, Code, HelpCircle, FileCode2, Heading2, Heading3, ImagePlus, Italic, Lightbulb,
   Link2, List, ListOrdered, Loader2, Minus, Quote,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+} from '@/components/icons';
+import type { IconType } from '@/components/icons';
 
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
@@ -155,7 +155,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
     }
   }
 
-  const tools: ({ icon: LucideIcon; label: string; run: () => void } | 'sep')[] = [
+  const tools: ({ icon: IconType; label: string; run: () => void } | 'sep')[] = [
     { icon: Heading2, label: 'Intertitre (##)', run: () => heading(2) },
     { icon: Heading3, label: 'Sous-titre (###)', run: () => heading(3) },
     'sep',

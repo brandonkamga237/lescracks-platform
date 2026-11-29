@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ExternalLink, Loader2, Trophy } from 'lucide-react';
+import { ExternalLink, Loader2, Trophy } from '@/components/icons';
 
 import MemberLink from '@/components/community/MemberLink';
 import { useApi } from '@/hooks/useApi';

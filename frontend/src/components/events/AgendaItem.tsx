@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Mic, Rocket, Trophy, Users, Video, Wrench } from 'lucide-react';
+import { ArrowUpRight, Mic, Rocket, Trophy, Users, Video, Wrench } from '@/components/icons';
 
 import ShareButton from '@/components/common/ShareButton';
 

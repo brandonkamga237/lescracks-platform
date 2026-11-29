@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Archive, Eye, Heart, PenLine, Pencil, Search, Send, Trash2 } from 'lucide-react';
+import { Archive, Eye, Heart, PenLine, Pencil, Search, Send, Trash2 } from '@/components/icons';
 import { AdminAction, AdminConfirm, AdminPagination, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';
 import { adminApi, type AdminArticleFilters } from '@/services/adminApi';

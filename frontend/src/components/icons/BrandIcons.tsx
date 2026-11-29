@@ -4,7 +4,7 @@ interface BrandIconProps {
 }
 
 /**
- * Brand logos, drawn here because lucide-react dropped them in v1 (trademark rules). One path
+ * Brand logos, drawn here because icon libraries leave brand logos out (trademark rules). One path
  * each, filled with the current colour like WhatsAppIcon, so they sit in the same rows.
  */
 function brandIcon(name: string, path: string) {

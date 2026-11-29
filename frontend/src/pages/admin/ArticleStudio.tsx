@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowUpRight, CalendarClock, Check, AlertCircle, Columns2, Eye, ListTree, Loader2, Monitor,
   PenLine, Settings2, Smartphone, AlertTriangle, X,
-} from 'lucide-react';
+} from '@/components/icons';
 
 import { htmlToBlocks } from '@/components/admin/BlockEditor';
 import ScheduleDialog from '@/components/admin/ScheduleDialog';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FolderOpen, Pencil, Plus, Trash2 } from 'lucide-react';
+import { FolderOpen, Pencil, Plus, Trash2 } from '@/components/icons';
 import { Link } from 'react-router-dom';
 import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';

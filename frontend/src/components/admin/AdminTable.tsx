@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { CalendarClock, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronLeft, ChevronRight, X } from '@/components/icons';
+import type { IconType } from '@/components/icons';
 import { EmptyState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/layout/Page';
 import { formatScheduleLong, formatScheduleShort } from '@/lib/schedule';
@@ -79,7 +79,7 @@ export function AdminRow({ children }: AdminRowProps) {
 }
 
 interface AdminActionProps {
-  icon: LucideIcon;
+  icon: IconType;
   /** Always the accessible name; shown as text from `sm`, as a tooltip on phones. */
   label: string;
   onClick: () => void;

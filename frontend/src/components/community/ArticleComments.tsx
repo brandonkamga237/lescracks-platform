@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Flag, Loader2, MessageCircle, Pencil, Reply, Trash2 } from 'lucide-react';
+import { Flag, Loader2, MessageCircle, Pencil, Reply, Trash2 } from '@/components/icons';
 
 import MemberAvatar from '@/components/community/MemberAvatar';
 import MemberLink from '@/components/community/MemberLink';
