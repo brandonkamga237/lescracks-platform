@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AdminModal } from '@/components/admin/AdminTable';
 import ScheduleField from '@/components/admin/ScheduleField';
 import { TYPE_LABEL } from '@/components/events/AgendaItem';
+import { fitCoverImage } from '@/lib/image';
 import { scheduleIsValid } from '@/lib/schedule';
 import { adminApi, type EventRequest } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
@@ -43,7 +44,9 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
   const area = 'input mt-2 h-auto py-3';
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  function handleCoverFile(file: File | null) {
+  // Framed before the preview, so the editor sees exactly what the card and the link preview will show.
+  async function handleCoverFile(chosen: File | null) {
+    const file = chosen ? await fitCoverImage(chosen) : null;
     setCoverImageFile(file);
     if (coverPreview && coverPreview !== initial?.coverImage) URL.revokeObjectURL(coverPreview);
     if (file) setCoverPreview(URL.createObjectURL(file));
@@ -94,7 +97,7 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
         <legend className="pr-3 font-display text-lg font-medium">02 · Image de couverture{!initial && <span className="ml-2 text-sm font-normal text-gold-ink">obligatoire</span>}</legend>
         <div className="rounded-lg border border-dashed border-line p-5">
           {coverPreview ? <div className="mb-4 aspect-video w-full overflow-hidden rounded-lg border border-line bg-noir-800"><img src={coverPreview} alt="Aperçu de la couverture" className="h-full w-full object-cover" /></div> : null}
-          <input type="file" accept="image/*" required={!initial} onChange={(event) => handleCoverFile(event.target.files?.[0] ?? null)} className="block w-full text-sm text-t3 file:mr-4 file:min-h-11 file:rounded file:border-0 file:bg-noir-700 file:px-4 file:text-t1" />
+          <input type="file" accept="image/*" required={!initial} onChange={(event) => void handleCoverFile(event.target.files?.[0] ?? null)} className="block w-full text-sm text-t3 file:mr-4 file:min-h-11 file:rounded file:border-0 file:bg-noir-700 file:px-4 file:text-t1" />
           {initial && !coverImageFile && <p className="mt-2 text-xs text-t3">Laisse vide pour conserver l’image actuelle.</p>}
         </div>
       </fieldset>

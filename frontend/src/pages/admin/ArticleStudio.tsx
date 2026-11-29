@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowUpRight, CalendarClock, Check, AlertCircle, Columns2, Eye, ListTree, Loader2, Monitor,
-  PenLine, Settings2, Smartphone, AlertTriangle, X,
+  PenLine, Settings2, Smartphone, AlertTriangle, X, ChevronDown, ChevronUp, Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen,
 } from '@/components/icons';
 
 import { htmlToBlocks } from '@/components/admin/BlockEditor';
@@ -11,7 +11,9 @@ import ArticlePreview from '@/components/admin/studio/ArticlePreview';
 import MarkdownEditor from '@/components/admin/studio/MarkdownEditor';
 import SEO from '@/components/common/SEO';
 import { useApi } from '@/hooks/useApi';
+import { useStoredFlag } from '@/hooks/useStoredFlag';
 import { checkArticle } from '@/lib/articleChecks';
+import { fitCoverImage } from '@/lib/image';
 import { articleStats, blocksToMarkdown, headingId, markdownToBlocks } from '@/lib/articleMarkdown';
 import { formatScheduleLong, formatScheduleShort } from '@/lib/schedule';
 import { articlePath } from '@/lib/slugs';
@@ -148,7 +150,12 @@ export default function ArticleStudio() {
   const [mode, setMode] = useState<Mode>('split');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [sideOpen, setSideOpen] = useState(true);
+  // Every panel can be folded, and the choice is kept: writing is the point, the rest is there when asked for.
+  const [sideOpen, , toggleSide] = useStoredFlag('studio:plan', true);
+  const [headOpen, setHeadOpen, toggleHead] = useStoredFlag('studio:head', true);
+  const [planFold, , togglePlanFold] = useStoredFlag('studio:plan-section', true);
+  const [qualityFold, , toggleQualityFold] = useStoredFlag('studio:quality-section', true);
+  const [focus, setFocus] = useState(false);
   const [busy, setBusy] = useState<'save' | 'publish' | 'unpublish' | 'schedule' | null>(null);
   const [scheduling, setScheduling] = useState(false);
   const [failure, setFailure] = useState('');
@@ -220,6 +227,14 @@ export default function ArticleStudio() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+
+  // Focus mode: only the text. Escape brings everything back.
+  useEffect(() => {
+    if (!focus) return;
+    const leave = (event: KeyboardEvent) => { if (event.key === 'Escape') setFocus(false); };
+    window.addEventListener('keydown', leave);
+    return () => window.removeEventListener('keydown', leave);
+  }, [focus]);
 
   useEffect(() => () => { if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl); }, [coverObjectUrl]);
 
@@ -295,9 +310,11 @@ export default function ArticleStudio() {
     if (preview && target) preview.scrollTop = Math.max(0, target.offsetTop - 24);
   }
 
-  function chooseCover(file: File | null) {
-    setCoverFile(file);
-    setCoverObjectUrl(file ? URL.createObjectURL(file) : null);
+  // Framed here, before the preview, so what the editor sees is exactly what readers and link previews get.
+  async function chooseCover(file: File | null) {
+    const framed = file ? await fitCoverImage(file) : null;
+    setCoverFile(framed);
+    setCoverObjectUrl(framed ? URL.createObjectURL(framed) : null);
   }
 
   function leave(event: React.MouseEvent) {
@@ -322,16 +339,35 @@ export default function ArticleStudio() {
     return <div role="status" className="flex min-h-[100dvh] items-center justify-center gap-3 bg-black text-t3"><Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />Ouverture du studio…</div>;
   }
 
+  const effectiveMode: Mode = focus ? 'write' : mode;
+  const showSettings = settingsOpen && !focus;
+  const showSide = sideOpen && !focus;
+
+  function enterFocus() {
+    setFocus(true);
+    setHeadOpen(false);
+  }
+
   const modeButton = (value: Mode, label: string, Icon: typeof PenLine, extra = '') => (
     <button type="button" onClick={() => setMode(value)} aria-pressed={mode === value}
+      title={label} aria-label={label}
       className={`inline-flex h-8 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors ${extra} ${mode === value ? 'bg-noir-700 text-t1' : 'text-t3 hover:text-t1'}`}>
-      <Icon className="h-3.5 w-3.5" aria-hidden />{label}
+      <Icon className="h-3.5 w-3.5" aria-hidden /><span className="hidden xl:inline">{label}</span>
     </button>
   );
 
   const editor = (
-    <section aria-label="Écriture" className={`flex min-h-0 min-w-0 flex-col ${mode === 'split' ? 'lg:flex-1 lg:border-r lg:border-line-soft' : 'mx-auto w-full max-w-[56rem]'} ${mode === 'preview' ? 'hidden' : 'flex-1'}`}>
-      <div className="px-5 pt-8 sm:px-10">
+    <section aria-label="Écriture" className={`flex min-h-0 min-w-0 flex-col ${effectiveMode === 'split' ? 'lg:flex-1 lg:border-r lg:border-line-soft' : 'mx-auto w-full max-w-[56rem]'} ${effectiveMode === 'preview' ? 'hidden' : 'flex-1'}`}>
+      <div className={headOpen ? 'px-5 pt-5 sm:px-10' : 'border-b border-line-soft px-3 py-1.5 sm:px-6'}>
+        <div className={headOpen ? 'flex justify-end' : 'flex items-center gap-2'}>
+          {!headOpen && <p className="min-w-0 flex-1 truncate text-sm text-t2">{draft.title || 'Titre et chapô'}</p>}
+          <button type="button" onClick={toggleHead} aria-expanded={headOpen} aria-controls="studio-head"
+            className="inline-flex h-8 items-center gap-1.5 rounded px-2 text-xs text-t3 transition-colors hover:bg-noir-800 hover:text-t1">
+            {headOpen ? <ChevronUp className="h-3.5 w-3.5" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden />}
+            {headOpen ? 'Replier titre et chapô' : 'Titre et chapô'}
+          </button>
+        </div>
+        <div id="studio-head" hidden={!headOpen}>
         <label htmlFor="studio-title" className="sr-only">Titre de l’article</label>
         <textarea id="studio-title" ref={(el) => grow(el)} rows={1} value={draft.title} onChange={(event) => { update({ title: event.target.value.replace(/\n/g, ' ') }); grow(event.target); }}
           placeholder="Titre de l’article" maxLength={200}
@@ -340,6 +376,7 @@ export default function ArticleStudio() {
         <textarea id="studio-lead" ref={(el) => grow(el)} rows={2} value={draft.description} onChange={(event) => { update({ description: event.target.value }); grow(event.target); }}
           placeholder="Chapô : deux ou trois phrases qui donnent envie de lire la suite. Il sert aussi de résumé dans la bibliothèque et les partages."
           className="mt-3 w-full resize-none bg-transparent text-lg leading-relaxed text-t2 placeholder:text-t4 focus:outline-none" />
+        </div>
       </div>
       <MarkdownEditor
         value={draft.markdown}
@@ -348,7 +385,7 @@ export default function ArticleStudio() {
         textareaRef={textareaRef}
         onScrollRatio={(ratio) => {
           const preview = previewRef.current;
-          if (mode === 'split' && preview) preview.scrollTop = ratio * (preview.scrollHeight - preview.clientHeight);
+          if (effectiveMode === 'split' && preview) preview.scrollTop = ratio * (preview.scrollHeight - preview.clientHeight);
         }}
       />
     </section>
@@ -358,7 +395,7 @@ export default function ArticleStudio() {
     <div className="flex h-[100dvh] flex-col bg-black text-t1">
       <SEO title={draft.title ? `${draft.title} · Studio` : 'Studio d’écriture'} description="Écrire un article LesCracks." url="/admin/articles" />
 
-      <header className="mode-raised flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-soft px-3 py-2 sm:px-4">
+      <header className={`mode-raised flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-soft px-3 sm:px-4 ${focus ? 'min-h-11 py-1' : 'min-h-14 py-2'}`}>
         <Link to="/admin/blog" onClick={leave} className="inline-flex h-9 items-center gap-1.5 rounded px-2 text-sm text-t3 transition-colors hover:bg-noir-800 hover:text-t1">
           <ArrowLeft className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Ressources</span>
         </Link>
@@ -369,28 +406,41 @@ export default function ArticleStudio() {
         </p>
 
         <div className="ml-auto flex items-center gap-2">
+          {focus ? (
+            <button type="button" onClick={() => setFocus(false)} title="Quitter le mode focus (Échap)"
+              className="inline-flex h-9 items-center gap-1.5 rounded px-2.5 text-sm text-t1 transition-colors hover:bg-noir-800">
+              <Minimize2 className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Quitter le focus</span>
+            </button>
+          ) : (
+            <>
           <div role="group" aria-label="Affichage" className="hidden items-center rounded border border-line p-0.5 sm:flex">
             {modeButton('write', 'Écrire', PenLine)}
             {modeButton('split', 'Côte à côte', Columns2, 'hidden lg:inline-flex')}
             {modeButton('preview', 'Aperçu', Eye)}
           </div>
-          <span className="hidden text-xs tabular-nums text-t4 xl:inline">{stats.words.toLocaleString('fr-FR')} mots · {stats.minutes} min</span>
-          <button type="button" onClick={() => setSideOpen((open) => !open)} aria-pressed={sideOpen} title="Plan et qualité"
+          <span className="hidden text-xs tabular-nums text-t4 2xl:inline">{stats.words.toLocaleString('fr-FR')} mots · {stats.minutes} min</span>
+          <button type="button" onClick={toggleSide} aria-pressed={sideOpen} title="Plan et qualité" aria-label="Plan"
             className={`hidden h-9 items-center gap-1.5 rounded px-2.5 text-sm transition-colors hover:bg-noir-800 xl:inline-flex ${sideOpen ? 'text-t1' : 'text-t3'}`}>
-            <ListTree className="h-4 w-4" aria-hidden />Plan
+            <ListTree className="h-4 w-4" aria-hidden /><span className="hidden 2xl:inline">Plan</span>
           </button>
-          <button type="button" onClick={() => setSettingsOpen((open) => !open)} aria-pressed={settingsOpen} aria-controls="studio-settings"
+          <button type="button" onClick={() => setSettingsOpen((open) => !open)} aria-pressed={settingsOpen} aria-controls="studio-settings" title="Réglages de l’article" aria-label="Réglages"
             className={`relative inline-flex h-9 items-center gap-1.5 rounded px-2.5 text-sm transition-colors hover:bg-noir-800 ${settingsOpen ? 'text-t1' : 'text-t3'}`}>
-            <Settings2 className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Réglages</span>
+            <Settings2 className="h-4 w-4" aria-hidden /><span className="hidden 2xl:inline">Réglages</span>
             {(!hasCover || !draft.categoryId) && <span aria-label="à compléter" className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-gold-400" />}
           </button>
+              <button type="button" onClick={enterFocus} title="Mode focus : seulement le texte (Échap pour quitter)" aria-label="Mode focus"
+                className="inline-flex h-9 items-center gap-1.5 rounded px-2.5 text-sm text-t3 transition-colors hover:bg-noir-800 hover:text-t1">
+                <Maximize2 className="h-4 w-4" aria-hidden /><span className="hidden 2xl:inline">Focus</span>
+              </button>
+            </>
+          )}
           {status === 'PUBLISHED'
             ? <button type="button" disabled={!!busy} onClick={() => void save('DRAFT')} className="btn-secondary hidden md:inline-flex">{busy === 'unpublish' ? 'Dépublication…' : 'Dépublier'}</button>
             : <>
               <button type="button" disabled={!!busy} onClick={() => void save('DRAFT')} className="btn-secondary">{busy === 'save' ? 'Enregistrement…' : 'Enregistrer'}</button>
               <button type="button" disabled={!!busy} onClick={() => setScheduling(true)} title={scheduledAt ? `Publication automatique le ${formatScheduleLong(scheduledAt)}` : 'Choisir une date de publication'}
                 className={`inline-flex h-10 items-center gap-1.5 rounded border px-3 text-sm transition-colors ${scheduledAt ? 'border-dashed border-gold-400/60 text-gold-ink hover:bg-gold-400/10' : 'border-line text-t2 hover:bg-noir-800 hover:text-t1'}`}>
-                <CalendarClock className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">{scheduledAt ? formatScheduleShort(scheduledAt) : 'Programmer'}</span>
+                <CalendarClock className="h-4 w-4" aria-hidden /><span className="hidden 2xl:inline">{scheduledAt ? formatScheduleShort(scheduledAt) : 'Programmer'}</span>
               </button>
             </>}
           <button type="button" disabled={!!busy} onClick={() => void save('PUBLISHED')} className="btn-primary">
@@ -416,10 +466,18 @@ export default function ArticleStudio() {
       )}
 
       <div className="flex min-h-0 flex-1">
-        {sideOpen && (
-          <aside aria-label="Plan et qualité" className={`hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-line-soft px-4 py-6 ${settingsOpen ? '2xl:flex' : 'xl:flex'}`}>
-            <p className="label px-2">Plan</p>
-            {outline.length ? (
+        {showSide && (
+          <aside aria-label="Plan et qualité" className={`hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-line-soft px-4 py-6 ${showSettings ? '2xl:flex' : 'xl:flex'}`}>
+            <div className="mb-3 flex items-center justify-between px-2">
+              <p className="text-sm font-medium text-t1">Plan et qualité</p>
+              <button type="button" onClick={toggleSide} aria-label="Réduire le plan" title="Réduire le plan"
+                className="flex h-8 w-8 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1"><PanelLeftClose className="h-4 w-4" aria-hidden /></button>
+            </div>
+            <button type="button" onClick={togglePlanFold} aria-expanded={planFold} className="flex w-full items-center justify-between rounded px-2 py-1 text-left hover:bg-noir-800">
+              <span className="label">Plan</span>
+              {planFold ? <ChevronUp className="h-3.5 w-3.5 text-t4" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5 text-t4" aria-hidden />}
+            </button>
+            {planFold && (outline.length ? (
               <ol className="mt-3 space-y-0.5">
                 {outline.map((entry) => (
                   <li key={entry.index}>
@@ -430,22 +488,33 @@ export default function ArticleStudio() {
                   </li>
                 ))}
               </ol>
-            ) : <p className="mt-3 px-2 text-sm leading-relaxed text-t4">Les intertitres (##) apparaîtront ici.</p>}
+            ) : <p className="mt-3 px-2 text-sm leading-relaxed text-t4">Les intertitres (##) apparaîtront ici.</p>)}
 
-            <p className="label mt-8 px-2">Qualité</p>
-            <ul className="mt-3 space-y-2 px-2 text-sm">
+            <button type="button" onClick={toggleQualityFold} aria-expanded={qualityFold} className="mt-6 flex w-full items-center justify-between rounded px-2 py-1 text-left hover:bg-noir-800">
+              <span className="label">Qualité{!qualityFold && blocking.length > 0 ? ` · ${blocking.length} à corriger` : ''}</span>
+              {qualityFold ? <ChevronUp className="h-3.5 w-3.5 text-t4" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5 text-t4" aria-hidden />}
+            </button>
+            {qualityFold && <ul className="mt-3 space-y-2 px-2 text-sm">
               {checks.length === 0 && <li className="flex gap-2 text-success-ink"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />Prêt à publier.</li>}
               {blocking.map((check) => <li key={check.message} className="flex gap-2 text-t1"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error-ink" aria-hidden />{check.message}</li>)}
               {advice.map((check) => <li key={check.message} className="flex gap-2 text-t3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-ink" aria-hidden />{check.message}</li>)}
-            </ul>
+            </ul>}
             <p className="mt-auto px-2 pt-8 text-xs leading-relaxed text-t4">{stats.words.toLocaleString('fr-FR')} mots · {stats.minutes} min de lecture. Raccourcis : Ctrl+S enregistrer, Ctrl+B gras, Ctrl+I italique, Ctrl+K lien.</p>
           </aside>
         )}
 
+        {!sideOpen && !focus && (
+          <div className={`hidden w-11 shrink-0 flex-col items-center border-r border-line-soft py-3 ${showSettings ? '2xl:flex' : 'xl:flex'}`}>
+            <button type="button" onClick={toggleSide} aria-label="Afficher le plan" title="Afficher le plan"
+              className="flex h-9 w-9 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1"><PanelLeftOpen className="h-4 w-4" aria-hidden /></button>
+            {blocking.length > 0 && <span aria-label={`${blocking.length} points à corriger`} className="mt-2 grid h-5 min-w-5 place-items-center rounded-full bg-gold-400 px-1 text-[11px] font-semibold text-black">{blocking.length}</span>}
+          </div>
+        )}
+
         {editor}
 
-        {mode !== 'write' && (
-          <section aria-label="Aperçu" className={`relative min-h-0 min-w-0 flex-1 flex-col ${mode === 'split' ? 'hidden lg:flex' : 'flex'}`}>
+        {effectiveMode !== 'write' && (
+          <section aria-label="Aperçu" className={`relative min-h-0 min-w-0 flex-1 flex-col ${effectiveMode === 'split' ? 'hidden lg:flex' : 'flex'}`}>
             <div className="flex items-center justify-between border-b border-line-soft px-4 py-1.5">
               <span className="label">Aperçu fidèle à la page publique</span>
               <div role="group" aria-label="Appareil" className="flex items-center gap-0.5">
@@ -453,6 +522,8 @@ export default function ArticleStudio() {
                   className={`flex h-9 w-9 items-center justify-center rounded transition-colors hover:bg-noir-800 ${device === 'desktop' ? 'text-gold-ink' : 'text-t3'}`}><Monitor className="h-4 w-4" aria-hidden /></button>
                 <button type="button" onClick={() => setDevice('mobile')} aria-pressed={device === 'mobile'} aria-label="Aperçu mobile" title="Mobile"
                   className={`flex h-9 w-9 items-center justify-center rounded transition-colors hover:bg-noir-800 ${device === 'mobile' ? 'text-gold-ink' : 'text-t3'}`}><Smartphone className="h-4 w-4" aria-hidden /></button>
+                <button type="button" onClick={() => setMode('write')} aria-label="Masquer l’aperçu" title="Masquer l’aperçu"
+                  className="ml-1 flex h-9 w-9 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1"><X className="h-4 w-4" aria-hidden /></button>
               </div>
             </div>
             <div className="min-h-0 flex-1">
@@ -461,7 +532,7 @@ export default function ArticleStudio() {
           </section>
         )}
 
-        {settingsOpen && (
+        {showSettings && (
           <aside id="studio-settings" aria-label="Réglages de l’article" className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-card lg:static lg:z-auto lg:w-80 lg:shrink-0 lg:border-l lg:border-line-soft">
             <div className="flex items-center justify-between border-b border-line-soft px-5 py-3">
               <p className="font-display text-lg font-bold text-t1">Réglages</p>
@@ -475,9 +546,9 @@ export default function ArticleStudio() {
                 </div>
                 <label className="btn-secondary mt-3 w-full cursor-pointer">
                   {coverUrl ? 'Changer l’image' : 'Choisir une image'}
-                  <input type="file" accept="image/*" className="sr-only" onChange={(event) => chooseCover(event.target.files?.[0] ?? null)} />
+                  <input type="file" accept="image/*" className="sr-only" onChange={(event) => void chooseCover(event.target.files?.[0] ?? null)} />
                 </label>
-                <p className="mt-2 text-xs leading-relaxed text-t4">Format paysage 16:9 conseillé, au moins 1600 px de large.</p>
+                <p className="mt-2 text-xs leading-relaxed text-t4">Toute image convient : elle est ajustée sans être coupée (1200×630).</p>
               </div>
 
               <label className="block text-sm font-medium text-t1">Thème
