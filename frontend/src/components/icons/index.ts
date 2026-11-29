@@ -119,6 +119,10 @@ export { TargetIcon as Target } from '@phosphor-icons/react';
 
 export {
   Quote,
+  Expand as Maximize2,
+  Collapse as Minimize2,
+  SidebarCollapse as PanelLeftClose,
+  SidebarExpand as PanelLeftOpen,
   List,
   Italic,
   Bold,
