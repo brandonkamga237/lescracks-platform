@@ -21,7 +21,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Retour à l’accueil
         </Link>
       </header>
-      <main id="main-content" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-12 focus:outline-none sm:px-8">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-8 focus:outline-none sm:px-8">{children}</main>
       <footer className="flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pb-8 text-xs text-white/35">
         <span>© {new Date().getFullYear()} LesCracks</span>
         {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className="transition-colors hover:text-white">{link.label}</Link>)}

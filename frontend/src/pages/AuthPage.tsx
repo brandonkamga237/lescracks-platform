@@ -64,7 +64,8 @@ export function ResetPasswordPage() {
     <AuthShell>
       <SEO title="Nouveau mot de passe" description="Choisis un nouveau mot de passe pour ton compte LesCracks." url="/reinitialiser" />
       <div className="w-full max-w-md">
-        <AuthCard eyebrow="Sécurité" title="Un nouveau départ." lead="Choisis un nouveau mot de passe pour retrouver ton compte.">
+        <AuthCard
+          eyebrow="Sécurité" title="Un nouveau départ." lead="Choisis un nouveau mot de passe pour retrouver ton compte.">
           {done && <Notice tone="info" className="mt-7">Ton mot de passe a été mis à jour. Tu peux maintenant te connecter.</Notice>}
           {!done && !token && <Notice tone="error" className="mt-7">Ce lien est incomplet. Retourne à la connexion pour demander un nouveau lien.</Notice>}
           {!done && token && (
@@ -164,8 +165,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
   return (
     <AuthShell>
       <SEO title={registering ? 'Créer ton compte' : 'Connexion'} description="Retrouve ton espace LesCracks et continue à apprendre la tech." url={registering ? '/inscription' : '/connexion'} />
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md lg:max-w-5xl">
         <AuthCard
+          wide
           eyebrow={registering ? 'Rejoindre LesCracks' : 'Heureux de te revoir'}
           title={registering ? 'Crée ton compte.' : 'Connecte-toi.'}
           lead={registering ? 'Inscris-toi aux rendez-vous, garde tes attestations et suis les nouveaux articles.' : 'Ton dashboard, tes rendez-vous et tes attestations t’attendent.'}
@@ -173,14 +175,14 @@ export default function AuthPage({ mode }: AuthPageProps) {
           {state?.expired && <Notice tone="info" className="mt-6">Connecte-toi pour accéder à cette page. Si ta session a expiré, tu reprendras là où tu en étais.</Notice>}
           {sessionError && <Notice tone="error" className="mt-6">{sessionError.message}</Notice>}
 
-          <div className="mt-8 grid grid-cols-2 gap-3">
+          <div className="mt-7 grid grid-cols-2 gap-3 lg:mt-0">
             <Button type="button" variant="outline" disabled={Boolean(busy) || isLoading} onClick={() => void social('google')}><GoogleIcon />{busy === 'google' ? 'Redirection…' : 'Google'}</Button>
             <Button type="button" variant="outline" disabled={Boolean(busy) || isLoading} onClick={() => void social('github')}><GitHubIcon className="h-4 w-4" />{busy === 'github' ? 'Redirection…' : 'GitHub'}</Button>
           </div>
-          <div className="my-7 flex items-center gap-3 text-xs text-white/35"><span className="h-px flex-1 bg-white/10" />ou avec ton email<span className="h-px flex-1 bg-white/10" /></div>
+          <div className="my-5 flex items-center gap-3 text-xs text-t4"><span className="h-px flex-1 bg-white/10" />ou avec ton email<span className="h-px flex-1 bg-white/10" /></div>
 
           <form onSubmit={submit} aria-busy={Boolean(busy)}>
-            <fieldset disabled={Boolean(busy)} className="space-y-5">
+            <fieldset disabled={Boolean(busy)} className="space-y-4 lg:space-y-4">
               <legend className="sr-only">Tes identifiants</legend>
               {registering && (
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -188,10 +190,12 @@ export default function AuthPage({ mode }: AuthPageProps) {
                   <TextField id="auth-lastName" label="Nom" autoComplete="family-name" required value={form.lastName} error={fields.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} />
                 </div>
               )}
+              <div className={registering ? 'grid gap-5 sm:grid-cols-2' : 'space-y-5'}>
               <TextField id="auth-email" label="Adresse email" type="email" autoComplete="email" required value={form.email} error={fields.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
               <div>
                 <PasswordField id="auth-password" label="Mot de passe" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 10 : undefined} value={form.password} error={fields.password} help={registering ? 'Au moins 10 caractères.' : undefined} onChange={(event) => setForm({ ...form, password: event.target.value })} />
                 {!registering && <button type="button" onClick={() => void forgot()} className="mt-2 min-h-10 text-sm text-white/55 underline-offset-4 transition-colors hover:text-gold-400 hover:underline">{busy === 'forgot' ? 'Envoi du lien…' : 'Mot de passe oublié ?'}</button>}
+              </div>
               </div>
               {registering && (
                 <label className="flex items-start gap-3 text-sm leading-relaxed text-white/55">
