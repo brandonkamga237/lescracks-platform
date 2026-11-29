@@ -65,7 +65,7 @@ export default function MemberHome() {
       </Container>
 
       <Container className="space-y-10 pb-20">
-        <NextUp mine={next} live={Boolean(agenda?.live.length)} others={agenda ? Math.max(0, agenda.live.length + agenda.coming.length - 1) : 0} suggestion={next ? undefined : open[0]} />
+        <NextUp memberId={user?.id ?? 'anonymous'} mine={next} live={Boolean(agenda?.live.length)} others={agenda ? Math.max(0, agenda.live.length + agenda.coming.length - 1) : 0} suggestion={next ? undefined : open[0]} />
 
         {/* A phone reads top to bottom by importance; a wide screen puts the feeds beside the reading. */}
         <div className="grid gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12">
