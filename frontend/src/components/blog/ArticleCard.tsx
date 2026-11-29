@@ -32,7 +32,7 @@ export default function ArticleCard({ article, wide = false, compactOnPhone = fa
     <Link
       to={articlePath(article)}
       className={cn(
-        'group relative flex h-full overflow-hidden border border-white/10 bg-white/[0.03] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:border-gold-400/40 hover:bg-white/[0.05] active:scale-[0.99] motion-reduce:transform-none sm:hover:-translate-y-1 sm:hover:shadow-[0_24px_48px_-24px_rgba(212,175,55,0.25)] sm:active:translate-y-0',
+        'group relative flex h-full overflow-hidden border border-white/10 bg-white/[0.03] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:border-gold-400/40 hover:bg-white/[0.05] active:scale-[0.99] motion-reduce:transform-none sm:hover:-translate-y-1 sm:hover:shadow-[0_24px_48px_-24px_rgba(245,184,61,0.25)] sm:active:translate-y-0',
         wide ? 'flex-col rounded-3xl md:flex-row' : compact ? 'flex-row rounded-2xl sm:flex-col sm:rounded-3xl' : 'flex-col rounded-3xl',
       )}
     >
@@ -44,7 +44,7 @@ export default function ArticleCard({ article, wide = false, compactOnPhone = fa
           ? <img src={article.coverImage} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="h-full w-full object-cover transition duration-700 group-hover:scale-105 motion-reduce:transition-none" />
           : (
             // No cover: the theme stands in for it, so the card never opens on an empty block.
-            <div aria-hidden="true" className={cn('absolute inset-0 flex items-end justify-between bg-[radial-gradient(circle_at_80%_20%,rgba(212,175,55,0.22),transparent_55%),linear-gradient(135deg,#141414,#0a0a0a)]', compact ? 'justify-center p-0 sm:justify-between sm:p-4' : 'p-4', compact && 'items-center sm:items-end')}>
+            <div aria-hidden="true" className={cn('absolute inset-0 flex items-end justify-between bg-[radial-gradient(circle_at_80%_20%,rgba(245,184,61,0.22),transparent_55%),linear-gradient(135deg,#141414,#0a0a0a)]', compact ? 'justify-center p-0 sm:justify-between sm:p-4' : 'p-4', compact && 'items-center sm:items-end')}>
               <span className={cn('max-w-[70%] text-2xl font-semibold leading-tight tracking-tight text-white/15', compact && 'hidden sm:block')}>{article.categoryName}</span>
               <Newspaper className={cn('text-gold-400/40', compact ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-8 w-8')} />
             </div>

@@ -24,7 +24,7 @@ export default function EventCard({ event, past = false, registered = false }: E
   const count = attendanceLabel(event.registrationCount);
   const Place = event.format === 'ONLINE' ? Video : MapPin;
   return (
-    <Link to={eventPath(event)} className={cn('group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-[transform,border-color,background-color,box-shadow,opacity] duration-300 ease-out hover:-translate-y-1 hover:border-gold-400/40 hover:bg-white/[0.05] hover:shadow-[0_24px_48px_-24px_rgba(212,175,55,0.25)] active:translate-y-0 active:scale-[0.99] motion-reduce:transform-none', past && 'opacity-75 hover:opacity-100')}>
+    <Link to={eventPath(event)} className={cn('group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-[transform,border-color,background-color,box-shadow,opacity] duration-300 ease-out hover:-translate-y-1 hover:border-gold-400/40 hover:bg-white/[0.05] hover:shadow-[0_24px_48px_-24px_rgba(245,184,61,0.25)] active:translate-y-0 active:scale-[0.99] motion-reduce:transform-none', past && 'opacity-75 hover:opacity-100')}>
       <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-gold-400/20 to-white/[0.02]">
         {event.coverImage && !broken
           ? <img src={event.coverImage} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className={cn('h-full w-full object-cover transition duration-700 group-hover:scale-105', past && 'grayscale')} />

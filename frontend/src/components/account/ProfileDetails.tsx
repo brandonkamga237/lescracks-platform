@@ -150,7 +150,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
         ]} />}>
         <PhoneField value={phone ?? ''} onChange={setPhone} hint="Le pays de ton compte est déduit de l’indicatif." />
         <label className="flex items-start gap-3 text-sm text-white/55">
-          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
+          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#f5b83d]" />
           <span>Recevoir les nouveautés par WhatsApp ou SMS.</span>
         </label>
       </EditableSection>
@@ -168,7 +168,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
         </>}>
         {([['publicBio', 'Montrer ma bio'], ['publicLocation', 'Montrer ma ville'], ['publicLinks', 'Montrer mes liens']] as const).map(([key, label]) => (
           <label key={key} className="flex items-center gap-3 text-sm text-white/70">
-            <input type="checkbox" checked={visibility[key]} onChange={(event) => setVisibility({ ...visibility, [key]: event.target.checked })} className="h-4 w-4 shrink-0 accent-[#d4af37]" />
+            <input type="checkbox" checked={visibility[key]} onChange={(event) => setVisibility({ ...visibility, [key]: event.target.checked })} className="h-4 w-4 shrink-0 accent-[#f5b83d]" />
             {label}
           </label>
         ))}

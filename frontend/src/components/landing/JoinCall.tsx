@@ -14,7 +14,7 @@ import { COMMUNITY_URL, illustrationSrc } from '@/config/site';
 export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <Band overlap labelledBy="join-title" className="overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_70%_100%,rgba(212,175,55,0.10),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_70%_100%,rgba(245,184,61,0.10),transparent_70%)]" />
       <span className="pointer-events-none absolute right-[8%] top-1/2 hidden -translate-y-1/2 md:block">
         <ParallaxImage src={illustrationSrc('handshake')} rotate={-8} className="w-44 xl:w-60" />
       </span>

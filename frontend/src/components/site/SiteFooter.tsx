@@ -48,7 +48,7 @@ export default function SiteFooter() {
   return (
     <footer className="relative isolate overflow-hidden border-t border-white/10 bg-black">
       <TileGrid fade="bottom" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,rgba(212,175,55,0.13),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,rgba(245,184,61,0.13),transparent_70%)]" />
 
       <Container className="pt-20 sm:pt-28">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-20">

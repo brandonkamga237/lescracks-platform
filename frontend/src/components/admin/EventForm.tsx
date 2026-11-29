@@ -112,7 +112,7 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
         <legend className="pr-3 font-display text-lg font-medium">04 · Participation</legend>
         <p className="text-xs leading-relaxed text-t3">Les membres s’inscrivent toujours avec « Je participe ». Coche la case si l’événement attend aussi un projet (un hackathon par exemple).</p>
         <label className="flex items-start gap-3 text-sm text-t2">
-          <input type="checkbox" checked={Boolean(form.acceptsSubmissions)} onChange={(event) => setForm({ ...form, acceptsSubmissions: event.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
+          <input type="checkbox" checked={Boolean(form.acceptsSubmissions)} onChange={(event) => setForm({ ...form, acceptsSubmissions: event.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-[#f5b83d]" />
           <span>Les participants soumettent un projet sur la plateforme</span>
         </label>
         {form.acceptsSubmissions && (

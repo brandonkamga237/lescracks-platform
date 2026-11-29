@@ -13,7 +13,7 @@ import { LEGAL_LINKS } from '@/config/site';
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-hidden bg-black font-geist text-white antialiased">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(212,175,55,0.10),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
       <TileGrid fade="hero" />
       <header className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-4 pt-5 sm:px-8 sm:pt-7">
         <Link to="/" aria-label="LesCracks, accueil"><LesCracksLogo height={36} className="w-auto" /></Link>
