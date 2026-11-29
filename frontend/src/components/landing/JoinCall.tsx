@@ -27,8 +27,8 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
         <Reveal>
           <p className="mt-6 max-w-lg text-lg text-white/55">
             {isSignedIn
-              ? 'La communauté échange chaque jour sur WhatsApp : questions, entraide et annonces des prochains rendez-vous.'
-              : 'Crée ton compte en une minute pour t’inscrire aux rendez-vous et garder tes attestations au même endroit.'}
+              ? 'Questions, entraide et annonces des rendez-vous, chaque jour sur WhatsApp.'
+              : 'Un compte pour t’inscrire aux rendez-vous et garder tes attestations.'}
           </p>
         </Reveal>
         <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row">

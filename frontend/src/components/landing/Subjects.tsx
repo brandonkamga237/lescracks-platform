@@ -44,7 +44,7 @@ export default function Subjects() {
         <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <p className="text-sm font-medium text-gold-400">Les sujets</p>
         <h2 id="subjects-title" className="max-w-lg text-base font-normal leading-normal tracking-normal text-white/50 sm:text-right">
-          Des langages et des outils, mais surtout les concepts qui tiennent dans la durée.
+          Des outils, et surtout les concepts qui durent.
         </h2>
         </Reveal>
       </Container>

@@ -38,7 +38,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
         />
 
         <motion.p {...arrive(0.25)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 sm:text-lg">
-          Articles techniques, ateliers en direct, conversations avec des pros, et bientôt des cours. Une communauté qui apprend en pratiquant.
+          Articles, ateliers en direct et le Talk. Une communauté qui apprend en pratiquant.
         </motion.p>
 
         <motion.div {...arrive(0.37)} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
