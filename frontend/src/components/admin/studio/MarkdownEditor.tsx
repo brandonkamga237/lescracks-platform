@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
+import { useStoredFlag } from '@/hooks/useStoredFlag';
 import type { RefObject } from 'react';
 import {
   Bold, Code, HelpCircle, FileCode2, Heading2, Heading3, ImagePlus, Italic, Lightbulb,
-  Link2, List, ListOrdered, Loader2, Minus, Quote,
+  Link2, List, ListOrdered, Loader2, Minus, Quote, ChevronDown, ChevronUp,
 } from '@/components/icons';
 import type { IconType } from '@/components/icons';
 
@@ -56,6 +57,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [helpOpen, setHelpOpen] = useState(false);
+  const [toolbarOpen, , toggleToolbar] = useStoredFlag('studio:toolbar', true);
 
   const area = () => textareaRef.current;
 
@@ -175,20 +177,28 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap items-center gap-0.5 border-b border-line-soft px-2 py-1.5">
-        {tools.map((tool, index) => tool === 'sep'
+      <div role="toolbar" aria-label="Mise en forme" className="flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line-soft px-2 py-1.5 [scrollbar-width:none]">
+        {toolbarOpen && tools.map((tool, index) => tool === 'sep'
           ? <span key={index} aria-hidden className="mx-1 h-5 w-px bg-line" />
           : (
             <button key={tool.label} type="button" onClick={tool.run} title={tool.label} aria-label={tool.label}
-              className="flex h-9 w-9 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
               <tool.icon className="h-[18px] w-[18px]" aria-hidden />
             </button>
           ))}
+        {!toolbarOpen && <span className="px-2 text-xs text-t4">Barre d’outils repliée</span>}
         {uploading && <span role="status" className="ml-2 inline-flex items-center gap-1.5 text-xs text-t3"><Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden />Envoi de l’image…</span>}
-        <button type="button" onClick={() => setHelpOpen((open) => !open)} aria-expanded={helpOpen} aria-controls="markdown-help"
-          className={`ml-auto flex h-9 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors hover:bg-noir-800 ${helpOpen ? 'text-gold-ink' : 'text-t3 hover:text-t1'}`}>
-          <HelpCircle className="h-4 w-4" aria-hidden />Syntaxe
-        </button>
+        <div className="sticky right-0 ml-auto flex shrink-0 items-center gap-0.5 bg-background pl-1">
+          <button type="button" onClick={() => setHelpOpen((open) => !open)} aria-expanded={helpOpen} aria-controls="markdown-help"
+            className={`flex h-9 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors hover:bg-noir-800 ${helpOpen ? 'text-gold-ink' : 'text-t3 hover:text-t1'}`}>
+            <HelpCircle className="h-4 w-4" aria-hidden />Syntaxe
+          </button>
+          <button type="button" onClick={toggleToolbar} aria-expanded={toolbarOpen} title={toolbarOpen ? 'Replier la barre d’outils' : 'Déplier la barre d’outils'}
+            aria-label={toolbarOpen ? 'Replier la barre d’outils' : 'Déplier la barre d’outils'}
+            className="flex h-9 w-9 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1">
+            {toolbarOpen ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
+          </button>
+        </div>
         <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden
           onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ''; }} />
       </div>
