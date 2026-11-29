@@ -13,6 +13,7 @@ import SEO from '@/components/common/SEO';
 import { useApi } from '@/hooks/useApi';
 import { useStoredFlag } from '@/hooks/useStoredFlag';
 import { checkArticle } from '@/lib/articleChecks';
+import { fitCoverImage } from '@/lib/image';
 import { articleStats, blocksToMarkdown, headingId, markdownToBlocks } from '@/lib/articleMarkdown';
 import { formatScheduleLong, formatScheduleShort } from '@/lib/schedule';
 import { articlePath } from '@/lib/slugs';
@@ -309,9 +310,11 @@ export default function ArticleStudio() {
     if (preview && target) preview.scrollTop = Math.max(0, target.offsetTop - 24);
   }
 
-  function chooseCover(file: File | null) {
-    setCoverFile(file);
-    setCoverObjectUrl(file ? URL.createObjectURL(file) : null);
+  // Framed here, before the preview, so what the editor sees is exactly what readers and link previews get.
+  async function chooseCover(file: File | null) {
+    const framed = file ? await fitCoverImage(file) : null;
+    setCoverFile(framed);
+    setCoverObjectUrl(framed ? URL.createObjectURL(framed) : null);
   }
 
   function leave(event: React.MouseEvent) {
@@ -543,9 +546,9 @@ export default function ArticleStudio() {
                 </div>
                 <label className="btn-secondary mt-3 w-full cursor-pointer">
                   {coverUrl ? 'Changer l’image' : 'Choisir une image'}
-                  <input type="file" accept="image/*" className="sr-only" onChange={(event) => chooseCover(event.target.files?.[0] ?? null)} />
+                  <input type="file" accept="image/*" className="sr-only" onChange={(event) => void chooseCover(event.target.files?.[0] ?? null)} />
                 </label>
-                <p className="mt-2 text-xs leading-relaxed text-t4">Format paysage 16:9 conseillé, au moins 1600 px de large.</p>
+                <p className="mt-2 text-xs leading-relaxed text-t4">Toute image convient : elle est ajustée sans être coupée (1200×630).</p>
               </div>
 
               <label className="block text-sm font-medium text-t1">Thème

@@ -1,5 +1,5 @@
 import { ENV } from '@/config/env';
-import { prepareImage } from '@/lib/image';
+import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
 import type { AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, TalkStatus, TalkVideo, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions } from '@/services/types';
@@ -80,7 +80,7 @@ export interface StatsOverview {
 }
 
 /** Covers are shrunk before upload so shared links point to a light, preview-friendly image. */
-const cover = (file?: File) => (file ? prepareImage(file, { jpeg: true }) : Promise.resolve(undefined));
+const cover = (file?: File) => (file ? fitCoverImage(file) : Promise.resolve(undefined));
 
 function dataBlob(data: ArticleRequest) {
   return new Blob([JSON.stringify(data)], { type: 'application/json' });
