@@ -32,7 +32,7 @@ function InlineText({ text }: { text: string }) {
           return <em key={i}>{part.slice(1, -1)}</em>;
         }
         if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
-          return <code key={i} className="rounded bg-noir-800 px-1.5 py-0.5 font-mono text-[0.85em] text-gold-ink">{part.slice(1, -1)}</code>;
+          return <code key={i} className="rounded bg-noir-800 px-1.5 py-0.5 font-mono text-[0.85em] text-gold-ink [overflow-wrap:anywhere]">{part.slice(1, -1)}</code>;
         }
         const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
         if (link) {
@@ -92,7 +92,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
   if (!blocks.length) return <p className="text-t3">Aucun contenu.</p>;
   return (
     // ~68 characters a line at 18px: the measure long-form reading is comfortable at.
-    <div className="max-w-[42rem] text-[1.0625rem] leading-[1.75] text-t2 sm:text-lg [&>*:first-child]:mt-0">
+    <div className="max-w-[42rem] text-[1.0625rem] leading-[1.75] text-t2 [overflow-wrap:anywhere] sm:text-lg [&>*:first-child]:mt-0">
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'paragraph':
@@ -129,7 +129,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
           case 'image':
             return (
               <figure key={index} className="mt-10">
-                {block.url && <img src={block.url} alt={block.alt ?? ''} loading="lazy" className="w-full rounded-lg border border-line-soft" />}
+                {block.url && <img src={block.url} alt={block.alt ?? ''} loading="lazy" className="h-auto w-full max-w-full rounded-lg border border-line-soft" />}
                 {block.caption && <figcaption className="mt-3 text-center text-sm text-t4">{block.caption}</figcaption>}
               </figure>
             );
@@ -163,7 +163,7 @@ export default function ArticleRenderer({ article }: ArticleRendererProps) {
   if (hasHtml(body)) {
     return (
       <article
-        className="article-body max-w-[42rem]"
+        className="article-body max-w-[42rem] [overflow-wrap:anywhere] [&_img]:h-auto [&_img]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
         dangerouslySetInnerHTML={{ __html: body.html }}
       />
     );
