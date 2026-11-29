@@ -23,13 +23,15 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
 function Heart({ filled }: { filled: boolean }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} className="h-5 w-5 text-gold-400" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
     </svg>
   );
 }
 
 const COUNT = 'rounded-full bg-white/10 px-2 py-0.5 text-xs tabular-nums text-white/70';
+// One of the three equal buttons of the phone bar: icon and short label on one line, never wider than its cell.
+const BAR_BUTTON = 'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] font-medium transition-colors disabled:opacity-50';
 
 /** An article: title and reading time up front, the text in a reading column, reactions beside it. */
 export default function BlogPost() {
@@ -127,7 +129,7 @@ export default function BlogPost() {
                 <Heart filled={liked} />{liked ? 'Coup de cœur envoyé' : 'Coup de cœur'}{likeCount > 0 && <span className={COUNT}>{likeCount}</span>}
               </Button>
               <Button type="button" variant="outline" onClick={goToDiscussion} className="mt-3 w-full">
-                <MessageCircle className="h-5 w-5 text-gold-400" aria-hidden="true" />Commenter{commentCount > 0 && <span className={COUNT}>{commentCount}</span>}
+                <MessageCircle className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />Commenter{commentCount > 0 && <span className={COUNT}>{commentCount}</span>}
               </Button>
               <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager l’article" className="mt-3" />
             </aside>
@@ -143,15 +145,15 @@ export default function BlogPost() {
 
           {/* On a phone the reactions sit after the article: the bar keeps them in reach while reading. */}
           <StickyActionBar anchor={actions} label="Réagir à l’article" className="lg:hidden">
-            <div className="grid flex-1 grid-cols-3 gap-2">
+            <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
               <button type="button" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked}
-                className={cn('flex min-h-11 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-colors disabled:opacity-50', liked ? 'bg-gold-400/15 text-white' : 'text-white/70 hover:text-white')}>
-                <Heart filled={liked} />{likeCount > 0 ? likeCount : <span className="sr-only sm:not-sr-only">J’aime</span>}<span className="sr-only"> coup de cœur</span>
+                className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-white' : 'border-white/10 bg-white/[0.04] text-white/80 hover:text-white')}>
+                <Heart filled={liked} /><span className="truncate">{likeCount > 0 ? likeCount : 'J’aime'}</span><span className="sr-only"> coup de cœur</span>
               </button>
-              <button type="button" onClick={goToDiscussion} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full text-sm font-medium text-white/70 transition-colors hover:text-white">
-                <MessageCircle className="h-5 w-5 text-gold-400" aria-hidden="true" />{commentCount > 0 ? commentCount : 'Commenter'}<span className="sr-only">{commentCount > 0 ? ' commentaires' : ''}</span>
+              <button type="button" onClick={goToDiscussion} className={cn(BAR_BUTTON, 'border-white/10 bg-white/[0.04] text-white/80 hover:text-white')}>
+                <MessageCircle className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" /><span className="truncate">{commentCount > 0 ? commentCount : 'Avis'}</span><span className="sr-only">{commentCount > 0 ? ' commentaires' : ' : commenter'}</span>
               </button>
-              <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager" variant="primary" className="[&>button]:min-h-11 [&>button]:px-3" />
+              <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager" variant="primary" className="min-w-0 [&>button]:min-h-11 [&>button]:rounded-full [&>button]:px-2 [&>button]:text-[13px]" />
             </div>
           </StickyActionBar>
         </Container>
