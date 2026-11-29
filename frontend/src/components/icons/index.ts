@@ -8,6 +8,7 @@ export type IconType = ComponentType<{ className?: string; 'aria-hidden'?: boole
 export {
   WarningTriangle as AlertTriangle,
   Archive,
+  Bell,
   ArrowDownRight,
   ArrowLeft,
   ArrowRight,
