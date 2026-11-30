@@ -236,6 +236,20 @@ export default function ArticleStudio() {
     return () => window.removeEventListener('keydown', leave);
   }, [focus]);
 
+  // The preview opens on the hero (title, cover, standfirst) that the editor folds away with "Titre et chapô".
+  // While it is folded, side by side keeps both panes on the body so the same text faces the same text.
+  function previewBodyTop() {
+    const preview = previewRef.current;
+    const anchor = preview?.querySelector<HTMLElement>('[data-preview-body]');
+    if (!preview || !anchor) return 0;
+    return anchor.getBoundingClientRect().bottom - preview.getBoundingClientRect().top + preview.scrollTop;
+  }
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (preview && mode === 'split' && !focus) preview.scrollTop = headOpen ? 0 : previewBodyTop();
+  }, [headOpen, mode, focus]);
+
   useEffect(() => () => { if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl); }, [coverObjectUrl]);
 
   // The preview, outline and checks follow a deferred copy so typing never waits on rendering.
@@ -385,7 +399,9 @@ export default function ArticleStudio() {
         textareaRef={textareaRef}
         onScrollRatio={(ratio) => {
           const preview = previewRef.current;
-          if (effectiveMode === 'split' && preview) preview.scrollTop = ratio * (preview.scrollHeight - preview.clientHeight);
+          if (effectiveMode !== 'split' || !preview) return;
+          const start = headOpen ? 0 : previewBodyTop();
+          preview.scrollTop = start + ratio * Math.max(0, preview.scrollHeight - preview.clientHeight - start);
         }}
       />
     </section>
