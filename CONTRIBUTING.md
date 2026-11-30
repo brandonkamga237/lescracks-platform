@@ -28,8 +28,11 @@ The model is enforced, not just written down:
   `release/*` branch, a hotfix aimed at `develop`, or anything other than `develop` and
   `hotfix/*` aimed at `main` (`scripts/git/check-branch.sh`).
 - GitHub deletes a branch as soon as its pull request is merged.
-- A hotfix comes back to `develop` on its own: after any change reaches `main` without going
-  through `develop`, the `Back-merge` workflow opens the pull request `main` → `develop`.
+- A hotfix comes back to `develop` on its own: after a regular commit reaches `main` without
+  going through `develop`, the `Back-merge` workflow opens the pull request `main` → `develop`.
+  Shipping `develop` adds only an empty merge commit to `main`, so it opens none.
+- A `develop` → `main` pull request may keep the title GitHub proposes ("Develop"): it is a merge
+  commit, so only the forbidden mentions are checked there.
 - `scripts/git/prune-branches.sh` deletes your local copies of merged branches
   (`--dry-run` to see them first).
 
