@@ -46,7 +46,7 @@ const ArticlePreview = forwardRef<HTMLDivElement, ArticlePreviewProps>(function 
           <p className={`mt-10 max-w-[42rem] whitespace-pre-line break-words text-xl font-medium leading-relaxed text-t1 sm:text-[1.375rem] ${description ? '' : 'opacity-40'}`}>
             {description || 'Le chapô apparaîtra ici.'}
           </p>
-          <hr className="my-10 max-w-[42rem] border-line-soft" />
+          <hr data-preview-body className="my-10 max-w-[42rem] border-line-soft" />
           {blocks.length ? <ArticleBlocks blocks={blocks} /> : <p className="text-t4">Le corps de l’article apparaîtra ici au fil de l’écriture.</p>}
         </div>
       </div>
