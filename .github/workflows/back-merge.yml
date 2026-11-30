@@ -31,18 +31,23 @@ jobs:
             main:refs/remotes/origin/main \
             develop:refs/remotes/origin/develop
 
-      - name: Check whether develop contains main
+      - name: Check whether main holds work that develop lacks
         id: check
         shell: bash
         run: |
           set -euo pipefail
 
-          if git merge-base --is-ancestor origin/main origin/develop; then
+          # Shipping develop adds only a merge commit to main, with no file change: nothing to
+          # bring back. Real work reached main without develop only through a hotfix, and
+          # that is made of regular commits.
+          missing=$(git rev-list --no-merges --count origin/develop..origin/main)
+
+          if [[ "$missing" -eq 0 ]]; then
             echo "needed=false" >> "$GITHUB_OUTPUT"
-            echo "develop already contains all commits from main."
+            echo "main has no commit of its own that develop lacks."
           else
             echo "needed=true" >> "$GITHUB_OUTPUT"
-            echo "main contains commits missing from develop."
+            echo "main contains $missing commit(s) missing from develop."
           fi
 
       - name: Open back-merge pull request
