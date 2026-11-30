@@ -45,12 +45,21 @@ jobs:
       - name: Validate PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
         shell: bash
         run: |
           set -euo pipefail
 
           printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/title"
-          scripts/git/check-commit-msg.sh "$RUNNER_TEMP/title"
+
+          # Shipping is a merge commit: the title never reaches the history, and GitHub proposes
+          # the branch name ("Develop") for it. Only the forbidden mentions still apply.
+          if [[ "$HEAD_REF" == "develop" && "$BASE_REF" == "main" ]]; then
+            scripts/git/check-commit-msg.sh --mentions "$RUNNER_TEMP/title"
+          else
+            scripts/git/check-commit-msg.sh "$RUNNER_TEMP/title"
+          fi
 
       - name: Validate PR description
         env:
