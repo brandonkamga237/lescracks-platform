@@ -7,7 +7,10 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * A video tutorial hosted on YouTube. The thumbnail is derived from the URL unless the admin
@@ -18,6 +21,8 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Tutorial {
+
+    private static final Pattern VIDEO_ID = Pattern.compile("(?:youtu\\.be/|[?&]v=|/(?:shorts|embed|live)/)([\\w-]{11})");
 
     private Long id;
 
@@ -53,6 +58,12 @@ public class Tutorial {
     /** The address shared and indexed; it survives a change of title. */
     public String path() {
         return "/tutoriels/" + slug;
+    }
+
+    /** YouTube's identifier of the video, when the link carries one. */
+    public Optional<String> videoId() {
+        Matcher match = VIDEO_ID.matcher(youtubeUrl);
+        return match.find() ? Optional.of(match.group(1)) : Optional.empty();
     }
 
     public boolean isPublished() {
