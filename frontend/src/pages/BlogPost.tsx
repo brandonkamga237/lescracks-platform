@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, MessageCircle } from '@/components/icons';
 
 import ArticleCover from '@/components/blog/ArticleCover';
+import ArticleOutline from '@/components/blog/ArticleOutline';
 import ArticleRenderer from '@/components/blog/ArticleRenderer';
 import ReadingSettings from '@/components/blog/ReadingSettings';
 import ArticleComments from '@/components/community/ArticleComments';
@@ -118,6 +119,7 @@ export default function BlogPost() {
               </div>
               <p className="mt-8 whitespace-pre-line break-words text-lg font-medium leading-relaxed text-t1">{loaded.description}</p>
               <hr className="my-8 border-line" />
+              <ArticleOutline body={loaded.body} />
               <ArticleRenderer article={loaded} />
               <ReadMarker event="Article lu en entier" data={{ article: loaded.slug ?? String(loaded.id) }} />
               {loaded.tags.length > 0 && (
