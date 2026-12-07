@@ -236,6 +236,24 @@
     @apply font-medium text-gold-ink underline decoration-gold-400/50 underline-offset-4 transition-colors duration-200 hover:decoration-gold-400;
   }
 
+  /* ========== READING — the article column ========== */
+  .reading-text {
+    font-size: var(--reading-size, 1.0625rem);
+    line-height: 1.75;
+  }
+
+  @media (min-width: 640px) {
+    .reading-text {
+      font-size: var(--reading-size, 1.125rem);
+    }
+  }
+
+  /* The base `p` rule would shrink running text back to 16px; :where() lets any utility still win. */
+  :where(.reading-text) p {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
   /* ========== DOTS — the ground of a generated cover ========== */
   .dots {
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);

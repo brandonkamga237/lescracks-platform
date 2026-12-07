@@ -92,7 +92,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
   if (!blocks.length) return <p className="text-t3">Aucun contenu.</p>;
   return (
     // ~68 characters a line at 18px: the measure long-form reading is comfortable at.
-    <div className="max-w-[42rem] text-[1.0625rem] leading-[1.75] text-t2 [overflow-wrap:anywhere] sm:text-lg [&>*:first-child]:mt-0">
+    <div className="reading-text max-w-[42rem] text-t2 [overflow-wrap:anywhere] [&>*:first-child]:mt-0">
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'paragraph':
@@ -112,7 +112,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
             return (
               <aside key={index} className={`mt-8 rounded-lg border p-5 ${frame}`}>
                 <p className={`label flex items-center gap-2 ${ink}`}><Icon className="h-4 w-4" aria-hidden />{label}</p>
-                <p className="mt-2 text-base leading-relaxed text-t2"><InlineText text={block.text} /></p>
+                <p className="mt-2 text-[0.94em] leading-relaxed text-t2"><InlineText text={block.text} /></p>
               </aside>
             );
           }
