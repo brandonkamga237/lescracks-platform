@@ -3,10 +3,10 @@ package com.brandonkamga.lescracks.content.application;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleSearch;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
-import com.brandonkamga.lescracks.content.domain.model.Talk;
-import com.brandonkamga.lescracks.content.domain.model.TalkStatus;
+import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.port.ArticleStore;
-import com.brandonkamga.lescracks.content.domain.port.TalkStore;
+import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
 import com.brandonkamga.lescracks.engagement.domain.model.Target;
@@ -32,7 +32,7 @@ import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
-/** Copying fakes for content's stores and the modules it talks to, so tests read what was really saved or sent. */
+/** Copying fakes for content's stores and the modules it tutorials to, so tests read what was really saved or sent. */
 final class InMemoryContent {
 
     private InMemoryContent() {
@@ -129,30 +129,30 @@ final class InMemoryContent {
         }
     }
 
-    static final class Talks implements TalkStore {
-        private final Map<Long, Talk> rows = new LinkedHashMap<>();
+    static final class Tutorials implements TutorialStore {
+        private final Map<Long, Tutorial> rows = new LinkedHashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
 
-        Talk stored(Long id) {
+        Tutorial stored(Long id) {
             return rows.get(id).toBuilder().build();
         }
 
         @Override
-        public Paged<Talk> findAll(TalkStatus status, PageQuery page) {
-            List<Talk> found = rows.values().stream().filter(talk -> status == null || talk.getStatus() == status)
-                    .sorted(Comparator.comparing(Talk::getPublishedAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                    .map(talk -> talk.toBuilder().build()).toList();
+        public Paged<Tutorial> findAll(TutorialStatus status, PageQuery page) {
+            List<Tutorial> found = rows.values().stream().filter(tutorial -> status == null || tutorial.getStatus() == status)
+                    .sorted(Comparator.comparing(Tutorial::getPublishedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                    .map(tutorial -> tutorial.toBuilder().build()).toList();
             return page(found, page);
         }
 
         @Override
-        public Optional<Talk> findById(Long id) {
-            return Optional.ofNullable(rows.get(id)).map(talk -> talk.toBuilder().build());
+        public Optional<Tutorial> findById(Long id) {
+            return Optional.ofNullable(rows.get(id)).map(tutorial -> tutorial.toBuilder().build());
         }
 
         @Override
-        public Talk save(Talk talk) {
-            Talk stored = talk.toBuilder().id(talk.getId() == null ? ids.getAndIncrement() : talk.getId()).build();
+        public Tutorial save(Tutorial tutorial) {
+            Tutorial stored = tutorial.toBuilder().id(tutorial.getId() == null ? ids.getAndIncrement() : tutorial.getId()).build();
             rows.put(stored.getId(), stored);
             return stored.toBuilder().build();
         }

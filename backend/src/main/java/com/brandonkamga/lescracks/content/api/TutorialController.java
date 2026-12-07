@@ -1,8 +1,8 @@
 package com.brandonkamga.lescracks.content.api;
 
-import com.brandonkamga.lescracks.content.api.dto.TalkRequest;
-import com.brandonkamga.lescracks.content.api.dto.TalkResponse;
-import com.brandonkamga.lescracks.content.application.TalkService;
+import com.brandonkamga.lescracks.content.api.dto.TutorialRequest;
+import com.brandonkamga.lescracks.content.api.dto.TutorialResponse;
+import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.shared.dto.PageResponse;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 
@@ -13,51 +13,51 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/talks")
-public class TalkController {
+public class TutorialController {
     private static final int MAX_PAGE_SIZE = 100;
 
-    private final TalkService talks;
+    private final TutorialService tutorials;
 
-    public TalkController(TalkService talks) {
-        this.talks = talks;
+    public TutorialController(TutorialService tutorials) {
+        this.tutorials = tutorials;
     }
 
     @GetMapping
-    public PageResponse<TalkResponse> published(@RequestParam(defaultValue = "0") int page,
+    public PageResponse<TutorialResponse> published(@RequestParam(defaultValue = "0") int page,
                                                 @RequestParam(defaultValue = "12") int size) {
-        return PageResponse.of(talks.listPublished(pageOf(page, size)), TalkResponse::of);
+        return PageResponse.of(tutorials.listPublished(pageOf(page, size)), TutorialResponse::of);
     }
 
     @GetMapping("/{id}")
-    public TalkResponse get(@PathVariable Long id) {
-        return TalkResponse.of(talks.requirePublished(id));
+    public TutorialResponse get(@PathVariable Long id) {
+        return TutorialResponse.of(tutorials.requirePublished(id));
     }
 
     @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
-    public PageResponse<TalkResponse> all(@RequestParam(defaultValue = "0") int page,
+    public PageResponse<TutorialResponse> all(@RequestParam(defaultValue = "0") int page,
                                           @RequestParam(defaultValue = "20") int size) {
-        return PageResponse.of(talks.listAll(pageOf(page, size)), TalkResponse::of);
+        return PageResponse.of(tutorials.listAll(pageOf(page, size)), TutorialResponse::of);
     }
 
     @PostMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
-    public TalkResponse create(@Valid @RequestBody TalkRequest request) {
-        return TalkResponse.of(talks.create(request.toDraft()));
+    public TutorialResponse create(@Valid @RequestBody TutorialRequest request) {
+        return TutorialResponse.of(tutorials.create(request.toDraft()));
     }
 
     @PutMapping("/admin/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public TalkResponse update(@PathVariable Long id, @Valid @RequestBody TalkRequest request) {
-        return TalkResponse.of(talks.update(id, request.toDraft()));
+    public TutorialResponse update(@PathVariable Long id, @Valid @RequestBody TutorialRequest request) {
+        return TutorialResponse.of(tutorials.update(id, request.toDraft()));
     }
 
     @DeleteMapping("/admin/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        talks.delete(id);
+        tutorials.delete(id);
     }
 
     private static PageQuery pageOf(int page, int size) {

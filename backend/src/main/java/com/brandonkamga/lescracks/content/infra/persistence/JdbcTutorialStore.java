@@ -1,8 +1,8 @@
 package com.brandonkamga.lescracks.content.infra.persistence;
 
-import com.brandonkamga.lescracks.content.domain.model.Talk;
-import com.brandonkamga.lescracks.content.domain.model.TalkStatus;
-import com.brandonkamga.lescracks.content.domain.port.TalkStore;
+import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
+import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
@@ -19,12 +19,12 @@ import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.instant;
 
 @Component
-class JdbcTalkStore implements TalkStore {
+class JdbcTutorialStore implements TutorialStore {
 
     private static final String COLUMNS = """
             id, title, description, guest, youtube_url, cover_image, duration_minutes, published_at, status, created_at, updated_at""";
 
-    private static final RowMapper<Talk> ROW = (row, number) -> Talk.builder()
+    private static final RowMapper<Tutorial> ROW = (row, number) -> Tutorial.builder()
             .id(row.getLong("id"))
             .title(row.getString("title"))
             .description(row.getString("description"))
@@ -33,22 +33,22 @@ class JdbcTalkStore implements TalkStore {
             .coverImage(row.getString("cover_image"))
             .durationMinutes((Integer) row.getObject("duration_minutes"))
             .publishedAt(instant(row, "published_at"))
-            .status(enumOf(row, "status", TalkStatus.class))
+            .status(enumOf(row, "status", TutorialStatus.class))
             .createdAt(instant(row, "created_at"))
             .updatedAt(instant(row, "updated_at"))
             .build();
 
     private final JdbcClient jdbc;
 
-    JdbcTalkStore(JdbcClient jdbc) {
+    JdbcTutorialStore(JdbcClient jdbc) {
         this.jdbc = jdbc;
     }
 
     @Override
-    public Paged<Talk> findAll(TalkStatus status, PageQuery page) {
+    public Paged<Tutorial> findAll(TutorialStatus status, PageQuery page) {
         String where = status == null ? "" : " WHERE status = '" + status.name() + "'";
         List<Long> totals = new ArrayList<>();
-        List<Talk> found = jdbc.sql("SELECT " + COLUMNS + ", count(*) OVER () AS total FROM talk_videos" + where
+        List<Tutorial> found = jdbc.sql("SELECT " + COLUMNS + ", count(*) OVER () AS total FROM talk_videos" + where
                         + (status == null ? " ORDER BY created_at DESC" : " ORDER BY published_at DESC NULLS LAST") + ", id DESC LIMIT :limit OFFSET :offset")
                 .param("limit", page.size()).param("offset", (long) page.page() * page.size())
                 .query((row, number) -> {
@@ -61,35 +61,35 @@ class JdbcTalkStore implements TalkStore {
     }
 
     @Override
-    public Optional<Talk> findById(Long id) {
+    public Optional<Tutorial> findById(Long id) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM talk_videos WHERE id = :id").param("id", id).query(ROW).optional();
     }
 
     @Override
-    public Talk save(Talk talk) {
-        var statement = talk.getId() == null
+    public Tutorial save(Tutorial tutorial) {
+        var statement = tutorial.getId() == null
                 ? jdbc.sql("""
                         INSERT INTO talk_videos (title, description, guest, youtube_url, cover_image, duration_minutes, published_at,
                                                  status, created_at, updated_at)
                         VALUES (:title, :description, :guest, :youtubeUrl, :cover, :duration, :publishedAt, :status, :createdAt, :updatedAt)
-                        RETURNING id""").param("createdAt", at(talk.getCreatedAt()))
+                        RETURNING id""").param("createdAt", at(tutorial.getCreatedAt()))
                 : jdbc.sql("""
                         UPDATE talk_videos SET title = :title, description = :description, guest = :guest, youtube_url = :youtubeUrl,
                                cover_image = :cover, duration_minutes = :duration, published_at = :publishedAt, status = :status,
                                updated_at = :updatedAt
-                        WHERE id = :id RETURNING id""").param("id", talk.getId());
+                        WHERE id = :id RETURNING id""").param("id", tutorial.getId());
         Long id = statement
-                .param("title", talk.getTitle())
-                .param("description", talk.getDescription())
-                .param("guest", talk.getGuest())
-                .param("youtubeUrl", talk.getYoutubeUrl())
-                .param("cover", talk.getCoverImage())
-                .param("duration", talk.getDurationMinutes())
-                .param("publishedAt", at(talk.getPublishedAt()))
-                .param("status", talk.getStatus().name())
-                .param("updatedAt", at(talk.getUpdatedAt()))
+                .param("title", tutorial.getTitle())
+                .param("description", tutorial.getDescription())
+                .param("guest", tutorial.getGuest())
+                .param("youtubeUrl", tutorial.getYoutubeUrl())
+                .param("cover", tutorial.getCoverImage())
+                .param("duration", tutorial.getDurationMinutes())
+                .param("publishedAt", at(tutorial.getPublishedAt()))
+                .param("status", tutorial.getStatus().name())
+                .param("updatedAt", at(tutorial.getUpdatedAt()))
                 .query(Long.class).single();
-        return talk.toBuilder().id(id).build();
+        return tutorial.toBuilder().id(id).build();
     }
 
     @Override

@@ -8,14 +8,14 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * One episode of LesCracks Talk: a conversation hosted on YouTube. The thumbnail is derived from
+ * One episode of LesCracks Tutorial: a conversation hosted on YouTube. The thumbnail is derived from
  * the URL unless the admin uploads a cover, which then wins everywhere.
  */
 @Data
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class Talk {
+public class Tutorial {
 
     private Long id;
 
@@ -36,7 +36,7 @@ public class Talk {
     private Instant publishedAt;
 
     @Builder.Default
-    private TalkStatus status = TalkStatus.DRAFT;
+    private TutorialStatus status = TutorialStatus.DRAFT;
 
     @Builder.Default
     private Instant createdAt = Instant.now();
@@ -45,6 +45,6 @@ public class Talk {
     private Instant updatedAt = Instant.now();
 
     public boolean isPublished() {
-        return status == TalkStatus.PUBLISHED;
+        return status == TutorialStatus.PUBLISHED;
     }
 }
