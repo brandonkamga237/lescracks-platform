@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.content.api;
 
 import com.brandonkamga.lescracks.content.api.dto.TutorialRequest;
 import com.brandonkamga.lescracks.content.api.dto.TutorialResponse;
+import com.brandonkamga.lescracks.content.api.dto.TutorialThemeResponse;
 import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.shared.dto.PageResponse;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -9,6 +10,8 @@ import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import java.util.List;
+
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,14 +26,22 @@ public class TutorialController {
     }
 
     @GetMapping
-    public PageResponse<TutorialResponse> published(@RequestParam(defaultValue = "0") int page,
-                                                @RequestParam(defaultValue = "12") int size) {
-        return PageResponse.of(tutorials.listPublished(pageOf(page, size)), TutorialResponse::of);
+    public PageResponse<TutorialResponse> published(@RequestParam(required = false) String search,
+                                                    @RequestParam(required = false) Long categoryId,
+                                                    @RequestParam(required = false) Long tagId,
+                                                    @RequestParam(defaultValue = "0") int page,
+                                                    @RequestParam(defaultValue = "12") int size) {
+        return PageResponse.of(tutorials.search(search, categoryId, tagId, pageOf(page, size)), TutorialResponse::of);
     }
 
-    @GetMapping("/{id}")
-    public TutorialResponse get(@PathVariable Long id) {
-        return TutorialResponse.of(tutorials.requirePublished(id));
+    @GetMapping("/themes")
+    public List<TutorialThemeResponse> themes() {
+        return tutorials.listThemes().stream().map(TutorialThemeResponse::of).toList();
+    }
+
+    @GetMapping("/{slug}")
+    public TutorialResponse get(@PathVariable String slug) {
+        return TutorialResponse.of(tutorials.requirePublished(slug));
     }
 
     @GetMapping("/admin")

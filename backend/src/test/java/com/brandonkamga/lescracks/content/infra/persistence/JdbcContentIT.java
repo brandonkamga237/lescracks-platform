@@ -5,6 +5,7 @@ import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleSearch;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
 import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialSearch;
 import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.port.ArticleStore;
 import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
@@ -166,7 +167,7 @@ class JdbcContentIT extends PostgresIT {
         Tutorial draft = tutorials.save(Tutorial.builder().slug("it-brouillon").categoryId(backend.getId()).title("Brouillon").description("D").youtubeUrl("https://youtu.be/3").build());
 
         assertThat(tutorials.findById(first.getId())).get().extracting(Tutorial::getDurationMinutes).isEqualTo(30);
-        assertThat(tutorials.findAll(TutorialStatus.PUBLISHED, new PageQuery(0, 50)).items()).extracting(Tutorial::getId)
+        assertThat(tutorials.search(TutorialSearch.published(null, null, null), new PageQuery(0, 50)).items()).extracting(Tutorial::getId)
                 .containsSubsequence(second.getId(), first.getId()).doesNotContain(draft.getId());
         assertThat(statistics.countPublishedTutorials()).isEqualTo(before + 2);
 
@@ -175,6 +176,14 @@ class JdbcContentIT extends PostgresIT {
         assertThat(tutorials.findById(first.getId())).get().extracting(Tutorial::getTagIds).isEqualTo(Set.of(kotlin.getId()));
         assertThat(tutorials.slugTaken("it-un")).isTrue();
         assertThat(tutorials.slugTaken("it-libre")).isFalse();
+
+        assertThat(tutorials.findBySlug("it-un")).get().extracting(Tutorial::getId).isEqualTo(first.getId());
+        assertThat(tutorials.search(TutorialSearch.published("un", backend.getId(), kotlin.getId()), new PageQuery(0, 50)).items())
+                .extracting(Tutorial::getId).containsExactly(first.getId());
+        assertThat(tutorials.search(TutorialSearch.backOffice(), new PageQuery(0, 50)).items()).extracting(Tutorial::getId)
+                .contains(draft.getId());
+        assertThat(tutorials.search(TutorialSearch.published(null, null, null), new PageQuery(9, 50)).total()).isGreaterThanOrEqualTo(2);
+        assertThat(tutorials.countPublishedByCategory()).containsEntry(backend.getId(), 1L).containsEntry(mobile.getId(), 1L);
 
         tutorials.save(draft.toBuilder().title("Renommé").build());
         assertThat(tutorials.findById(draft.getId())).get().extracting(Tutorial::getTitle).isEqualTo("Renommé");

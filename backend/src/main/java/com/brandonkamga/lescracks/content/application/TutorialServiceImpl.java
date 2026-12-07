@@ -1,6 +1,7 @@
 package com.brandonkamga.lescracks.content.application;
 
 import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialSearch;
 import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
@@ -16,6 +17,7 @@ import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -23,6 +25,8 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class TutorialServiceImpl implements TutorialService {
+    private static final int ALL = 10_000;
+
     private final TutorialStore tutorials;
     private final TaxonomyService taxonomy;
     private final EngagementCounts engagement;
@@ -34,18 +38,35 @@ public class TutorialServiceImpl implements TutorialService {
     }
 
     @Override
-    public Paged<TutorialView> listPublished(PageQuery page) {
-        return views(tutorials.findAll(TutorialStatus.PUBLISHED, page));
+    public Paged<TutorialView> search(String text, Long categoryId, Long tagId, PageQuery page) {
+        String words = text == null || text.isBlank() ? null : text.trim();
+        return views(tutorials.search(TutorialSearch.published(words, categoryId, tagId), page));
     }
 
     @Override
-    public TutorialView requirePublished(Long id) {
-        return view(tutorials.findById(id).filter(Tutorial::isPublished).orElseThrow(() -> new NotFoundException("Tutorial", "id", id)));
+    public TutorialView requirePublished(String slug) {
+        return view(tutorials.findBySlug(slug).filter(Tutorial::isPublished)
+                .orElseThrow(() -> new NotFoundException("Tutorial", "slug", slug)));
+    }
+
+    @Override
+    public List<ThemeCount> listThemes() {
+        Map<Long, Long> counts = tutorials.countPublishedByCategory();
+        Map<Long, Category> themes = taxonomy.findCategories(counts.keySet());
+        return counts.entrySet().stream().filter(entry -> themes.containsKey(entry.getKey()))
+                .map(entry -> new ThemeCount(themes.get(entry.getKey()), entry.getValue()))
+                .sorted(Comparator.comparingLong(ThemeCount::published).reversed().thenComparing(count -> count.theme().getName()))
+                .toList();
+    }
+
+    @Override
+    public List<Tutorial> listPublished() {
+        return tutorials.search(TutorialSearch.published(null, null, null), new PageQuery(0, ALL)).items();
     }
 
     @Override
     public Paged<TutorialView> listAll(PageQuery page) {
-        return views(tutorials.findAll(null, page));
+        return views(tutorials.search(TutorialSearch.backOffice(), page));
     }
 
     @Override

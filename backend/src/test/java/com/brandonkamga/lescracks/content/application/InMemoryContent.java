@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleSearch;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
 import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialSearch;
 import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.port.ArticleStore;
 import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
@@ -142,11 +143,27 @@ final class InMemoryContent {
         }
 
         @Override
-        public Paged<Tutorial> findAll(TutorialStatus status, PageQuery page) {
-            List<Tutorial> found = rows.values().stream().filter(tutorial -> status == null || tutorial.getStatus() == status)
-                    .sorted(Comparator.comparing(Tutorial::getPublishedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+        public Paged<Tutorial> search(TutorialSearch search, PageQuery page) {
+            List<Tutorial> found = rows.values().stream()
+                    .filter(tutorial -> search.status() == null || tutorial.getStatus() == search.status())
+                    .filter(tutorial -> search.categoryId() == null || search.categoryId().equals(tutorial.getCategoryId()))
+                    .filter(tutorial -> search.tagId() == null || tutorial.getTagIds().contains(search.tagId()))
+                    .filter(tutorial -> search.text() == null || tutorial.getTitle().toLowerCase().contains(search.text().toLowerCase()))
+                    .sorted(Comparator.comparing((Tutorial tutorial) -> search.status() == null || tutorial.getPublishedAt() == null
+                            ? tutorial.getCreatedAt() : tutorial.getPublishedAt()).reversed())
                     .map(Tutorials::copy).toList();
             return page(found, page);
+        }
+
+        @Override
+        public Optional<Tutorial> findBySlug(String slug) {
+            return rows.values().stream().filter(tutorial -> slug.equals(tutorial.getSlug())).findFirst().map(Tutorials::copy);
+        }
+
+        @Override
+        public Map<Long, Long> countPublishedByCategory() {
+            return rows.values().stream().filter(Tutorial::isPublished)
+                    .collect(Collectors.groupingBy(Tutorial::getCategoryId, TreeMap::new, Collectors.counting()));
         }
 
         @Override

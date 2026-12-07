@@ -46,13 +46,13 @@ class SeoControllerTest {
 
     @MockitoBean private ArticleCatalog articles;
     @MockitoBean private EventCatalog events;
-    @MockitoBean private TutorialService talks;
+    @MockitoBean private TutorialService tutorials;
 
     @Test
     @DisplayName("the home page a crawler gets carries the brand, the favicon, the main sections and the site's identity")
     void homeSnapshotIsComplete() throws Exception {
         when(articles.search(any(), any(), any(), any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
-        when(talks.listPublished(any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
+        when(tutorials.listPublished()).thenReturn(List.of());
         when(events.search(any(), any(), any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
 
         mockMvc.perform(get("/seo/pages/home"))
