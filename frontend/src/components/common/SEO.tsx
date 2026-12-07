@@ -39,16 +39,23 @@ const SEO = ({
     setMeta('meta[property="og:title"]', fullTitle);
     setMeta('meta[property="og:description"]', description);
     setMeta('meta[property="og:image"]', image);
-    setMeta('meta[property="og:url"]', canonicalUrl);
     setMeta('meta[name="twitter:title"]', fullTitle);
     setMeta('meta[name="twitter:description"]', description);
     setMeta('meta[name="twitter:image"]', image);
 
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute('href', canonicalUrl);
+    // index.html serves every route, so it names no address: each page adds its own and takes it away.
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.href = canonicalUrl;
+    const ogUrl = document.createElement('meta');
+    ogUrl.setAttribute('property', 'og:url');
+    ogUrl.content = canonicalUrl;
+    document.head.append(canonical, ogUrl);
 
     return () => {
       document.title = DEFAULT_TITLE;
+      canonical.remove();
+      ogUrl.remove();
     };
   }, [fullTitle, description, image, canonicalUrl]);
 
