@@ -10,46 +10,57 @@ import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
+import com.brandonkamga.lescracks.shared.util.Slugs;
+import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class TutorialServiceImpl implements TutorialService {
     private final TutorialStore tutorials;
+    private final TaxonomyService taxonomy;
     private final EngagementCounts engagement;
 
-    public TutorialServiceImpl(TutorialStore tutorials, EngagementCounts engagement) {
+    public TutorialServiceImpl(TutorialStore tutorials, TaxonomyService taxonomy, EngagementCounts engagement) {
         this.tutorials = tutorials;
+        this.taxonomy = taxonomy;
         this.engagement = engagement;
     }
 
     @Override
-    public Paged<Tutorial> listPublished(PageQuery page) {
-        return tutorials.findAll(TutorialStatus.PUBLISHED, page);
+    public Paged<TutorialView> listPublished(PageQuery page) {
+        return views(tutorials.findAll(TutorialStatus.PUBLISHED, page));
     }
 
     @Override
-    public Tutorial requirePublished(Long id) {
-        return tutorials.findById(id).filter(Tutorial::isPublished).orElseThrow(() -> new NotFoundException("Tutorial", "id", id));
+    public TutorialView requirePublished(Long id) {
+        return view(tutorials.findById(id).filter(Tutorial::isPublished).orElseThrow(() -> new NotFoundException("Tutorial", "id", id)));
     }
 
     @Override
-    public Paged<Tutorial> listAll(PageQuery page) {
-        return tutorials.findAll(null, page);
+    public Paged<TutorialView> listAll(PageQuery page) {
+        return views(tutorials.findAll(null, page));
     }
 
     @Override
-    public Tutorial create(TutorialDraft draft) {
+    public TutorialView create(TutorialDraft draft) {
         Tutorial tutorial = Tutorial.builder().build();
         apply(tutorial, draft);
-        return tutorials.save(tutorial);
+        tutorial.setSlug(Slugs.uniqueFrom(tutorial.getTitle(), tutorials::slugTaken));
+        return view(tutorials.save(tutorial));
     }
 
     @Override
-    public Tutorial update(Long id, TutorialDraft draft) {
+    public TutorialView update(Long id, TutorialDraft draft) {
         Tutorial tutorial = tutorials.findById(id).orElseThrow(() -> new NotFoundException("Tutorial", "id", id));
         apply(tutorial, draft);
-        return tutorials.save(tutorial);
+        return view(tutorials.save(tutorial));
     }
 
     @Override
@@ -69,10 +80,36 @@ public class TutorialServiceImpl implements TutorialService {
         tutorial.setDescription(draft.description().trim());
         tutorial.setYoutubeUrl(youtubeUrl);
         tutorial.setDurationMinutes(draft.durationMinutes());
-        tutorial.setPublishedAt(draft.publishedAt());
+        tutorial.setCategoryId(taxonomy.requireCategory(draft.categoryId()).getId());
+        tutorial.setTagIds(taxonomy.requireTags(draft.tagIds()).stream().map(Tag::getId).collect(Collectors.toSet()));
         tutorial.setStatus(draft.status() == null ? TutorialStatus.DRAFT : draft.status());
+        tutorial.setPublishedAt(publicationDate(draft, tutorial));
         tutorial.setCoverImage(cover(draft.coverImage()));
         tutorial.setUpdatedAt(Instant.now());
+    }
+
+    /** The date the admin chose, else the one already shown, else now for a tutorial going live. */
+    private static Instant publicationDate(TutorialDraft draft, Tutorial tutorial) {
+        if (draft.publishedAt() != null) return draft.publishedAt();
+        if (tutorial.getPublishedAt() != null || !tutorial.isPublished()) return tutorial.getPublishedAt();
+        return Instant.now();
+    }
+
+    /** Two queries for a whole page, however many tutorials it holds. */
+    private List<TutorialView> viewsOf(List<Tutorial> found) {
+        if (found.isEmpty()) return List.of();
+        Map<Long, Category> categories = taxonomy.findCategories(found.stream().map(Tutorial::getCategoryId).collect(Collectors.toSet()));
+        Map<Long, Tag> tags = taxonomy.findTags(found.stream().flatMap(tutorial -> tutorial.getTagIds().stream()).collect(Collectors.toSet()));
+        return found.stream().map(tutorial -> new TutorialView(tutorial, categories.get(tutorial.getCategoryId()),
+                tutorial.getTagIds().stream().map(tags::get).filter(Objects::nonNull).map(Tag::getName).sorted().toList())).toList();
+    }
+
+    private Paged<TutorialView> views(Paged<Tutorial> found) {
+        return new Paged<>(viewsOf(found.items()), found.page(), found.size(), found.total());
+    }
+
+    private TutorialView view(Tutorial tutorial) {
+        return viewsOf(List.of(tutorial)).get(0);
     }
 
     /** Only an image uploaded to the platform: an arbitrary URL would hotlink someone else's server. */

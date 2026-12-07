@@ -134,27 +134,37 @@ final class InMemoryContent {
         private final AtomicLong ids = new AtomicLong(1);
 
         Tutorial stored(Long id) {
-            return rows.get(id).toBuilder().build();
+            return copy(rows.get(id));
+        }
+
+        private static Tutorial copy(Tutorial tutorial) {
+            return tutorial.toBuilder().tagIds(new HashSet<>(tutorial.getTagIds())).build();
         }
 
         @Override
         public Paged<Tutorial> findAll(TutorialStatus status, PageQuery page) {
             List<Tutorial> found = rows.values().stream().filter(tutorial -> status == null || tutorial.getStatus() == status)
                     .sorted(Comparator.comparing(Tutorial::getPublishedAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                    .map(tutorial -> tutorial.toBuilder().build()).toList();
+                    .map(Tutorials::copy).toList();
             return page(found, page);
         }
 
         @Override
         public Optional<Tutorial> findById(Long id) {
-            return Optional.ofNullable(rows.get(id)).map(tutorial -> tutorial.toBuilder().build());
+            return Optional.ofNullable(rows.get(id)).map(Tutorials::copy);
+        }
+
+        @Override
+        public boolean slugTaken(String slug) {
+            return rows.values().stream().anyMatch(tutorial -> slug.equals(tutorial.getSlug()));
         }
 
         @Override
         public Tutorial save(Tutorial tutorial) {
-            Tutorial stored = tutorial.toBuilder().id(tutorial.getId() == null ? ids.getAndIncrement() : tutorial.getId()).build();
+            Tutorial stored = copy(tutorial);
+            if (stored.getId() == null) stored.setId(ids.getAndIncrement());
             rows.put(stored.getId(), stored);
-            return stored.toBuilder().build();
+            return copy(stored);
         }
 
         @Override

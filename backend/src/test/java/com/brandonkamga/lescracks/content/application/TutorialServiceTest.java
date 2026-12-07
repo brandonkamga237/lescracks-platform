@@ -7,9 +7,15 @@ import com.brandonkamga.lescracks.engagement.domain.model.TargetType;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
+import com.brandonkamga.lescracks.support.InMemoryTaxonomy;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -18,16 +24,57 @@ class TutorialServiceTest {
 
     private final InMemoryContent.Tutorials tutorials = new InMemoryContent.Tutorials();
     private final InMemoryContent.Engagement engagement = new InMemoryContent.Engagement();
-    private final TutorialService service = new TutorialServiceImpl(tutorials, engagement);
+    private final InMemoryTaxonomy taxonomy = new InMemoryTaxonomy();
+    private final TutorialService service = new TutorialServiceImpl(tutorials, taxonomy.service, engagement);
+    private Category devops;
+    private Tag docker;
+
+    @BeforeEach
+    void setUp() {
+        devops = taxonomy.theme("DevOps");
+        docker = taxonomy.tag("Docker");
+    }
 
     private TutorialDraft draft(String youtubeUrl, TutorialStatus status, String cover) {
-        return new TutorialDraft("  Tutoriel 1 ", "Pas à pas", youtubeUrl, 42, null, status, cover);
+        return new TutorialDraft("  Tutoriel 1 ", "Pas à pas", devops.getId(), List.of(docker.getId()), youtubeUrl, 42, null, status, cover);
+    }
+
+    private Tutorial create(TutorialDraft draft) {
+        return service.create(draft).tutorial();
+    }
+
+    @Test
+    @DisplayName("a tutorial is filed under its theme and tags, at an address made from its title")
+    void filesATutorial() {
+        TutorialView created = service.create(draft("https://youtu.be/abc", TutorialStatus.PUBLISHED, null));
+
+        Tutorial stored = tutorials.stored(created.tutorial().getId());
+        assertThat(stored.path()).isEqualTo("/tutoriels/tutoriel-1");
+        assertThat(stored.getCategoryId()).isEqualTo(devops.getId());
+        assertThat(stored.getTagIds()).containsExactly(docker.getId());
+        assertThat(created.category().getName()).isEqualTo("DevOps");
+        assertThat(created.tags()).containsExactly("Docker");
+        assertThat(stored.getPublishedAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("a second tutorial of the same title gets its own address, and a new title keeps the first one")
+    void keepsAddresses() {
+        Tutorial first = create(draft("https://youtu.be/abc", null, null));
+        Tutorial second = create(draft("https://youtu.be/def", null, null));
+
+        service.update(first.getId(), new TutorialDraft("Autre titre", "Pas à pas", devops.getId(), List.of(), "https://youtu.be/abc",
+                null, null, null, null));
+
+        assertThat(second.getSlug()).isEqualTo("tutoriel-1-2");
+        assertThat(tutorials.stored(first.getId()).getSlug()).isEqualTo("tutoriel-1");
+        assertThat(tutorials.stored(first.getId()).getTagIds()).isEmpty();
     }
 
     @Test
     @DisplayName("a tutorial is stored trimmed, as a draft by default")
     void createsATutorial() {
-        Tutorial created = service.create(draft(" https://youtu.be/abc ", null, null));
+        Tutorial created = create(draft(" https://youtu.be/abc ", null, null));
 
         Tutorial stored = tutorials.stored(created.getId());
         assertThat(stored.getTitle()).isEqualTo("Tutoriel 1");
@@ -47,17 +94,17 @@ class TutorialServiceTest {
     @Test
     @DisplayName("an unpublished tutorial is a 404 for visitors")
     void hidesDrafts() {
-        Tutorial draft = service.create(draft("https://youtu.be/abc", TutorialStatus.DRAFT, null));
-        Tutorial live = service.create(draft("https://youtu.be/def", TutorialStatus.PUBLISHED, "/api/files/x.png"));
+        Tutorial draft = create(draft("https://youtu.be/abc", TutorialStatus.DRAFT, null));
+        Tutorial live = create(draft("https://youtu.be/def", TutorialStatus.PUBLISHED, "/api/files/x.png"));
 
         assertThatThrownBy(() -> service.requirePublished(draft.getId())).isInstanceOf(NotFoundException.class);
-        assertThat(service.requirePublished(live.getId()).getCoverImage()).isEqualTo("/api/files/x.png");
+        assertThat(service.requirePublished(live.getId()).tutorial().getCoverImage()).isEqualTo("/api/files/x.png");
     }
 
     @Test
     @DisplayName("deleting a tutorial drops its audience too")
     void deleteForgetsTheAudience() {
-        Tutorial tutorial = service.create(draft("https://youtu.be/abc", TutorialStatus.PUBLISHED, null));
+        Tutorial tutorial = create(draft("https://youtu.be/abc", TutorialStatus.PUBLISHED, null));
 
         service.delete(tutorial.getId());
 

@@ -1,21 +1,20 @@
 package com.brandonkamga.lescracks.content.application;
 
-import com.brandonkamga.lescracks.content.domain.model.Tutorial;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
 /** LesCracks Tutorial episodes: visitors read the published ones, the back office manages them all. */
 public interface TutorialService {
 
-    Paged<Tutorial> listPublished(PageQuery page);
+    Paged<TutorialView> listPublished(PageQuery page);
 
-    Tutorial requirePublished(Long id);
+    TutorialView requirePublished(Long id);
 
-    Paged<Tutorial> listAll(PageQuery page);
+    Paged<TutorialView> listAll(PageQuery page);
 
-    Tutorial create(TutorialDraft draft);
+    TutorialView create(TutorialDraft draft);
 
-    Tutorial update(Long id, TutorialDraft draft);
+    TutorialView update(Long id, TutorialDraft draft);
 
     void delete(Long id);
 }

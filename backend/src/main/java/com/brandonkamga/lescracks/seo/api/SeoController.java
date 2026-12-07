@@ -259,7 +259,7 @@ public class SeoController {
         }
 
         List<SeoHtml.Link> links = new ArrayList<>();
-        published.forEach(video -> links.add(new SeoHtml.Link(video.getYoutubeUrl(), video.getTitle())));
+        published.forEach(view -> links.add(new SeoHtml.Link(view.tutorial().getYoutubeUrl(), view.tutorial().getTitle())));
         html.links("Les épisodes sur YouTube", links);
     }
 
