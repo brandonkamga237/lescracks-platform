@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, MessageCircle } from '@/components/icons';
 import ArticleCover from '@/components/blog/ArticleCover';
 import ArticleOutline from '@/components/blog/ArticleOutline';
 import ArticleRenderer from '@/components/blog/ArticleRenderer';
+import ReadingProgress from '@/components/blog/ReadingProgress';
 import ReadingSettings from '@/components/blog/ReadingSettings';
 import ArticleComments from '@/components/community/ArticleComments';
 import ReadMarker from '@/components/common/ReadMarker';
@@ -55,6 +56,7 @@ export default function BlogPost() {
   // Once per article and page: the development double effect would otherwise post twice.
   const counted = useRef<number | null>(null);
   const actions = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const missing = !hasSlug || post.error?.status === 404;
   const published = loaded ? loaded.publishedAt ?? loaded.createdAt : undefined;
   const liked = mine?.liked ?? likes.data?.liked ?? false;
@@ -99,9 +101,10 @@ export default function BlogPost() {
 
       {loaded && (
         <Container className="pb-24 pt-3">
+          <ReadingProgress target={sheet} />
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
             {/* Edge to edge on a phone: a margin around the sheet would narrow the line for nothing. */}
-            <div data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-3xl sm:border sm:border-line-soft sm:px-8 sm:py-8">
+            <div ref={sheet} data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-3xl sm:border sm:border-line-soft sm:px-8 sm:py-8">
               <ReadingSettings palette={palette} onPaletteChange={setPalette} size={textSize} onSizeChange={setTextSize} />
               <header className="pb-6 pt-6">
                 {loaded.categoryName && <p className="text-sm font-medium text-gold-ink">{loaded.categoryName}</p>}
