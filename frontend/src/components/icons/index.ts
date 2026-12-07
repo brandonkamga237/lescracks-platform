@@ -35,6 +35,7 @@ export {
   Code as Code2,
   Copy,
   Download,
+  Emoji as Smile,
   OpenNewWindow as ExternalLink,
   Eye,
   EyeClosed as EyeOff,
