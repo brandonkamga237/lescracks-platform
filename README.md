@@ -10,7 +10,7 @@
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 
 The platform behind [lescracks.com](https://lescracks.com): a tech blog, events and
-hackathons, the LesCracks Talk, member profiles with badges and certificates, and a
+hackathons, video tutorials, member profiles with badges and certificates, and a
 newsletter.
 
 | | |

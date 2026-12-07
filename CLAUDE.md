@@ -1,7 +1,7 @@
 # LesCracks Platform
 
 Tech learning platform: a blog, events and hackathons (registrations, team projects), the
-LesCracks Talk, member profiles with badges and certificates, a newsletter, and a back office.
+video tutorials, member profiles with badges and certificates, a newsletter, and a back office.
 Monorepo: `backend/` (Spring Boot 3, Java 21, PostgreSQL, MinIO) and `frontend/` (React SPA,
 Vite, TypeScript, Tailwind).
 
@@ -78,7 +78,9 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   frontend still call it a "resource" (`/api/resources`)
 - **Rendez-vous**: an event as members see it, on screen and in addresses (`/rendez-vous`);
   the code, tables and API keep `event` (`/api/events`). Screens never say "événement"
-- **Talk**: an episode of the LesCracks Talk, a YouTube video (`talk_videos`)
+- **Tutorial**: a YouTube video the team presents with its own cover and description, filed by
+  theme and tag like an article (`tutorials`, `/tutoriels`). It replaced the LesCracks Talk (V45);
+  old `/talk` links redirect there
 - **Registration**: a member signed up for an event; **submission**: a hackathon team project
 - **Certificate**: proof of participation in an event, checkable by anyone at
   `/attestations/{code}`; **badge**: a distinction awarded to a member
