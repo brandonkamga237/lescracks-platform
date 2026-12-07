@@ -185,6 +185,7 @@ services:
       # Redirect www → apex (HTTPS only)
       - "traefik.http.middlewares.lescracks-www.redirectregex.regex=^https://www\\.lescracks\\.com/(.*)"
       - "traefik.http.middlewares.lescracks-www.redirectregex.replacement=https://lescracks.com/$${1}"
+      - "traefik.http.middlewares.lescracks-www.redirectregex.permanent=true"
       - "traefik.http.routers.lescracks.middlewares=lescracks-www"
       # ── HTTP router (port 80) — needed for Let's Encrypt HTTP-01 challenge ──
       - "traefik.http.routers.lescracks-http.rule=Host(`lescracks.com`) || Host(`www.lescracks.com`)"
