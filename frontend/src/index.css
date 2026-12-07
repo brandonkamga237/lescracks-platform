@@ -49,6 +49,12 @@
 
     --gold-ink: #f5b83d;
 
+    /* What a colour means inside an article. RGB triplets, so a tint can take an opacity. */
+    --tone-note: 125 184 247;
+    --tone-tip: 111 211 168;
+    --tone-warning: 248 113 113;
+    --tone-example: 195 166 247;
+
     /* Motion curves. The built-in ease-out is too weak to read as intentional. */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
