@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, MessageCircle } from '@/components/icons';
 
 import ArticleCover from '@/components/blog/ArticleCover';
 import ArticleRenderer from '@/components/blog/ArticleRenderer';
+import ReadingSettings from '@/components/blog/ReadingSettings';
 import ArticleComments from '@/components/community/ArticleComments';
 import ReadMarker from '@/components/common/ReadMarker';
 import SEO from '@/components/common/SEO';
@@ -14,6 +15,8 @@ import { Container } from '@/components/ui/container';
 import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
+import { useStoredChoice } from '@/hooks/useStoredChoice';
+import { PALETTES, TEXT_SIZES } from '@/lib/readingSettings';
 import { articlePath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
 import { browserVisitorId } from '@/lib/visitor';
@@ -46,6 +49,8 @@ export default function BlogPost() {
   const [mine, setMine] = useState<{ liked: boolean; count: number } | null>(null);
   const [views, setViews] = useState<{ id: number; count: number } | null>(null);
   const [commentCount, setCommentCount] = useState(0);
+  const [palette, setPalette] = useStoredChoice('reading:palette', PALETTES, 'night');
+  const [textSize, setTextSize] = useStoredChoice('reading:size', TEXT_SIZES, 'medium');
   // Once per article and page: the development double effect would otherwise post twice.
   const counted = useRef<number | null>(null);
   const actions = useRef<HTMLElement>(null);
@@ -89,36 +94,35 @@ export default function BlogPost() {
         {hasSlug && post.loading && <p role="status" className="py-32 text-center text-white/50">Chargement de l’article…</p>}
         {missing && <div className="py-16"><EmptyPanel title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="outline"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
         {!missing && post.error && <div className="py-16"><ErrorPanel title="Impossible de charger l’article." message={post.error.message} onRetry={post.reload} /></div>}
-
-        {loaded && (
-          <header className="max-w-3xl pb-8 pt-4">
-            {loaded.categoryName && <p className="text-sm font-medium text-gold-400">{loaded.categoryName}</p>}
-            <h1 className="mt-2 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">{loaded.title}</h1>
-            <p className="mt-3 text-sm text-white/50">
-              {published && <>Publié le <time dateTime={published}>{dateFormat.format(new Date(published))}</time> · </>}
-              {loaded.readingMinutes ?? 1} min de lecture
-              {viewCount > 0 && <> · {viewCount.toLocaleString('fr-FR')} {viewCount > 1 ? 'lectures' : 'lecture'}</>}
-            </p>
-          </header>
-        )}
       </Container>
 
       {loaded && (
-        <Container className="pb-24">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-14">
-            <div className="min-w-0">
-              <div className="relative aspect-[16/9] max-w-[42rem] overflow-hidden rounded-3xl bg-white/[0.03]">
+        <Container className="pb-24 pt-3">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
+            {/* Edge to edge on a phone: a margin around the sheet would narrow the line for nothing. */}
+            <div data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-3xl sm:border sm:border-line-soft sm:px-8 sm:py-8">
+              <ReadingSettings palette={palette} onPaletteChange={setPalette} size={textSize} onSizeChange={setTextSize} />
+              <header className="pb-6 pt-6">
+                {loaded.categoryName && <p className="text-sm font-medium text-gold-ink">{loaded.categoryName}</p>}
+                <h1 className="mt-2 break-words text-[1.75rem] font-bold leading-tight tracking-tight text-t1 sm:text-4xl">{loaded.title}</h1>
+                <p className="mt-3 text-sm text-t4">
+                  {published && <>Publié le <time dateTime={published}>{dateFormat.format(new Date(published))}</time> · </>}
+                  {loaded.readingMinutes ?? 1} min de lecture
+                  {viewCount > 0 && <> · {viewCount.toLocaleString('fr-FR')} {viewCount > 1 ? 'lectures' : 'lecture'}</>}
+                </p>
+              </header>
+              <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-noir-900">
                 {loaded.coverImage && failedImage !== loaded.coverImage
                   ? <img src={loaded.coverImage} alt={`Illustration de ${loaded.title}`} onError={() => setFailedImage(loaded.coverImage)} className="h-full w-full object-cover" />
                   : <ArticleCover size="spotlight" />}
               </div>
-              <p className="mt-8 max-w-[42rem] whitespace-pre-line break-words text-lg font-medium leading-relaxed text-white">{loaded.description}</p>
-              <hr className="my-8 max-w-[42rem] border-white/10" />
+              <p className="mt-8 whitespace-pre-line break-words text-lg font-medium leading-relaxed text-t1">{loaded.description}</p>
+              <hr className="my-8 border-line" />
               <ArticleRenderer article={loaded} />
               <ReadMarker event="Article lu en entier" data={{ article: loaded.slug ?? String(loaded.id) }} />
               {loaded.tags.length > 0 && (
-                <ul aria-label="Sujets abordés" className="mt-12 flex max-w-[42rem] flex-wrap gap-2">
-                  {loaded.tags.map((tag) => <li key={tag} className="rounded-full border border-white/12 px-3 py-1.5 text-sm text-white/65">{tag}</li>)}
+                <ul aria-label="Sujets abordés" className="mt-12 flex flex-wrap gap-2">
+                  {loaded.tags.map((tag) => <li key={tag} className="rounded-full border border-line px-3 py-1.5 text-sm text-t3">{tag}</li>)}
                 </ul>
               )}
             </div>
