@@ -6,11 +6,12 @@ import type { ArticleBlock, CalloutTone } from '@/services/types';
  * block's text, so only the block structure is converted here.
  */
 
-const TONE_TO_MARK: Record<CalloutTone, string> = { tip: 'TIP', note: 'NOTE', warning: 'WARNING' };
+const TONE_TO_MARK: Record<CalloutTone, string> = { tip: 'TIP', note: 'NOTE', warning: 'WARNING', example: 'EXAMPLE' };
 const MARK_TO_TONE: Record<string, CalloutTone> = {
   TIP: 'tip', ASTUCE: 'tip',
   NOTE: 'note', IMPORTANT: 'note', RETENIR: 'note',
   WARNING: 'warning', CAUTION: 'warning', ATTENTION: 'warning',
+  EXAMPLE: 'example', EXEMPLE: 'example',
 };
 
 const FENCE = /^```\s*([\w+#.-]*)\s*$/;
