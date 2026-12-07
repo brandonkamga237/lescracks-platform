@@ -122,6 +122,12 @@ public final class SeoHtml {
         return this;
     }
 
+    /** The article itself, already turned into escaped HTML by {@link SnapshotBody}. */
+    SeoHtml article(String safeHtml) {
+        body.add("<article>" + safeHtml + "</article>");
+        return this;
+    }
+
     /** A definition pair, for the facts a crawler reads as structure rather than prose. */
     public SeoHtml fact(String label, String value) {
         if (value != null && !value.isBlank()) {

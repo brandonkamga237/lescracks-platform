@@ -215,11 +215,11 @@ public class SeoController {
         html.fact("Catégorie", view.category() == null ? null : view.category().getName());
         html.fact("Temps de lecture", article.getReadingMinutes() + " min");
 
-        String prose = article.getPlainText();
-        if (prose != null && !prose.isBlank()) {
-            for (String paragraph : prose.split("\n\n+")) {
-                html.paragraph(paragraph);
-            }
+        String rendered = SnapshotBody.of(article.getBody(), baseUrl(request));
+        if (rendered.isEmpty()) {
+            html.paragraph(article.getPlainText());
+        } else {
+            html.article(rendered);
         }
 
         Map<String, Object> jsonLd = new LinkedHashMap<>();
