@@ -8,6 +8,7 @@ import {
 import { htmlToBlocks } from '@/components/admin/BlockEditor';
 import ScheduleDialog from '@/components/admin/ScheduleDialog';
 import ArticlePreview from '@/components/admin/studio/ArticlePreview';
+import TagPicker from '@/components/admin/TagPicker';
 import MarkdownEditor from '@/components/admin/studio/MarkdownEditor';
 import SEO from '@/components/common/SEO';
 import { useApi } from '@/hooks/useApi';
@@ -20,7 +21,7 @@ import { articlePath } from '@/lib/slugs';
 import { adminApi, type ArticleRequest } from '@/services/adminApi';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
-import type { AdminArticle, ArticleBlock, ResourceStatus, Tag } from '@/services/types';
+import type { AdminArticle, ArticleBlock, ResourceStatus } from '@/services/types';
 
 type Mode = 'write' | 'split' | 'preview';
 
@@ -90,47 +91,6 @@ const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeSt
  * exact renderer readers get. A local copy is kept while typing; the server is only written
  * when the author saves.
  */
-interface TagPickerProps {
-  tags: Tag[];
-  selected: number[];
-  query: string;
-  busy: boolean;
-  error: string;
-  onQuery: (query: string) => void;
-  onToggle: (id: number) => void;
-  onCreate: (name: string) => void;
-}
-
-/** Chosen tags first, then those matching what is typed; a new word becomes a tag in one click. */
-function TagPicker({ tags, selected, query, busy, error, onQuery, onToggle, onCreate }: TagPickerProps) {
-  const needle = query.trim().toLocaleLowerCase('fr');
-  const chosen = tags.filter((tag) => selected.includes(tag.id));
-  const matches = needle ? tags.filter((tag) => !selected.includes(tag.id) && tag.name.toLocaleLowerCase('fr').includes(needle)).slice(0, 12) : [];
-  const exists = tags.some((tag) => tag.name.toLocaleLowerCase('fr') === needle);
-  const chip = (tag: Tag, on: boolean) => (
-    <button key={tag.id} type="button" aria-pressed={on} onClick={() => onToggle(tag.id)}
-      className={`min-h-9 rounded border px-3 text-xs transition-colors ${on ? 'border-gold-400 bg-gold-400/10 text-gold-ink' : 'border-line text-t3 hover:text-t1'}`}>
-      {tag.name}
-    </button>
-  );
-  return (
-    <div>
-      <label htmlFor="studio-tag-search" className="text-sm font-medium text-t1">Tags</label>
-      {chosen.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{chosen.map((tag) => chip(tag, true))}</div>}
-      <input id="studio-tag-search" value={query} maxLength={60} onChange={(event) => onQuery(event.target.value)}
-        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); if (needle && !exists && !busy) onCreate(query.trim()); } }}
-        placeholder="Chercher ou créer un tag…" className="input mt-2" />
-      {matches.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{matches.map((tag) => chip(tag, false))}</div>}
-      {needle && !exists && (
-        <button type="button" disabled={busy} onClick={() => onCreate(query.trim())} className="mt-2 text-xs font-medium text-gold-ink underline underline-offset-4 disabled:opacity-60">
-          {busy ? 'Création…' : `Créer le tag « ${query.trim()} »`}
-        </button>
-      )}
-      {error && <p role="alert" className="mt-2 text-xs text-error-ink">{error}</p>}
-    </div>
-  );
-}
-
 export default function ArticleStudio() {
   const { id } = useParams();
   const articleId = id && /^\d+$/.test(id) ? Number(id) : undefined;
@@ -199,9 +159,6 @@ export default function ArticleStudio() {
 
   const categories = useApi((signal) => api.categories(signal), []);
   const tags = useApi((signal) => api.tags(signal), []);
-  const [tagQuery, setTagQuery] = useState('');
-  const [tagBusy, setTagBusy] = useState(false);
-  const [tagError, setTagError] = useState('');
 
   // The API returns tag names; map them to ids once the tags are known.
   useEffect(() => {
@@ -575,23 +532,7 @@ export default function ArticleStudio() {
                 </select>
               </label>
 
-              <TagPicker tags={tags.data ?? []} selected={draft.tagIds} query={tagQuery} busy={tagBusy} error={tagError}
-                onQuery={setTagQuery}
-                onToggle={(id) => update({ tagIds: draft.tagIds.includes(id) ? draft.tagIds.filter((tagId) => tagId !== id) : [...draft.tagIds, id] })}
-                onCreate={async (name) => {
-                  setTagBusy(true);
-                  setTagError('');
-                  try {
-                    const created = await adminApi.createTag(name);
-                    tags.reload();
-                    update({ tagIds: [...draft.tagIds, created.id] });
-                    setTagQuery('');
-                  } catch (cause) {
-                    setTagError(cause instanceof ApiError ? cause.message : 'Le tag n’a pas pu être créé.');
-                  } finally {
-                    setTagBusy(false);
-                  }
-                }} />
+              <TagPicker tags={tags.data ?? []} selected={draft.tagIds} onChange={(tagIds) => update({ tagIds })} onCreated={tags.reload} />
 
               <div className="border-t border-line-soft pt-6 text-sm">
                 <p className="font-medium text-t1">Visibilité</p>
