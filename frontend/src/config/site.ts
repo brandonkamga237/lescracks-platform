@@ -14,10 +14,12 @@ export interface SocialLink {
 
 export const COMMUNITY_LINK: SocialLink = { label: 'WhatsApp', href: COMMUNITY_URL, Icon: WhatsAppIcon };
 
+export const YOUTUBE_CHANNEL_URL = 'https://youtube.com/@lescracks';
+
 export const SOCIAL_LINKS: SocialLink[] = [
   { label: 'LinkedIn', href: 'https://linkedin.com/company/lescracks', Icon: LinkedInIcon },
   { label: 'GitHub', href: 'https://github.com/lescracks', Icon: GitHubIcon },
-  { label: 'YouTube', href: 'https://youtube.com/@lescracks', Icon: YouTubeIcon },
+  { label: 'YouTube', href: YOUTUBE_CHANNEL_URL, Icon: YouTubeIcon },
 ];
 
 export interface Space {
