@@ -3,9 +3,10 @@ import { useStoredFlag } from '@/hooks/useStoredFlag';
 import type { RefObject } from 'react';
 import {
   Bold, Code, HelpCircle, FileCode2, Heading2, Heading3, ImagePlus, Italic, Lightbulb,
-  Link2, List, ListOrdered, Loader2, Minus, Quote, ChevronDown, ChevronUp,
+  Link2, List, ListOrdered, Loader2, Minus, Quote, ChevronDown, ChevronUp, Smile,
 } from '@/components/icons';
 import type { IconType } from '@/components/icons';
+import EmojiPanel from '@/components/admin/studio/EmojiPanel';
 
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
@@ -57,6 +58,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [helpOpen, setHelpOpen] = useState(false);
+  const [emojisOpen, setEmojisOpen] = useState(false);
   const [toolbarOpen, , toggleToolbar] = useStoredFlag('studio:toolbar', true);
 
   const area = () => textareaRef.current;
@@ -157,6 +159,11 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
     }
   }
 
+  function insertText(text: string) {
+    const el = area();
+    if (el) replaceSelection(el, text);
+  }
+
   const tools: ({ icon: IconType; label: string; run: () => void } | 'sep')[] = [
     { icon: Heading2, label: 'Intertitre (##)', run: () => heading(2) },
     { icon: Heading3, label: 'Sous-titre (###)', run: () => heading(3) },
@@ -173,6 +180,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
     { icon: FileCode2, label: 'Bloc de code', run: () => insertBlock('```bash\ncommande\n```', 'commande') },
     { icon: ImagePlus, label: 'Image', run: () => fileRef.current?.click() },
     { icon: Minus, label: 'Séparateur', run: () => insertBlock('---') },
+    { icon: Smile, label: 'Emojis', run: () => setEmojisOpen((open) => !open) },
   ];
 
   return (
@@ -213,6 +221,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
           ))}
         </dl>
       )}
+      {toolbarOpen && emojisOpen && <EmojiPanel onPick={insertText} />}
       {uploadError && <p role="alert" className="border-b border-line-soft px-5 py-2 text-sm text-error-ink">{uploadError}</p>}
 
       <label htmlFor="studio-body" className="sr-only">Corps de l’article, en Markdown</label>
