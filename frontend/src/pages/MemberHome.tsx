@@ -17,7 +17,7 @@ import { useSession } from '@/hooks/useSession';
 import { eventTeaser } from '@/lib/eventMoment';
 import { withoutHackathons } from '@/lib/events';
 import { nextOfMine, splitMyEvents } from '@/lib/myEvents';
-import { articlePath, eventPath } from '@/lib/slugs';
+import { articlePath, eventPath, tutorialPath } from '@/lib/slugs';
 import { api } from '@/services/api';
 
 const NEWS_SHOWN = 6;
@@ -35,7 +35,7 @@ export default function MemberHome() {
   const reading = useApi((signal) => api.myReading(4, signal), [], `my-reading:${user?.id}`);
   const upcoming = useApi((signal) => api.upcomingEvents(0, 9, signal), [], 'events:upcoming:dashboard');
   const recent = useApi((signal) => api.articles(0, 5, signal), [], 'articles:latest');
-  const talks = useApi((signal) => api.talks(0, 2, signal), [], 'talks:latest');
+  const tutorials = useApi((signal) => api.tutorials({ size: 2 }, signal), [], 'tutorials:latest');
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
 
   const agenda = mine.data ? splitMyEvents(mine.data) : null;
@@ -49,7 +49,7 @@ export default function MemberHome() {
 
   const news: NewsItem[] = [
     ...(recent.data?.content ?? []).map((article): NewsItem => ({ key: `a${article.id}`, kind: 'Article', title: article.title, at: article.publishedAt ?? article.createdAt, to: articlePath(article), detail: article.categoryName })),
-    ...(talks.data?.content ?? []).map((talk): NewsItem => ({ key: `t${talk.id}`, kind: 'Talk', title: talk.title, at: talk.publishedAt ?? talk.createdAt, to: '/talk', detail: talk.guest ? `avec ${talk.guest}` : undefined })),
+    ...(tutorials.data?.content ?? []).map((tutorial): NewsItem => ({ key: `t${tutorial.id}`, kind: 'Tutoriel', title: tutorial.title, at: tutorial.publishedAt ?? tutorial.createdAt, to: tutorialPath(tutorial), detail: tutorial.categoryName })),
     ...open.map((event): NewsItem => ({ key: `e${event.id}`, kind: 'Rendez-vous', title: event.title, at: event.createdAt, to: eventPath(event), detail: eventTeaser(event.startDate) })),
   ].sort((left, right) => right.at.localeCompare(left.at)).slice(0, NEWS_SHOWN);
 

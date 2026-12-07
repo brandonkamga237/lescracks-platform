@@ -55,12 +55,12 @@ export const SPACES: Space[] = [
     action: 'Voir l’agenda',
   },
   {
-    label: 'Le Talk',
-    to: '/talk',
+    label: 'Tutoriels',
+    to: '/tutoriels',
     illustration: 'mic',
-    summary: 'Des parcours réels, en vidéo',
-    description: 'Des conversations vidéo avec celles et ceux qui construisent la tech africaine.',
-    action: 'Regarder les épisodes',
+    summary: 'Apprendre en vidéo, pas à pas',
+    description: 'Des tutoriels vidéo classés par thème : tu regardes, tu refais, tu comprends.',
+    action: 'Voir les tutoriels',
   },
   {
     label: 'Cours',

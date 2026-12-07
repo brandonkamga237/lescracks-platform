@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, ChevronRight, Mic, Newspaper, type IconType } from '@/components/icons';
+import { CalendarDays, ChevronRight, Video, Newspaper, type IconType } from '@/components/icons';
 
 import { cn } from '@/lib/utils';
 
 export interface NewsItem {
   key: string;
-  kind: 'Article' | 'Talk' | 'Rendez-vous';
+  kind: 'Article' | 'Tutoriel' | 'Rendez-vous';
   title: string;
   /** When it appeared on the platform. */
   at: string;
@@ -16,7 +16,7 @@ export interface NewsItem {
 
 const KIND: Record<NewsItem['kind'], { Icon: IconType; tile: string }> = {
   Article: { Icon: Newspaper, tile: 'bg-white/[0.06] text-white/75' },
-  Talk: { Icon: Mic, tile: 'bg-white/[0.06] text-white/75' },
+  Tutoriel: { Icon: Video, tile: 'bg-white/[0.06] text-white/75' },
   'Rendez-vous': { Icon: CalendarDays, tile: 'bg-gold-400/15 text-gold-400' },
 };
 

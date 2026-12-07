@@ -12,7 +12,7 @@ import { COMMUNITY_URL, CONTACT_EMAIL, illustrationSrc } from '@/config/site';
 const WAYS = [
   { title: 'Le blog', body: 'Des articles pour comprendre une notion, éviter un piège ou apprendre d’un retour d’expérience. Et bientôt, des cours complets.', to: '/blog', illustration: 'memo' },
   { title: 'Les rendez-vous', body: 'Ateliers, webinaires et conférences pour pratiquer en groupe et poser tes questions en direct.', to: '/rendez-vous', illustration: 'calendar' },
-  { title: 'Le Talk', body: 'Des conversations vidéo avec celles et ceux qui construisent la tech africaine : des parcours réels, pas des légendes.', to: '/talk', illustration: 'mic' },
+  { title: 'Les tutoriels', body: 'Des vidéos pour refaire chaque étape à ton rythme, classées par catégorie et par tag.', to: '/tutoriels', illustration: 'mic' },
   { title: 'La communauté', body: 'Apprendre seul, c’est difficile. La conversation continue sur WhatsApp, entre personnes qui partagent le même objectif.', href: COMMUNITY_URL, illustration: 'handshake' },
 ] as const;
 
@@ -22,7 +22,7 @@ const ROW = 'group relative isolate grid grid-cols-[2.75rem_minmax(0,1fr)_auto] 
 export default function About() {
   return (
     <>
-      <SEO title="À propos" description="LesCracks est une plateforme tech : un blog, des rendez-vous réguliers, un talk vidéo et une communauté qui apprend en faisant." url="/a-propos" />
+      <SEO title="À propos" description="LesCracks est une plateforme tech : un blog, des tutoriels vidéo, des rendez-vous réguliers et une communauté qui apprend en faisant." url="/a-propos" />
       <SpaceHeader title="À propos" lead="Une plateforme pour apprendre la tech : des articles choisis, des rendez-vous pour pratiquer, une communauté qui avance ensemble." />
 
       <Container className="pb-20">
