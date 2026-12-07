@@ -87,6 +87,14 @@ export default {
       // Accent text that stays AA on both ink and light sections.
       ink: 'var(--gold-ink)',
     },
+    // Article information: blue to remember (and links), green for a tip, red for a danger,
+    // violet for an example. Each reading palette redefines them.
+    tone: {
+      note: 'rgb(var(--tone-note) / <alpha-value>)',
+      tip: 'rgb(var(--tone-tip) / <alpha-value>)',
+      warning: 'rgb(var(--tone-warning) / <alpha-value>)',
+      example: 'rgb(var(--tone-example) / <alpha-value>)',
+    },
     // Cover grounds: the content type's hue, very dark, under a dot grid.
     cover: { amber: '#2a2416', sky: '#18222f', lavender: '#231d2e' },
     // One colour per content type, each also named by a text label.
