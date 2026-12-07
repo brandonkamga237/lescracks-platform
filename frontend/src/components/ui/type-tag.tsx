@@ -8,6 +8,7 @@ const typeTagVariants = cva('inline-flex h-6 shrink-0 items-center rounded-full 
     kind: {
       article: 'bg-sky/[0.12] text-sky',
       talk: 'bg-lavender/[0.12] text-lavender',
+      tutorial: 'bg-lavender/[0.12] text-lavender',
       course: 'bg-gold-400/[0.12] text-gold-400',
       event: 'bg-gold-400/[0.12] text-gold-400',
       community: 'bg-mint/[0.12] text-mint',
