@@ -67,7 +67,7 @@ public class TaxonomyServiceImpl implements TaxonomyService {
     public void deleteCategory(Long id) {
         requireCategory(id);
         if (!categories.delete(id)) {
-            throw new BadRequestException("Des articles utilisent encore ce thème. Change-les de thème avant de le supprimer.");
+            throw new BadRequestException("Des articles ou des tutoriels utilisent encore ce thème. Change-les de thème avant de le supprimer.");
         }
     }
 

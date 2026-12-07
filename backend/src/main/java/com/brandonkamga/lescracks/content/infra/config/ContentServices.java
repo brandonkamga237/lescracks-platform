@@ -60,7 +60,7 @@ public class ContentServices {
     }
 
     @Bean
-    TutorialService tutorialService(TutorialStore tutorials, EngagementCounts engagement) {
-        return transactional.wrap(TutorialService.class, new TutorialServiceImpl(tutorials, engagement));
+    TutorialService tutorialService(TutorialStore tutorials, TaxonomyService taxonomy, EngagementCounts engagement) {
+        return transactional.wrap(TutorialService.class, new TutorialServiceImpl(tutorials, taxonomy, engagement));
     }
 }

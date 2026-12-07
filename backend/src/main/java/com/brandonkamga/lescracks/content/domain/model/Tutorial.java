@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * A video tutorial hosted on YouTube. The thumbnail is derived from the URL unless the admin
@@ -18,6 +20,13 @@ import java.time.Instant;
 public class Tutorial {
 
     private Long id;
+
+    private String slug;
+
+    private Long categoryId;
+
+    @Builder.Default
+    private Set<Long> tagIds = new HashSet<>();
 
     private String title;
 
@@ -40,6 +49,11 @@ public class Tutorial {
 
     @Builder.Default
     private Instant updatedAt = Instant.now();
+
+    /** The address shared and indexed; it survives a change of title. */
+    public String path() {
+        return "/tutoriels/" + slug;
+    }
 
     public boolean isPublished() {
         return status == TutorialStatus.PUBLISHED;

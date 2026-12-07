@@ -14,6 +14,8 @@ public interface TutorialStore {
 
     Optional<Tutorial> findById(Long id);
 
+    boolean slugTaken(String slug);
+
     Tutorial save(Tutorial tutorial);
 
     void delete(Long id);
