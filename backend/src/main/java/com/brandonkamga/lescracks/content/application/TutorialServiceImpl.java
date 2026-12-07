@@ -56,7 +56,7 @@ public class TutorialServiceImpl implements TutorialService {
     public void delete(Long id) {
         tutorials.findById(id).orElseThrow(() -> new NotFoundException("Tutorial", "id", id));
         tutorials.delete(id);
-        engagement.forget(new Target(TargetType.TALK, id));
+        engagement.forget(new Target(TargetType.TUTORIAL, id));
     }
 
     private void apply(Tutorial tutorial, TutorialDraft draft) {

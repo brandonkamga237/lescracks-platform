@@ -63,6 +63,6 @@ class TutorialServiceTest {
         service.delete(tutorial.getId());
 
         assertThat(tutorials.findById(tutorial.getId())).isEmpty();
-        assertThat(engagement.forgotten).containsExactly(new Target(TargetType.TALK, tutorial.getId()));
+        assertThat(engagement.forgotten).containsExactly(new Target(TargetType.TUTORIAL, tutorial.getId()));
     }
 }
