@@ -8,3 +8,11 @@ export const LIST_PAGE_SIZE = 12;
 export function worthFiltering(total: number, active: boolean): boolean {
   return active || total > LIST_PAGE_SIZE;
 }
+
+/** A theme as a catalogue filter offers it, whatever it counts. */
+export interface FilterTheme {
+  id: number;
+  name: string;
+  slug: string;
+  count: number;
+}

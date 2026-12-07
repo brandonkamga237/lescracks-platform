@@ -1,8 +1,8 @@
+import type { FilterTheme } from '@/lib/filters';
 import { cn } from '@/lib/utils';
-import type { BlogTheme } from '@/services/types';
 
 interface ThemeChipsProps {
-  themes: BlogTheme[];
+  themes: FilterTheme[];
   theme?: string;
   onTheme: (slug: string | undefined) => void;
   className?: string;

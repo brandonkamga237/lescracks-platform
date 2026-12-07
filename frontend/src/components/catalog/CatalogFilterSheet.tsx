@@ -4,30 +4,33 @@ import { Check, SlidersHorizontal } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import type { BlogTheme, Tag } from '@/services/types';
+import type { FilterTheme } from '@/lib/filters';
+import type { Tag } from '@/services/types';
 
-interface BlogFilterSheetProps {
-  themes: BlogTheme[];
+interface CatalogFilterSheetProps {
+  themes: FilterTheme[];
   tags: Tag[];
   theme?: string;
   tag?: number;
   onTheme: (slug: string | undefined) => void;
   onTag: (id: number | undefined) => void;
   onClear: () => void;
-  /** Articles matching the current filters, shown on the button that closes the sheet. */
+  /** What matches the current filters, shown on the button that closes the sheet. */
   found?: number;
+  /** What is being filtered, in the singular: "article", "tutoriel". */
+  noun: string;
   className?: string;
 }
 
 /**
- * Every filter of the blog on a phone, in a sheet that rises from the bottom: the whole list of
+ * Every filter of a catalogue on a phone, in a sheet that rises from the bottom: the whole list of
  * themes with their counts and every tag, where a sliding row would hide most of them.
  * A choice applies at once; the sheet stays open to combine a theme and a tag.
  */
-export default function BlogFilterSheet({ themes, tags, theme, tag, onTheme, onTag, onClear, found, className }: BlogFilterSheetProps) {
+export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, onTag, onClear, found, noun, className }: CatalogFilterSheetProps) {
   const [open, setOpen] = useState(false);
   const active = (theme ? 1 : 0) + (tag ? 1 : 0);
-  const total = themes.reduce((sum, item) => sum + item.articleCount, 0);
+  const total = themes.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <>
@@ -46,14 +49,14 @@ export default function BlogFilterSheet({ themes, tags, theme, tag, onTheme, onT
         <DialogContent position="bottom" className="gap-0 rounded-t-3xl border-white/10 bg-noir-900 p-0">
           <div aria-hidden="true" className="mx-auto mt-3 h-1 w-10 rounded-full bg-white/20" />
           <div className="px-5 pb-2 pt-4">
-            <DialogTitle className="text-lg font-semibold">Filtrer les articles</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">Filtrer les {noun}s</DialogTitle>
             <DialogDescription className="mt-1 text-sm text-white/50">Une catégorie, un tag, ou les deux.</DialogDescription>
           </div>
 
           <section aria-labelledby="sheet-themes" className="px-5 pt-4">
             <h3 id="sheet-themes" className="mb-2 text-xs font-medium uppercase tracking-wider text-white/40">Catégories</h3>
             <ul role="radiogroup" aria-labelledby="sheet-themes" className="overflow-hidden rounded-2xl border border-white/10">
-              {[{ slug: undefined, name: 'Toutes les catégories', articleCount: total }, ...themes].map((item) => {
+              {[{ slug: undefined, name: 'Toutes les catégories', count: total }, ...themes].map((item) => {
                 const chosen = item.slug === theme;
                 return (
                   <li key={item.slug ?? 'all'} role="none" className="border-b border-white/[0.06] last:border-b-0">
@@ -63,7 +66,7 @@ export default function BlogFilterSheet({ themes, tags, theme, tag, onTheme, onT
                         {chosen && <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />}
                       </span>
                       <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                      <span className="tabular-nums text-sm text-white/40">{item.articleCount}</span>
+                      <span className="tabular-nums text-sm text-white/40">{item.count}</span>
                     </button>
                   </li>
                 );
@@ -91,7 +94,7 @@ export default function BlogFilterSheet({ themes, tags, theme, tag, onTheme, onT
           <div className="sticky bottom-0 mt-6 flex gap-3 border-t border-white/10 bg-noir-900 px-5 pb-1 pt-4">
             <Button type="button" variant="outline" size="lg" disabled={active === 0} onClick={onClear} className="flex-1">Effacer</Button>
             <Button type="button" size="lg" onClick={() => setOpen(false)} className="flex-[2] font-semibold">
-              {found === undefined ? 'Voir les articles' : `Voir ${found} article${found > 1 ? 's' : ''}`}
+              {found === undefined ? `Voir les ${noun}s` : `Voir ${found} ${noun}${found > 1 ? 's' : ''}`}
             </Button>
           </div>
         </DialogContent>
