@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * One episode of LesCracks Tutorial: a conversation hosted on YouTube. The thumbnail is derived from
- * the URL unless the admin uploads a cover, which then wins everywhere.
+ * A video tutorial hosted on YouTube. The thumbnail is derived from the URL unless the admin
+ * uploads a cover, which then wins everywhere.
  */
 @Data
 @Builder(toBuilder = true)
@@ -22,9 +22,6 @@ public class Tutorial {
     private String title;
 
     private String description;
-
-    /** The person interviewed, when there is one. */
-    private String guest;
 
     private String youtubeUrl;
 

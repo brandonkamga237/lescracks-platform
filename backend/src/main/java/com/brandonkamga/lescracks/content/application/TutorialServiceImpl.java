@@ -67,7 +67,6 @@ public class TutorialServiceImpl implements TutorialService {
         }
         tutorial.setTitle(draft.title().trim());
         tutorial.setDescription(draft.description().trim());
-        tutorial.setGuest(draft.guest() == null || draft.guest().isBlank() ? null : draft.guest().trim());
         tutorial.setYoutubeUrl(youtubeUrl);
         tutorial.setDurationMinutes(draft.durationMinutes());
         tutorial.setPublishedAt(draft.publishedAt());
