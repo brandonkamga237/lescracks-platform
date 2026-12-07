@@ -40,7 +40,7 @@ public class SeoController {
 
     private final ArticleCatalog articles;
     private final EventCatalog events;
-    private final TutorialService talks;
+    private final TutorialService tutorials;
     private final ObjectMapper objectMapper;
 
     private final Map<String, PageMeta> pageMeta = Map.of(
@@ -70,10 +70,10 @@ public class SeoController {
                     "/talk", "Le Talk")
     );
 
-    public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService talks, ObjectMapper objectMapper) {
+    public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService tutorials, ObjectMapper objectMapper) {
         this.articles = articles;
         this.events = events;
-        this.talks = talks;
+        this.tutorials = tutorials;
         this.objectMapper = objectMapper;
     }
 
@@ -252,14 +252,14 @@ public class SeoController {
     }
 
     private void addTalkLinks(SeoHtml html) {
-        var published = talks.listPublished(new PageQuery(0, 50)).items();
+        var published = tutorials.listPublished();
         if (published.isEmpty()) {
             html.paragraph("Le premier épisode se prépare.");
             return;
         }
 
         List<SeoHtml.Link> links = new ArrayList<>();
-        published.forEach(view -> links.add(new SeoHtml.Link(view.tutorial().getYoutubeUrl(), view.tutorial().getTitle())));
+        published.forEach(tutorial -> links.add(new SeoHtml.Link(tutorial.getYoutubeUrl(), tutorial.getTitle())));
         html.links("Les épisodes sur YouTube", links);
     }
 

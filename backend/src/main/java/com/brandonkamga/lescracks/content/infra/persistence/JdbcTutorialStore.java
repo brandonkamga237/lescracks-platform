@@ -1,6 +1,7 @@
 package com.brandonkamga.lescracks.content.infra.persistence;
 
 import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialSearch;
 import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,19 +53,54 @@ class JdbcTutorialStore implements TutorialStore {
     }
 
     @Override
-    public Paged<Tutorial> findAll(TutorialStatus status, PageQuery page) {
-        String where = status == null ? "" : " WHERE status = '" + status.name() + "'";
+    public Paged<Tutorial> search(TutorialSearch search, PageQuery page) {
+        List<String> clauses = new ArrayList<>();
+        Map<String, Object> params = new HashMap<>();
+        if (search.status() != null) {
+            clauses.add("status = :status");
+            params.put("status", search.status().name());
+        }
+        if (search.text() != null) {
+            clauses.add("lower(title) LIKE :like");
+            params.put("like", "%" + search.text().toLowerCase() + "%");
+        }
+        if (search.categoryId() != null) {
+            clauses.add("category_id = :category");
+            params.put("category", search.categoryId());
+        }
+        if (search.tagId() != null) {
+            clauses.add("EXISTS (SELECT 1 FROM tutorial_tags t WHERE t.tutorial_id = tutorials.id AND t.tag_id = :tag)");
+            params.put("tag", search.tagId());
+        }
+        String where = clauses.isEmpty() ? "" : " WHERE " + String.join(" AND ", clauses);
+        params.put("limit", page.size());
+        params.put("offset", (long) page.page() * page.size());
         List<Long> totals = new ArrayList<>();
         List<Tutorial> found = jdbc.sql("SELECT " + COLUMNS + ", count(*) OVER () AS total FROM tutorials" + where
-                        + (status == null ? " ORDER BY created_at DESC" : " ORDER BY published_at DESC NULLS LAST") + ", id DESC LIMIT :limit OFFSET :offset")
-                .param("limit", page.size()).param("offset", (long) page.page() * page.size())
+                        + (search.status() == null ? " ORDER BY created_at DESC" : " ORDER BY published_at DESC NULLS LAST")
+                        + ", id DESC LIMIT :limit OFFSET :offset")
+                .params(params)
                 .query((row, number) -> {
                     if (number == 0) totals.add(row.getLong("total"));
                     return ROW.mapRow(row, number);
                 }).list();
         long total = !totals.isEmpty() ? totals.get(0) : page.page() == 0 ? 0
-                : jdbc.sql("SELECT count(*) FROM tutorials" + where).query(Long.class).single();
+                : jdbc.sql("SELECT count(*) FROM tutorials" + where).params(params).query(Long.class).single();
         return new Paged<>(withTags(found), page.page(), page.size(), total);
+    }
+
+    @Override
+    public Optional<Tutorial> findBySlug(String slug) {
+        return withTags(jdbc.sql("SELECT " + COLUMNS + " FROM tutorials WHERE slug = :slug").param("slug", slug).query(ROW).list())
+                .stream().findFirst();
+    }
+
+    @Override
+    public Map<Long, Long> countPublishedByCategory() {
+        Map<Long, Long> counts = new LinkedHashMap<>();
+        jdbc.sql("SELECT category_id, count(*) AS n FROM tutorials WHERE status = 'PUBLISHED' GROUP BY category_id")
+                .query(row -> { counts.put(row.getLong("category_id"), row.getLong("n")); });
+        return counts;
     }
 
     @Override

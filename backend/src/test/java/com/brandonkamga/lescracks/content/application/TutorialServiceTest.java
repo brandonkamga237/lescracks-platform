@@ -19,6 +19,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 class TutorialServiceTest {
 
@@ -97,8 +98,8 @@ class TutorialServiceTest {
         Tutorial draft = create(draft("https://youtu.be/abc", TutorialStatus.DRAFT, null));
         Tutorial live = create(draft("https://youtu.be/def", TutorialStatus.PUBLISHED, "/api/files/x.png"));
 
-        assertThatThrownBy(() -> service.requirePublished(draft.getId())).isInstanceOf(NotFoundException.class);
-        assertThat(service.requirePublished(live.getId()).tutorial().getCoverImage()).isEqualTo("/api/files/x.png");
+        assertThatThrownBy(() -> service.requirePublished(draft.getSlug())).isInstanceOf(NotFoundException.class);
+        assertThat(service.requirePublished(live.getSlug()).tutorial().getCoverImage()).isEqualTo("/api/files/x.png");
     }
 
     @Test
@@ -110,5 +111,23 @@ class TutorialServiceTest {
 
         assertThat(tutorials.findById(tutorial.getId())).isEmpty();
         assertThat(engagement.forgotten).containsExactly(new Target(TargetType.TUTORIAL, tutorial.getId()));
+    }
+
+    @Test
+    @DisplayName("visitors narrow the published tutorials by words, theme and tag, and see which themes hold some")
+    void narrowsTheCatalogue() {
+        Category data = taxonomy.theme("Data");
+        create(draft("https://youtu.be/abc", TutorialStatus.PUBLISHED, null));
+        create(draft("https://youtu.be/def", TutorialStatus.DRAFT, null));
+        service.create(new TutorialDraft("SQL pas à pas", "D", data.getId(), List.of(), "https://youtu.be/ghi",
+                null, null, TutorialStatus.PUBLISHED, null));
+
+        PageQuery page = new PageQuery(0, 10);
+        assertThat(service.search(null, null, null, page).total()).isEqualTo(2);
+        assertThat(service.search("sql", null, null, page).items()).extracting(view -> view.tutorial().getTitle())
+                .containsExactly("SQL pas à pas");
+        assertThat(service.search(null, devops.getId(), docker.getId(), page).total()).isEqualTo(1);
+        assertThat(service.listThemes()).extracting(count -> count.theme().getName(), ThemeCount::published)
+                .containsExactly(tuple("Data", 1L), tuple("DevOps", 1L));
     }
 }

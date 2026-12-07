@@ -7,6 +7,6 @@ public record ThemeResponse(Long id, String name, String slug, String descriptio
 
     public static ThemeResponse of(ThemeCount entry) {
         var theme = entry.theme();
-        return new ThemeResponse(theme.getId(), theme.getName(), theme.getSlug(), theme.getDescription(), entry.articles());
+        return new ThemeResponse(theme.getId(), theme.getName(), theme.getSlug(), theme.getDescription(), entry.published());
     }
 }
