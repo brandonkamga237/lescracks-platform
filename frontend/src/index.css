@@ -76,6 +76,63 @@
     color: #eceef0;
   }
 
+  /* ========== READING PALETTES — chosen by the reader, scoped to the article sheet ========== */
+  [data-palette] {
+    background-color: var(--surface-0);
+    color: var(--text-1);
+  }
+
+  /* Night body text sits a step brighter than elsewhere: it is read for minutes, not scanned. */
+  [data-palette='night'] {
+    --surface-0: #15171c;
+    --text-2: #c6cad2;
+  }
+
+  [data-palette='paper'],
+  [data-palette='sepia'] {
+    --gold-ink: #855608;
+    --tone-note: 29 90 160;
+    --tone-tip: 18 105 72;
+    --tone-warning: 176 36 24;
+    --tone-example: 105 60 175;
+  }
+
+  [data-palette='paper'] {
+    --surface-0: #faf8f3;
+    --surface-1: #f2efe7;
+    --surface-2: #ece8de;
+    --surface-3: #e5e0d4;
+    --text-1: #17191e;
+    --text-2: #30343c;
+    --text-3: #4d525c;
+    --text-4: #5f6470;
+    --line-soft: #e7e3d9;
+    --line: #dcd7ca;
+    --line-strong: #c4beae;
+  }
+
+  [data-palette='sepia'] {
+    --surface-0: #f3e9d2;
+    --surface-1: #ece0c4;
+    --surface-2: #e7d9ba;
+    --surface-3: #e0d0ac;
+    --text-1: #2a2115;
+    --text-2: #40352a;
+    --text-3: #594c3c;
+    --text-4: #665846;
+    --line-soft: #e0d2b2;
+    --line: #d6c6a2;
+    --line-strong: #bca97f;
+  }
+
+  [data-text-size='small'] {
+    --reading-size: 1rem;
+  }
+
+  [data-text-size='large'] {
+    --reading-size: 1.25rem;
+  }
+
   /* ========== BASE STYLES ========== */
   * {
     @apply border-border;
@@ -101,6 +158,12 @@
     outline: 2px solid #f5b83d;
     outline-offset: 2px;
     border-radius: 2px;
+  }
+
+  /* Amber disappears on a light sheet. */
+  [data-palette='paper'] :focus-visible,
+  [data-palette='sepia'] :focus-visible {
+    outline-color: var(--gold-ink);
   }
 
   :focus:not(:focus-visible) {
