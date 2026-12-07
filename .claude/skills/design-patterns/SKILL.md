@@ -16,9 +16,9 @@ is on the author and the reviewer.
 | `account` | Signing in: accounts, passwords, one-time tokens, Google/GitHub links, admins (own table) | Profile, newsletter, analytics |
 | `member` | Public profile, welcome answers (situation, goal, interests, phone) | Credentials |
 | `newsletter` | Subscribers (own table, optional link to an account), campaigns | Accounts |
-| `content` | Articles and Talk videos, on the shared publication lifecycle | Comments, likes, views |
+| `content` | Articles and video tutorials, on the shared publication lifecycle | Comments, likes, views |
 | `event` | Events, registrations, hackathon submissions | Comments, views |
-| `engagement` | Views, likes, comments, reports — on any target (article, event, talk) | The targets themselves |
+| `engagement` | Views, likes, comments, reports — on any target (article, event, tutorial) | The targets themselves |
 | `recognition` | Badges, certificates | — |
 | `taxonomy` | Themes (categories), tags | — |
 | `notification` (today `mail`) | Email templates and delivery | Business decisions about who gets what |

@@ -10,7 +10,7 @@ description: Create or change a page or component in the LesCracks frontend (Rea
 - Public page → `src/pages/Xxx.tsx` (PascalCase)
 - Admin page → `src/pages/admin/AdminXxx.tsx`, rendered inside `AdminLayout`
 - Reusable component → `src/components/<area>/` (`account`, `admin`, `blog`, `common`, `community`,
-  `events`, `layout`, `media`, `recognition`, `talks`…)
+  `events`, `layout`, `media`, `recognition`, `tutorials`…)
 - Pure helper (no React) → `src/lib/`
 - UI primitive (Radix + Tailwind) → `src/components/ui/`
 - Hook → `src/hooks/useXxx.ts`
