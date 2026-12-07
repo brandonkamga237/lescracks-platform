@@ -3,6 +3,9 @@ package com.brandonkamga.lescracks.seo.api;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleView;
 import com.brandonkamga.lescracks.content.application.TutorialService;
+import com.brandonkamga.lescracks.content.application.TutorialView;
+import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
@@ -60,7 +63,7 @@ class SeoControllerTest {
                 .andExpect(content().string(allOf(
                         containsString("<title>LesCracks · Apprendre la tech et passer à la pratique</title>"),
                         containsString("href=\"/favicon-96x96.png\""),
-                        containsString(">LesCracks Talk</a></h2>"),
+                        containsString(">Tutoriels</a></h2>"),
                         not(containsString("CrackLab")),
                         containsString(">Blog</a></h2>"),
                         containsString(">Cours</a></h2>"),
@@ -131,5 +134,26 @@ class SeoControllerTest {
                         containsString("/rendez-vous/hackathon-001\""),
                         containsString("Trois semaines pour construire."),
                         containsString("\"@type\":\"Event\""))));
+    }
+
+    @Test
+    @DisplayName("a tutorial snapshot shows the chosen cover and describes the video to search engines")
+    void tutorialSnapshot() throws Exception {
+        Tutorial tutorial = Tutorial.builder().id(3L).slug("docker-pas-a-pas").categoryId(2L).title("Docker pas à pas")
+                .description("Ton premier conteneur.").youtubeUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+                .coverImage("/api/files/docker.png").status(TutorialStatus.PUBLISHED)
+                .publishedAt(Instant.parse("2026-12-01T00:00:00Z")).build();
+        when(tutorials.requirePublished("docker-pas-a-pas")).thenReturn(new TutorialView(tutorial,
+                Category.builder().id(2L).name("DevOps").build(), List.of("Docker")));
+
+        mockMvc.perform(get("/seo/tutoriels/docker-pas-a-pas"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<title>Docker pas à pas · LesCracks</title>"),
+                        containsString("/api/files/docker.png"),
+                        containsString("/tutoriels/docker-pas-a-pas"),
+                        containsString("\"@type\":\"VideoObject\""),
+                        containsString("https://www.youtube.com/embed/dQw4w9WgXcQ"),
+                        containsString("DevOps"))));
     }
 }

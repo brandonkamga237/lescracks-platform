@@ -7,6 +7,8 @@ import com.brandonkamga.lescracks.event.domain.model.EventStatus;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleView;
 import com.brandonkamga.lescracks.content.application.TutorialService;
+import com.brandonkamga.lescracks.content.application.TutorialView;
+import com.brandonkamga.lescracks.content.domain.model.Tutorial;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.util.PlainText;
@@ -48,7 +50,7 @@ public class SeoController {
                     "LesCracks : articles, ateliers et rendez-vous pour apprendre la tech et passer à la pratique, avec une communauté qui apprend en faisant.",
                     "/", "LesCracks : apprendre la tech et passer à la pratique"),
             "a-propos", new PageMeta("À propos · LesCracks",
-                    "Ce que fait LesCracks : un blog tech, des cours à venir, des rendez-vous réguliers, un talk vidéo et une communauté qui apprend en faisant.",
+                    "Ce que fait LesCracks : un blog tech, des tutoriels vidéo, des cours à venir, des rendez-vous réguliers et une communauté qui apprend en faisant.",
                     "/a-propos", "Ce que nous faisons"),
             "conditions-utilisation", new PageMeta("Conditions d’utilisation · LesCracks",
                     "Les conditions d’utilisation de la plateforme LesCracks.",
@@ -65,9 +67,9 @@ public class SeoController {
             "cours", new PageMeta("Cours · LesCracks",
                     "Les cours LesCracks arrivent : des parcours complets, étape par étape, pour passer à la pratique en tech.",
                     "/cours", "Cours"),
-            "talk", new PageMeta("LesCracks Talk · La tech africaine en conversations",
-                    "Les épisodes du LesCracks Talk : des conversations vidéo avec celles et ceux qui construisent la tech africaine, publiées sur YouTube.",
-                    "/talk", "Le Talk")
+            "tutoriels", new PageMeta("Tutoriels tech en vidéo · LesCracks",
+                    "Les tutoriels vidéo LesCracks, classés par catégorie et par tag, pour apprendre la tech en pratiquant.",
+                    "/tutoriels", "Tutoriels")
     );
 
     public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService tutorials, ObjectMapper objectMapper) {
@@ -138,6 +140,49 @@ public class SeoController {
         return ResponseEntity.ok(html.render());
     }
 
+    @GetMapping(value = "/tutoriels/{slug}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> tutorial(@PathVariable String slug, HttpServletRequest request) {
+        TutorialView view = tutorials.requirePublished(slug);
+        Tutorial tutorial = view.tutorial();
+        String canonical = canonical(request, tutorial.path());
+        String description = PlainText.excerpt(tutorial.getDescription(), 160);
+        String cover = absolute(request, tutorial.getCoverImage() != null ? tutorial.getCoverImage()
+                : tutorial.videoId().map(id -> "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg").orElse(null));
+        SeoHtml html = new SeoHtml(tutorial.getTitle() + " · LesCracks", description, canonical)
+                .image(cover, tutorial.getTitle(), null, null);
+
+        html.breadcrumbs(List.of(
+                new SeoHtml.Link(canonical(request, "/"), "Accueil"),
+                new SeoHtml.Link(canonical(request, "/tutoriels"), "Tutoriels"),
+                new SeoHtml.Link(canonical, tutorial.getTitle())
+        ));
+        html.heading(tutorial.getTitle());
+        html.fact("Catégorie", view.category() == null ? null : view.category().getName());
+        html.fact("Durée", tutorial.getDurationMinutes() == null ? null : tutorial.getDurationMinutes() + " min");
+        html.paragraph(tutorial.getDescription());
+        html.links("La vidéo", List.of(new SeoHtml.Link(tutorial.getYoutubeUrl(), "Regarder sur YouTube")));
+
+        Instant published = tutorial.getPublishedAt() != null ? tutorial.getPublishedAt() : tutorial.getCreatedAt();
+        Map<String, Object> jsonLd = new LinkedHashMap<>();
+        jsonLd.put("@context", "https://schema.org");
+        jsonLd.put("@type", "VideoObject");
+        jsonLd.put("name", tutorial.getTitle());
+        jsonLd.put("description", PlainText.excerpt(tutorial.getDescription(), 500));
+        jsonLd.put("thumbnailUrl", cover);
+        jsonLd.put("uploadDate", ISO.format(published.atOffset(ZoneOffset.UTC)));
+        jsonLd.put("url", canonical);
+        tutorial.videoId().ifPresent(id -> jsonLd.put("embedUrl", "https://www.youtube.com/embed/" + id));
+        html.jsonLd(writeJson(jsonLd));
+
+        html.jsonLd(writeJson(breadcrumbJsonLd(request, List.of(
+                Map.of("name", "Accueil", "item", baseUrl(request) + "/"),
+                Map.of("name", "Tutoriels", "item", baseUrl(request) + "/tutoriels"),
+                Map.of("name", tutorial.getTitle(), "item", canonical)
+        ))));
+
+        return ResponseEntity.ok(html.render());
+    }
+
     @GetMapping(value = "/pages/{page}", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> page(@PathVariable String page, HttpServletRequest request) {
         PageMeta meta = pageMeta.get(page);
@@ -157,7 +202,7 @@ public class SeoController {
                 new SeoHtml.Link(canonical(request, "/blog"), "Blog"),
                 new SeoHtml.Link(canonical(request, "/cours"), "Cours"),
                 new SeoHtml.Link(canonical(request, "/rendez-vous"), "Rendez-vous"),
-                new SeoHtml.Link(canonical(request, "/talk"), "LesCracks Talk"),
+                new SeoHtml.Link(canonical(request, "/tutoriels"), "Tutoriels"),
                 new SeoHtml.Link(canonical(request, "/a-propos"), "À propos")
         );
         html.navigation("Navigation principale", nav);
@@ -166,7 +211,7 @@ public class SeoController {
             html.section("Blog", canonical(request, "/blog"), "Des articles pour comprendre une notion, éviter un piège ou apprendre d’un retour d’expérience.");
             html.section("Cours", canonical(request, "/cours"), "Des parcours complets, étape par étape, bientôt disponibles.");
             html.section("Rendez-vous", canonical(request, "/rendez-vous"), "Ateliers, bootcamps, webinaires et conférences pour pratiquer avec d’autres, en ligne ou sur place.");
-            html.section("LesCracks Talk", canonical(request, "/talk"), "Des conversations vidéo avec celles et ceux qui construisent la tech africaine.");
+            html.section("Tutoriels", canonical(request, "/tutoriels"), "Des tutoriels vidéo pour refaire chaque étape et comprendre en pratiquant.");
             html.section("À propos", canonical(request, "/a-propos"), "Qui est derrière LesCracks, ce que nous faisons et pourquoi.");
             addResourceLinks(html, request);
             addEventLinks(html, request);
@@ -176,8 +221,8 @@ public class SeoController {
             addEventLinks(html, request);
         } else if ("blog".equals(page)) {
             addResourceLinks(html, request);
-        } else if ("talk".equals(page)) {
-            addTalkLinks(html);
+        } else if ("tutoriels".equals(page)) {
+            addTutorialLinks(html, request);
         }
 
         if ("home".equals(page)) {
@@ -251,16 +296,16 @@ public class SeoController {
         html.links("Prochains rendez-vous", links);
     }
 
-    private void addTalkLinks(SeoHtml html) {
+    private void addTutorialLinks(SeoHtml html, HttpServletRequest request) {
         var published = tutorials.listPublished();
         if (published.isEmpty()) {
-            html.paragraph("Le premier épisode se prépare.");
+            html.paragraph("Les premiers tutoriels arrivent.");
             return;
         }
 
         List<SeoHtml.Link> links = new ArrayList<>();
-        published.forEach(tutorial -> links.add(new SeoHtml.Link(tutorial.getYoutubeUrl(), tutorial.getTitle())));
-        html.links("Les épisodes sur YouTube", links);
+        published.forEach(tutorial -> links.add(new SeoHtml.Link(canonical(request, tutorial.path()), tutorial.getTitle())));
+        html.links("Tous les tutoriels", links);
     }
 
     private void addResourceLinks(SeoHtml html, HttpServletRequest request) {
