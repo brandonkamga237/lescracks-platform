@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, Lightbulb } from '@/components/icons';
+import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, FlaskConical, Lightbulb } from '@/components/icons';
 
 import { headingId } from '@/lib/articleMarkdown';
 import type { ArticleBlock, ArticleSummary, CalloutTone } from '@/services/types';
@@ -55,6 +55,7 @@ const CALLOUT: Record<CalloutTone, { label: string; icon: typeof Lightbulb; fram
   tip: { label: 'Astuce', icon: Lightbulb, frame: 'border-tone-tip bg-tone-tip/[0.08]', ink: 'text-tone-tip' },
   note: { label: 'À retenir', icon: Bookmark, frame: 'border-tone-note bg-tone-note/[0.08]', ink: 'text-tone-note' },
   warning: { label: 'Attention', icon: AlertTriangle, frame: 'border-tone-warning bg-tone-warning/[0.08]', ink: 'text-tone-warning' },
+  example: { label: 'Exemple concret', icon: FlaskConical, frame: 'border-tone-example bg-tone-example/[0.08]', ink: 'text-tone-example' },
 };
 
 function CodeBlock({ text, language }: { text: string; language?: string }) {

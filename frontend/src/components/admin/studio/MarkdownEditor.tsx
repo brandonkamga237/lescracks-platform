@@ -46,7 +46,7 @@ const SYNTAX: [string, string][] = [
   ['[texte](https://…)', 'Lien'],
   ['- élément  /  1. élément', 'Liste à puces / numérotée'],
   ['> citation', 'Citation mise en avant'],
-  ['> [!TIP]  [!NOTE]  [!WARNING]', 'Encadré Astuce / À retenir / Attention'],
+  ['> [!TIP]  [!NOTE]  [!WARNING]  [!EXEMPLE]', 'Encadré Astuce / À retenir / Attention / Exemple concret'],
   ['```bash … ```', 'Bloc de code avec son langage'],
   ['![description](url "légende")', 'Image (ou glisse-la dans l’éditeur)'],
   ['---', 'Séparateur'],
