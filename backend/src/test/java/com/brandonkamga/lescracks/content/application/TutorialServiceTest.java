@@ -21,18 +21,17 @@ class TutorialServiceTest {
     private final TutorialService service = new TutorialServiceImpl(tutorials, engagement);
 
     private TutorialDraft draft(String youtubeUrl, TutorialStatus status, String cover) {
-        return new TutorialDraft("  Épisode 1 ", "Une conversation", "  ", youtubeUrl, 42, null, status, cover);
+        return new TutorialDraft("  Tutoriel 1 ", "Pas à pas", youtubeUrl, 42, null, status, cover);
     }
 
     @Test
-    @DisplayName("an episode is stored trimmed, a blank guest as none, and a draft by default")
-    void createsAnEpisode() {
+    @DisplayName("a tutorial is stored trimmed, as a draft by default")
+    void createsATutorial() {
         Tutorial created = service.create(draft(" https://youtu.be/abc ", null, null));
 
         Tutorial stored = tutorials.stored(created.getId());
-        assertThat(stored.getTitle()).isEqualTo("Épisode 1");
+        assertThat(stored.getTitle()).isEqualTo("Tutoriel 1");
         assertThat(stored.getYoutubeUrl()).isEqualTo("https://youtu.be/abc");
-        assertThat(stored.getGuest()).isNull();
         assertThat(stored.getStatus()).isEqualTo(TutorialStatus.DRAFT);
     }
 
@@ -46,7 +45,7 @@ class TutorialServiceTest {
     }
 
     @Test
-    @DisplayName("an unpublished episode is a 404 for visitors")
+    @DisplayName("an unpublished tutorial is a 404 for visitors")
     void hidesDrafts() {
         Tutorial draft = service.create(draft("https://youtu.be/abc", TutorialStatus.DRAFT, null));
         Tutorial live = service.create(draft("https://youtu.be/def", TutorialStatus.PUBLISHED, "/api/files/x.png"));
@@ -56,7 +55,7 @@ class TutorialServiceTest {
     }
 
     @Test
-    @DisplayName("deleting an episode drops its audience too")
+    @DisplayName("deleting a tutorial drops its audience too")
     void deleteForgetsTheAudience() {
         Tutorial tutorial = service.create(draft("https://youtu.be/abc", TutorialStatus.PUBLISHED, null));
 

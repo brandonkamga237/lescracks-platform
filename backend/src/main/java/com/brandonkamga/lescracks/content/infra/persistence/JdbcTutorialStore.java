@@ -22,13 +22,12 @@ import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.instant;
 class JdbcTutorialStore implements TutorialStore {
 
     private static final String COLUMNS = """
-            id, title, description, guest, youtube_url, cover_image, duration_minutes, published_at, status, created_at, updated_at""";
+            id, title, description, youtube_url, cover_image, duration_minutes, published_at, status, created_at, updated_at""";
 
     private static final RowMapper<Tutorial> ROW = (row, number) -> Tutorial.builder()
             .id(row.getLong("id"))
             .title(row.getString("title"))
             .description(row.getString("description"))
-            .guest(row.getString("guest"))
             .youtubeUrl(row.getString("youtube_url"))
             .coverImage(row.getString("cover_image"))
             .durationMinutes((Integer) row.getObject("duration_minutes"))
@@ -69,19 +68,18 @@ class JdbcTutorialStore implements TutorialStore {
     public Tutorial save(Tutorial tutorial) {
         var statement = tutorial.getId() == null
                 ? jdbc.sql("""
-                        INSERT INTO tutorials (title, description, guest, youtube_url, cover_image, duration_minutes, published_at,
+                        INSERT INTO tutorials (title, description, youtube_url, cover_image, duration_minutes, published_at,
                                                  status, created_at, updated_at)
-                        VALUES (:title, :description, :guest, :youtubeUrl, :cover, :duration, :publishedAt, :status, :createdAt, :updatedAt)
+                        VALUES (:title, :description, :youtubeUrl, :cover, :duration, :publishedAt, :status, :createdAt, :updatedAt)
                         RETURNING id""").param("createdAt", at(tutorial.getCreatedAt()))
                 : jdbc.sql("""
-                        UPDATE tutorials SET title = :title, description = :description, guest = :guest, youtube_url = :youtubeUrl,
+                        UPDATE tutorials SET title = :title, description = :description, youtube_url = :youtubeUrl,
                                cover_image = :cover, duration_minutes = :duration, published_at = :publishedAt, status = :status,
                                updated_at = :updatedAt
                         WHERE id = :id RETURNING id""").param("id", tutorial.getId());
         Long id = statement
                 .param("title", tutorial.getTitle())
                 .param("description", tutorial.getDescription())
-                .param("guest", tutorial.getGuest())
                 .param("youtubeUrl", tutorial.getYoutubeUrl())
                 .param("cover", tutorial.getCoverImage())
                 .param("duration", tutorial.getDurationMinutes())
