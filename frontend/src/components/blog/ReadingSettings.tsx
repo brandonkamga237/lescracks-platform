@@ -1,3 +1,4 @@
+import { Check } from '@/components/icons';
 import { PALETTES, PALETTE_LABELS, TEXT_SIZES, type Palette, type TextSize } from '@/lib/readingSettings';
 import { cn } from '@/lib/utils';
 
@@ -16,11 +17,12 @@ export default function ReadingSettings({ palette, onPaletteChange, size, onSize
   return (
     <div className="flex items-center justify-between gap-2">
       <div role="group" aria-label="Couleur de lecture" className="flex gap-1.5">
+        {/* Each button wears its own palette: it shows what it will do. */}
         {PALETTES.map((option) => (
-          <button key={option} type="button" onClick={() => onPaletteChange(option)} aria-pressed={option === palette}
-            className={cn('flex h-10 items-center gap-2 rounded-full border px-2.5 text-[13px] transition-colors sm:px-3',
-              option === palette ? 'border-t3 font-medium text-t1' : 'border-line text-t3 hover:text-t1')}>
-            <span data-palette={option} aria-hidden className="h-3.5 w-3.5 rounded-full border border-t4" />
+          <button key={option} type="button" data-palette={option} onClick={() => onPaletteChange(option)} aria-pressed={option === palette}
+            className={cn('flex h-10 items-center gap-1.5 rounded-full border px-3 text-[13px]',
+              option === palette ? 'border-t1 font-semibold' : 'border-line-strong')}>
+            {option === palette && <Check className="h-3.5 w-3.5" aria-hidden />}
             {PALETTE_LABELS[option]}
           </button>
         ))}
