@@ -46,7 +46,7 @@ const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
-const AdminTalks = lazy(() => import('@/pages/admin/AdminTalks'));
+const AdminTutorials = lazy(() => import('@/pages/admin/AdminTutorials'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const ArticleStudio = lazy(() => import('@/pages/admin/ArticleStudio'));
 const Welcome = lazy(() => import('@/pages/Welcome'));
@@ -195,7 +195,7 @@ function AppRoutes() {
         <Route path="evenements/:id" element={<AdminEventParticipants />} />
         <Route path="badges" element={<AdminBadges />} />
         <Route path="commentaires" element={<AdminComments />} />
-        <Route path="talks" element={<AdminTalks />} />
+        <Route path="tutoriels" element={<AdminTutorials />} />
         <Route path="categories" element={<AdminCategories />} />
         <Route path="tags" element={<AdminTags />} />
         <Route path="admins" element={<AdminAdmins />} />

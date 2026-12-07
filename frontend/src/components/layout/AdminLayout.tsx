@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Award, BookOpen, CalendarDays, ChevronRight, FolderOpen, Globe2, LayoutDashboard, LogOut, Mail, MessageSquare, MoreHorizontal, Podcast, Shield, Tags, Users } from '@/components/icons';
+import { ArrowUpRight, Award, BookOpen, CalendarDays, ChevronRight, FolderOpen, Globe2, LayoutDashboard, LogOut, Mail, MessageSquare, MoreHorizontal, Video, Shield, Tags, Users } from '@/components/icons';
 
 import LesCracksLogo from '@/components/common/LesCracksLogo';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -20,7 +20,7 @@ const SECTIONS = [
   { to: '/admin/newsletter', label: 'Newsletter', group: 'Espace de travail', icon: Mail },
   { to: '/admin/blog', label: 'Blog', group: 'Contenu', icon: BookOpen },
   { to: '/admin/evenements', label: 'Événements', group: 'Contenu', icon: CalendarDays },
-  { to: '/admin/talks', label: 'Talk', group: 'Contenu', icon: Podcast },
+  { to: '/admin/tutoriels', label: 'Tutoriels', group: 'Contenu', icon: Video },
   { to: '/admin/commentaires', label: 'Commentaires', group: 'Contenu', icon: MessageSquare },
   { to: '/admin/categories', label: 'Thèmes', group: 'Organisation', icon: FolderOpen },
   { to: '/admin/tags', label: 'Tags', group: 'Organisation', icon: Tags },
