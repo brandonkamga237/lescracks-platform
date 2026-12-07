@@ -130,7 +130,12 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
           case 'image':
             return (
               <figure key={index} className="mt-10">
-                {block.url && <img src={block.url} alt={block.alt ?? ''} loading="lazy" className="h-auto w-full max-w-full rounded-lg border border-line-soft" />}
+                {/* A diagram shrunk to a phone screen is only readable once it can be zoomed. */}
+                {block.url && (
+                  <a href={block.url} target="_blank" rel="noopener noreferrer" aria-label={`Agrandir l’image${block.alt ? ` : ${block.alt}` : ''}`} className="block cursor-zoom-in">
+                    <img src={block.url} alt={block.alt ?? ''} loading="lazy" className="h-auto w-full max-w-full rounded-lg border border-line-soft" />
+                  </a>
+                )}
                 {block.caption && <figcaption className="mt-3 text-center text-sm text-t4">{block.caption}</figcaption>}
               </figure>
             );
