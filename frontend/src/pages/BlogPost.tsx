@@ -153,7 +153,7 @@ export default function BlogPost() {
           </div>
 
           {/* On a phone the reactions sit after the article: the bar keeps them in reach while reading. */}
-          <StickyActionBar anchor={actions} label="Réagir à l’article" className="lg:hidden">
+          <StickyActionBar anchor={actions} label="Réagir à l’article" className="lg:hidden" yieldsWhileReading>
             <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
               <button type="button" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked}
                 className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-white' : 'border-white/10 bg-white/[0.04] text-white/80 hover:text-white')}>
