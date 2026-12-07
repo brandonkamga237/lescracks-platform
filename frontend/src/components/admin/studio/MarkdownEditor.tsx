@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useStoredFlag } from '@/hooks/useStoredFlag';
 import type { RefObject } from 'react';
 import {
-  Bold, Code, HelpCircle, FileCode2, Heading2, Heading3, ImagePlus, Italic, Lightbulb,
+  AlertTriangle, Bold, Bookmark, Code, HelpCircle, FileCode2, FlaskConical, Heading2, Heading3, ImagePlus, Italic, Lightbulb,
   Link2, List, ListOrdered, Loader2, Minus, Quote, ChevronDown, ChevronUp, Smile,
 } from '@/components/icons';
 import type { IconType } from '@/components/icons';
@@ -164,7 +164,9 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
     if (el) replaceSelection(el, text);
   }
 
-  const tools: ({ icon: IconType; label: string; run: () => void } | 'sep')[] = [
+  const insertCallout = (mark: string, placeholder: string) => insertBlock(`> [!${mark}]\n> ${placeholder}`, placeholder);
+
+  const tools: ({ icon: IconType; label: string; ink?: string; run: () => void } | 'sep')[] = [
     { icon: Heading2, label: 'Intertitre (##)', run: () => heading(2) },
     { icon: Heading3, label: 'Sous-titre (###)', run: () => heading(3) },
     'sep',
@@ -176,7 +178,12 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
     { icon: List, label: 'Liste à puces', run: () => prefixLines(() => '- ', /^\s*[-*+]\s+/) },
     { icon: ListOrdered, label: 'Liste numérotée', run: () => prefixLines((i) => `${i + 1}. `, /^\s*\d+[.)]\s+/) },
     { icon: Quote, label: 'Citation', run: () => prefixLines(() => '> ', /^>\s?/) },
-    { icon: Lightbulb, label: 'Encadré (astuce, à retenir, attention)', run: () => insertBlock('> [!TIP]\n> Ton astuce ici.', 'Ton astuce ici.') },
+    'sep',
+    { icon: Bookmark, label: 'Encadré À retenir (bleu)', ink: 'text-tone-note', run: () => insertCallout('NOTE', 'L’idée à garder.') },
+    { icon: Lightbulb, label: 'Encadré Astuce (vert)', ink: 'text-tone-tip', run: () => insertCallout('TIP', 'Ton astuce ici.') },
+    { icon: AlertTriangle, label: 'Encadré Attention (rouge)', ink: 'text-tone-warning', run: () => insertCallout('WARNING', 'Le piège à éviter.') },
+    { icon: FlaskConical, label: 'Encadré Exemple concret (violet)', ink: 'text-tone-example', run: () => insertCallout('EXEMPLE', 'Imagine que…') },
+    'sep',
     { icon: FileCode2, label: 'Bloc de code', run: () => insertBlock('```bash\ncommande\n```', 'commande') },
     { icon: ImagePlus, label: 'Image', run: () => fileRef.current?.click() },
     { icon: Minus, label: 'Séparateur', run: () => insertBlock('---') },
@@ -191,7 +198,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
           : (
             <button key={tool.label} type="button" onClick={tool.run} title={tool.label} aria-label={tool.label}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
-              <tool.icon className="h-[18px] w-[18px]" aria-hidden />
+              <tool.icon className={`h-[18px] w-[18px] ${tool.ink ?? ''}`} aria-hidden />
             </button>
           ))}
         {!toolbarOpen && <span className="px-2 text-xs text-t4">Barre d’outils repliée</span>}
