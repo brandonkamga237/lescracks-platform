@@ -15,6 +15,9 @@ import com.brandonkamga.lescracks.event.domain.model.EventType;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +87,34 @@ class SeoControllerTest {
                         containsString("Backend"),
                         containsString("Partagée par tous."),
                         containsString("\"@type\":\"Article\""))));
+    }
+
+    @Test
+    @DisplayName("an article snapshot keeps the headings, code, lists, links and pictures, and escapes them")
+    void articleSnapshotKeepsTheStructure() throws Exception {
+        JsonNode body = new ObjectMapper().readTree("""
+                [{"type":"heading","level":2,"text":"Une seule instance"},
+                 {"type":"paragraph","text":"Voir **la doc** de [Java](https://dev.java) et `getInstance()`."},
+                 {"type":"code","language":"java","text":"List<String> a;"},
+                 {"type":"list","ordered":true,"items":[{"text":"Premier"}]},
+                 {"type":"image","url":"/api/files/s.png","alt":"Schéma","caption":"Le flux"},
+                 {"type":"paragraph","text":"<script>x()</script> [piège](javascript:alert)"}]
+                """);
+        Article article = Article.builder().id(4L).slug("singleton-java").title("Le Singleton").description("Un pattern")
+                .status(ArticleStatus.PUBLISHED).body(body).build();
+        when(articles.requirePublished("singleton-java")).thenReturn(new ArticleView(article, null, List.of(), Counts.NONE));
+
+        mockMvc.perform(get("/seo/blog/singleton-java"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<h2>Une seule instance</h2>"),
+                        containsString("<strong>la doc</strong> de <a href=\"https://dev.java\">Java</a> et <code>getInstance()</code>"),
+                        containsString("<pre><code>List&lt;String&gt; a;</code></pre>"),
+                        containsString("<ol><li>Premier</li></ol>"),
+                        containsString("<img src=\"/api/files/s.png\" alt=\"Schéma\">"),
+                        containsString("<figcaption>Le flux</figcaption>"),
+                        not(containsString("<script>x()")),
+                        not(containsString("href=\"javascript:")))));
     }
 
     @Test
