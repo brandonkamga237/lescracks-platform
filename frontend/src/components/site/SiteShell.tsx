@@ -28,7 +28,7 @@ function ContentLoading() {
 // then shows the page at once instead of downloading it first.
 const PLATFORM_PAGES = [
   () => import('@/pages/MemberHome'), () => import('@/pages/Blog'), () => import('@/pages/BlogPost'),
-  () => import('@/pages/Evenements'), () => import('@/pages/EvenementDetail'), () => import('@/pages/Talk'),
+  () => import('@/pages/Evenements'), () => import('@/pages/EvenementDetail'), () => import('@/pages/Tutorials'),
   () => import('@/pages/Formations'), () => import('@/pages/Profile'), () => import('@/pages/Security'),
 ];
 
