@@ -48,7 +48,7 @@ class JdbcTutorialStore implements TutorialStore {
     public Paged<Tutorial> findAll(TutorialStatus status, PageQuery page) {
         String where = status == null ? "" : " WHERE status = '" + status.name() + "'";
         List<Long> totals = new ArrayList<>();
-        List<Tutorial> found = jdbc.sql("SELECT " + COLUMNS + ", count(*) OVER () AS total FROM talk_videos" + where
+        List<Tutorial> found = jdbc.sql("SELECT " + COLUMNS + ", count(*) OVER () AS total FROM tutorials" + where
                         + (status == null ? " ORDER BY created_at DESC" : " ORDER BY published_at DESC NULLS LAST") + ", id DESC LIMIT :limit OFFSET :offset")
                 .param("limit", page.size()).param("offset", (long) page.page() * page.size())
                 .query((row, number) -> {
@@ -56,25 +56,25 @@ class JdbcTutorialStore implements TutorialStore {
                     return ROW.mapRow(row, number);
                 }).list();
         long total = !totals.isEmpty() ? totals.get(0) : page.page() == 0 ? 0
-                : jdbc.sql("SELECT count(*) FROM talk_videos" + where).query(Long.class).single();
+                : jdbc.sql("SELECT count(*) FROM tutorials" + where).query(Long.class).single();
         return new Paged<>(found, page.page(), page.size(), total);
     }
 
     @Override
     public Optional<Tutorial> findById(Long id) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM talk_videos WHERE id = :id").param("id", id).query(ROW).optional();
+        return jdbc.sql("SELECT " + COLUMNS + " FROM tutorials WHERE id = :id").param("id", id).query(ROW).optional();
     }
 
     @Override
     public Tutorial save(Tutorial tutorial) {
         var statement = tutorial.getId() == null
                 ? jdbc.sql("""
-                        INSERT INTO talk_videos (title, description, guest, youtube_url, cover_image, duration_minutes, published_at,
+                        INSERT INTO tutorials (title, description, guest, youtube_url, cover_image, duration_minutes, published_at,
                                                  status, created_at, updated_at)
                         VALUES (:title, :description, :guest, :youtubeUrl, :cover, :duration, :publishedAt, :status, :createdAt, :updatedAt)
                         RETURNING id""").param("createdAt", at(tutorial.getCreatedAt()))
                 : jdbc.sql("""
-                        UPDATE talk_videos SET title = :title, description = :description, guest = :guest, youtube_url = :youtubeUrl,
+                        UPDATE tutorials SET title = :title, description = :description, guest = :guest, youtube_url = :youtubeUrl,
                                cover_image = :cover, duration_minutes = :duration, published_at = :publishedAt, status = :status,
                                updated_at = :updatedAt
                         WHERE id = :id RETURNING id""").param("id", tutorial.getId());
@@ -94,6 +94,6 @@ class JdbcTutorialStore implements TutorialStore {
 
     @Override
     public void delete(Long id) {
-        jdbc.sql("DELETE FROM talk_videos WHERE id = :id").param("id", id).update();
+        jdbc.sql("DELETE FROM tutorials WHERE id = :id").param("id", id).update();
     }
 }
