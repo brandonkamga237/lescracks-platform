@@ -247,23 +247,6 @@ export interface Tutorial {
 /** A theme holding published tutorials. */
 export interface TutorialTheme { id: number; name: string; slug: string; tutorialCount: number; }
 
-export type TalkStatus = 'DRAFT' | 'PUBLISHED';
-
-export interface TalkVideo {
-  id: number;
-  title: string;
-  description: string;
-  guest?: string;
-  youtubeUrl: string;
-  /** Uploaded cover; when absent the YouTube thumbnail is used. */
-  coverImage?: string;
-  durationMinutes?: number;
-  publishedAt?: string;
-  status: TalkStatus;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface AdminUser {
   id: number;
   email: string;

@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, TalkStatus, TalkVideo, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions } from '@/services/types';
+import type { AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -41,17 +41,6 @@ export interface TutorialRequest {
   coverImage?: string;
 }
 
-export interface TalkRequest {
-  title: string;
-  /** An image uploaded through uploadImage; empty keeps the YouTube thumbnail. */
-  coverImage?: string;
-  description: string;
-  guest?: string;
-  youtubeUrl: string;
-  durationMinutes?: number;
-  publishedAt?: string;
-  status?: TalkStatus;
-}
 export interface AdminArticleFilters extends Query {
   page?: number;
   size?: number;
@@ -147,10 +136,6 @@ export const adminApi = {
   createTutorial: (body: TutorialRequest) => http.post<Tutorial>('/tutorials/admin', body),
   updateTutorial: (id: number, body: TutorialRequest) => http.put<Tutorial>(`/tutorials/admin/${id}`, body),
   deleteTutorial: (id: number) => http.delete<void>(`/tutorials/admin/${id}`),
-  talks: (page = 0, signal?: AbortSignal) => http.get<PageResponse<TalkVideo>>('/talks/admin', { page, size: 12, sort: 'createdAt,desc' }, signal),
-  createTalk: (body: TalkRequest) => http.post<TalkVideo>('/talks/admin', body),
-  updateTalk: (id: number, body: TalkRequest) => http.put<TalkVideo>(`/talks/admin/${id}`, body),
-  deleteTalk: (id: number) => http.delete<void>(`/talks/admin/${id}`),
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),
   deleteCategory: (id: number) => http.delete<void>(`/admin/categories/${id}`),

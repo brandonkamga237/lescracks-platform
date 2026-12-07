@@ -13,7 +13,7 @@ interface ShareButtonProps {
   title: string;
   /** Site path (/blog/…); turned into an absolute link on this origin. */
   path?: string;
-  /** Absolute link, for content hosted elsewhere (a YouTube episode). Wins over `path`. */
+  /** Absolute link, for content hosted elsewhere (a YouTube video). Wins over `path`. */
   url?: string;
   /** Visible label of the button. */
   label?: string;
@@ -38,7 +38,7 @@ const NETWORKS: Network[] = [
 ];
 
 /**
- * One share control for resources, events and episodes.
+ * One share control for articles, events and tutorials.
  *
  * On a phone it hands over to the system share sheet, which already knows the reader's apps;
  * elsewhere it opens a small panel. The link preview people see is the backend's snapshot.

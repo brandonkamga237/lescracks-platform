@@ -1,7 +1,7 @@
 import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
-  NewsletterStatus, ResourceLikeStatus, Tag, TalkVideo, Tutorial, TutorialTheme, UserIdentity, UserProfile,
+  NewsletterStatus, ResourceLikeStatus, Tag, Tutorial, TutorialTheme, UserIdentity, UserProfile,
   UserProfileUpdate, OnboardingAnswers, SignupContext,
 } from '@/services/types';
 
@@ -57,8 +57,6 @@ export const api = {
     http.get<PageResponse<Tutorial>>('/tutorials', filters, signal),
   tutorial: (slug: string, signal?: AbortSignal) => http.get<Tutorial>(`/tutorials/${encodeURIComponent(slug)}`, undefined, signal),
   tutorialThemes: (signal?: AbortSignal) => http.get<TutorialTheme[]>('/tutorials/themes', undefined, signal),
-  talks: (page = 0, size = 12, signal?: AbortSignal) =>
-    http.get<PageResponse<TalkVideo>>('/talks', { page, size }, signal),
   categories: (signal?: AbortSignal) => http.get<Category[]>('/categories', undefined, signal),
   themes: (signal?: AbortSignal) => http.get<BlogTheme[]>('/resources/themes', undefined, signal),
   tags: (signal?: AbortSignal) => http.get<Tag[]>('/tags', undefined, signal),

@@ -14,7 +14,7 @@ interface SEOProps {
 const SITE = 'https://lescracks.com';
 const DEFAULT_IMAGE = `${SITE}/preview.jpg`;
 const DEFAULT_TITLE = 'LesCracks · Apprendre la tech et passer à la pratique';
-const DEFAULT_DESC = 'Articles, ateliers et le Talk pour apprendre la tech et passer à la pratique, avec une communauté qui apprend en faisant.';
+const DEFAULT_DESC = 'Articles, tutoriels et ateliers pour apprendre la tech et passer à la pratique, avec une communauté qui apprend en faisant.';
 
 const setMeta = (selector: string, value: string) => {
   const el = document.querySelector(selector);
