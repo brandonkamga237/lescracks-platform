@@ -28,6 +28,6 @@ public record StatsOverviewResponse(
         long newsletterSubscribers,
         long newsletterUnsubscribed,
         long newsletterNewLast30d,
-        long talks,
-        long talksPublished) {
+        long tutorials,
+        long tutorialsPublished) {
 }
