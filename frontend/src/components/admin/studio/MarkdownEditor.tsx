@@ -192,7 +192,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div role="toolbar" aria-label="Mise en forme" className="flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line-soft px-2 py-1.5 [scrollbar-width:none]">
+      <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap items-center gap-0.5 border-b border-line-soft px-2 py-1.5">
         {toolbarOpen && tools.map((tool, index) => tool === 'sep'
           ? <span key={index} aria-hidden className="mx-1 h-5 w-px bg-line" />
           : (
@@ -203,7 +203,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
           ))}
         {!toolbarOpen && <span className="px-2 text-xs text-t4">Barre d’outils repliée</span>}
         {uploading && <span role="status" className="ml-2 inline-flex items-center gap-1.5 text-xs text-t3"><Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden />Envoi de l’image…</span>}
-        <div className="sticky right-0 ml-auto flex shrink-0 items-center gap-0.5 bg-background pl-1">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 pl-1">
           <button type="button" onClick={() => setHelpOpen((open) => !open)} aria-expanded={helpOpen} aria-controls="markdown-help"
             className={`flex h-9 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors hover:bg-noir-800 ${helpOpen ? 'text-gold-ink' : 'text-t3 hover:text-t1'}`}>
             <HelpCircle className="h-4 w-4" aria-hidden />Syntaxe
