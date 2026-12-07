@@ -71,7 +71,7 @@ class LesCracksApplicationIT extends PostgresIT {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "/api/resources", "/api/resources/{slug}", "/api/talks", "/api/events", "/api/events/{id}/registration", "/api/categories", "/api/tags",
+            "/api/resources", "/api/resources/{slug}", "/api/tutorials", "/api/tutorials/{slug}", "/api/events", "/api/events/{id}/registration", "/api/categories", "/api/tags",
             "/api/newsletter/subscribe", "/api/files/{key}", "/api/me", "/api/auth/login",
             "/api/admin/stats/overview", "/api/admin/users", "/seo/pages/{page}",
             "/api/sitemap.xml"

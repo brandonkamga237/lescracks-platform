@@ -65,7 +65,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/events/*/views", "/api/resources/*/views").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/certificates/verify/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/members/*").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/talks", "/api/talks/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/tutorials", "/api/tutorials/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/resources", "/api/resources/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories", "/api/tags").permitAll()
                 .requestMatchers("/api/files/**").permitAll()

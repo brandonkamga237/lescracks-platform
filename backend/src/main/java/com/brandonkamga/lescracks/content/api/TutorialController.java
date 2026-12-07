@@ -15,7 +15,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/talks")
+@RequestMapping("/api/tutorials")
 public class TutorialController {
     private static final int MAX_PAGE_SIZE = 100;
 
