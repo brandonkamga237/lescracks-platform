@@ -2,7 +2,7 @@ package com.brandonkamga.lescracks.seo.api;
 
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleView;
-import com.brandonkamga.lescracks.content.application.TalkService;
+import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
@@ -46,7 +46,7 @@ class SeoControllerTest {
 
     @MockitoBean private ArticleCatalog articles;
     @MockitoBean private EventCatalog events;
-    @MockitoBean private TalkService talks;
+    @MockitoBean private TutorialService talks;
 
     @Test
     @DisplayName("the home page a crawler gets carries the brand, the favicon, the main sections and the site's identity")

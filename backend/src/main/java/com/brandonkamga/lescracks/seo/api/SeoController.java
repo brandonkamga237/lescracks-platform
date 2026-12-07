@@ -6,7 +6,7 @@ import com.brandonkamga.lescracks.event.domain.model.EventFormat;
 import com.brandonkamga.lescracks.event.domain.model.EventStatus;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleView;
-import com.brandonkamga.lescracks.content.application.TalkService;
+import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.util.PlainText;
@@ -40,7 +40,7 @@ public class SeoController {
 
     private final ArticleCatalog articles;
     private final EventCatalog events;
-    private final TalkService talks;
+    private final TutorialService talks;
     private final ObjectMapper objectMapper;
 
     private final Map<String, PageMeta> pageMeta = Map.of(
@@ -70,7 +70,7 @@ public class SeoController {
                     "/talk", "Le Talk")
     );
 
-    public SeoController(ArticleCatalog articles, EventCatalog events, TalkService talks, ObjectMapper objectMapper) {
+    public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService talks, ObjectMapper objectMapper) {
         this.articles = articles;
         this.events = events;
         this.talks = talks;

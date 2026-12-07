@@ -1,7 +1,7 @@
 package com.brandonkamga.lescracks.content.application;
 
-import com.brandonkamga.lescracks.content.domain.model.Talk;
-import com.brandonkamga.lescracks.content.domain.model.TalkStatus;
+import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.engagement.domain.model.Target;
 import com.brandonkamga.lescracks.engagement.domain.model.TargetType;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
@@ -14,26 +14,26 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class TalkServiceTest {
+class TutorialServiceTest {
 
-    private final InMemoryContent.Talks talks = new InMemoryContent.Talks();
+    private final InMemoryContent.Tutorials tutorials = new InMemoryContent.Tutorials();
     private final InMemoryContent.Engagement engagement = new InMemoryContent.Engagement();
-    private final TalkService service = new TalkServiceImpl(talks, engagement);
+    private final TutorialService service = new TutorialServiceImpl(tutorials, engagement);
 
-    private TalkDraft draft(String youtubeUrl, TalkStatus status, String cover) {
-        return new TalkDraft("  Épisode 1 ", "Une conversation", "  ", youtubeUrl, 42, null, status, cover);
+    private TutorialDraft draft(String youtubeUrl, TutorialStatus status, String cover) {
+        return new TutorialDraft("  Épisode 1 ", "Une conversation", "  ", youtubeUrl, 42, null, status, cover);
     }
 
     @Test
     @DisplayName("an episode is stored trimmed, a blank guest as none, and a draft by default")
     void createsAnEpisode() {
-        Talk created = service.create(draft(" https://youtu.be/abc ", null, null));
+        Tutorial created = service.create(draft(" https://youtu.be/abc ", null, null));
 
-        Talk stored = talks.stored(created.getId());
+        Tutorial stored = tutorials.stored(created.getId());
         assertThat(stored.getTitle()).isEqualTo("Épisode 1");
         assertThat(stored.getYoutubeUrl()).isEqualTo("https://youtu.be/abc");
         assertThat(stored.getGuest()).isNull();
-        assertThat(stored.getStatus()).isEqualTo(TalkStatus.DRAFT);
+        assertThat(stored.getStatus()).isEqualTo(TutorialStatus.DRAFT);
     }
 
     @Test
@@ -48,8 +48,8 @@ class TalkServiceTest {
     @Test
     @DisplayName("an unpublished episode is a 404 for visitors")
     void hidesDrafts() {
-        Talk draft = service.create(draft("https://youtu.be/abc", TalkStatus.DRAFT, null));
-        Talk live = service.create(draft("https://youtu.be/def", TalkStatus.PUBLISHED, "/api/files/x.png"));
+        Tutorial draft = service.create(draft("https://youtu.be/abc", TutorialStatus.DRAFT, null));
+        Tutorial live = service.create(draft("https://youtu.be/def", TutorialStatus.PUBLISHED, "/api/files/x.png"));
 
         assertThatThrownBy(() -> service.requirePublished(draft.getId())).isInstanceOf(NotFoundException.class);
         assertThat(service.requirePublished(live.getId()).getCoverImage()).isEqualTo("/api/files/x.png");
@@ -58,11 +58,11 @@ class TalkServiceTest {
     @Test
     @DisplayName("deleting an episode drops its audience too")
     void deleteForgetsTheAudience() {
-        Talk talk = service.create(draft("https://youtu.be/abc", TalkStatus.PUBLISHED, null));
+        Tutorial tutorial = service.create(draft("https://youtu.be/abc", TutorialStatus.PUBLISHED, null));
 
-        service.delete(talk.getId());
+        service.delete(tutorial.getId());
 
-        assertThat(talks.findById(talk.getId())).isEmpty();
-        assertThat(engagement.forgotten).containsExactly(new Target(TargetType.TALK, talk.getId()));
+        assertThat(tutorials.findById(tutorial.getId())).isEmpty();
+        assertThat(engagement.forgotten).containsExactly(new Target(TargetType.TALK, tutorial.getId()));
     }
 }
