@@ -38,7 +38,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-black font-geist text-white antialiased">
-      <SEO description="LesCracks : articles techniques, ateliers en direct et le Talk pour apprendre la tech avec ceux qui la font." url="/" />
+      <SEO description="LesCracks : articles techniques, tutoriels vidéo et ateliers en direct pour apprendre la tech avec ceux qui la font." url="/" />
       <a href="#main-content" className="sr-only z-[60] rounded-full bg-gold-400 px-5 py-3 font-medium text-black focus:not-sr-only focus:fixed focus:left-5 focus:top-3">Aller au contenu</a>
       <SiteHeader items={NAV_ITEMS} isSignedIn={isSignedIn} nextEvent={events[0]} />
       <SignupNudge />

@@ -4,7 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import Marquee from '@/components/motion/Marquee';
 
 const GOLD_WORDS = ['Apprendre', 'Partager', 'Pratiquer', 'Progresser'];
-const DARK_WORDS = ['Articles', 'Ateliers', 'Webinaires', 'Le Talk', 'Attestations'];
+const DARK_WORDS = ['Articles', 'Ateliers', 'Webinaires', 'Tutoriels', 'Attestations'];
 
 function Words({ words, dark }: { words: string[]; dark: boolean }) {
   // Repeated so that one copy is always wider than the screen, whatever its width.

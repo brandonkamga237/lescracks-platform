@@ -223,22 +223,29 @@ export interface AdminProject extends Omit<Project, 'editable' | 'closesAt'> {
 
 export type EventDetail = EventSummary;
 
-export type TalkStatus = 'DRAFT' | 'PUBLISHED';
+export type TutorialStatus = 'DRAFT' | 'PUBLISHED';
 
-export interface TalkVideo {
+export interface Tutorial {
   id: number;
+  slug: string;
   title: string;
   description: string;
-  guest?: string;
+  categoryId: number;
+  categoryName?: string;
+  tags: string[];
+  tagIds: number[];
   youtubeUrl: string;
   /** Uploaded cover; when absent the YouTube thumbnail is used. */
   coverImage?: string;
   durationMinutes?: number;
   publishedAt?: string;
-  status: TalkStatus;
+  status: TutorialStatus;
   createdAt: string;
   updatedAt: string;
 }
+
+/** A theme holding published tutorials. */
+export interface TutorialTheme { id: number; name: string; slug: string; tutorialCount: number; }
 
 export interface AdminUser {
   id: number;
@@ -371,7 +378,7 @@ export interface WatchSignal {
 }
 
 // Inline marks inside a text field: **bold**, *italic*, `code`, [label](url).
-export type CalloutTone = 'tip' | 'note' | 'warning';
+export type CalloutTone = 'tip' | 'note' | 'warning' | 'example';
 
 export type ArticleBlock =
   | { type: 'paragraph'; text: string }
@@ -515,5 +522,5 @@ export interface AdminComment {
   editedAt?: string;
   author?: { id: number; name: string; email: string };
   /** What the comment is under; absent once that content was deleted. */
-  target?: { type: 'ARTICLE' | 'EVENT' | 'TALK'; id: number; title: string; path: string };
+  target?: { type: 'ARTICLE' | 'EVENT' | 'TUTORIAL'; id: number; title: string; path: string };
 }

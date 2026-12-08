@@ -2,10 +2,11 @@ import { useRef, useState } from 'react';
 import { useStoredFlag } from '@/hooks/useStoredFlag';
 import type { RefObject } from 'react';
 import {
-  Bold, Code, HelpCircle, FileCode2, Heading2, Heading3, ImagePlus, Italic, Lightbulb,
-  Link2, List, ListOrdered, Loader2, Minus, Quote, ChevronDown, ChevronUp,
+  AlertTriangle, Bold, Bookmark, Code, HelpCircle, FileCode2, FlaskConical, Heading2, Heading3, ImagePlus, Italic, Lightbulb,
+  Link2, List, ListOrdered, Loader2, Minus, Quote, ChevronDown, ChevronUp, Smile,
 } from '@/components/icons';
 import type { IconType } from '@/components/icons';
+import EmojiPanel from '@/components/admin/studio/EmojiPanel';
 
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
@@ -46,7 +47,7 @@ const SYNTAX: [string, string][] = [
   ['[texte](https://…)', 'Lien'],
   ['- élément  /  1. élément', 'Liste à puces / numérotée'],
   ['> citation', 'Citation mise en avant'],
-  ['> [!TIP]  [!NOTE]  [!WARNING]', 'Encadré Astuce / À retenir / Attention'],
+  ['> [!TIP]  [!NOTE]  [!WARNING]  [!EXEMPLE]', 'Encadré Astuce / À retenir / Attention / Exemple concret'],
   ['```bash … ```', 'Bloc de code avec son langage'],
   ['![description](url "légende")', 'Image (ou glisse-la dans l’éditeur)'],
   ['---', 'Séparateur'],
@@ -57,6 +58,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [helpOpen, setHelpOpen] = useState(false);
+  const [emojisOpen, setEmojisOpen] = useState(false);
   const [toolbarOpen, , toggleToolbar] = useStoredFlag('studio:toolbar', true);
 
   const area = () => textareaRef.current;
@@ -157,7 +159,14 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
     }
   }
 
-  const tools: ({ icon: IconType; label: string; run: () => void } | 'sep')[] = [
+  function insertText(text: string) {
+    const el = area();
+    if (el) replaceSelection(el, text);
+  }
+
+  const insertCallout = (mark: string, placeholder: string) => insertBlock(`> [!${mark}]\n> ${placeholder}`, placeholder);
+
+  const tools: ({ icon: IconType; label: string; ink?: string; run: () => void } | 'sep')[] = [
     { icon: Heading2, label: 'Intertitre (##)', run: () => heading(2) },
     { icon: Heading3, label: 'Sous-titre (###)', run: () => heading(3) },
     'sep',
@@ -169,26 +178,32 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
     { icon: List, label: 'Liste à puces', run: () => prefixLines(() => '- ', /^\s*[-*+]\s+/) },
     { icon: ListOrdered, label: 'Liste numérotée', run: () => prefixLines((i) => `${i + 1}. `, /^\s*\d+[.)]\s+/) },
     { icon: Quote, label: 'Citation', run: () => prefixLines(() => '> ', /^>\s?/) },
-    { icon: Lightbulb, label: 'Encadré (astuce, à retenir, attention)', run: () => insertBlock('> [!TIP]\n> Ton astuce ici.', 'Ton astuce ici.') },
+    'sep',
+    { icon: Bookmark, label: 'Encadré À retenir (bleu)', ink: 'text-tone-note', run: () => insertCallout('NOTE', 'L’idée à garder.') },
+    { icon: Lightbulb, label: 'Encadré Astuce (vert)', ink: 'text-tone-tip', run: () => insertCallout('TIP', 'Ton astuce ici.') },
+    { icon: AlertTriangle, label: 'Encadré Attention (rouge)', ink: 'text-tone-warning', run: () => insertCallout('WARNING', 'Le piège à éviter.') },
+    { icon: FlaskConical, label: 'Encadré Exemple concret (violet)', ink: 'text-tone-example', run: () => insertCallout('EXEMPLE', 'Imagine que…') },
+    'sep',
     { icon: FileCode2, label: 'Bloc de code', run: () => insertBlock('```bash\ncommande\n```', 'commande') },
     { icon: ImagePlus, label: 'Image', run: () => fileRef.current?.click() },
     { icon: Minus, label: 'Séparateur', run: () => insertBlock('---') },
+    { icon: Smile, label: 'Emojis', run: () => setEmojisOpen((open) => !open) },
   ];
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div role="toolbar" aria-label="Mise en forme" className="flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line-soft px-2 py-1.5 [scrollbar-width:none]">
+      <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap items-center gap-0.5 border-b border-line-soft px-2 py-1.5">
         {toolbarOpen && tools.map((tool, index) => tool === 'sep'
           ? <span key={index} aria-hidden className="mx-1 h-5 w-px bg-line" />
           : (
             <button key={tool.label} type="button" onClick={tool.run} title={tool.label} aria-label={tool.label}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-t3 transition-colors hover:bg-noir-800 hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
-              <tool.icon className="h-[18px] w-[18px]" aria-hidden />
+              <tool.icon className={`h-[18px] w-[18px] ${tool.ink ?? ''}`} aria-hidden />
             </button>
           ))}
         {!toolbarOpen && <span className="px-2 text-xs text-t4">Barre d’outils repliée</span>}
         {uploading && <span role="status" className="ml-2 inline-flex items-center gap-1.5 text-xs text-t3"><Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden />Envoi de l’image…</span>}
-        <div className="sticky right-0 ml-auto flex shrink-0 items-center gap-0.5 bg-background pl-1">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 pl-1">
           <button type="button" onClick={() => setHelpOpen((open) => !open)} aria-expanded={helpOpen} aria-controls="markdown-help"
             className={`flex h-9 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors hover:bg-noir-800 ${helpOpen ? 'text-gold-ink' : 'text-t3 hover:text-t1'}`}>
             <HelpCircle className="h-4 w-4" aria-hidden />Syntaxe
@@ -213,6 +228,7 @@ export default function MarkdownEditor({ value, onChange, onSave, textareaRef, o
           ))}
         </dl>
       )}
+      {toolbarOpen && emojisOpen && <EmojiPanel onPick={insertText} />}
       {uploadError && <p role="alert" className="border-b border-line-soft px-5 py-2 text-sm text-error-ink">{uploadError}</p>}
 
       <label htmlFor="studio-body" className="sr-only">Corps de l’article, en Markdown</label>

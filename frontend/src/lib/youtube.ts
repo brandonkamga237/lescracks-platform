@@ -1,5 +1,5 @@
 /**
- * YouTube URL helpers. A talk stores the raw URL; everything else — thumbnail,
+ * YouTube URL helpers. A tutorial stores the raw URL; everything else — thumbnail,
  * canonical watch link — is derived here.
  */
 

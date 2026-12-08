@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 
+import { useScrollingDown } from '@/hooks/useScrollingDown';
+
 interface StickyActionBarProps {
   /** The in-page actions this bar stands in for: the bar shows only while they are off screen. */
   anchor: RefObject<Element | null>;
@@ -7,6 +9,8 @@ interface StickyActionBarProps {
   /** Breakpoint classes, e.g. `lg:hidden` where a sticky sidebar already keeps the actions in view. */
   className?: string;
   label: string;
+  /** For long reading: the bar leaves while the reader moves down and returns when they scroll back. */
+  yieldsWhileReading?: boolean;
 }
 
 /**
@@ -14,13 +18,15 @@ interface StickyActionBarProps {
  * the reader scrolls past them they follow along, fixed at the bottom of the screen, just above
  * the phone tab bar.
  */
-export default function StickyActionBar({ anchor, children, className = '', label }: StickyActionBarProps) {
-  const [visible, setVisible] = useState(false);
+export default function StickyActionBar({ anchor, children, className = '', label, yieldsWhileReading = false }: StickyActionBarProps) {
+  const [offScreen, setOffScreen] = useState(false);
+  const scrollingDown = useScrollingDown();
+  const visible = offScreen && !(yieldsWhileReading && scrollingDown);
 
   useEffect(() => {
     const element = anchor.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(!entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) => setOffScreen(!entry.isIntersecting));
     observer.observe(element);
     return () => observer.disconnect();
   }, [anchor]);

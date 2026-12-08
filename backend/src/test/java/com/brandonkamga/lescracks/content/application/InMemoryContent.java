@@ -3,10 +3,11 @@ package com.brandonkamga.lescracks.content.application;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleSearch;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
-import com.brandonkamga.lescracks.content.domain.model.Talk;
-import com.brandonkamga.lescracks.content.domain.model.TalkStatus;
+import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialSearch;
+import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.port.ArticleStore;
-import com.brandonkamga.lescracks.content.domain.port.TalkStore;
+import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
 import com.brandonkamga.lescracks.engagement.domain.model.Target;
@@ -32,7 +33,7 @@ import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
-/** Copying fakes for content's stores and the modules it talks to, so tests read what was really saved or sent. */
+/** Copying fakes for content's stores and the modules it tutorials to, so tests read what was really saved or sent. */
 final class InMemoryContent {
 
     private InMemoryContent() {
@@ -129,32 +130,58 @@ final class InMemoryContent {
         }
     }
 
-    static final class Talks implements TalkStore {
-        private final Map<Long, Talk> rows = new LinkedHashMap<>();
+    static final class Tutorials implements TutorialStore {
+        private final Map<Long, Tutorial> rows = new LinkedHashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
 
-        Talk stored(Long id) {
-            return rows.get(id).toBuilder().build();
+        Tutorial stored(Long id) {
+            return copy(rows.get(id));
+        }
+
+        private static Tutorial copy(Tutorial tutorial) {
+            return tutorial.toBuilder().tagIds(new HashSet<>(tutorial.getTagIds())).build();
         }
 
         @Override
-        public Paged<Talk> findAll(TalkStatus status, PageQuery page) {
-            List<Talk> found = rows.values().stream().filter(talk -> status == null || talk.getStatus() == status)
-                    .sorted(Comparator.comparing(Talk::getPublishedAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                    .map(talk -> talk.toBuilder().build()).toList();
+        public Paged<Tutorial> search(TutorialSearch search, PageQuery page) {
+            List<Tutorial> found = rows.values().stream()
+                    .filter(tutorial -> search.status() == null || tutorial.getStatus() == search.status())
+                    .filter(tutorial -> search.categoryId() == null || search.categoryId().equals(tutorial.getCategoryId()))
+                    .filter(tutorial -> search.tagId() == null || tutorial.getTagIds().contains(search.tagId()))
+                    .filter(tutorial -> search.text() == null || tutorial.getTitle().toLowerCase().contains(search.text().toLowerCase()))
+                    .sorted(Comparator.comparing((Tutorial tutorial) -> search.status() == null || tutorial.getPublishedAt() == null
+                            ? tutorial.getCreatedAt() : tutorial.getPublishedAt()).reversed())
+                    .map(Tutorials::copy).toList();
             return page(found, page);
         }
 
         @Override
-        public Optional<Talk> findById(Long id) {
-            return Optional.ofNullable(rows.get(id)).map(talk -> talk.toBuilder().build());
+        public Optional<Tutorial> findBySlug(String slug) {
+            return rows.values().stream().filter(tutorial -> slug.equals(tutorial.getSlug())).findFirst().map(Tutorials::copy);
         }
 
         @Override
-        public Talk save(Talk talk) {
-            Talk stored = talk.toBuilder().id(talk.getId() == null ? ids.getAndIncrement() : talk.getId()).build();
+        public Map<Long, Long> countPublishedByCategory() {
+            return rows.values().stream().filter(Tutorial::isPublished)
+                    .collect(Collectors.groupingBy(Tutorial::getCategoryId, TreeMap::new, Collectors.counting()));
+        }
+
+        @Override
+        public Optional<Tutorial> findById(Long id) {
+            return Optional.ofNullable(rows.get(id)).map(Tutorials::copy);
+        }
+
+        @Override
+        public boolean slugTaken(String slug) {
+            return rows.values().stream().anyMatch(tutorial -> slug.equals(tutorial.getSlug()));
+        }
+
+        @Override
+        public Tutorial save(Tutorial tutorial) {
+            Tutorial stored = copy(tutorial);
+            if (stored.getId() == null) stored.setId(ids.getAndIncrement());
             rows.put(stored.getId(), stored);
-            return stored.toBuilder().build();
+            return copy(stored);
         }
 
         @Override

@@ -307,7 +307,7 @@ export default function AdminDashboard() {
               <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
                 {[
                   { label: 'Articles publiés', value: stats.resourcesByStatus.PUBLISHED ?? 0, to: '/admin/blog' },
-                  { label: 'Épisodes Talk', value: stats.talksPublished, to: '/admin/talks' },
+                  { label: 'Tutoriels', value: stats.tutorialsPublished, to: '/admin/tutoriels' },
                   { label: 'Événements à venir', value: stats.eventsUpcoming, to: '/admin/evenements' },
                   { label: 'Membres actifs · 7 j', value: stats.usersActiveLast7d, to: '/admin/utilisateurs' },
                   { label: 'Brouillons', value: stats.resourcesByStatus.DRAFT ?? 0, to: '/admin/blog' },

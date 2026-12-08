@@ -84,7 +84,7 @@ export default function Formations() {
               </form>
             )}
             {error && <Notice tone="error" className="mt-4">{error}</Notice>}
-            <p className="mt-6 border-t border-white/10 pt-5 text-sm text-white/55">En attendant, <Link to="/blog" className="text-gold-400 underline-offset-4 hover:underline">lis le blog</Link> ou <Link to="/talk" className="text-gold-400 underline-offset-4 hover:underline">regarde le Talk</Link>.</p>
+            <p className="mt-6 border-t border-white/10 pt-5 text-sm text-white/55">En attendant, <Link to="/blog" className="text-gold-400 underline-offset-4 hover:underline">lis le blog</Link> ou <Link to="/tutoriels" className="text-gold-400 underline-offset-4 hover:underline">regarde un tutoriel</Link>.</p>
           </div>
         </div>
       </Container>

@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, TalkStatus, TalkVideo, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions } from '@/services/types';
+import type { AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -29,17 +29,18 @@ export interface EventRequest {
   maxTeamSize?: number;
   submissionDeadline?: string | null;
 }
-export interface TalkRequest {
+export interface TutorialRequest {
   title: string;
-  /** An image uploaded through uploadImage; empty keeps the YouTube thumbnail. */
-  coverImage?: string;
   description: string;
-  guest?: string;
+  categoryId: number;
+  tagIds: number[];
   youtubeUrl: string;
   durationMinutes?: number;
   publishedAt?: string;
-  status?: TalkStatus;
+  status: TutorialStatus;
+  coverImage?: string;
 }
+
 export interface AdminArticleFilters extends Query {
   page?: number;
   size?: number;
@@ -75,8 +76,8 @@ export interface StatsOverview {
   newsletterSubscribers: number;
   newsletterUnsubscribed: number;
   newsletterNewLast30d: number;
-  talks: number;
-  talksPublished: number;
+  tutorials: number;
+  tutorialsPublished: number;
 }
 
 /** Covers are shrunk before upload so shared links point to a light, preview-friendly image. */
@@ -131,10 +132,10 @@ export const adminApi = {
   createEvent: async (body: EventRequest, coverImageFile: File) => http.postForm<EventSummary>('/events/admin', eventForm(body, await cover(coverImageFile))),
   updateEvent: async (id: number, body: EventRequest, coverImageFile?: File) => http.putForm<EventSummary>(`/events/admin/${id}`, eventForm(body, await cover(coverImageFile))),
   deleteEvent: (id: number) => http.delete<void>(`/events/admin/${id}`),
-  talks: (page = 0, signal?: AbortSignal) => http.get<PageResponse<TalkVideo>>('/talks/admin', { page, size: 12, sort: 'createdAt,desc' }, signal),
-  createTalk: (body: TalkRequest) => http.post<TalkVideo>('/talks/admin', body),
-  updateTalk: (id: number, body: TalkRequest) => http.put<TalkVideo>(`/talks/admin/${id}`, body),
-  deleteTalk: (id: number) => http.delete<void>(`/talks/admin/${id}`),
+  tutorials: (page = 0, signal?: AbortSignal) => http.get<PageResponse<Tutorial>>('/tutorials/admin', { page, size: 12 }, signal),
+  createTutorial: (body: TutorialRequest) => http.post<Tutorial>('/tutorials/admin', body),
+  updateTutorial: (id: number, body: TutorialRequest) => http.put<Tutorial>(`/tutorials/admin/${id}`, body),
+  deleteTutorial: (id: number) => http.delete<void>(`/tutorials/admin/${id}`),
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),
   deleteCategory: (id: number) => http.delete<void>(`/admin/categories/${id}`),

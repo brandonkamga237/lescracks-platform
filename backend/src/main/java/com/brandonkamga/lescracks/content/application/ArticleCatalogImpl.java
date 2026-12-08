@@ -52,7 +52,7 @@ public class ArticleCatalogImpl implements ArticleCatalog {
         Map<Long, Category> themes = taxonomy.findCategories(counts.keySet());
         return counts.entrySet().stream().filter(entry -> themes.containsKey(entry.getKey()))
                 .map(entry -> new ThemeCount(themes.get(entry.getKey()), entry.getValue()))
-                .sorted(Comparator.comparingLong(ThemeCount::articles).reversed().thenComparing(count -> count.theme().getName()))
+                .sorted(Comparator.comparingLong(ThemeCount::published).reversed().thenComparing(count -> count.theme().getName()))
                 .toList();
     }
 

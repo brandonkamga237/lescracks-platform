@@ -104,7 +104,7 @@ class ArticleCatalogTest {
         article("e", gone, ArticleStatus.PUBLISHED, Instant.now());
         taxonomy.categories.delete(gone.getId());
 
-        assertThat(catalog.listThemes()).extracting(theme -> theme.theme().getName() + "=" + theme.articles())
+        assertThat(catalog.listThemes()).extracting(theme -> theme.theme().getName() + "=" + theme.published())
                 .containsExactly("Backend=2", "Mobile=1");
     }
 }

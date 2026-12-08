@@ -2,7 +2,7 @@ package com.brandonkamga.lescracks;
 
 import com.brandonkamga.lescracks.content.application.ArticleAdminService;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
-import com.brandonkamga.lescracks.content.application.TalkService;
+import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.event.application.EventAdminService;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.event.application.EventDirectory;
@@ -58,7 +58,7 @@ class LesCracksApplicationIT extends PostgresIT {
     @Test
     @DisplayName("every domain contributes exactly one implementation of its service")
     void everyDomainServiceIsWired() {
-        Stream.of(ArticleCatalog.class, ArticleAdminService.class, TalkService.class, TaxonomyService.class, EventCatalog.class, EventDirectory.class, EventAdminService.class,
+        Stream.of(ArticleCatalog.class, ArticleAdminService.class, TutorialService.class, TaxonomyService.class, EventCatalog.class, EventDirectory.class, EventAdminService.class,
                         RegistrationService.class, SubmissionService.class,
                         NewsletterService.class, StatsService.class, StorageService.class,
                         Mailer.class, SignInService.class, SignUpService.class,
@@ -71,7 +71,7 @@ class LesCracksApplicationIT extends PostgresIT {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "/api/resources", "/api/resources/{slug}", "/api/talks", "/api/events", "/api/events/{id}/registration", "/api/categories", "/api/tags",
+            "/api/resources", "/api/resources/{slug}", "/api/tutorials", "/api/tutorials/{slug}", "/api/events", "/api/events/{id}/registration", "/api/categories", "/api/tags",
             "/api/newsletter/subscribe", "/api/files/{key}", "/api/me", "/api/auth/login",
             "/api/admin/stats/overview", "/api/admin/users", "/seo/pages/{page}",
             "/api/sitemap.xml"

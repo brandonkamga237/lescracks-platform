@@ -29,7 +29,8 @@ const Security = lazy(() => import('@/pages/Security'));
 const Blog = lazy(() => import('@/pages/Blog'));
 const BlogPost = lazy(() => import('@/pages/BlogPost'));
 const Formations = lazy(() => import('@/pages/Formations'));
-const Talk = lazy(() => import('@/pages/Talk'));
+const Tutorials = lazy(() => import('@/pages/Tutorials'));
+const TutorialDetail = lazy(() => import('@/pages/TutorialDetail'));
 
 // The back office is never part of a visitor's first load: it ships as its own chunk.
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
@@ -45,7 +46,7 @@ const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
-const AdminTalks = lazy(() => import('@/pages/admin/AdminTalks'));
+const AdminTutorials = lazy(() => import('@/pages/admin/AdminTutorials'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const ArticleStudio = lazy(() => import('@/pages/admin/ArticleStudio'));
 const Welcome = lazy(() => import('@/pages/Welcome'));
@@ -170,7 +171,9 @@ function AppRoutes() {
         {/* Verifying a code is done by a recruiter who has no account and wants none. */}
         <Route path="/attestations/:code" element={<Attestation />} />
         <Route path="/membres/:id" element={<MemberProfile />} />
-        <Route path="/talk" element={<Talk />} />
+        <Route path="/tutoriels" element={<Tutorials />} />
+        <Route path="/tutoriels/:slug" element={<TutorialDetail />} />
+        <Route path="/talk" element={<Navigate to="/tutoriels" replace />} />
         <Route path="/a-propos" element={<About />} />
         <Route path="/conditions-utilisation" element={<Terms />} />
         <Route path="/politique-confidentialite" element={<Privacy />} />
@@ -192,7 +195,7 @@ function AppRoutes() {
         <Route path="evenements/:id" element={<AdminEventParticipants />} />
         <Route path="badges" element={<AdminBadges />} />
         <Route path="commentaires" element={<AdminComments />} />
-        <Route path="talks" element={<AdminTalks />} />
+        <Route path="tutoriels" element={<AdminTutorials />} />
         <Route path="categories" element={<AdminCategories />} />
         <Route path="tags" element={<AdminTags />} />
         <Route path="admins" element={<AdminAdmins />} />

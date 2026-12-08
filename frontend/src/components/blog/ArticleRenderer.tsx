@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, Lightbulb } from '@/components/icons';
+import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, FlaskConical, Lightbulb } from '@/components/icons';
 
 import { headingId } from '@/lib/articleMarkdown';
 import type { ArticleBlock, ArticleSummary, CalloutTone } from '@/services/types';
@@ -18,7 +18,7 @@ function hasHtml(body: unknown): body is { html: string } {
 const BARE_URL = /^https?:\/\/\S+$/;
 const INLINE = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|https?:\/\/[^\s<]*[^\s<.,;:!?)»"'])/g;
 
-const LINK = 'text-gold-ink underline decoration-gold-400/40 underline-offset-4 transition-colors hover:decoration-gold-400';
+const LINK = 'text-tone-note underline decoration-tone-note/40 underline-offset-4 transition-colors hover:decoration-tone-note';
 
 /** Renders **bold**, *italic*, `code`, [label](url) marks and bare https:// addresses inside a block's text. */
 function InlineText({ text }: { text: string }) {
@@ -32,7 +32,7 @@ function InlineText({ text }: { text: string }) {
           return <em key={i}>{part.slice(1, -1)}</em>;
         }
         if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
-          return <code key={i} className="rounded bg-noir-800 px-1.5 py-0.5 font-mono text-[0.85em] text-gold-ink [overflow-wrap:anywhere]">{part.slice(1, -1)}</code>;
+          return <code key={i} className="rounded bg-noir-700 px-1.5 py-0.5 font-mono text-[0.85em] text-t1 [overflow-wrap:anywhere]">{part.slice(1, -1)}</code>;
         }
         const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
         if (link) {
@@ -52,9 +52,10 @@ function InlineText({ text }: { text: string }) {
 }
 
 const CALLOUT: Record<CalloutTone, { label: string; icon: typeof Lightbulb; frame: string; ink: string }> = {
-  tip: { label: 'Astuce', icon: Lightbulb, frame: 'border-gold-400/30 bg-gold-400/[0.06]', ink: 'text-gold-ink' },
-  note: { label: 'À retenir', icon: Bookmark, frame: 'border-line bg-noir-900', ink: 'text-t1' },
-  warning: { label: 'Attention', icon: AlertTriangle, frame: 'border-warning/40 bg-warning/[0.06]', ink: 'text-warning-ink' },
+  tip: { label: 'Astuce', icon: Lightbulb, frame: 'border-tone-tip bg-tone-tip/[0.08]', ink: 'text-tone-tip' },
+  note: { label: 'À retenir', icon: Bookmark, frame: 'border-tone-note bg-tone-note/[0.08]', ink: 'text-tone-note' },
+  warning: { label: 'Attention', icon: AlertTriangle, frame: 'border-tone-warning bg-tone-warning/[0.08]', ink: 'text-tone-warning' },
+  example: { label: 'Exemple concret', icon: FlaskConical, frame: 'border-tone-example bg-tone-example/[0.08]', ink: 'text-tone-example' },
 };
 
 function CodeBlock({ text, language }: { text: string; language?: string }) {
@@ -75,7 +76,7 @@ function CodeBlock({ text, language }: { text: string; language?: string }) {
       <figcaption className="flex items-center justify-between border-b border-line-soft px-4 py-2">
         <span className="label">{language || 'Code'}</span>
         <button type="button" onClick={() => void copy()} className="inline-flex min-h-9 items-center gap-1.5 rounded px-2 text-xs text-t3 transition-colors hover:text-t1" aria-label={copied ? 'Code copié' : 'Copier le code'}>
-          {copied ? <Check className="h-3.5 w-3.5 text-success-ink" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+          {copied ? <Check className="h-3.5 w-3.5 text-tone-tip" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
           {copied ? 'Copié' : 'Copier'}
         </button>
       </figcaption>
@@ -92,7 +93,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
   if (!blocks.length) return <p className="text-t3">Aucun contenu.</p>;
   return (
     // ~68 characters a line at 18px: the measure long-form reading is comfortable at.
-    <div className="max-w-[42rem] text-[1.0625rem] leading-[1.75] text-t2 [overflow-wrap:anywhere] sm:text-lg [&>*:first-child]:mt-0">
+    <div className="reading-text max-w-[42rem] text-t2 [overflow-wrap:anywhere] [&>*:first-child]:mt-0">
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'paragraph':
@@ -103,23 +104,23 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
               : <h3 key={index} id={headingId(block.text)} className="mt-10 scroll-mt-24 text-balance font-display text-xl font-semibold leading-snug tracking-tight text-t1 sm:text-[1.375rem]"><InlineText text={block.text} /></h3>;
           case 'quote':
             return (
-              <blockquote key={index} className="mt-10 border-l-2 border-gold-400 pl-6 font-display text-xl font-medium leading-snug text-t1 sm:text-2xl">
+              <blockquote key={index} className="mt-10 border-l-2 border-line-strong pl-6 font-display text-xl font-medium leading-snug text-t1 sm:text-2xl">
                 <InlineText text={block.text} />
               </blockquote>
             );
           case 'callout': {
             const { label, icon: Icon, frame, ink } = CALLOUT[block.tone] ?? CALLOUT.note;
             return (
-              <aside key={index} className={`mt-8 rounded-lg border p-5 ${frame}`}>
+              <aside key={index} className={`mt-8 rounded-r-lg border-l-[3px] p-4 sm:p-5 ${frame}`}>
                 <p className={`label flex items-center gap-2 ${ink}`}><Icon className="h-4 w-4" aria-hidden />{label}</p>
-                <p className="mt-2 text-base leading-relaxed text-t2"><InlineText text={block.text} /></p>
+                <p className="mt-2 text-[0.94em] leading-relaxed text-t2"><InlineText text={block.text} /></p>
               </aside>
             );
           }
           case 'list': {
             const Tag = block.ordered ? 'ol' : 'ul';
             return (
-              <Tag key={index} className={`mt-6 space-y-2.5 pl-6 marker:text-gold-ink ${block.ordered ? 'list-decimal marker:font-semibold' : 'list-disc'}`}>
+              <Tag key={index} className={`mt-6 space-y-2.5 pl-6 marker:text-t4 ${block.ordered ? 'list-decimal marker:font-semibold' : 'list-disc'}`}>
                 {block.items.map((item, j) => <li key={j} className="pl-1.5"><InlineText text={item.text} /></li>)}
               </Tag>
             );
@@ -129,7 +130,12 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
           case 'image':
             return (
               <figure key={index} className="mt-10">
-                {block.url && <img src={block.url} alt={block.alt ?? ''} loading="lazy" className="h-auto w-full max-w-full rounded-lg border border-line-soft" />}
+                {/* A diagram shrunk to a phone screen is only readable once it can be zoomed. */}
+                {block.url && (
+                  <a href={block.url} target="_blank" rel="noopener noreferrer" aria-label={`Agrandir l’image${block.alt ? ` : ${block.alt}` : ''}`} className="block cursor-zoom-in">
+                    <img src={block.url} alt={block.alt ?? ''} loading="lazy" className="h-auto w-full max-w-full rounded-lg border border-line-soft" />
+                  </a>
+                )}
                 {block.caption && <figcaption className="mt-3 text-center text-sm text-t4">{block.caption}</figcaption>}
               </figure>
             );
@@ -137,9 +143,9 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
             let host = block.url;
             try { host = new URL(block.url).hostname.replace(/^www\./, ''); } catch { /* keep the raw url */ }
             return (
-              <a key={index} href={block.url} target="_blank" rel="noopener noreferrer" className="group mt-6 flex items-center justify-between gap-4 rounded-lg border border-line p-4 transition-colors hover:border-gold-400/40">
-                <span className="min-w-0"><span className="block truncate font-medium text-t1 group-hover:text-gold-ink">{block.text || block.url}</span><span className="mt-0.5 block truncate text-sm text-t4">{host}</span></span>
-                <ArrowUpRight className="h-5 w-5 shrink-0 text-t4 group-hover:text-gold-ink" aria-hidden />
+              <a key={index} href={block.url} target="_blank" rel="noopener noreferrer" className="group mt-6 flex items-center justify-between gap-4 rounded-lg border border-line p-4 transition-colors hover:border-tone-note/50">
+                <span className="min-w-0"><span className="block truncate font-medium text-t1 group-hover:text-tone-note">{block.text || block.url}</span><span className="mt-0.5 block truncate text-sm text-t4">{host}</span></span>
+                <ArrowUpRight className="h-5 w-5 shrink-0 text-t4 group-hover:text-tone-note" aria-hidden />
               </a>
             );
           }

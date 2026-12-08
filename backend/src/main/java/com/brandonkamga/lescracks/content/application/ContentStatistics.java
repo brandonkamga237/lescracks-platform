@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-/** The figures the dashboard reads about articles and talks, each computed by one SQL query. */
+/** The figures the dashboard reads about articles and tutorials, each computed by one SQL query. */
 public interface ContentStatistics {
 
     /** What the dashboard shows of an article it ranks. */
@@ -27,7 +27,7 @@ public interface ContentStatistics {
 
     long countDraftsUntouchedSince(Instant before);
 
-    long countTalks();
+    long countTutorials();
 
-    long countPublishedTalks();
+    long countPublishedTutorials();
 }

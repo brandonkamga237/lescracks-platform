@@ -2,7 +2,10 @@ package com.brandonkamga.lescracks.seo.api;
 
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleView;
-import com.brandonkamga.lescracks.content.application.TalkService;
+import com.brandonkamga.lescracks.content.application.TutorialService;
+import com.brandonkamga.lescracks.content.application.TutorialView;
+import com.brandonkamga.lescracks.content.domain.model.Tutorial;
+import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
@@ -14,6 +17,9 @@ import com.brandonkamga.lescracks.event.domain.model.EventStatus;
 import com.brandonkamga.lescracks.event.domain.model.EventType;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,13 +49,13 @@ class SeoControllerTest {
 
     @MockitoBean private ArticleCatalog articles;
     @MockitoBean private EventCatalog events;
-    @MockitoBean private TalkService talks;
+    @MockitoBean private TutorialService tutorials;
 
     @Test
     @DisplayName("the home page a crawler gets carries the brand, the favicon, the main sections and the site's identity")
     void homeSnapshotIsComplete() throws Exception {
         when(articles.search(any(), any(), any(), any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
-        when(talks.listPublished(any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
+        when(tutorials.listPublished()).thenReturn(List.of());
         when(events.search(any(), any(), any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
 
         mockMvc.perform(get("/seo/pages/home"))
@@ -57,7 +63,7 @@ class SeoControllerTest {
                 .andExpect(content().string(allOf(
                         containsString("<title>LesCracks · Apprendre la tech et passer à la pratique</title>"),
                         containsString("href=\"/favicon-96x96.png\""),
-                        containsString(">LesCracks Talk</a></h2>"),
+                        containsString(">Tutoriels</a></h2>"),
                         not(containsString("CrackLab")),
                         containsString(">Blog</a></h2>"),
                         containsString(">Cours</a></h2>"),
@@ -87,6 +93,34 @@ class SeoControllerTest {
     }
 
     @Test
+    @DisplayName("an article snapshot keeps the headings, code, lists, links and pictures, and escapes them")
+    void articleSnapshotKeepsTheStructure() throws Exception {
+        JsonNode body = new ObjectMapper().readTree("""
+                [{"type":"heading","level":2,"text":"Une seule instance"},
+                 {"type":"paragraph","text":"Voir **la doc** de [Java](https://dev.java) et `getInstance()`."},
+                 {"type":"code","language":"java","text":"List<String> a;"},
+                 {"type":"list","ordered":true,"items":[{"text":"Premier"}]},
+                 {"type":"image","url":"/api/files/s.png","alt":"Schéma","caption":"Le flux"},
+                 {"type":"paragraph","text":"<script>x()</script> [piège](javascript:alert)"}]
+                """);
+        Article article = Article.builder().id(4L).slug("singleton-java").title("Le Singleton").description("Un pattern")
+                .status(ArticleStatus.PUBLISHED).body(body).build();
+        when(articles.requirePublished("singleton-java")).thenReturn(new ArticleView(article, null, List.of(), Counts.NONE));
+
+        mockMvc.perform(get("/seo/blog/singleton-java"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<h2>Une seule instance</h2>"),
+                        containsString("<strong>la doc</strong> de <a href=\"https://dev.java\">Java</a> et <code>getInstance()</code>"),
+                        containsString("<pre><code>List&lt;String&gt; a;</code></pre>"),
+                        containsString("<ol><li>Premier</li></ol>"),
+                        containsString("<img src=\"/api/files/s.png\" alt=\"Schéma\">"),
+                        containsString("<figcaption>Le flux</figcaption>"),
+                        not(containsString("<script>x()")),
+                        not(containsString("href=\"javascript:")))));
+    }
+
+    @Test
     @DisplayName("an event snapshot carries its canonical page, its facts and an Event in JSON-LD")
     void eventSnapshot() throws Exception {
         Event event = Event.builder().id(7L).slug("hackathon-001").title("Hackathon 001").description("Trois semaines pour construire.")
@@ -100,5 +134,26 @@ class SeoControllerTest {
                         containsString("/rendez-vous/hackathon-001\""),
                         containsString("Trois semaines pour construire."),
                         containsString("\"@type\":\"Event\""))));
+    }
+
+    @Test
+    @DisplayName("a tutorial snapshot shows the chosen cover and describes the video to search engines")
+    void tutorialSnapshot() throws Exception {
+        Tutorial tutorial = Tutorial.builder().id(3L).slug("docker-pas-a-pas").categoryId(2L).title("Docker pas à pas")
+                .description("Ton premier conteneur.").youtubeUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+                .coverImage("/api/files/docker.png").status(TutorialStatus.PUBLISHED)
+                .publishedAt(Instant.parse("2026-12-01T00:00:00Z")).build();
+        when(tutorials.requirePublished("docker-pas-a-pas")).thenReturn(new TutorialView(tutorial,
+                Category.builder().id(2L).name("DevOps").build(), List.of("Docker")));
+
+        mockMvc.perform(get("/seo/tutoriels/docker-pas-a-pas"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<title>Docker pas à pas · LesCracks</title>"),
+                        containsString("/api/files/docker.png"),
+                        containsString("/tutoriels/docker-pas-a-pas"),
+                        containsString("\"@type\":\"VideoObject\""),
+                        containsString("https://www.youtube.com/embed/dQw4w9WgXcQ"),
+                        containsString("DevOps"))));
     }
 }

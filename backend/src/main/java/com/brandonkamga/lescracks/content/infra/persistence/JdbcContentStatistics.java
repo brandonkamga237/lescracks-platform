@@ -71,12 +71,12 @@ class JdbcContentStatistics implements ContentStatistics {
     }
 
     @Override
-    public long countTalks() {
-        return jdbc.sql("SELECT count(*) FROM talk_videos").query(Long.class).single();
+    public long countTutorials() {
+        return jdbc.sql("SELECT count(*) FROM tutorials").query(Long.class).single();
     }
 
     @Override
-    public long countPublishedTalks() {
-        return jdbc.sql("SELECT count(*) FROM talk_videos WHERE status = 'PUBLISHED'").query(Long.class).single();
+    public long countPublishedTutorials() {
+        return jdbc.sql("SELECT count(*) FROM tutorials WHERE status = 'PUBLISHED'").query(Long.class).single();
     }
 }

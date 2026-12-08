@@ -131,7 +131,7 @@ public class StatsServiceImpl implements StatsService {
                 newsletter.countByStatus(SubscriptionStatus.SUBSCRIBED),
                 newsletter.countByStatus(SubscriptionStatus.UNSUBSCRIBED),
                 newsletter.subscribedSince(days30),
-                content.countTalks(), content.countPublishedTalks());
+                content.countTutorials(), content.countPublishedTutorials());
     }
 
     private Map<Long, String> themeNames() {

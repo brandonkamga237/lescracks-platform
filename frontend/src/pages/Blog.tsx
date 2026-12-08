@@ -3,9 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 import { X } from '@/components/icons';
 
 import ArticleCard from '@/components/blog/ArticleCard';
-import BlogFilterSheet from '@/components/blog/BlogFilterSheet';
-import BlogFilters from '@/components/blog/BlogFilters';
-import ThemeChips from '@/components/blog/ThemeChips';
+import CatalogFilterSheet from '@/components/catalog/CatalogFilterSheet';
+import CatalogFilters from '@/components/catalog/CatalogFilters';
+import ThemeChips from '@/components/catalog/ThemeChips';
 import SEO from '@/components/common/SEO';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ export default function Blog() {
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
   const tags = useApi((signal) => api.tags(signal), [], 'tags');
   const theme = themes.data?.find((item) => item.slug === themeSlug);
+  const filterThemes = (themes.data ?? []).map((item) => ({ ...item, count: item.articleCount }));
   const tag = tags.data?.find((item) => item.id === tagId);
   const waitingForTheme = Boolean(themeSlug) && !themes.data && !themes.error;
   const blog = useApi(
@@ -82,8 +83,9 @@ export default function Blog() {
         <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-white/10 bg-black/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
           <div className="flex min-w-0 gap-2 lg:col-start-2">
             <SearchField value={typed} onChange={setTyped} label="Rechercher un article" className="min-w-0 flex-1" />
-            <BlogFilterSheet
-              themes={themes.data ?? []}
+            <CatalogFilterSheet
+              noun="article"
+              themes={filterThemes}
               tags={tags.data ?? []}
               theme={theme?.slug}
               tag={tagId}
@@ -94,11 +96,11 @@ export default function Blog() {
               className="lg:hidden"
             />
           </div>
-          <ThemeChips themes={themes.data ?? []} theme={theme?.slug} onTheme={(slug) => update({ theme: slug })} className="lg:hidden" />
+          <ThemeChips themes={filterThemes} theme={theme?.slug} onTheme={(slug) => update({ theme: slug })} className="lg:hidden" />
 
           <aside aria-label="Filtres" className="hidden min-w-0 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:self-start">
-            <BlogFilters
-              themes={themes.data ?? []}
+            <CatalogFilters
+              themes={filterThemes}
               tags={tags.data ?? []}
               theme={theme?.slug}
               tag={tagId}

@@ -14,10 +14,12 @@ export interface SocialLink {
 
 export const COMMUNITY_LINK: SocialLink = { label: 'WhatsApp', href: COMMUNITY_URL, Icon: WhatsAppIcon };
 
+export const YOUTUBE_CHANNEL_URL = 'https://youtube.com/@lescracks';
+
 export const SOCIAL_LINKS: SocialLink[] = [
   { label: 'LinkedIn', href: 'https://linkedin.com/company/lescracks', Icon: LinkedInIcon },
   { label: 'GitHub', href: 'https://github.com/lescracks', Icon: GitHubIcon },
-  { label: 'YouTube', href: 'https://youtube.com/@lescracks', Icon: YouTubeIcon },
+  { label: 'YouTube', href: YOUTUBE_CHANNEL_URL, Icon: YouTubeIcon },
 ];
 
 export interface Space {
@@ -53,12 +55,12 @@ export const SPACES: Space[] = [
     action: 'Voir l’agenda',
   },
   {
-    label: 'Le Talk',
-    to: '/talk',
+    label: 'Tutoriels',
+    to: '/tutoriels',
     illustration: 'mic',
-    summary: 'Des parcours réels, en vidéo',
-    description: 'Des conversations vidéo avec celles et ceux qui construisent la tech africaine.',
-    action: 'Regarder les épisodes',
+    summary: 'Apprendre en vidéo, pas à pas',
+    description: 'Des tutoriels vidéo classés par thème : tu regardes, tu refais, tu comprends.',
+    action: 'Voir les tutoriels',
   },
   {
     label: 'Cours',
