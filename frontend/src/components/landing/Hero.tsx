@@ -1,5 +1,6 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from '@/components/icons';
 
 import TileGrid from '@/components/decor/TileGrid';
@@ -18,14 +19,22 @@ interface HeroProps {
   isSignedIn: boolean;
 }
 
-/** The promise, the next rendez-vous above it, and the way in. */
+/** The promise, the next rendez-vous above it, and the way in. It recedes as the page scrolls past it. */
 export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.86]);
+  const opacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
+  const glowY = useTransform(scrollYProgress, [0, 1], ['0%', '-40%']);
+
   return (
-    <section aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
+    <section ref={ref} aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28">
+      <motion.div aria-hidden="true" style={reduced ? undefined : { y: glowY }} className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
       <TileGrid fade="hero" spotlight />
 
-      <div className="mx-auto w-full max-w-5xl px-4 text-center sm:px-8">
+      <motion.div style={reduced ? undefined : { scale, opacity, y }} className="mx-auto w-full max-w-5xl origin-top px-4 text-center sm:px-8">
         {nextEvent && <motion.div {...arrive(0)}><NextEventPill event={nextEvent} /></motion.div>}
 
         <motion.p {...arrive(0.05)} className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-gold-400 sm:text-sm">
@@ -58,7 +67,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
             <Button asChild size="lg" variant="outline" className="w-full"><Link to="/blog">Lire le blog</Link></Button>
           </Magnetic>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }
