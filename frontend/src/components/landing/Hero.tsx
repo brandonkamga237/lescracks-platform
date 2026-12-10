@@ -37,17 +37,14 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
       <motion.div style={reduced ? undefined : { scale, opacity, y }} className="mx-auto w-full max-w-5xl origin-top px-4 text-center sm:px-8">
         {nextEvent && <motion.div {...arrive(0)}><NextEventPill event={nextEvent} /></motion.div>}
 
-        <motion.p {...arrive(0.05)} className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-gold-400 sm:text-sm">
-          The School of AI-Driven Engineering
-        </motion.p>
 
         <SplitText
           as="h1"
           id="hero-title"
           onMount
           delay={0.15}
-          parts={['Maîtrise les fondamentaux.', { text: 'Construis avec l’IA.', className: 'text-gold-400 sm:block' }]}
-          className="mt-6 text-display-hero font-semibold"
+          parts={['The School of', { text: 'AI-Driven Engineering', className: 'text-gold-400 sm:block' }]}
+          className="mt-8 text-display-hero font-semibold"
         />
 
         <motion.p {...arrive(0.25)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 sm:text-lg">
