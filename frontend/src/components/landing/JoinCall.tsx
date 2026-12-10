@@ -21,14 +21,14 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
       <Container className="relative pb-24 pt-24 sm:pt-32">
         <SplitText
           id="join-title"
-          parts={isSignedIn ? ['La conversation', { text: 'continue.', className: 'text-gold-400' }] : ['Rejoins', { text: 'la communauté.', className: 'text-gold-400' }]}
+          parts={isSignedIn ? ['La conversation', { text: 'continue.', className: 'text-gold-400' }] : ['Rejoins', { text: 'l’école.', className: 'text-gold-400' }]}
           className="max-w-3xl text-[clamp(2.25rem,5.6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.045em]"
         />
         <Reveal>
           <p className="mt-6 max-w-lg text-lg text-white/55">
             {isSignedIn
               ? 'Questions, entraide et annonces des rendez-vous, chaque jour sur WhatsApp.'
-              : 'Un compte pour t’inscrire aux rendez-vous et garder tes attestations.'}
+              : 'Un compte pour t’inscrire aux rendez-vous, garder tes attestations et recevoir les nouveaux articles.'}
           </p>
         </Reveal>
         <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row">
