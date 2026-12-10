@@ -4,18 +4,9 @@
 
 LesCracks est basée à Yaoundé, au Cameroun. Fondateur : Brandon Kamga.
 
-## Ce qui nous guide
-
-- Les fondamentaux : réseaux, systèmes, algorithmique, bases de données, architecture, cloud, sécurité.
-- AI-assisted Engineering : faire de l’IA un levier de productivité dans son métier.
-- AI-integrated Engineering : intégrer des capacités d’IA dans les applications, les systèmes et les processus.
-- AI Systems Engineering : concevoir, déployer et maintenir des systèmes d’IA (agents, architectures LLM, pipelines, évaluation, observabilité).
-
-Tous les contenus ne parlent pas d’IA : chacun aide à devenir un meilleur ingénieur.
-
 ## Pages principales
 
-- [Accueil](https://lescracks.com/) : la philosophie de l’école, les derniers articles et les prochains rendez-vous.
+- [Accueil](https://lescracks.com/) : l’école, les derniers articles et les prochains rendez-vous.
 - [Blog](https://lescracks.com/blog) : articles techniques, classés par thème et par tag.
 - [Tutoriels](https://lescracks.com/tutoriels) : tutoriels vidéo, classés par thème et par tag.
 - [Rendez-vous](https://lescracks.com/rendez-vous) : ateliers, webinaires, conférences et hackathons.
