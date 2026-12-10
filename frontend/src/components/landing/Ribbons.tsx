@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 
 import Marquee from '@/components/motion/Marquee';
 
-const GOLD_WORDS = ['Apprendre', 'Partager', 'Pratiquer', 'Progresser'];
+const GOLD_WORDS = ['Learn', 'Engineer', 'Build with AI'];
 const DARK_WORDS = ['Articles', 'Ateliers', 'Webinaires', 'Tutoriels', 'Attestations'];
 
 function Words({ words, dark }: { words: string[]; dark: boolean }) {
