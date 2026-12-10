@@ -13,8 +13,8 @@ interface SEOProps {
 
 const SITE = 'https://lescracks.com';
 const DEFAULT_IMAGE = `${SITE}/preview.jpg`;
-const DEFAULT_TITLE = 'LesCracks · Apprendre la tech et passer à la pratique';
-const DEFAULT_DESC = 'Articles, tutoriels et ateliers pour apprendre la tech et passer à la pratique, avec une communauté qui apprend en faisant.';
+const DEFAULT_TITLE = 'LesCracks · The School of AI-Driven Engineering';
+const DEFAULT_DESC = 'Maîtriser les fondamentaux, travailler avec l’IA et construire avec elle : articles, tutoriels et rendez-vous.';
 
 const setMeta = (selector: string, value: string) => {
   const el = document.querySelector(selector);
