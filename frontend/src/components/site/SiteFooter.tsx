@@ -23,7 +23,7 @@ interface FooterLink {
 
 const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
   // The landing's footer moves through the landing, like its bar; the platform is entered through its calls to action.
-  { title: 'Sur cette page', links: [{ label: 'La plateforme', href: '#plateforme' }, { label: 'Agenda', href: '#rendez-vous' }, { label: 'Blog', href: '#blog' }, { label: 'FAQ', href: '#faq' }] },
+  { title: 'Sur cette page', links: [{ label: 'Philosophie', href: '#philosophie' }, { label: 'La plateforme', href: '#plateforme' }, { label: 'Agenda', href: '#rendez-vous' }, { label: 'Blog', href: '#blog' }, { label: 'FAQ', href: '#faq' }] },
   { title: 'LesCracks', links: [{ label: 'À propos', to: '/a-propos' }, { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }] },
   { title: 'Légal', links: LEGAL_LINKS },
 ];
