@@ -2,6 +2,7 @@ import SignupNudge from '@/components/account/SignupNudge';
 import SEO from '@/components/common/SEO';
 import Faq from '@/components/landing/Faq';
 import InstallAppBanner from '@/components/install/InstallAppBanner';
+import { ScrollProgress } from '@/components/motion/ScrollProgress';
 import Hero from '@/components/landing/Hero';
 import JoinCall from '@/components/landing/JoinCall';
 import LatestArticles from '@/components/landing/LatestArticles';
@@ -42,6 +43,7 @@ export default function Landing() {
     <div className="min-h-screen bg-black font-geist text-white antialiased">
       <SEO description="LesCracks, The School of AI-Driven Engineering : articles, tutoriels et rendez-vous pour maîtriser les fondamentaux et construire avec l’IA." url="/" />
       <a href="#main-content" className="sr-only z-[60] rounded-full bg-gold-400 px-5 py-3 font-medium text-black focus:not-sr-only focus:fixed focus:left-5 focus:top-3">Aller au contenu</a>
+      <ScrollProgress />
       <SiteHeader items={NAV_ITEMS} isSignedIn={isSignedIn} nextEvent={events[0]} />
       <SignupNudge />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
