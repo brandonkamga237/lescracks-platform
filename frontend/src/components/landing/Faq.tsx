@@ -7,7 +7,8 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { COMMUNITY_URL, illustrationSrc } from '@/config/site';
 
 const QUESTIONS: AccordionItem[] = [
-  { title: 'LesCracks, c’est pour qui ?', content: 'Pour toute personne qui veut apprendre la tech ou progresser : étudiants, développeurs, reconversions.' },
+  { title: 'LesCracks, c’est pour qui ?', content: 'Pour celles et ceux qui veulent devenir de meilleurs ingénieurs : étudiants, développeurs en poste, personnes en reconversion. Tu viens pour un sujet et tu avances à ton rythme.' },
+  { title: 'Faut-il s’intéresser à l’IA pour venir ?', content: 'Non. Tous nos contenus ne parlent pas d’IA : réseaux, systèmes, bases de données, architecture, cloud et sécurité restent le socle. Tu apprends ce que tu veux.' },
   { title: 'Comment se passent les rendez-vous ?', content: 'Chaque rendez-vous a sa page. Tu t’inscris depuis ton compte et il apparaît dans ton espace.' },
   { title: 'À quoi sert une attestation ?', content: 'Elle prouve ta participation. Son code unique permet à n’importe qui de la vérifier en ligne.' },
   { title: 'Quand arrivent les cours ?', content: 'Les premiers parcours sont en préparation, annoncés ici et dans la newsletter.' },
