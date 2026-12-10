@@ -46,9 +46,9 @@ public class SeoController {
     private final ObjectMapper objectMapper;
 
     private final Map<String, PageMeta> pageMeta = Map.of(
-            "home", new PageMeta("LesCracks · Apprendre la tech et passer à la pratique",
-                    "LesCracks : articles, ateliers et rendez-vous pour apprendre la tech et passer à la pratique, avec une communauté qui apprend en faisant.",
-                    "/", "LesCracks : apprendre la tech et passer à la pratique"),
+            "home", new PageMeta("LesCracks · The School of AI-Driven Engineering",
+                    "LesCracks, The School of AI-Driven Engineering : articles, tutoriels et rendez-vous pour maîtriser les fondamentaux, travailler avec l’IA et construire avec elle.",
+                    "/", "LesCracks : maîtriser les fondamentaux, construire avec l’IA"),
             "a-propos", new PageMeta("À propos · LesCracks",
                     "Ce que fait LesCracks : un blog tech, des tutoriels vidéo, des cours à venir, des rendez-vous réguliers et une communauté qui apprend en faisant.",
                     "/a-propos", "Ce que nous faisons"),

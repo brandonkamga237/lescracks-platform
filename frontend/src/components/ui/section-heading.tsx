@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from '@/components/icons';
 
 import { Reveal } from '@/components/motion/Reveal';
-import { SplitText, type TextPart } from '@/components/motion/SplitText';
+import { Scramble } from '@/components/motion/Scramble';
+import { ScrubText } from '@/components/motion/ScrubText';
+import type { TextPart } from '@/components/motion/SplitText';
 import { cn } from '@/lib/utils';
 
 interface SectionHeadingProps {
@@ -15,13 +17,13 @@ interface SectionHeadingProps {
   className?: string;
 }
 
-/** A section's opening: a gold eyebrow, a title whose words rise in, and an optional link to see more. */
+/** A section's opening: a gold eyebrow that decodes itself, a title whose words light up with the scroll, and an optional link to see more. */
 export function SectionHeading({ id, eyebrow, title, action, tone = 'dark', className }: SectionHeadingProps) {
   return (
     <div className={cn('flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div>
-        <Reveal><p className={cn('text-sm font-medium', tone === 'light' ? 'text-gold-700' : 'text-gold-400')}>{eyebrow}</p></Reveal>
-        <SplitText id={id} parts={title} className="mt-5 max-w-3xl text-display font-semibold" />
+        <p className={cn('font-mono text-sm font-medium', tone === 'light' ? 'text-gold-700' : 'text-gold-400')}><Scramble text={eyebrow} /></p>
+        <ScrubText id={id} parts={title} className="mt-5 max-w-3xl text-display font-semibold" />
       </div>
       {action && (
         <Reveal>
