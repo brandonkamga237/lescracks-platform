@@ -28,13 +28,13 @@ const SECOND_ROW: Subject[] = [
 
 function SubjectItem({ subject }: { subject: Subject }) {
   return (
-    <span className="mx-6 inline-flex shrink-0 items-center gap-4 sm:mx-10">
+    <span className="group mx-6 inline-flex shrink-0 items-center gap-4 sm:mx-10">
       {'tool' in subject ? (
-        <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0 fill-white/80 sm:h-9 sm:w-9"><path d={TOOL_ICONS[subject.tool]} /></svg>
+        <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0 fill-white/80 transition-[transform,fill] duration-500 ease-out group-hover:-rotate-12 group-hover:scale-125 group-hover:fill-gold-400 sm:h-9 sm:w-9"><path d={TOOL_ICONS[subject.tool]} /></svg>
       ) : (
-        <subject.icon className="h-7 w-7 shrink-0 text-gold-400 sm:h-9 sm:w-9" strokeWidth={1.5} />
+        <subject.icon className="h-7 w-7 shrink-0 text-gold-400 transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:scale-125 sm:h-9 sm:w-9" strokeWidth={1.5} />
       )}
-      <span className={`whitespace-nowrap text-2xl font-medium tracking-[-0.03em] sm:text-4xl ${'tool' in subject ? 'text-white' : 'text-white/45'}`}>{subject.name}</span>
+      <span className={`whitespace-nowrap text-2xl font-medium tracking-[-0.03em] transition-colors duration-300 group-hover:text-gold-400 sm:text-4xl ${'tool' in subject ? 'text-white' : 'text-white/45'}`}>{subject.name}</span>
     </span>
   );
 }
