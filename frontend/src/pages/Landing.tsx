@@ -5,6 +5,7 @@ import InstallAppBanner from '@/components/install/InstallAppBanner';
 import Hero from '@/components/landing/Hero';
 import JoinCall from '@/components/landing/JoinCall';
 import LatestArticles from '@/components/landing/LatestArticles';
+import Philosophy from '@/components/landing/Philosophy';
 import Platform from '@/components/landing/Platform';
 import Ribbons from '@/components/landing/Ribbons';
 import Subjects from '@/components/landing/Subjects';
@@ -20,7 +21,8 @@ import { api } from '@/services/api';
 
 // A showcase: its bar only moves through its own sections. The platform is entered through its calls to action.
 const NAV_ITEMS: NavItem[] = [
-  { label: 'La plateforme', href: '#plateforme', section: 'plateforme', illustration: 'cap', summary: 'Lire, regarder, pratiquer' },
+  { label: 'Philosophie', href: '#philosophie', section: 'philosophie', illustration: 'cap', summary: 'Ce qui nous guide' },
+  { label: 'La plateforme', href: '#plateforme', section: 'plateforme', illustration: 'mic', summary: 'Lire, regarder, pratiquer' },
   { label: 'Agenda', href: '#rendez-vous', section: 'rendez-vous', illustration: 'calendar', summary: 'Les prochains rendez-vous' },
   { label: 'Blog', href: '#blog', section: 'blog', illustration: 'memo', summary: 'Les derniers articles' },
   { label: 'FAQ', href: '#faq', section: 'faq', illustration: 'speech', summary: 'Les questions fréquentes' },
@@ -44,6 +46,7 @@ export default function Landing() {
       <SignupNudge />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <Hero nextEvent={events[0]} isSignedIn={isSignedIn} />
+        <Philosophy />
         <Subjects />
         <Platform />
         {events.length > 0 && <UpcomingEvents events={events} />}
