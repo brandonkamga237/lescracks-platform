@@ -2,6 +2,7 @@ import { Fragment, useRef, type ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 
 import { Container } from '@/components/ui/container';
+import { cn } from '@/lib/utils';
 
 const MANIFESTO = [
   { text: 'Maîtriser les fondamentaux.', accent: false },
@@ -32,7 +33,8 @@ interface WordProps {
 
 function Word({ progress, range, accent, still, children }: WordProps) {
   const opacity = useTransform(progress, range, [0.14, 1]);
-  return <motion.span style={still ? undefined : { opacity }} className={accent ? 'text-gold-400' : undefined}>{children}</motion.span>;
+  const y = useTransform(progress, range, ['0.18em', '0em']);
+  return <motion.span style={still ? undefined : { opacity, y }} className={cn('inline-block', accent && 'text-gold-400')}>{children}</motion.span>;
 }
 
 interface IdeaCardProps {
@@ -68,24 +70,28 @@ export default function Philosophy() {
   const { scrollYProgress } = useScroll({ target: stage, offset: ['start start', 'end end'] });
   const closingOpacity = useTransform(scrollYProgress, [LIT_BY, 0.95], [0, 1]);
   const closingY = useTransform(scrollYProgress, [LIT_BY, 0.95], [20, 0]);
+  // A slow push in, as a camera would, while the words light up.
+  const scale = useTransform(scrollYProgress, [0, LIT_BY], [0.92, 1]);
 
   return (
     <section id="philosophie" aria-labelledby="philosophy-title" className="relative">
       <div ref={stage} className={reduced ? 'pb-16 pt-24 sm:pt-32' : 'h-[260vh]'}>
-        <div className={reduced ? undefined : 'sticky top-0 flex h-[100svh] items-center'}>
-          <Container>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold-400 sm:text-sm">Ce qui nous guide</p>
-            <h2 id="philosophy-title" className="mt-6 max-w-5xl text-display-hero font-semibold">
-              {WORDS.map(({ word, accent }, index) => (
-                <Fragment key={index}>
-                  <Word progress={scrollYProgress} range={[(index / WORDS.length) * LIT_BY, ((index + 1) / WORDS.length) * LIT_BY]} accent={accent} still={reduced}>{word}</Word>{' '}
-                </Fragment>
-              ))}
-            </h2>
-            <motion.p style={reduced ? undefined : { opacity: closingOpacity, y: closingY }} className="mt-8 max-w-xl text-lg leading-relaxed text-white/60">
-              Tout ne parle pas d’IA ici. Tout sert à devenir un meilleur ingénieur, dans un métier que l’IA transforme.
-            </motion.p>
-          </Container>
+        <div className={reduced ? undefined : 'sticky top-0 flex h-[100svh] items-center overflow-hidden pt-20'}>
+          <motion.div style={reduced ? undefined : { scale }} className="w-full origin-left">
+            <Container>
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-gold-400 sm:text-sm">Ce qui nous guide</p>
+              <h2 id="philosophy-title" className="mt-6 max-w-5xl text-display-hero font-semibold">
+                {WORDS.map(({ word, accent }, index) => (
+                  <Fragment key={index}>
+                    <Word progress={scrollYProgress} range={[(index / WORDS.length) * LIT_BY, ((index + 1) / WORDS.length) * LIT_BY]} accent={accent} still={reduced}>{word}</Word>{' '}
+                  </Fragment>
+                ))}
+              </h2>
+              <motion.p style={reduced ? undefined : { opacity: closingOpacity, y: closingY }} className="mt-8 max-w-xl text-lg leading-relaxed text-white/60">
+                Tout ne parle pas d’IA ici. Tout sert à devenir un meilleur ingénieur, dans un métier que l’IA transforme.
+              </motion.p>
+            </Container>
+          </motion.div>
         </div>
       </div>
 
