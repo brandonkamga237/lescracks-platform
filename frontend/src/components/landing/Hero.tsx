@@ -28,13 +28,15 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
   const opacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
   const glowY = useTransform(scrollYProgress, [0, 1], ['0%', '-40%']);
+  // The promise tips back into the page as it leaves, like a title card folding away.
+  const rotateX = useTransform(scrollYProgress, [0, 1], [0, 32]);
 
   return (
     <section ref={ref} aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28">
       <motion.div aria-hidden="true" style={reduced ? undefined : { y: glowY }} className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
       <TileGrid fade="hero" spotlight />
 
-      <motion.div style={reduced ? undefined : { scale, opacity, y }} className="mx-auto w-full max-w-5xl origin-top px-4 text-center sm:px-8">
+      <motion.div style={reduced ? undefined : { scale, opacity, y, rotateX, transformPerspective: 1200 }} className="mx-auto w-full max-w-5xl origin-top px-4 text-center sm:px-8">
         {nextEvent && <motion.div {...arrive(0)}><NextEventPill event={nextEvent} /></motion.div>}
 
 
