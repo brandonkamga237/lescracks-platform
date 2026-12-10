@@ -28,17 +28,21 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
       <div className="mx-auto w-full max-w-5xl px-4 text-center sm:px-8">
         {nextEvent && <motion.div {...arrive(0)}><NextEventPill event={nextEvent} /></motion.div>}
 
+        <motion.p {...arrive(0.05)} className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-gold-400 sm:text-sm">
+          The School of AI-Driven Engineering
+        </motion.p>
+
         <SplitText
           as="h1"
           id="hero-title"
           onMount
           delay={0.15}
-          parts={['Apprends la tech', { text: 'avec ceux qui la font.', className: 'text-gold-400 sm:block' }]}
-          className="mt-8 text-display-hero font-semibold"
+          parts={['Maîtrise les fondamentaux.', { text: 'Construis avec l’IA.', className: 'text-gold-400 sm:block' }]}
+          className="mt-6 text-display-hero font-semibold"
         />
 
         <motion.p {...arrive(0.25)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 sm:text-lg">
-          Articles, tutoriels vidéo et ateliers en direct. Une communauté qui apprend en pratiquant.
+          Articles, tutoriels et rendez-vous pour devenir un ingénieur solide sur ses fondamentaux, qui travaille avec l’IA et construit avec elle.
         </motion.p>
 
         <motion.div {...arrive(0.37)} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -51,7 +55,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
             </Button>
           </Magnetic>
           <Magnetic className="w-full sm:w-auto">
-            <Button asChild size="lg" variant="outline" className="w-full"><Link to="/rendez-vous">Voir les rendez-vous</Link></Button>
+            <Button asChild size="lg" variant="outline" className="w-full"><Link to="/blog">Lire le blog</Link></Button>
           </Magnetic>
         </motion.div>
       </div>
