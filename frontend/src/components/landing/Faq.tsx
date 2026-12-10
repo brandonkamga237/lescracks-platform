@@ -1,3 +1,4 @@
+import { Drift } from '@/components/motion/Drift';
 import { ParallaxImage } from '@/components/motion/Parallax';
 import { Reveal } from '@/components/motion/Reveal';
 import { Accordion, type AccordionItem } from '@/components/ui/accordion';
@@ -29,7 +30,7 @@ export default function Faq() {
           </Reveal>
           <ParallaxImage src={illustrationSrc('speech')} rotate={10} className="mt-12 hidden w-48 lg:block" />
         </div>
-        <Reveal><Accordion items={QUESTIONS} tone="light" /></Reveal>
+        <Drift y={[120, 0]} opacity={[0, 1]} offset={['start end', 'start 0.6']}><Accordion items={QUESTIONS} tone="light" /></Drift>
       </Container>
     </Band>
   );
