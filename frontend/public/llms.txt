@@ -1,18 +1,30 @@
 # LesCracks
 
-> Une bibliothèque de vidéos et d’ebooks, des événements tech et une communauté pour apprendre à son rythme.
+> The School of AI-Driven Engineering. Une école pour maîtriser les fondamentaux de l’informatique, travailler avec l’intelligence artificielle et construire avec elle.
 
 LesCracks est basée à Yaoundé, au Cameroun. Fondateur : Brandon Kamga.
 
+## Ce qui nous guide
+
+- Les fondamentaux : réseaux, systèmes, algorithmique, bases de données, architecture, cloud, sécurité.
+- AI-assisted Engineering : faire de l’IA un levier de productivité dans son métier.
+- AI-integrated Engineering : intégrer des capacités d’IA dans les applications, les systèmes et les processus.
+- AI Systems Engineering : concevoir, déployer et maintenir des systèmes d’IA (agents, architectures LLM, pipelines, évaluation, observabilité).
+
+Tous les contenus ne parlent pas d’IA : chacun aide à devenir un meilleur ingénieur.
+
 ## Pages principales
 
-- [Accueil](https://lescracks.com/) : découvrir la bibliothèque et les prochains événements.
-- [Ressources](https://lescracks.com/ressources) : vidéos externes et ebooks, consultables publiquement et filtrables par format, catégorie et sujet.
-- [Événements](https://lescracks.com/evenements) : ateliers, bootcamps, webinaires et conférences, avec dates et lieux lorsqu’ils sont renseignés.
+- [Accueil](https://lescracks.com/) : la philosophie de l’école, les derniers articles et les prochains rendez-vous.
+- [Blog](https://lescracks.com/blog) : articles techniques, classés par thème et par tag.
+- [Tutoriels](https://lescracks.com/tutoriels) : tutoriels vidéo, classés par thème et par tag.
+- [Rendez-vous](https://lescracks.com/rendez-vous) : ateliers, webinaires, conférences et hackathons.
+- [Cours](https://lescracks.com/cours) : en préparation.
+- [À propos](https://lescracks.com/a-propos)
 
 ## Accès
 
-Les ressources et les événements publiés se consultent sans compte. Les vidéos se lisent directement sur la plateforme ; chaque ebook propose un aperçu de ses premières pages, et son téléchargement est réservé aux membres. Les espaces personnels et d’administration nécessitent une connexion.
+Les articles, les tutoriels et les rendez-vous publiés se consultent sans compte. Un compte permet de s’inscrire aux rendez-vous et de garder ses attestations. Chaque attestation porte un code que n’importe qui peut vérifier sur https://lescracks.com/attestations/{code}.
 
 ## En bref
 
