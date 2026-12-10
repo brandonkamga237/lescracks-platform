@@ -409,9 +409,31 @@
     to { transform: translateX(120%); }
   }
 
+  /* A light that keeps crossing a band, every few seconds. */
+  .sheen-loop {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sheen-loop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.6) 50%, transparent 58%);
+    transform: translateX(-100%);
+    animation: sheen-loop 5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  @keyframes sheen-loop {
+    0% { transform: translateX(-100%); }
+    35%, 100% { transform: translateX(100%); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .type-glint,
-    .btn-shine::after {
+    .btn-shine::after,
+    .sheen-loop::after {
       animation: none;
     }
   }
