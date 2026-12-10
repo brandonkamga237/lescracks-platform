@@ -8,6 +8,7 @@ import { SessionProvider } from '@/contexts/AuthContext';
 import { oidcConfig } from '@/services/auth';
 import '@/index.css';
 import { trackLinkClicks } from '@/lib/analytics';
+import { BOOT_DONE_EVENT } from '@/hooks/useBootDone';
 import { captureInstallPrompt } from '@/lib/installPrompt';
 
 captureInstallPrompt();
@@ -36,10 +37,12 @@ function dismissBootLoader() {
   } catch {
     // Storage blocked: behave as a first visit.
   }
+  // A first visit waits for the logo to finish drawing; the wipe then needs its full transition.
   window.setTimeout(() => {
     loader.classList.add('is-done');
-    window.setTimeout(() => loader.remove(), 450);
-  }, seen ? 0 : Math.max(0, 1400 - performance.now()));
+    window.dispatchEvent(new Event(BOOT_DONE_EVENT));
+    window.setTimeout(() => loader.remove(), 850);
+  }, seen ? 0 : Math.max(0, 2300 - performance.now()));
 }
 
 requestAnimationFrame(dismissBootLoader);

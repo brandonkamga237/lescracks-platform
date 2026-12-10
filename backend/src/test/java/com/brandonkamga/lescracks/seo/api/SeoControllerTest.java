@@ -61,7 +61,7 @@ class SeoControllerTest {
         mockMvc.perform(get("/seo/pages/home"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("<title>LesCracks · Apprendre la tech et passer à la pratique</title>"),
+                        containsString("<title>LesCracks · The School of AI-Driven Engineering</title>"),
                         containsString("href=\"/favicon-96x96.png\""),
                         containsString(">Tutoriels</a></h2>"),
                         not(containsString("CrackLab")),

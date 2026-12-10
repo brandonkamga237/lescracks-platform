@@ -13,6 +13,8 @@ interface SplitTextProps {
   id?: string;
   /** Plays on arrival instead of waiting to be scrolled to: a hero. */
   onMount?: boolean;
+  /** With onMount, holds the words back until true: an entrance that waits for the loading screen. */
+  play?: boolean;
   delay?: number;
 }
 
@@ -21,9 +23,9 @@ const WORD: Variants = { hidden: { y: '110%' }, shown: { y: '0%', transition: { 
 const TAGS = { h1: motion.h1, h2: motion.h2, h3: motion.h3, p: motion.p };
 
 /** Text whose words rise one after the other, each out of its own clipped line. */
-export function SplitText({ parts, as = 'h2', className, id, onMount = false, delay = 0 }: SplitTextProps) {
+export function SplitText({ parts, as = 'h2', className, id, onMount = false, play = true, delay = 0 }: SplitTextProps) {
   const Tag = TAGS[as];
-  const trigger = onMount ? { animate: 'shown' } : { whileInView: 'shown', viewport: REVEAL_VIEWPORT };
+  const trigger = onMount ? { animate: play ? 'shown' : 'hidden' } : { whileInView: 'shown', viewport: REVEAL_VIEWPORT };
   return (
     <Tag id={id} className={className} variants={LINE} initial="hidden" transition={{ staggerChildren: onMount ? 0.06 : 0.035, delayChildren: delay }} {...trigger}>
       {parts.map((part, index) => {
