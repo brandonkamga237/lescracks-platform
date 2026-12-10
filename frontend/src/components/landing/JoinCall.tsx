@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from '@/components/icons';
 
+import { Drift } from '@/components/motion/Drift';
 import { Magnetic } from '@/components/motion/Magnetic';
 import { ParallaxImage } from '@/components/motion/Parallax';
 import { Reveal } from '@/components/motion/Reveal';
@@ -19,11 +20,13 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
         <ParallaxImage src={illustrationSrc('handshake')} rotate={-8} className="w-44 xl:w-60" />
       </span>
       <Container className="relative pb-24 pt-24 sm:pt-32">
-        <SplitText
-          id="join-title"
-          parts={isSignedIn ? ['La conversation', { text: 'continue.', className: 'text-gold-400' }] : ['Rejoins', { text: 'l’école.', className: 'text-gold-400' }]}
-          className="max-w-3xl text-[clamp(2.25rem,5.6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.045em]"
-        />
+        <Drift scale={[0.78, 1]} x={[-60, 0]} offset={['start end', 'start 0.45']} className="origin-left">
+          <SplitText
+            id="join-title"
+            parts={isSignedIn ? ['La conversation', { text: 'continue.', className: 'text-gold-400' }] : ['Rejoins', { text: 'l’école.', className: 'text-gold-400' }]}
+            className="max-w-3xl text-[clamp(2.25rem,5.6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.045em]"
+          />
+        </Drift>
         <Reveal>
           <p className="mt-6 max-w-lg text-lg text-white/55">
             {isSignedIn
