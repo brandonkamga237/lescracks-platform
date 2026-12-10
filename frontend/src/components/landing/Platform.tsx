@@ -29,7 +29,7 @@ export default function Platform() {
             const pose = POSES[index % POSES.length];
             return (
               <StaggerItem key={space.label} className="group relative grid gap-5 overflow-hidden border-b border-black/10 py-12 last:border-b-0 sm:py-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
-                <Drift x={[-140, 0]} opacity={[0.15, 1]} offset={['start end', 'start 0.55']}>
+                <Drift x={[96, 0]} opacity={[0.15, 1]} offset={['start end', 'start 0.55']}>
                   <h3 className="flex flex-wrap items-center gap-x-4 gap-y-2 text-3xl font-semibold tracking-[-0.035em] transition-transform duration-500 ease-out group-hover:translate-x-2 sm:text-5xl">
                     {space.label}
                     {space.soon && <Badge tone="light" size="md">En préparation</Badge>}
