@@ -2,6 +2,7 @@ import { Fragment, useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
 import Marquee from '@/components/motion/Marquee';
+import { VelocitySkew } from '@/components/motion/VelocitySkew';
 
 const GOLD_WORDS = ['Learn', 'Engineer', 'Build with AI'];
 const DARK_WORDS = ['Articles', 'Ateliers', 'Webinaires', 'Tutoriels', 'Attestations'];
@@ -21,7 +22,7 @@ function Words({ words, dark }: { words: string[]; dark: boolean }) {
   );
 }
 
-/** Two crossed bands of words between sections; they straighten a little as they pass. */
+/** Two crossed bands of words between sections; they straighten a little as they pass and their words lean with a fast scroll. */
 export default function Ribbons() {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -33,12 +34,12 @@ export default function Ribbons() {
     <div ref={ref} aria-hidden="true" className="relative h-52 overflow-hidden sm:h-64">
       <div className="absolute inset-x-[-6%] top-1/2 -translate-y-1/2">
         <motion.div style={{ rotate: reduced ? -4 : goldTurn }} className="bg-gold-400 py-3.5 text-black sm:py-4">
-          <Marquee speed={0.8}><Words words={GOLD_WORDS} dark={false} /></Marquee>
+          <VelocitySkew max={10}><Marquee speed={0.8}><Words words={GOLD_WORDS} dark={false} /></Marquee></VelocitySkew>
         </motion.div>
       </div>
       <div className="absolute inset-x-[-6%] top-1/2 -translate-y-1/2">
         <motion.div style={{ rotate: reduced ? 3 : darkTurn }} className="border-y border-white/10 bg-noir-900 py-3.5 sm:py-4">
-          <Marquee speed={-0.7}><Words words={DARK_WORDS} dark /></Marquee>
+          <VelocitySkew max={10}><Marquee speed={-0.7}><Words words={DARK_WORDS} dark /></Marquee></VelocitySkew>
         </motion.div>
       </div>
     </div>
