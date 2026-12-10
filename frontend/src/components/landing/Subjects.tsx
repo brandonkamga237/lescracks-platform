@@ -3,6 +3,7 @@ import { Binary, Boxes, Brain, Cloud, FlaskConical, GitMerge, Hexagon, InfinityI
 import { Drift } from '@/components/motion/Drift';
 import Marquee from '@/components/motion/Marquee';
 import { Reveal } from '@/components/motion/Reveal';
+import { Scramble } from '@/components/motion/Scramble';
 import { VelocitySkew } from '@/components/motion/VelocitySkew';
 import { Container } from '@/components/ui/container';
 import { TOOL_ICONS } from '@/components/landing/toolIcons';
@@ -44,7 +45,7 @@ export default function Subjects() {
     <section aria-labelledby="subjects-title" className="overflow-hidden border-y border-white/[0.06] py-16 sm:py-20">
       <Container>
         <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <p className="text-sm font-medium text-gold-400">Les sujets</p>
+        <p className="font-mono text-sm font-medium text-gold-400"><Scramble text="Les sujets" /></p>
         <h2 id="subjects-title" className="max-w-lg text-base font-normal leading-normal tracking-normal text-white/50 sm:text-right">
           Des outils, et surtout les concepts qui durent.
         </h2>
