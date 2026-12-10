@@ -1,7 +1,9 @@
 import { Binary, Boxes, Brain, Cloud, FlaskConical, GitMerge, Hexagon, InfinityIcon, Network, Plug, Shapes, ShieldCheck, type IconType } from '@/components/icons';
 
+import { Drift } from '@/components/motion/Drift';
 import Marquee from '@/components/motion/Marquee';
 import { Reveal } from '@/components/motion/Reveal';
+import { VelocitySkew } from '@/components/motion/VelocitySkew';
 import { Container } from '@/components/ui/container';
 import { TOOL_ICONS } from '@/components/landing/toolIcons';
 
@@ -36,10 +38,10 @@ function SubjectItem({ subject }: { subject: Subject }) {
   );
 }
 
-/** What LesCracks writes and talks about, as two rows drifting in opposite directions. */
+/** What LesCracks writes and talks about, as two rows drifting apart with the scroll and leaning with its speed. */
 export default function Subjects() {
   return (
-    <section aria-labelledby="subjects-title" className="border-y border-white/[0.06] py-16 sm:py-20">
+    <section aria-labelledby="subjects-title" className="overflow-hidden border-y border-white/[0.06] py-16 sm:py-20">
       <Container>
         <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <p className="text-sm font-medium text-gold-400">Les sujets</p>
@@ -49,8 +51,16 @@ export default function Subjects() {
         </Reveal>
       </Container>
       <div className="mt-10 space-y-5 sm:mt-14">
-        <Marquee speed={0.55}>{FIRST_ROW.map((subject) => <SubjectItem key={subject.name} subject={subject} />)}</Marquee>
-        <Marquee speed={-0.45}>{SECOND_ROW.map((subject) => <SubjectItem key={subject.name} subject={subject} />)}</Marquee>
+        <VelocitySkew>
+          <Drift x={[120, -120]} offset={['start end', 'end start']} className="-mx-40">
+            <Marquee speed={0.55}>{FIRST_ROW.map((subject) => <SubjectItem key={subject.name} subject={subject} />)}</Marquee>
+          </Drift>
+        </VelocitySkew>
+        <VelocitySkew>
+          <Drift x={[-120, 120]} offset={['start end', 'end start']} className="-mx-40">
+            <Marquee speed={-0.45}>{SECOND_ROW.map((subject) => <SubjectItem key={subject.name} subject={subject} />)}</Marquee>
+          </Drift>
+        </VelocitySkew>
       </div>
       <p className="sr-only">{[...FIRST_ROW, ...SECOND_ROW].map((subject) => subject.name).join(', ')}.</p>
     </section>
