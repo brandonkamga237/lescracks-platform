@@ -3,8 +3,22 @@ type EventData = Record<string, string | number>;
 declare global {
   interface Window {
     umami?: { track: (event: string, data?: EventData) => void };
+    lescracksBeforeSend?: typeof measured;
   }
 }
+
+const UNMEASURED = /^\/(admin|auth)(\/|$)/;
+
+/**
+ * The tracker calls this before each send (data-before-send on the tag nginx injects) and drops
+ * what it answers false to: neither the back office nor the sign-in round trip is audience.
+ */
+function measured<T extends { url?: string }>(_type: string, payload: T): T | false {
+  const { pathname } = new URL(payload.url ?? window.location.href, window.location.origin);
+  return UNMEASURED.test(pathname) ? false : payload;
+}
+
+window.lescracksBeforeSend = measured;
 
 /**
  * Sends a custom event to Umami, which records the page it happened on. The tracker only exists
