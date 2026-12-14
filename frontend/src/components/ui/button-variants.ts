@@ -1,18 +1,19 @@
 import { cva } from 'class-variance-authority';
 
-// Pills, for the redesigned pages; the older 4px `.btn-primary` stays with the pages not yet moved over.
+// The one button of the public pages; `.btn-primary` and `.btn-secondary` are the back office's.
 export const buttonVariants = cva(
-  'group inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium transition-[background-color,border-color,color] duration-200 ease-out disabled:pointer-events-none disabled:opacity-60',
+  'group inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:pointer-events-none disabled:opacity-60 motion-reduce:active:scale-100',
   {
     variants: {
       variant: {
-        primary: 'bg-gold-400 text-black hover:bg-gold-300',
-        secondary: 'border border-white/15 text-t1 hover:border-white/40 hover:text-white',
-        quiet: 'text-t1 hover:text-white',
+        primary: 'bg-gold-400 text-black hover:bg-gold-300 active:bg-gold-500',
+        secondary: 'border border-control text-t1 hover:border-t3',
+        quiet: 'text-t2 hover:text-t1',
       },
+      // 44px under a finger; a mouse is precise enough for 36px. `lg` is for forms and the showcase.
       size: {
-        sm: 'h-10 px-4 text-sm',
-        md: 'h-11 px-6 text-[15px]',
+        sm: 'h-11 px-4 text-sm [@media(pointer:fine)]:h-9',
+        md: 'h-11 px-5 text-[15px] [@media(pointer:fine)]:h-9',
         lg: 'h-12 px-7 text-base',
       },
     },
