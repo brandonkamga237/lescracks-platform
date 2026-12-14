@@ -7,6 +7,7 @@ import BadgeList from '@/components/recognition/BadgeList';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
+import { Button } from '@/components/ui/button';
 
 const sinceFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 
@@ -42,7 +43,7 @@ function Preview({ id, name }: { id: number; name: string }) {
           {data.location && <p className="flex items-center gap-1.5 text-sm text-t2"><MapPin className="h-4 w-4 text-t4" aria-hidden />{data.location}</p>}
           {data.bio && <p className="line-clamp-3 text-sm leading-relaxed text-t2">{data.bio}</p>}
           {data.badges.length > 0 ? <BadgeList badges={data.badges.slice(0, 6)} compact /> : <p className="text-sm text-t4">Pas encore de badge.</p>}
-          <Link to={`/membres/${data.id}`} className="btn-secondary w-full">Voir le profil<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Button asChild variant="secondary" className="w-full"><Link to={`/membres/${data.id}`}>Voir le profil<ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
         </div>
       )}
     </>
