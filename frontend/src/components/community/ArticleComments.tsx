@@ -10,6 +10,7 @@ import { track } from '@/lib/analytics';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
 import type { ArticleComment } from '@/services/types';
+import { Button } from '@/components/ui/button';
 
 const MAX_LENGTH = 2000;
 const relative = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
@@ -67,10 +68,10 @@ function Composer({ initial = '', label, placeholder, submitLabel, autoFocus = f
         onChange={(event) => setBody(event.target.value)} placeholder={placeholder} className="input" />
       {error && <p role="alert" className="text-sm text-error-ink">{error}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy || !body.trim()} className="btn-primary">
+        <Button type="submit" disabled={busy || !body.trim()}>
           {busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}{submitLabel}
-        </button>
-        {onCancel && <button type="button" onClick={onCancel} disabled={busy} className="btn-secondary">Annuler</button>}
+        </Button>
+        {onCancel && <Button type="button" onClick={onCancel} disabled={busy} variant="secondary">Annuler</Button>}
         {body.length > MAX_LENGTH - 200 && <span className="text-xs text-t4">{MAX_LENGTH - body.length} caractères restants</span>}
       </div>
     </form>
@@ -163,8 +164,8 @@ function CommentItem({ comment, canInteract, onReply, onChanged }: CommentItemPr
               <input maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Spam, propos blessants, hors sujet…" className="input mt-2" />
             </label>
             <div className="flex flex-wrap gap-3">
-              <button type="submit" disabled={busy} className="btn-primary">Envoyer le signalement</button>
-              <button type="button" disabled={busy} onClick={() => setMode('view')} className="btn-secondary">Annuler</button>
+              <Button type="submit" disabled={busy}>Envoyer le signalement</Button>
+              <Button type="button" disabled={busy} onClick={() => setMode('view')} variant="secondary">Annuler</Button>
             </div>
           </form>
         )}
@@ -224,7 +225,7 @@ export default function ArticleComments({ resourceId, returnPath, articleSlug, o
         ) : (
           <div className="rounded-lg border border-line-soft bg-card p-5">
             <p className="text-sm text-t2">Connecte-toi pour poser une question ou partager ton expérience.</p>
-            <button type="button" onClick={() => signIn(returnPath)} className="btn-primary mt-4">Se connecter pour commenter</button>
+            <Button type="button" onClick={() => signIn(returnPath)} className="mt-4">Se connecter pour commenter</Button>
           </div>
         )}
       </div>

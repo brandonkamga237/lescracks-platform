@@ -125,7 +125,7 @@ export default function Security() {
         <section aria-labelledby="password-title" className={CARD}>
           <div className="flex items-start justify-between gap-4">
             <CardHeading id="password-title" Icon={local ? Lock : KeyRound} title="Mot de passe" text={local ? 'Change-le quand tu le souhaites.' : 'Ton compte est lié à un fournisseur externe : le mot de passe se gère chez lui.'} />
-            {local && !editingPassword && <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => { setEditingPassword(true); setPasswordNotice(''); setPasswordError(''); }}>Modifier</Button>}
+            {local && !editingPassword && <Button type="button" size="sm" variant="secondary" className="shrink-0" onClick={() => { setEditingPassword(true); setPasswordNotice(''); setPasswordError(''); }}>Modifier</Button>}
           </div>
           {passwordNotice && <Notice tone="info" className="mt-5">{passwordNotice}</Notice>}
           {editingPassword && local && (
@@ -138,7 +138,7 @@ export default function Security() {
                 {passwordError && <Notice tone="error">{passwordError}</Notice>}
                 <div className="flex flex-wrap gap-3">
                   <Button type="submit" className="font-semibold">{passwordBusy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}Enregistrer</Button>
-                  <Button type="button" variant="outline" onClick={closePasswordForm}>Annuler</Button>
+                  <Button type="button" variant="secondary" onClick={closePasswordForm}>Annuler</Button>
                 </div>
               </fieldset>
             </form>
@@ -176,7 +176,7 @@ export default function Security() {
             <h2 id="session-title" className="text-lg font-semibold tracking-tight">Session</h2>
             <p className="mt-0.5 text-sm text-t3">Déconnecte-toi de LesCracks sur cet appareil.</p>
           </div>
-          <Button type="button" variant="outline" disabled={leaving} onClick={() => void leave()}><LogOut className="h-4 w-4" aria-hidden="true" />{leaving ? 'Déconnexion…' : 'Me déconnecter'}</Button>
+          <Button type="button" variant="secondary" disabled={leaving} onClick={() => void leave()}><LogOut className="h-4 w-4" aria-hidden="true" />{leaving ? 'Déconnexion…' : 'Me déconnecter'}</Button>
         </section>
         </div>
       </Container>

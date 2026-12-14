@@ -3,7 +3,8 @@ import { Eye, EyeOff } from '@/components/icons';
 
 import { cn } from '@/lib/utils';
 
-export const fieldClass = 'mt-2 block h-12 w-full rounded-2xl border border-control bg-white/[0.04] px-4 text-[15px] text-t1 placeholder:text-t4 transition-colors focus:border-gold-400/60 focus:outline-none focus:ring-2 focus:ring-gold-400/20 disabled:opacity-60 aria-[invalid=true]:border-error/60';
+/** `.input`, set under its label. */
+export const fieldClass = 'input mt-2 block';
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;

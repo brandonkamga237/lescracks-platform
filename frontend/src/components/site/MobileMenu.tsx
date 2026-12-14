@@ -94,7 +94,7 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
           <Button asChild size="lg" className="w-full font-semibold">{isAdmin ? <Link to="/admin" onClick={onClose}>Administration</Link> : <Link to="/profil" onClick={onClose}>Mon compte</Link>}</Button>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            <Button asChild size="lg" variant="outline"><Link to="/connexion" onClick={onClose}>Se connecter</Link></Button>
+            <Button asChild size="lg" variant="secondary"><Link to="/connexion" onClick={onClose}>Se connecter</Link></Button>
             <Button asChild size="lg" className="font-semibold"><Link to="/inscription" onClick={onClose}>Rejoindre</Link></Button>
           </div>
         )}

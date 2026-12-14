@@ -62,7 +62,7 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
             </Button>
           </Magnetic>
           <Magnetic>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="secondary">
               <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" aria-label="Le groupe WhatsApp, nouvel onglet">
                 Le groupe WhatsApp
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />

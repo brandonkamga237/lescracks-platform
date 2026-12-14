@@ -38,7 +38,7 @@ export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, 
         type="button"
         onClick={() => setOpen(true)}
         aria-label={active ? `Filtres, ${active} actif${active > 1 ? 's' : ''}` : 'Filtres'}
-        className={cn('relative flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors active:scale-95 motion-reduce:active:scale-100', active ? 'border-gold-400/60 bg-gold-400/10 text-gold-400' : 'border-white/12 bg-white/[0.04] text-t1', className)}
+        className={cn('relative flex h-11 shrink-0 items-center gap-2 rounded-control border px-4 text-sm font-medium transition-colors active:scale-95 motion-reduce:active:scale-100', active ? 'border-gold-400/60 bg-gold-400/10 text-gold-400' : 'border-white/12 bg-white/[0.04] text-t1', className)}
       >
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         Filtres
@@ -92,7 +92,7 @@ export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, 
           )}
 
           <div className="sticky bottom-0 mt-6 flex gap-3 border-t border-white/10 bg-noir-900 px-5 pb-1 pt-4">
-            <Button type="button" variant="outline" size="lg" disabled={active === 0} onClick={onClear} className="flex-1">Effacer</Button>
+            <Button type="button" variant="secondary" size="lg" disabled={active === 0} onClick={onClear} className="flex-1">Effacer</Button>
             <Button type="button" size="lg" onClick={() => setOpen(false)} className="flex-[2] font-semibold">
               {found === undefined ? `Voir les ${noun}s` : `Voir ${found} ${noun}${found > 1 ? 's' : ''}`}
             </Button>

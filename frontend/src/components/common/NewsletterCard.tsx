@@ -48,7 +48,7 @@ export default function NewsletterCard() {
         <Button
           type="button"
           size="sm"
-          variant={subscribed ? 'outline' : 'primary'}
+          variant={subscribed ? 'secondary' : 'primary'}
           onClick={() => void toggle()}
           disabled={busy || subscribed == null}
           className="mt-5 font-semibold"

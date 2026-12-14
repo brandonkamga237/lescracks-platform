@@ -58,7 +58,7 @@ export default function EditableSection({ id, title, description, view, children
           {description && <p className="mt-1 text-sm text-t4">{description}</p>}
         </div>
         {!editing && (
-          <Button type="button" size="sm" variant="outline" onClick={() => { setEditing(true); setSaved(false); }} className="shrink-0">Modifier</Button>
+          <Button type="button" size="sm" variant="secondary" onClick={() => { setEditing(true); setSaved(false); }} className="shrink-0">Modifier</Button>
         )}
       </div>
       {saved && !editing && <p role="status" className="mt-4 text-sm text-gold-400">Enregistré.</p>}
@@ -73,7 +73,7 @@ export default function EditableSection({ id, title, description, view, children
                 {busy && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />}
                 {busy ? 'Enregistrement…' : 'Enregistrer'}
               </Button>
-              <Button type="button" variant="outline" onClick={cancel}>Annuler</Button>
+              <Button type="button" variant="secondary" onClick={cancel}>Annuler</Button>
             </div>
           </fieldset>
         </form>

@@ -7,7 +7,8 @@ import EventCard from '@/components/events/EventCard';
 import EventFeature from '@/components/events/EventFeature';
 import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SpaceHeader } from '@/components/ui/space-header';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
@@ -76,14 +77,13 @@ export default function Evenements() {
       <Container className="pb-20">
         <div role="region" aria-label="Rendez-vous" aria-live="polite" aria-busy={events.loading}>
           {events.loading && list.length === 0 && (
-            <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {[0, 1, 2].map((index) => <div key={index} aria-hidden="true" className="h-80 animate-pulse rounded-3xl bg-white/[0.03] motion-reduce:animate-none" />)}
-              <span className="sr-only">Chargement des rendez-vous…</span>
-            </div>
+            <Loading label="Chargement des rendez-vous…" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {[0, 1, 2].map((index) => <Skeleton key={index} className="h-80" />)}
+            </Loading>
           )}
-          {events.error && <ErrorPanel title="L’agenda est momentanément indisponible." message={events.error.message} onRetry={events.reload} />}
+          {events.error && <ErrorState title="L’agenda est momentanément indisponible." message={events.error.message} onRetry={events.reload} />}
           {!events.loading && !events.error && list.length === 0 && view === 'past' && (
-            <EmptyPanel title="Aucun rendez-vous passé pour l’instant." description="Les rendez-vous terminés apparaîtront ici." />
+            <EmptyState title="Aucun rendez-vous passé pour l’instant." description="Les rendez-vous terminés apparaîtront ici." />
           )}
           {nothingAhead && (
             <>

@@ -14,7 +14,7 @@ export default function NotFound() {
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-t3">Elle a peut-être été déplacée ou retirée. Le blog et l’agenda, eux, restent à portée de clic.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Button asChild className="font-semibold"><Link to="/blog">Lire le blog<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></Link></Button>
-        <Button asChild variant="outline"><Link to="/rendez-vous">Voir l’agenda</Link></Button>
+        <Button asChild variant="secondary"><Link to="/rendez-vous">Voir l’agenda</Link></Button>
       </div>
     </Container>
   );
