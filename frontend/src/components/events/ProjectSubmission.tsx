@@ -9,6 +9,7 @@ import { track } from '@/lib/analytics';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
 import type { EventSummary, Project, ProjectDraft, ProjectStatus } from '@/services/types';
+import { Button } from '@/components/ui/button';
 
 interface ProjectSubmissionProps {
   event: EventSummary;
@@ -117,12 +118,12 @@ export default function ProjectSubmission({ event }: ProjectSubmissionProps) {
               ))}
             </ul>
           </div>
-          {project.editable && <button type="button" onClick={startEditing} className="btn-secondary">Modifier le projet</button>}
+          {project.editable && <Button type="button" onClick={startEditing} variant="secondary">Modifier le projet</Button>}
         </div>
       ) : !open ? (
         <p className="mt-6 text-sm text-t2">Les soumissions sont closes pour ce rendez-vous.</p>
       ) : !editing ? (
-        <button type="button" onClick={startEditing} className="btn-primary mt-6">Soumettre mon projet</button>
+        <Button type="button" onClick={startEditing} className="mt-6">Soumettre mon projet</Button>
       ) : (
         <form onSubmit={submit} className="mt-6 space-y-5" aria-busy={busy}>
           <fieldset disabled={busy} className="space-y-5">
@@ -157,8 +158,8 @@ export default function ProjectSubmission({ event }: ProjectSubmissionProps) {
             )}
             {failure && <p role="alert" className="rounded border border-error/25 bg-error/5 p-3 text-sm text-error-ink">{failure}</p>}
             <div className="flex flex-wrap gap-3">
-              <button type="submit" className="btn-primary">{busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}{project ? 'Enregistrer' : 'Soumettre'}</button>
-              <button type="button" onClick={() => setEditing(false)} className="btn-secondary">Annuler</button>
+              <Button type="submit">{busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}{project ? 'Enregistrer' : 'Soumettre'}</Button>
+              <Button type="button" onClick={() => setEditing(false)} variant="secondary">Annuler</Button>
             </div>
           </fieldset>
         </form>
