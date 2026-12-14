@@ -77,7 +77,7 @@ function Registrations({ eventId, title, hackathon }: RegistrationsProps) {
       <Explainer>
         {hackathon
           ? 'Les personnes inscrites au hackathon. Le pointage est facultatif ici : les attestations viennent des projets (onglet Projets).'
-          : 'Après l’événement, pointe qui était là. Seules les personnes « Présent » recevront une attestation.'}
+          : 'Après le rendez-vous, pointe qui était là. Seules les personnes « Présent » recevront une attestation.'}
         {' '}Un nouveau clic sur le bouton actif annule le pointage.
       </Explainer>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -219,15 +219,15 @@ export default function AdminEventParticipants() {
   const eventId = Number(id);
   const event = useApi((signal) => api.event(eventId, signal), [eventId]);
   const [tab, setTab] = useState<'registrations' | 'projects' | 'certificates'>('registrations');
-  const title = event.data?.title ?? 'Événement';
+  const title = event.data?.title ?? 'Rendez-vous';
 
   return (
-    <AdminSection title={title} description="Inscrits, présence, projets et attestations de cet événement."
-      action={<Link to="/admin/rendez-vous" className="btn-secondary inline-flex items-center gap-2"><ArrowLeft className="h-4 w-4" aria-hidden />Événements</Link>}>
+    <AdminSection title={title} description="Inscrits, présence, projets et attestations de ce rendez-vous."
+      action={<Link to="/admin/rendez-vous" className="btn-secondary inline-flex items-center gap-2"><ArrowLeft className="h-4 w-4" aria-hidden />Agenda</Link>}>
       <AdminState loading={event.loading} error={event.error} empty={false} emptyMessage="" onRetry={event.reload}>
         <ol className="mb-6 grid gap-3 sm:grid-cols-3">
           {[
-            ['Inscrits', event.data?.acceptsSubmissions ? 'Qui participe. Rien à faire, sauf exporter la liste.' : 'Après l’événement, pointe qui était présent.'],
+            ['Inscrits', event.data?.acceptsSubmissions ? 'Qui participe. Rien à faire, sauf exporter la liste.' : 'Après le rendez-vous, pointe qui était présent.'],
             ...(event.data?.acceptsSubmissions ? [['Projets', 'Évalue chaque projet : statut, note, classement.']] : []),
             ['Attestations', 'Prépare les brouillons, vérifie-les, puis émets : chacun reçoit un email.'],
           ].map(([step, text], index) => (
