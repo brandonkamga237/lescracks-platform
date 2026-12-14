@@ -17,14 +17,14 @@ export default function AuthShell({ children }: { children: ReactNode }) {
       <TileGrid fade="hero" />
       <header className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-4 pt-5 sm:px-8 sm:pt-7">
         <Link to="/" aria-label="LesCracks, accueil"><LesCracksLogo height={36} className="w-auto" /></Link>
-        <Link to="/" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-white">
+        <Link to="/" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-t1">
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Retour à l’accueil
         </Link>
       </header>
       <main id="main-content" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-8 focus:outline-none sm:px-8">{children}</main>
-      <footer className="flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pb-8 text-xs text-t4">
+      <footer className="flex flex-wrap items-center justify-center gap-x-6 px-4 pb-4 text-xs text-t4">
         <span>© {new Date().getFullYear()} LesCracks</span>
-        {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className="transition-colors hover:text-white">{link.label}</Link>)}
+        {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className="inline-flex min-h-11 items-center transition-colors hover:text-t1 [@media(pointer:fine)]:min-h-8">{link.label}</Link>)}
       </footer>
     </div>
   );

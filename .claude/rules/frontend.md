@@ -29,7 +29,8 @@ paths:
 - **The platform** (every other public or member page): one layout route, `SiteShell`, around
   all of them in `App.tsx`. The sidebar and the phone bars stay put, only the content changes.
   A member gets Dashboard (`/`), the spaces and their account; a visitor gets the spaces and
-  a way to join. Pages render their content only, never a frame of their own
+  a way to join. Pages render their content only, never a frame of their own. A space still
+  marked `soon` stays out of the phone's bottom tabs and is linked from the footer
 - **The airlock** (sign-in, sign-up, password reset, welcome, links opened from an email):
   `AuthShell`, without any menu
 - The back office keeps `AdminLayout`
