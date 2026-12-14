@@ -106,7 +106,7 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
           </ul>
           <div className="mt-3 flex items-center gap-2 rounded border border-line bg-noir-900 p-1 pl-3">
             <span className="min-w-0 flex-1 truncate text-xs text-t3">{url.replace(/^https?:\/\//, '')}</span>
-            <button type="button" onClick={() => void copy()} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded bg-gold-400 px-3 text-xs font-semibold text-black transition-colors hover:bg-gold-300">
+            <button type="button" onClick={() => void copy()} className={cn(buttonVariants({ size: 'sm' }), 'gap-1.5 px-3 text-xs')}>
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Link2 className="h-3.5 w-3.5" aria-hidden />}
               {copied ? 'Copié' : 'Copier'}
             </button>
