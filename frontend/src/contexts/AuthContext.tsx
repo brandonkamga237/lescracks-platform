@@ -10,7 +10,7 @@ import { adminApi } from '@/services/adminApi';
 import { currentAccessToken, safeReturnPath } from '@/services/auth';
 import { ApiError, getAuthTransport, setAuthTransport } from '@/services/http';
 import type { UserProfile } from '@/services/types';
-import { track } from '@/lib/analytics';
+import { excludeTeamBrowser, track } from '@/lib/analytics';
 import { forgetApiCache } from '@/hooks/useApi';
 
 const anonymous: SessionIdentity = { isSignedIn: false, isAdmin: false, name: null, email: null, user: null };
@@ -90,6 +90,7 @@ export function SessionProvider({ children }: SessionProviderProps) {
       if (requestId !== revision.current) return;
       const [member, admin] = results;
       if (admin.status === 'fulfilled' && admin.value.role === 'ADMIN') {
+        excludeTeamBrowser();
         setIdentity({ ...anonymous, isSignedIn: true, isAdmin: true, name: admin.value.username });
       } else if (admin.status === 'rejected' && !isMissingIdentity(admin.reason)) {
         throw admin.reason;

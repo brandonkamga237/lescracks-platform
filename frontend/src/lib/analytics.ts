@@ -19,6 +19,18 @@ export function track(event: string, data?: EventData) {
 }
 
 /**
+ * Turns measurement off on this browser for good: in a community this size, the team's own
+ * visits would outweigh the audience. The tracker reads this key before every send.
+ */
+export function excludeTeamBrowser() {
+  try {
+    localStorage.setItem('umami.disabled', '1');
+  } catch {
+    // Storage blocked: this browser stays counted.
+  }
+}
+
+/**
  * One listener for the links worth counting, so a new sign-up button or WhatsApp link is
  * counted without extra markup: WhatsApp, the sign-up page, and any link leaving the site
  * (a hackathon submission form, a tutorial on YouTube).
