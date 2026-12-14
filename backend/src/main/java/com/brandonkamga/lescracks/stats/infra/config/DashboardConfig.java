@@ -1,5 +1,6 @@
 package com.brandonkamga.lescracks.stats.infra.config;
 
+import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountStatistics;
 import com.brandonkamga.lescracks.content.application.ContentStatistics;
 import com.brandonkamga.lescracks.event.application.EventStatistics;
@@ -9,6 +10,8 @@ import com.brandonkamga.lescracks.stats.application.ContentPerformanceService;
 import com.brandonkamga.lescracks.stats.application.ContentPerformanceServiceImpl;
 import com.brandonkamga.lescracks.stats.application.DashboardService;
 import com.brandonkamga.lescracks.stats.application.DashboardServiceImpl;
+import com.brandonkamga.lescracks.stats.application.MemberLifecycleService;
+import com.brandonkamga.lescracks.stats.application.MemberLifecycleServiceImpl;
 import com.brandonkamga.lescracks.stats.domain.port.AudienceHistory;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 
@@ -19,6 +22,11 @@ import java.time.Clock;
 
 @Configuration
 public class DashboardConfig {
+
+    @Bean
+    MemberLifecycleService memberLifecycleService(AccountStatistics statistics, AccountDirectory accounts) {
+        return new MemberLifecycleServiceImpl(statistics, accounts, Clock.systemUTC());
+    }
 
     // Also outside any transaction, for the same reason: the audience is read over the network.
     @Bean
