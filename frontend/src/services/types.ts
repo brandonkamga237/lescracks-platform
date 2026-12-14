@@ -554,6 +554,23 @@ export interface ThemeGap {
   articles: number;
 }
 
+export interface ArticlePerformance {
+  slug: string;
+  title: string;
+  /** Visitors who opened the article; `completed` of them reached its end. */
+  opened: number;
+  completed: number;
+  signups: number;
+  /** Share expected to finish it, pulled towards the blog's while its readers are few. */
+  estimate: number;
+}
+
+export interface ContentPerformance {
+  audienceAvailable: boolean;
+  share: number;
+  articles: ArticlePerformance[];
+}
+
 export interface Dashboard {
   activeMembers: WeeklyMetric;
   newMembers: WeeklyMetric;
