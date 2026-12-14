@@ -6,7 +6,7 @@ import ShareButton from '@/components/common/ShareButton';
 import VideoPlayer from '@/components/media/VideoPlayer';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { TypeTag } from '@/components/ui/type-tag';
 import { useApi } from '@/hooks/useApi';
 import { tutorialPath } from '@/lib/slugs';
@@ -32,8 +32,8 @@ export default function TutorialDetail() {
         </Link>
 
         {request.loading && <p role="status" className="py-32 text-center text-t3">Chargement du tutoriel…</p>}
-        {missing && <div className="py-16"><EmptyPanel title="Ce tutoriel est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/tutoriels">Retour aux tutoriels</Link></Button>} /></div>}
-        {!missing && request.error && <div className="py-16"><ErrorPanel title="Impossible de charger le tutoriel." message={request.error.message} onRetry={request.reload} /></div>}
+        {missing && <div className="py-16"><EmptyState title="Ce tutoriel est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/tutoriels">Retour aux tutoriels</Link></Button>} /></div>}
+        {!missing && request.error && <div className="py-16"><ErrorState title="Impossible de charger le tutoriel." message={request.error.message} onRetry={request.reload} /></div>}
 
         {tutorial && (
           <div className="mt-3 max-w-4xl">

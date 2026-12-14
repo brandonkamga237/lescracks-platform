@@ -12,7 +12,8 @@ import TutorialCard from '@/components/tutorials/TutorialCard';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SearchField } from '@/components/ui/search-field';
 import { SpaceHeader } from '@/components/ui/space-header';
 import { YOUTUBE_CHANNEL_URL } from '@/config/site';
@@ -108,14 +109,13 @@ export default function Tutorials() {
 
           <div role="region" aria-label="Tutoriels" aria-live="polite" aria-busy={catalog.loading}>
             {catalog.loading && tutorials.length === 0 && (
-              <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {[0, 1, 2].map((index) => <div key={index} aria-hidden="true" className="h-72 animate-pulse rounded-3xl bg-white/[0.03] motion-reduce:animate-none" />)}
-                <span className="sr-only">Chargement des tutoriels…</span>
-              </div>
+              <Loading label="Chargement des tutoriels…" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {[0, 1, 2].map((index) => <Skeleton key={index} className="h-72" />)}
+              </Loading>
             )}
-            {catalog.error && <ErrorPanel title="Les tutoriels sont momentanément indisponibles." message={catalog.error.message} onRetry={catalog.reload} />}
+            {catalog.error && <ErrorState title="Les tutoriels sont momentanément indisponibles." message={catalog.error.message} onRetry={catalog.reload} />}
             {!catalog.loading && !catalog.error && tutorials.length === 0 && (
-              <EmptyPanel
+              <EmptyState
                 title={filtered ? 'Aucun tutoriel ne correspond.' : 'Les premiers tutoriels arrivent.'}
                 description={filtered ? 'Essaie d’autres mots, une autre catégorie ou un autre tag.' : 'Ils apparaîtront ici dès leur publication.'}
                 action={filtered && <Button type="button" variant="secondary" onClick={clearAll}>Voir tous les tutoriels</Button>}
