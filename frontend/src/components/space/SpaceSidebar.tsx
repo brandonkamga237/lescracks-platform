@@ -10,6 +10,9 @@ import { COMMUNITY_LINK } from '@/config/site';
 import { useSession } from '@/hooks/useSession';
 import { cn } from '@/lib/utils';
 
+const GROUP_TITLE = 'mb-1 px-3 text-xs text-t4';
+const ITEM = 'group relative flex min-h-11 items-center gap-3 rounded-control px-3 text-[15px] transition-colors';
+
 /** Who is reading, at the foot of the sidebar: their account, the way to open one, or the back office for an admin. */
 function SidebarFoot({ member }: { member: boolean }) {
   const { pathname, search } = useLocation();
@@ -74,14 +77,14 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
   const { pathname } = useLocation();
 
   return (
-    <aside className="hidden border-r border-white/10 lg:block">
+    <aside className="hidden border-r border-line-soft lg:block">
       <div className="sticky top-0 flex h-screen flex-col overflow-y-auto px-4 py-7">
         <Link to="/" aria-label={member ? 'LesCracks, mon espace' : 'LesCracks, accueil'} className="px-3"><LesCracksLogo height={34} className="w-auto" /></Link>
 
-        <nav aria-label="Navigation principale" className="mt-10 space-y-7">
+        <nav aria-label="Navigation principale" className="mt-10 space-y-6">
           {sidebarGroups(member).map((group) => (
             <div key={group.title ?? 'home'}>
-              {group.title && <p className="label mb-2 px-3">{group.title}</p>}
+              {group.title && <p className={GROUP_TITLE}>{group.title}</p>}
               <ul className="space-y-1">
                 {group.tabs.map((tab) => {
                   const active = isTabActive(tab, pathname);
@@ -90,9 +93,9 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
                       <Link
                         to={tab.to}
                         aria-current={active ? 'page' : undefined}
-                        className={cn('group flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors', active ? 'bg-line-soft font-semibold text-t1' : 'text-t2 hover:bg-noir-700 hover:text-t1')}
+                        className={cn(ITEM, active ? 'font-semibold text-t1 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-gold-400' : 'text-t2 hover:text-t1')}
                       >
-                        <tab.Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-gold-400' : 'text-t4 group-hover:text-t2')} aria-hidden="true" />
+                        <tab.Icon className={cn('h-5 w-5 shrink-0', active ? 'text-gold-400' : 'text-t4 group-hover:text-t2')} aria-hidden="true" />
                         {tab.label}
                         {tab.soon && <span className="ml-auto rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-400">Bientôt</span>}
                       </Link>
@@ -103,9 +106,9 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
             </div>
           ))}
           <div>
-            <p className="label mb-2 px-3">Communauté</p>
-            <a href={COMMUNITY_LINK.href} target="_blank" rel="noopener noreferrer" aria-label="Le groupe WhatsApp, nouvel onglet" className="group flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] text-t2 transition-colors hover:bg-noir-700 hover:text-t1">
-              <COMMUNITY_LINK.Icon className="h-[18px] w-[18px] shrink-0 text-mint" />
+            <p className={GROUP_TITLE}>Communauté</p>
+            <a href={COMMUNITY_LINK.href} target="_blank" rel="noopener noreferrer" aria-label="Le groupe WhatsApp, nouvel onglet" className={cn(ITEM, 'text-t2 hover:text-t1')}>
+              <COMMUNITY_LINK.Icon className="h-5 w-5 shrink-0 text-mint" />
               WhatsApp
               <ArrowUpRight className="ml-auto h-4 w-4 text-t4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
