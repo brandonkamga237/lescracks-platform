@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Award, BookOpen, CalendarDays, ChevronRight, FolderOpen, Globe2, LayoutDashboard, LogOut, Mail, MessageSquare, MoreHorizontal, Video, Shield, Tags, Users } from '@/components/icons';
+import { ArrowUpRight, ChevronRight, LogOut, MoreHorizontal } from '@/components/icons';
 
+import { ADMIN_SECTIONS, tabPath } from '@/components/admin/adminNav';
 import LesCracksLogo from '@/components/common/LesCracksLogo';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useSession } from '@/hooks/useSession';
@@ -13,39 +14,21 @@ import { ApiError } from '@/services/http';
  * Sober on purpose: one person uses this, and every hour spent styling it is an hour not
  * spent on the side that decides whether a beginner stays.
  */
-const SECTIONS = [
-  { to: '/admin', label: 'Pilotage', group: 'Espace de travail', icon: LayoutDashboard },
-  { to: '/admin/audience', label: 'Audience', group: 'Espace de travail', icon: Globe2 },
-  { to: '/admin/utilisateurs', label: 'Membres', group: 'Espace de travail', icon: Users },
-  { to: '/admin/newsletter', label: 'Newsletter', group: 'Espace de travail', icon: Mail },
-  { to: '/admin/blog', label: 'Blog', group: 'Contenu', icon: BookOpen },
-  { to: '/admin/evenements', label: 'Événements', group: 'Contenu', icon: CalendarDays },
-  { to: '/admin/tutoriels', label: 'Tutoriels', group: 'Contenu', icon: Video },
-  { to: '/admin/commentaires', label: 'Commentaires', group: 'Contenu', icon: MessageSquare },
-  { to: '/admin/categories', label: 'Thèmes', group: 'Organisation', icon: FolderOpen },
-  { to: '/admin/tags', label: 'Tags', group: 'Organisation', icon: Tags },
-  { to: '/admin/badges', label: 'Badges', group: 'Organisation', icon: Award },
-  { to: '/admin/admins', label: 'Administrateurs', group: 'Sécurité', icon: Shield },
-] as const;
-
 /** On a phone the admin checks figures and members; writing an article is laptop work, behind « Plus ». */
-const PHONE_TABS = ['/admin', '/admin/audience', '/admin/utilisateurs'] as const;
+const PHONE_TABS = ['/admin', '/admin/croissance', '/admin/membres'];
 
 const TAB_ITEM = 'flex min-h-14 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400';
 
 interface AdminLayoutProps { children: React.ReactNode }
 interface WorkspaceNavProps {
   onNavigate?: () => void;
-  /** The desktop sidebar is driven by a mouse: tighter rows let all ten sections fit a laptop screen. */
+  /** The desktop sidebar is driven by a mouse: tighter rows. */
   compact?: boolean;
 }
 
 function WorkspaceNav({ onNavigate, compact = false }: WorkspaceNavProps) {
-  return <nav aria-label="Administration" className={compact ? 'space-y-3' : 'space-y-6'}>
-    {['Espace de travail', 'Contenu', 'Organisation', 'Sécurité'].map((group) => <div key={group}>
-      <p className={`label px-3 ${compact ? 'mb-1' : 'mb-2'}`}>{group}</p>
-      <div className="space-y-0.5">{SECTIONS.filter((section) => section.group === group).map(({ to, label, icon: Icon }) => <NavLink key={to} end={to === '/admin'} to={to} onClick={onNavigate} className={({ isActive }) => `flex ${compact ? 'min-h-9' : 'min-h-11'} items-center gap-3 rounded px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-400 ${isActive ? 'bg-noir-800 font-semibold text-gold-ink' : 'text-t3 hover:bg-noir-800 hover:text-t1'}`}><Icon className="h-[18px] w-[18px]" aria-hidden />{label}</NavLink>)}</div>
-    </div>)}
+  return <nav aria-label="Administration" className="space-y-0.5">
+    {ADMIN_SECTIONS.map(({ to, label, icon: Icon }) => <NavLink key={to} end={to === '/admin'} to={to} onClick={onNavigate} className={({ isActive }) => `flex ${compact ? 'min-h-10' : 'min-h-11'} items-center gap-3 rounded px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-400 ${isActive ? 'bg-noir-800 font-semibold text-gold-ink' : 'text-t3 hover:bg-noir-800 hover:text-t1'}`}><Icon className="h-[18px] w-[18px]" aria-hidden />{label}</NavLink>)}
   </nav>;
 }
 
@@ -71,9 +54,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   }, []);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  // Longest prefix wins, so /admin/evenements/12 still reads as « Événements » in the breadcrumb.
-  const current = [...SECTIONS].sort((a, b) => b.to.length - a.to.length)
-    .find((section) => location.pathname === section.to || (section.to !== '/admin' && location.pathname.startsWith(`${section.to}/`))) ?? SECTIONS[0];
+  const current = ADMIN_SECTIONS.find((section) => section.to !== '/admin' && (location.pathname === section.to || location.pathname.startsWith(`${section.to}/`))) ?? ADMIN_SECTIONS[0];
+  // A page below a section that is not one of its tabs (a rendez-vous) stays under the first one.
+  const tab = current.tabs.find((item) => item.path && location.pathname.startsWith(tabPath(current, item))) ?? current.tabs[0];
   const moreActive = moreOpen || !PHONE_TABS.some((to) => to === current.to);
   const initial = (name || 'A').slice(0, 1).toUpperCase();
 
@@ -91,7 +74,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   return <div className="min-h-[100dvh] bg-black pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-t1 selection:bg-gold-400/30 lg:pb-0">
     <a href="#admin-content" className="sr-only z-[60] rounded bg-gold-400 px-5 py-3 text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
-    {/* Logo and « Voir le site public » stay put; only the menu scrolls, and a fade says so when Sécurité is below the fold. */}
+    {/* Logo and « Voir le site public » stay put; only the menu scrolls, and a fade says so on a short screen. */}
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-line-soft bg-noir-900 px-5 py-4 lg:flex">
       <Link to="/admin" aria-label="LesCracks, vue d’ensemble" className="mb-4 shrink-0 px-3"><LesCracksLogo className="h-8 w-auto" /><span className="label mt-2 block">Administration</span></Link>
       <div ref={sideRef} onScroll={measureSide} className={`-mx-2 min-h-0 flex-1 overflow-y-auto px-2 pb-2 ${moreBelow ? '[mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]' : ''}`}>
@@ -103,7 +86,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <header className="mode-raised sticky top-0 z-30 border-b border-line-soft px-4 sm:px-8">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 lg:h-16">
           <Link to="/admin" aria-label="LesCracks, vue d’ensemble" className="shrink-0 lg:hidden"><LesCracksLogo height={28} className="w-auto" /></Link>
-          <nav aria-label="Fil d’Ariane" className="min-w-0 text-sm"><ol className="flex items-center gap-2"><li className="hidden lg:block"><Link to="/admin" className="text-t4 transition-colors hover:text-t1">Administration</Link></li><li className="hidden lg:block"><ChevronRight className="h-3 w-3 text-t4" aria-hidden /></li><li aria-current="page" className="truncate font-medium text-t2">{current.label}</li></ol></nav>
+          <nav aria-label="Fil d’Ariane" className="min-w-0 text-sm"><ol className="flex items-center gap-2"><li className="hidden lg:block"><Link to="/admin" className="text-t4 transition-colors hover:text-t1">Administration</Link></li><li className="hidden lg:block"><ChevronRight className="h-3 w-3 text-t4" aria-hidden /></li><li aria-current="page" className="truncate font-medium text-t2">{current.label}{tab && ` · ${tab.label}`}</li></ol></nav>
           <div className="ml-auto hidden min-w-0 items-center gap-3 lg:flex">
             <div className="min-w-0 text-right"><p className="max-w-48 truncate text-sm font-medium">{name || 'Administrateur'}</p><p className="max-w-48 truncate text-xs text-t4">{email || 'Espace administrateur'}</p></div>
             <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full border border-gold-400/30 bg-gold-400/10 font-display text-gold-ink">{initial}</span>
@@ -112,14 +95,30 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </div>
         {failure && <p role="alert" className="mx-auto mb-3 max-w-7xl text-sm text-error-ink">{failure}</p>}
       </header>
-      <main id="admin-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-8 outline-none sm:px-8 sm:py-10">{children}</main>
+      <main id="admin-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-8 outline-none sm:px-8 sm:py-10">
+        {current.tabs.length > 0 && (
+          <nav aria-label={current.label} className="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <ul className="flex min-w-max gap-1 border-b border-line-soft">
+              {current.tabs.map((item) => (
+                <li key={item.path}>
+                  <Link to={tabPath(current, item)} aria-current={item === tab ? 'page' : undefined}
+                    className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 ${item === tab ? 'border-gold-400 font-semibold text-t1' : 'border-transparent text-t3 hover:text-t1'}`}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {children}
+      </main>
     </div>
 
     <nav aria-label="Administration, raccourcis" className="mode-raised fixed inset-x-0 bottom-0 z-40 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="grid grid-cols-4">
         {PHONE_TABS.map((to) => {
-          const { label, icon: Icon } = SECTIONS.find((section) => section.to === to)!;
-          return <li key={to}><NavLink to={to} end={to === '/admin'} className={({ isActive }) => `${TAB_ITEM} ${isActive ? 'text-gold-ink' : 'text-t3'}`}><Icon className="h-5 w-5" aria-hidden />{label}</NavLink></li>;
+          const { label, short, icon: Icon } = ADMIN_SECTIONS.find((section) => section.to === to)!;
+          return <li key={to}><NavLink to={to} end={to === '/admin'} className={({ isActive }) => `${TAB_ITEM} ${isActive ? 'text-gold-ink' : 'text-t3'}`}><Icon className="h-5 w-5" aria-hidden />{short ?? label}</NavLink></li>;
         })}
         <li>
           <Dialog open={moreOpen} onOpenChange={setMoreOpen}>

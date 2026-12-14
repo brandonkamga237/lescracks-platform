@@ -40,6 +40,14 @@ class JdbcContentStatistics implements ContentStatistics {
     }
 
     @Override
+    public Map<Long, Long> publishedArticlesByCategory() {
+        Map<Long, Long> counts = new LinkedHashMap<>();
+        jdbc.sql("SELECT category_id, count(*) AS n FROM articles WHERE status = 'PUBLISHED' GROUP BY category_id")
+                .query(row -> { counts.put(row.getLong("category_id"), row.getLong("n")); });
+        return counts;
+    }
+
+    @Override
     public Map<Long, String> articleTitles(Collection<Long> ids) {
         Map<Long, String> titles = new HashMap<>();
         if (ids.isEmpty()) return titles;

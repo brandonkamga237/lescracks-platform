@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -122,6 +122,13 @@ export const adminApi = {
   login: (username: string, password: string) => http.post('/admin/auth/login', { username, password }),
   me: () => http.get<{ username: string; role: string }>('/admin/auth/me'),
   logout: () => http.post<void>('/admin/auth/logout'),
+  dashboard: (signal?: AbortSignal) => http.get<Dashboard>('/admin/stats/dashboard', undefined, signal),
+  contentPerformance: (signal?: AbortSignal) => http.get<ContentPerformance>('/admin/stats/content-performance', undefined, signal),
+  segments: (signal?: AbortSignal) => http.get<Segments>('/admin/stats/segments', undefined, signal),
+  retention: (signal?: AbortSignal) => http.get<Returns>('/admin/stats/retention', undefined, signal),
+  activation: (days = 30, signal?: AbortSignal) => http.get<Activation>('/admin/stats/activation', { days }, signal),
+  dataQuality: (signal?: AbortSignal) => http.get<DataQuality>('/admin/stats/data-quality', undefined, signal),
+  opportunities: (signal?: AbortSignal) => http.get<Opportunities>('/admin/stats/opportunities', undefined, signal),
   overview: (signal?: AbortSignal) => http.get<StatsOverview>('/admin/stats/overview', undefined, signal),
   createArticle: async (data: ArticleRequest, coverImageFile: File) => http.postForm<AdminArticle>('/resources/admin/articles', articleForm(data, await cover(coverImageFile))),
   updateArticle: async (id: number, data: ArticleRequest, coverImageFile?: File) => http.putForm<AdminArticle>(`/resources/admin/articles/${id}`, articleForm(data, await cover(coverImageFile))),

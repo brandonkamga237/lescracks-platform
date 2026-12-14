@@ -123,7 +123,7 @@ function AwardForm({ badge, onDone, onCancel }: AwardFormProps) {
       <form onSubmit={submit} className="space-y-5">
         <fieldset disabled={busy} className="space-y-5">
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="À qui">
-            {([['emails', 'Par email'], ['event', 'Aux participants d’un événement']] as Array<[Audience, string]>).map(([value, label]) => (
+            {([['emails', 'Par email'], ['event', 'Aux participants d’un rendez-vous']] as Array<[Audience, string]>).map(([value, label]) => (
               <button key={value} type="button" role="radio" aria-checked={audience === value} onClick={() => setAudience(value)}
                 className={`min-h-11 rounded border px-3 text-sm transition-colors ${audience === value ? 'border-gold-400 bg-gold-400/10 font-semibold text-gold-ink' : 'border-line text-t3 hover:text-t1'}`}>
                 {label}
@@ -138,7 +138,7 @@ function AwardForm({ badge, onDone, onCancel }: AwardFormProps) {
             </label>
           ) : (
             <div className="space-y-3">
-              <label className="block text-sm text-t2">Événement
+              <label className="block text-sm text-t2">Rendez-vous
                 <select required value={eventId} onChange={(event) => setEventId(event.target.value)} className="input mt-2">
                   <option value="">Choisir…</option>
                   {events.data?.content.map((item) => (

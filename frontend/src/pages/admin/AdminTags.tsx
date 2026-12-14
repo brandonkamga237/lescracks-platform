@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Pencil, Plus, Tags, Trash2 } from '@/components/icons';
 import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';
@@ -31,7 +30,7 @@ export default function AdminTags() {
     finally { setBusy(null); }
   }
 
-  return <AdminSection title="Tags" description="Les mots posés sur les articles. Chaque nom n’existe qu’une fois ; on peut aussi en créer depuis l’éditeur d’article." action={<Link to="/admin/categories" className="btn-secondary">Gérer les thèmes</Link>}>
+  return <AdminSection title="Tags" description="Les mots posés sur les articles. Chaque nom n’existe qu’une fois ; on peut aussi en créer depuis l’éditeur d’article.">
     <form onSubmit={(event) => { event.preventDefault(); if (name.trim()) void act('create', () => adminApi.createTag(name.trim()), () => { setName(''); setNotice('Le tag a été créé.'); }); }} className="mb-6 flex flex-wrap items-end gap-4 rounded-lg border border-line-soft bg-card p-6">
       <label className="min-w-48 flex-1 text-sm text-t2">Nouveau tag<input required maxLength={60} disabled={!!busy} value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex. React" className="input mt-2" /></label>
       <button type="submit" disabled={!!busy || !name.trim()} className="btn-primary"><Plus className="h-4 w-4" aria-hidden />{busy === 'create' ? 'Ajout…' : 'Ajouter'}</button>

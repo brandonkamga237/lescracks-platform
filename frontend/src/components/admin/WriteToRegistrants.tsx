@@ -55,7 +55,7 @@ export default function WriteToRegistrants({ eventId, activeCount }: WriteToRegi
     <div className="mb-5 rounded-lg border border-line-soft bg-card p-5">
       <label htmlFor="registrant-message" className="text-sm font-semibold text-t1">Message aux inscrits</label>
       <p className="mt-1 text-xs leading-relaxed text-t3">
-        Chaque inscrit le reçoit par email, avec son prénom, le titre et le lien de l’événement, et la date de clôture.
+        Chaque inscrit le reçoit par email, avec son prénom, le titre et le lien du rendez-vous, et la date de clôture.
       </p>
       <textarea id="registrant-message" value={message} maxLength={MAX_LENGTH} rows={7}
         onChange={(event) => { setMessage(event.target.value); setConfirming(false); }}

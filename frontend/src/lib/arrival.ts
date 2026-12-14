@@ -22,7 +22,7 @@ const CHANNELS: Array<[RegExp, string]> = [
 ];
 
 // The tags our own share buttons add, read back under the same names as the referrers.
-const SHARE_CHANNELS = {
+export const SHARE_CHANNELS = {
   whatsapp: 'WhatsApp',
   linkedin: 'LinkedIn',
   x: 'X',

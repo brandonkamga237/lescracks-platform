@@ -17,6 +17,9 @@ public interface ContentStatistics {
     /** Keyed by category id. */
     Map<Long, Long> articlesByCategory();
 
+    /** Keyed by category id; themes without a published article are absent. */
+    Map<Long, Long> publishedArticlesByCategory();
+
     /** Titles of several articles at once; unknown ids are absent. */
     Map<Long, String> articleTitles(Collection<Long> ids);
 

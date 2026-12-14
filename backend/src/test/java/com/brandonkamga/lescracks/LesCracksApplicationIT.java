@@ -73,7 +73,7 @@ class LesCracksApplicationIT extends PostgresIT {
     @ValueSource(strings = {
             "/api/resources", "/api/resources/{slug}", "/api/tutorials", "/api/tutorials/{slug}", "/api/events", "/api/events/{id}/registration", "/api/categories", "/api/tags",
             "/api/newsletter/subscribe", "/api/files/{key}", "/api/me", "/api/auth/login",
-            "/api/admin/stats/overview", "/api/admin/users", "/seo/pages/{page}",
+            "/api/admin/stats/overview", "/api/admin/stats/dashboard", "/api/admin/stats/content-performance", "/api/admin/stats/segments", "/api/admin/stats/retention", "/api/admin/stats/activation", "/api/admin/stats/data-quality", "/api/admin/stats/opportunities", "/api/admin/users", "/seo/pages/{page}",
             "/api/sitemap.xml"
     })
     @DisplayName("the routes of every domain are still mapped after the packages moved")

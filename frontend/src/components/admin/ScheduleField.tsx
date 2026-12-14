@@ -37,7 +37,7 @@ export default function ScheduleField({ value, onChange, before, className = '' 
       <p id={`${id}-hint`} role={tooLate || past ? 'alert' : undefined} className={`mt-3 text-xs leading-relaxed ${tooLate || past ? 'text-error-ink' : 'text-t3'}`}>
         {!value ? 'Choisis la date et l’heure de mise en ligne.'
           : past ? 'Cette date est déjà passée : choisis un moment à venir.'
-            : tooLate ? 'La publication doit avoir lieu avant le début de l’événement.'
+            : tooLate ? 'La publication doit avoir lieu avant le début du rendez-vous.'
               : `Mise en ligne automatique le ${formatScheduleLong(value)}, heure de ton appareil. D’ici là, le contenu reste un brouillon invisible du public.`}
       </p>
     </div>

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { FolderOpen, Pencil, Plus, Trash2 } from '@/components/icons';
-import { Link } from 'react-router-dom';
 import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';
 import { adminApi } from '@/services/adminApi';
@@ -31,7 +30,7 @@ export default function AdminCategories() {
     finally { setBusy(null); }
   }
 
-  return <AdminSection title="Thèmes" description="Les grands repères du blog, aussi proposés aux membres comme centres d’intérêt. Garde-en peu : c’est ce qui les rend lisibles." action={<Link to="/admin/tags" className="btn-secondary">Gérer les tags</Link>}>
+  return <AdminSection title="Thèmes" description="Les grands repères du blog, aussi proposés aux membres comme centres d’intérêt. Garde-en peu : c’est ce qui les rend lisibles.">
     <form onSubmit={(event) => { event.preventDefault(); if (name.trim()) void act('create', () => adminApi.createCategory(name.trim()), () => { setName(''); setNotice('Le thème a été créé.'); }); }} className="mb-6 flex flex-wrap items-end gap-4 rounded-lg border border-line-soft bg-card p-6">
       <label className="min-w-48 flex-1 text-sm text-t2">Nouveau thème<input required maxLength={80} value={name} disabled={!!busy} onChange={(event) => setName(event.target.value)} placeholder="Ex. Développement web" className={field} /></label>
       <button type="submit" disabled={!!busy || !name.trim()} className="btn-primary"><Plus className="h-4 w-4" aria-hidden />{busy === 'create' ? 'Ajout…' : 'Ajouter'}</button>

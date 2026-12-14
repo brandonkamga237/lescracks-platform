@@ -3,7 +3,6 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { CalendarClock, ChevronLeft, ChevronRight, X } from '@/components/icons';
 import type { IconType } from '@/components/icons';
 import { EmptyState, ErrorState } from '@/components/common/States';
-import { PageHeader } from '@/components/layout/Page';
 import { formatScheduleLong, formatScheduleShort } from '@/lib/schedule';
 import type { ApiError } from '@/services/http';
 import type { EventStatus, ResourceStatus } from '@/services/types';
@@ -19,9 +18,14 @@ interface AdminSectionProps {
 export function AdminSection({ title, description, action, children }: AdminSectionProps) {
   return (
     <section>
-      <div className="mb-8">
-        <PageHeader title={title} description={description} actions={action} />
-      </div>
+      {/* Compact on purpose: a working space, where the figures matter more than the heading. */}
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="break-words font-display text-2xl font-bold leading-tight tracking-tight text-t1">{title}</h1>
+          {description && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-t3">{description}</p>}
+        </div>
+        {action && <div className="flex flex-wrap items-center gap-3">{action}</div>}
+      </header>
       {children}
     </section>
   );

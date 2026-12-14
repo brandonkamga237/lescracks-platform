@@ -55,7 +55,7 @@ export default function AdminBlog() {
     setPending({ article, action });
   }
 
-  return <AdminSection title="Blog" description="Les articles, de la première idée à la publication." action={<Link to="/admin/articles/nouveau" className="btn-primary"><PenLine className="h-4 w-4" aria-hidden />Écrire un article</Link>}>
+  return <AdminSection title="Articles" description="Les articles, de la première idée à la publication." action={<Link to="/admin/articles/nouveau" className="btn-primary"><PenLine className="h-4 w-4" aria-hidden />Écrire un article</Link>}>
     <div className="mb-6 rounded-lg border border-line-soft bg-card p-5">
       <form onSubmit={(event) => { event.preventDefault(); setFilters({ ...filters, search: search.trim() || undefined, page: 0 }); }} className="flex flex-wrap items-end gap-3">
         <label className="min-w-48 flex-1 text-xs text-t3">Rechercher un article<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Titre ou description…" className="input mt-2" /></label>

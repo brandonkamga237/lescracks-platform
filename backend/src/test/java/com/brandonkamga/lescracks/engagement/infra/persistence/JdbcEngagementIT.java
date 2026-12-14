@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.engagement.infra.persistence;
 
 import com.brandonkamga.lescracks.account.domain.model.Account;
 import com.brandonkamga.lescracks.account.domain.port.AccountStore;
+import com.brandonkamga.lescracks.engagement.application.EngagementStatistics;
 import com.brandonkamga.lescracks.engagement.domain.model.Comment;
 import com.brandonkamga.lescracks.engagement.domain.model.CommentStatus;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
@@ -38,6 +39,7 @@ class JdbcEngagementIT extends PostgresIT {
     @Autowired private ReportStore reports;
     @Autowired private AccountStore accounts;
     @Autowired private JdbcClient jdbc;
+    @Autowired private EngagementStatistics statistics;
 
     private Long awa;
     private Long kofi;
@@ -46,6 +48,17 @@ class JdbcEngagementIT extends PostgresIT {
     void setUp() {
         awa = accounts.save(Account.builder().email("awa.engagement@example.com").firstName("Awa").lastName("D").passwordHash("h").build()).getId();
         kofi = accounts.save(Account.builder().email("kofi.engagement@example.com").firstName("Kofi").lastName("A").passwordHash("h").build()).getId();
+    }
+
+    @Test
+    @DisplayName("visitors who opened something of a type are counted once each")
+    void countViewers() {
+        reactions.addView(new Target(TargetType.ARTICLE, 900_021L), "m:twice");
+        reactions.addView(new Target(TargetType.ARTICLE, 900_022L), "m:twice");
+        reactions.addView(new Target(TargetType.EVENT, 900_023L), "m:elsewhere");
+
+        assertThat(statistics.countViewers(TargetType.ARTICLE, List.of("m:twice", "m:elsewhere", "m:never"))).isEqualTo(1);
+        assertThat(statistics.countViewers(TargetType.ARTICLE, List.of())).isZero();
     }
 
     @Test

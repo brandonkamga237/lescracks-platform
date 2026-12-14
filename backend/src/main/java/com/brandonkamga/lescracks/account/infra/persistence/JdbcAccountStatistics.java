@@ -6,10 +6,15 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.sql.Date;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
@@ -74,6 +79,37 @@ class JdbcAccountStatistics implements AccountStatistics {
     @Override
     public long seenSince(Instant since) {
         return jdbc.sql("SELECT count(*) FROM accounts WHERE last_seen_at > :since").param("since", at(since)).query(Long.class).single();
+    }
+
+    @Override
+    public Map<Integer, Long> activeMembersByWeek(LocalDate today, int weeks) {
+        Map<Integer, Long> counts = new LinkedHashMap<>();
+        jdbc.sql("""
+                        SELECT (CAST(:today AS date) - day) / 7 AS weeks_back, count(DISTINCT account_id) AS n
+                        FROM account_activity_days WHERE day > :after AND day <= :today GROUP BY 1""")
+                .param("today", today).param("after", today.minusWeeks(weeks))
+                .query(row -> { counts.put(row.getInt("weeks_back"), row.getLong("n")); });
+        return counts;
+    }
+
+    @Override
+    public Optional<LocalDate> firstActivityDay() {
+        return jdbc.sql("SELECT min(day) AS day FROM account_activity_days")
+                .query((row, number) -> row.getObject("day", LocalDate.class))
+                .list().stream().filter(Objects::nonNull).findFirst();
+    }
+
+    @Override
+    public List<MemberDays> memberDays() {
+        // Days are recorded in the team's time zone, so the sign-up day is read in it too.
+        return jdbc.sql("""
+                        SELECT a.id, cast(a.created_at AT TIME ZONE 'Africa/Douala' AS date) AS signed_up,
+                               array_remove(array_agg(d.day ORDER BY d.day), NULL) AS days
+                        FROM accounts a LEFT JOIN account_activity_days d ON d.account_id = a.id
+                        WHERE a.status = 'ACTIVE' GROUP BY a.id ORDER BY a.id""")
+                .query((row, number) -> new MemberDays(row.getLong("id"), row.getObject("signed_up", LocalDate.class),
+                        Arrays.stream((Date[]) row.getArray("days").getArray()).map(Date::toLocalDate).toList()))
+                .list();
     }
 
     @Override

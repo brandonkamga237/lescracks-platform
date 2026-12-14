@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Globe2 } from '@/components/icons';
 
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
-import ConversionsPanel from '@/components/admin/ConversionsPanel';
 import { BarList, Kpi, Panel, PeriodSelect, SERIES_MUTED, TrendChart, fmt, fmtDuration } from '@/components/admin/viz';
 import { compareWith } from '@/lib/comparison';
 import { useApi } from '@/hooks/useApi';
@@ -21,7 +20,7 @@ export default function AdminAudience() {
   return (
     <AdminSection
       title="Audience"
-      description="Qui visite LesCracks, d’où viennent-ils, ce qu’ils regardent, et ce qui les fait s’inscrire."
+      description="Qui visite LesCracks, d’où ils viennent et ce qu’ils regardent."
       action={<PeriodSelect value={days} onChange={setDays} />}
     >
       <AdminState loading={audience.loading} error={audience.error}
@@ -93,7 +92,6 @@ export default function AdminAudience() {
           </>
         )}
       </AdminState>
-      <ConversionsPanel days={days} />
     </AdminSection>
   );
 }

@@ -148,6 +148,7 @@ class JdbcContentIT extends PostgresIT {
         articles.save(stale.toBuilder().createdAt(now.minus(30, ChronoUnit.DAYS)).updatedAt(now.minus(20, ChronoUnit.DAYS)).build());
 
         assertThat(statistics.articlesByCategory()).containsEntry(backend.getId(), 1L).containsEntry(mobile.getId(), 1L);
+        assertThat(statistics.publishedArticlesByCategory()).containsEntry(backend.getId(), 1L).doesNotContainKey(mobile.getId());
         assertThat(statistics.articlesByStatus()).containsKeys("PUBLISHED", "DRAFT");
         assertThat(statistics.articleTitles(List.of(stale.getId()))).containsEntry(stale.getId(), "Titre it-stat-2");
         assertThat(statistics.articlesBySlug(List.of("it-stat-1", "absent"))).extracting(ContentStatistics.ArticleCard::slug)

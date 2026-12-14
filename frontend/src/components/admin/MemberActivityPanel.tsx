@@ -56,13 +56,13 @@ export default function MemberActivityPanel({ memberId, email }: MemberActivityP
   return (
     <div className="mt-8 space-y-7 border-t border-line pt-6">
       <section>
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-t1"><CalendarDays className="h-4 w-4 text-gold-ink" aria-hidden />Événements ({data.events.length})</h3>
-        {data.events.length === 0 ? <p className="mt-2 text-sm text-t4">Inscrit à aucun événement.</p> : (
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-t1"><CalendarDays className="h-4 w-4 text-gold-ink" aria-hidden />Rendez-vous ({data.events.length})</h3>
+        {data.events.length === 0 ? <p className="mt-2 text-sm text-t4">Inscrit à aucun rendez-vous.</p> : (
           <ul className="mt-3 space-y-2">
             {data.events.map((item) => (
               <li key={item.id} className="rounded border border-line-soft p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link to={`/admin/evenements/${item.id}`} className="link min-w-0 truncate">{item.title}</Link>
+                  <Link to={`/admin/rendez-vous/${item.id}`} className="link min-w-0 truncate">{item.title}</Link>
                   <span className="text-xs text-t3">{dayFormat.format(new Date(item.startDate))} · {REGISTRATION_LABEL[item.status]}</span>
                 </div>
                 {item.project && (

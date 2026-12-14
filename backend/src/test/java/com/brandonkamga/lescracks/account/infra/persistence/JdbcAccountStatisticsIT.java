@@ -9,10 +9,14 @@ import com.brandonkamga.lescracks.support.PostgresIT;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,6 +26,7 @@ class JdbcAccountStatisticsIT extends PostgresIT {
 
     @Autowired private AccountStore accounts;
     @Autowired private AccountStatistics statistics;
+    @Autowired private JdbcClient jdbc;
 
     private Account save(String email, String passwordHash, AuthProvider provider, boolean verified) {
         return accounts.save(Account.builder().email(email).firstName("A").lastName("B")
@@ -74,5 +79,40 @@ class JdbcAccountStatisticsIT extends PostgresIT {
         assertThat(after.verified()).isEqualTo(before.verified() + 1);
         assertThat(after.returned()).isEqualTo(before.returned() + 1);
         assertThat(statistics.seenSince(Instant.now().minus(1, ChronoUnit.HOURS))).isGreaterThanOrEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("members active in a week are counted once, by how many weeks back")
+    void activeByWeek() {
+        LocalDate today = LocalDate.of(2031, 3, 30);
+        Account one = save("week1@example.com", "hash", AuthProvider.LOCAL, true);
+        Account two = save("week2@example.com", "hash", AuthProvider.LOCAL, true);
+        active(one, today);
+        active(one, today.minusDays(6));
+        active(two, today.minusDays(3));
+        active(two, today.minusDays(7));
+        active(one, today.minusDays(14));
+
+        assertThat(statistics.activeMembersByWeek(today, 2)).containsExactlyInAnyOrderEntriesOf(Map.of(0, 2L, 1, 1L));
+        assertThat(statistics.firstActivityDay()).hasValueSatisfying(first -> assertThat(first).isBeforeOrEqualTo(today.minusDays(14)));
+    }
+
+    @Test
+    @DisplayName("each member comes with their sign-up day and their active days in order")
+    void memberDays() {
+        Account quiet = save("quiet@example.com", "hash", AuthProvider.LOCAL, true);
+        Account busy = save("busy@example.com", "hash", AuthProvider.LOCAL, true);
+        active(busy, LocalDate.of(2031, 3, 30));
+        active(busy, LocalDate.of(2031, 3, 2));
+
+        assertThat(statistics.memberDays())
+                .filteredOn(member -> member.accountId() == quiet.getId() || member.accountId() == busy.getId())
+                .extracting(AccountStatistics.MemberDays::days)
+                .containsExactlyInAnyOrder(List.of(), List.of(LocalDate.of(2031, 3, 2), LocalDate.of(2031, 3, 30)));
+    }
+
+    private void active(Account account, LocalDate day) {
+        jdbc.sql("INSERT INTO account_activity_days (account_id, day) VALUES (:id, :day)")
+                .param("id", account.getId()).param("day", day).update();
     }
 }
