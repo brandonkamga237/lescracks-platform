@@ -125,7 +125,7 @@ export default function BlogPost() {
               </div>
               <p className="mt-8 whitespace-pre-line break-words text-lg font-medium leading-relaxed text-t1">{loaded.description}</p>
               <hr className="my-8 border-line" />
-              <ArticleOutline body={loaded.body} />
+              <ArticleOutline body={loaded.body} placement="column" />
               <ArticleRenderer article={loaded} />
               <ReadMarker event="Article lu en entier" data={{ article: loaded.slug ?? String(loaded.id) }} />
               {loaded.tags.length > 0 && (
@@ -135,7 +135,9 @@ export default function BlogPost() {
               )}
             </div>
 
-            <aside ref={actions} aria-label="Réagir à l’article" className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 lg:sticky lg:top-6">
+            <div className="space-y-8 lg:sticky lg:top-6">
+            <ArticleOutline body={loaded.body} placement="margin" />
+            <aside ref={actions} aria-label="Réagir à l’article" className="rounded-card border border-line-soft bg-card p-5">
               <p className="text-sm leading-relaxed text-t3">Cet article t’a aidé ? Fais-le savoir, ou envoie-le à quelqu’un qui en a besoin.</p>
               <Button type="button" variant="secondary" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-white')}>
                 <Heart filled={liked} />{liked ? 'Coup de cœur envoyé' : 'Coup de cœur'}{likeCount > 0 && <span className={COUNT}>{likeCount}</span>}
@@ -145,6 +147,7 @@ export default function BlogPost() {
               </Button>
               <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager l’article" className="mt-3" />
             </aside>
+            </div>
           </div>
 
           <ArticleComments resourceId={loaded.id} returnPath={articlePath(loaded)} articleSlug={loaded.slug ?? String(loaded.id)} onCountChange={setCommentCount} />
