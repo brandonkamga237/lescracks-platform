@@ -1,4 +1,4 @@
-FROM node:22.23-alpine AS builder
+FROM node:22.24-alpine AS builder
 WORKDIR /app
 
 # Corepack installs the pnpm version pinned by "packageManager" in package.json, so the
