@@ -24,20 +24,20 @@ function SidebarFoot({ member }: { member: boolean }) {
   // An admin reading the site keeps a way back to the back office.
   if (isAdmin) {
     return (
-      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-        <p className="text-sm font-medium text-white">Connecté en administrateur</p>
+      <div className="rounded-card border border-line-soft bg-card p-4">
+        <p className="text-sm font-medium text-t1">Connecté en administrateur</p>
         <p className="mt-1 truncate text-xs text-t3">{name}</p>
-        <Button asChild size="sm" className="mt-4 w-full font-semibold"><Link to="/admin">Administration</Link></Button>
+        <Button asChild size="sm" className="mt-4 w-full"><Link to="/admin">Administration</Link></Button>
       </div>
     );
   }
 
   if (!member) {
     return (
-      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-        <p className="text-sm font-medium text-white">Ton espace t’attend.</p>
+      <div className="rounded-card border border-line-soft bg-card p-4">
+        <p className="text-sm font-medium text-t1">Ton espace t’attend.</p>
         <p className="mt-1.5 text-xs leading-relaxed text-t3">Inscris-toi aux rendez-vous et garde tes attestations au même endroit.</p>
-        <Button asChild size="sm" className="mt-4 w-full font-semibold"><Link to={`/inscription${back}`}>Rejoindre</Link></Button>
+        <Button asChild size="sm" className="mt-4 w-full"><Link to={`/inscription${back}`}>Rejoindre</Link></Button>
         <Button asChild size="sm" variant="quiet" className="mt-1 w-full"><Link to={`/connexion${back}`}>Se connecter</Link></Button>
       </div>
     );
@@ -61,11 +61,11 @@ function SidebarFoot({ member }: { member: boolean }) {
       <div className="flex items-center gap-3 p-2">
         <MemberAvatar name={name} avatarUrl={user?.avatarUrl} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-white">{firstName || 'Membre'}</span>
+          <span className="block truncate text-sm font-medium text-t1">{firstName || 'Membre'}</span>
           <span className="block truncate text-xs text-t4">{user?.email}</span>
         </span>
       </div>
-      <button type="button" disabled={leaving} onClick={() => void leave()} className="mt-2 flex min-h-10 w-full items-center gap-3 rounded-full px-4 text-sm text-t4 transition-colors hover:text-white disabled:opacity-50">
+      <button type="button" disabled={leaving} onClick={() => void leave()} className="mt-2 flex min-h-10 w-full items-center gap-3 rounded-control px-3 text-sm text-t4 transition-colors hover:text-t1 disabled:opacity-50">
         <LogOut className="h-4 w-4" aria-hidden="true" />{leaving ? 'Déconnexion…' : 'Se déconnecter'}
       </button>
     </>
@@ -115,7 +115,7 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
           </div>
         </nav>
 
-        <div className="mt-auto pt-8"><div className="border-t border-white/10 pt-5"><SidebarFoot member={member} /></div></div>
+        <div className="mt-auto pt-8"><div className="border-t border-line-soft pt-5"><SidebarFoot member={member} /></div></div>
       </div>
     </aside>
   );
