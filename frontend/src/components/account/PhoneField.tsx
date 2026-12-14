@@ -52,7 +52,7 @@ export default function PhoneField({ value, onChange, label = 'Téléphone', hin
           placeholder="6 77 12 34 56" aria-invalid={invalid} aria-describedby={`${id}-hint`}
           className={cn(fieldClass, 'mt-0 min-w-0 flex-1 text-base', invalid && 'border-error')} />
       </div>
-      <p id={`${id}-hint`} role={invalid ? 'alert' : undefined} className={`mt-2 text-xs leading-relaxed ${invalid ? 'text-error-ink' : 'text-white/45'}`}>
+      <p id={`${id}-hint`} role={invalid ? 'alert' : undefined} className={`mt-2 text-xs leading-relaxed ${invalid ? 'text-error-ink' : 'text-t4'}`}>
         {invalid ? 'Ce numéro ne correspond pas au pays choisi. Vérifie l’indicatif et le nombre de chiffres.' : hint}
       </p>
     </div>

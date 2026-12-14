@@ -34,7 +34,7 @@ function SubjectItem({ subject }: { subject: Subject }) {
       ) : (
         <subject.icon className="h-7 w-7 shrink-0 text-gold-400 transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:scale-125 sm:h-9 sm:w-9" strokeWidth={1.5} />
       )}
-      <span className={`whitespace-nowrap text-2xl font-medium tracking-[-0.03em] transition-colors duration-300 group-hover:text-gold-400 sm:text-4xl ${'tool' in subject ? 'text-white' : 'text-white/45'}`}>{subject.name}</span>
+      <span className={`whitespace-nowrap text-2xl font-medium tracking-[-0.03em] transition-colors duration-300 group-hover:text-gold-400 sm:text-4xl ${'tool' in subject ? 'text-white' : 'text-t4'}`}>{subject.name}</span>
     </span>
   );
 }
@@ -46,7 +46,7 @@ export default function Subjects() {
       <Container>
         <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <p className="font-mono text-sm font-medium text-gold-400"><Scramble text="Les sujets" /></p>
-        <h2 id="subjects-title" className="max-w-lg text-base font-normal leading-normal tracking-normal text-white/50 sm:text-right">
+        <h2 id="subjects-title" className="max-w-lg text-base font-normal leading-normal tracking-normal text-t3 sm:text-right">
           Des outils, et surtout les concepts qui durent.
         </h2>
         </Reveal>

@@ -16,7 +16,7 @@ export default function ThemeChips({ themes, theme, onTheme, className }: ThemeC
         const active = item.slug === theme;
         return (
           <button key={item.slug ?? 'all'} type="button" aria-pressed={active} onClick={() => onTheme(item.slug)}
-            className={cn('h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors active:scale-95 motion-reduce:active:scale-100', active ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-white/70')}>
+            className={cn('h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors active:scale-95 motion-reduce:active:scale-100', active ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-t2')}>
             {item.name}
           </button>
         );

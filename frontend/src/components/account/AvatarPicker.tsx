@@ -80,7 +80,7 @@ export default function AvatarPicker({ name, avatarUrl, onChanged }: AvatarPicke
       </button>
       <input ref={input} type="file" accept={ACCEPTED} className="sr-only" tabIndex={-1} aria-hidden="true"
         onChange={(event) => { const file = event.target.files?.[0]; if (file) void choose(file); event.target.value = ''; }} />
-      {shown && !busy && <button type="button" onClick={() => void remove()} className="text-xs text-white/45 underline-offset-4 hover:text-white hover:underline">Retirer</button>}
+      {shown && !busy && <button type="button" onClick={() => void remove()} className="text-xs text-t4 underline-offset-4 hover:text-white hover:underline">Retirer</button>}
       {failure && <p role="alert" className="max-w-[12rem] text-center text-xs text-error-ink">{failure}</p>}
     </div>
   );

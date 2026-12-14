@@ -47,7 +47,7 @@ export default function NextUp({ memberId, mine, live, others, suggestion }: Nex
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm text-gold-400">{live && <PulseDot />}{label}</p>
           <h2 id="next-up-title" className="mt-1 text-lg font-semibold leading-snug tracking-tight sm:text-xl">{event.title}</h2>
-          <p className="mt-1 text-sm text-white/55">
+          <p className="mt-1 text-sm text-t3">
             {TYPE_LABEL[event.type]} · {live ? 'En direct' : eventTeaser(event.startDate)}
             {'format' in event && ` · ${eventPlace(event)}`}
             {mine && others > 0 && ` · et ${others} autre${others > 1 ? 's' : ''} ensuite`}

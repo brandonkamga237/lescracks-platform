@@ -41,7 +41,7 @@ export default function AuthCallback() {
           <div role="status" className="text-center">
             <div aria-hidden="true" className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-gold-400 border-t-transparent motion-reduce:animate-none" />
             <p className="mt-6 text-2xl font-semibold tracking-tight">On prépare ton espace.</p>
-            <p className="mt-2 text-sm text-white/55">Vérification de ta connexion en cours…</p>
+            <p className="mt-2 text-sm text-t3">Vérification de ta connexion en cours…</p>
           </div>
         )}
       </div>

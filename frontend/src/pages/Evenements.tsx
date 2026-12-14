@@ -65,7 +65,7 @@ export default function Evenements() {
           <div role="tablist" aria-label="Période" className="flex w-full rounded-full border border-white/10 bg-white/[0.03] p-1 sm:inline-flex sm:w-auto">
             {VIEWS.map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => show(key)}
-                className={cn('h-9 flex-1 whitespace-nowrap rounded-full px-5 text-sm transition-[color,background-color] duration-200 active:scale-95 motion-reduce:active:scale-100 sm:flex-none', view === key ? 'bg-gold-400 font-medium text-black' : 'text-white/60 hover:text-white')}>
+                className={cn('h-9 flex-1 whitespace-nowrap rounded-full px-5 text-sm transition-[color,background-color] duration-200 active:scale-95 motion-reduce:active:scale-100 sm:flex-none', view === key ? 'bg-gold-400 font-medium text-black' : 'text-t2 hover:text-white')}>
                 {label}
               </button>
             ))}
@@ -87,7 +87,7 @@ export default function Evenements() {
           )}
           {nothingAhead && (
             <>
-              <p className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-white/65">
+              <p className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-t2">
                 <CalendarClock className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
                 Le prochain rendez-vous se prépare.
                 {!!lately.data?.content.length && ' En attendant, retrouve les derniers ci-dessous.'}

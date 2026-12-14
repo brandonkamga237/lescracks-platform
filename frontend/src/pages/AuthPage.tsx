@@ -170,7 +170,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
           wide
           eyebrow={registering ? 'Rejoindre LesCracks' : 'Heureux de te revoir'}
           title={registering ? 'Crée ton compte.' : 'Connecte-toi.'}
-          lead={registering ? 'Inscris-toi aux rendez-vous, garde tes attestations et suis les nouveaux articles.' : 'Ton dashboard, tes rendez-vous et tes attestations t’attendent.'}
+          lead={registering ? 'Inscris-toi aux rendez-vous, garde tes attestations et suis les nouveaux articles.' : 'Ton tableau de bord, tes rendez-vous et tes attestations t’attendent.'}
         >
           {state?.expired && <Notice tone="info" className="mt-6">Connecte-toi pour accéder à cette page. Si ta session a expiré, tu reprendras là où tu en étais.</Notice>}
           {sessionError && <Notice tone="error" className="mt-6">{sessionError.message}</Notice>}
@@ -194,12 +194,12 @@ export default function AuthPage({ mode }: AuthPageProps) {
               <TextField id="auth-email" label="Adresse email" type="email" autoComplete="email" required value={form.email} error={fields.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
               <div>
                 <PasswordField id="auth-password" label="Mot de passe" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 10 : undefined} value={form.password} error={fields.password} help={registering ? 'Au moins 10 caractères.' : undefined} onChange={(event) => setForm({ ...form, password: event.target.value })} />
-                {!registering && <button type="button" onClick={() => void forgot()} className="mt-2 min-h-10 text-sm text-white/55 underline-offset-4 transition-colors hover:text-gold-400 hover:underline">{busy === 'forgot' ? 'Envoi du lien…' : 'Mot de passe oublié ?'}</button>}
+                {!registering && <button type="button" onClick={() => void forgot()} className="mt-2 min-h-10 text-sm text-t3 underline-offset-4 transition-colors hover:text-gold-400 hover:underline">{busy === 'forgot' ? 'Envoi du lien…' : 'Mot de passe oublié ?'}</button>}
               </div>
               </div>
               {registering && (
-                <label className="flex items-start gap-3 text-sm leading-relaxed text-white/55">
-                  <input type="checkbox" checked={newsletter} onChange={(event) => setNewsletter(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#f5b83d]" />
+                <label className="flex items-start gap-3 text-sm leading-relaxed text-t3">
+                  <input type="checkbox" checked={newsletter} onChange={(event) => setNewsletter(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
                   <span>Recevoir la newsletter : les nouveaux articles et les prochains ateliers, par email. Tu peux te désabonner à tout moment.</span>
                 </label>
               )}
@@ -213,13 +213,13 @@ export default function AuthPage({ mode }: AuthPageProps) {
             </fieldset>
           </form>
 
-          <p className="mt-8 border-t border-white/10 pt-6 text-center text-sm text-white/55">
+          <p className="mt-8 border-t border-white/10 pt-6 text-center text-sm text-t3">
             {registering ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
             <Link to={other} className="font-medium text-gold-400 underline-offset-4 hover:underline">{registering ? 'Connecte-toi' : 'Crée-le en une minute'}</Link>
           </p>
         </AuthCard>
-        <motion.p {...arrive(0.3)} className="mt-6 text-center text-sm text-white/40">
-          Tu veux juste lire ? <Link to="/blog" className="text-white/70 underline-offset-4 hover:text-white hover:underline">Le blog est ouvert à tous</Link>
+        <motion.p {...arrive(0.3)} className="mt-6 text-center text-sm text-t4">
+          Tu veux juste lire ? <Link to="/blog" className="text-t2 underline-offset-4 hover:text-white hover:underline">Le blog est ouvert à tous</Link>
         </motion.p>
       </div>
 
@@ -228,7 +228,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
           <Loader2 className="h-10 w-10 animate-spin text-gold-400 motion-reduce:animate-none" aria-hidden="true" />
           <div className="text-center">
             <p className="text-2xl font-semibold tracking-tight">On prépare ton espace.</p>
-            <p className="mt-2 text-sm text-white/55">Connexion {busy === 'google' ? 'Google' : 'GitHub'} en cours…</p>
+            <p className="mt-2 text-sm text-t3">Connexion {busy === 'google' ? 'Google' : 'GitHub'} en cours…</p>
           </div>
         </div>
       )}

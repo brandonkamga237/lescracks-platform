@@ -28,7 +28,7 @@ function CardHeading({ id, Icon, title, text }: { id: string; Icon: typeof Lock;
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400"><Icon className="h-5 w-5" aria-hidden="true" /></span>
       <div>
         <h2 id={id} className="text-lg font-semibold tracking-tight">{title}</h2>
-        <p className="mt-0.5 text-sm text-white/55">{text}</p>
+        <p className="mt-0.5 text-sm text-t3">{text}</p>
       </div>
     </div>
   );
@@ -153,7 +153,7 @@ export default function Security() {
             <ul className="mt-5 space-y-2">
               <li className={ROW}>
                 <span className="text-sm">{PROVIDER_LABEL.LOCAL}</span>
-                <span className={cn('text-xs font-medium', local ? 'text-gold-400' : 'text-white/45')}>{local ? 'Actif' : 'Inactif'}</span>
+                <span className={cn('text-xs font-medium', local ? 'text-gold-400' : 'text-t4')}>{local ? 'Actif' : 'Inactif'}</span>
               </li>
               {IDENTITY_PROVIDERS.map((provider) => {
                 const linked = user.identities?.some((identity) => identity.provider === provider);
@@ -174,7 +174,7 @@ export default function Security() {
         <section aria-labelledby="session-title" className={cn(CARD, 'flex flex-wrap items-center justify-between gap-4')}>
           <div>
             <h2 id="session-title" className="text-lg font-semibold tracking-tight">Session</h2>
-            <p className="mt-0.5 text-sm text-white/55">Déconnecte-toi de LesCracks sur cet appareil.</p>
+            <p className="mt-0.5 text-sm text-t3">Déconnecte-toi de LesCracks sur cet appareil.</p>
           </div>
           <Button type="button" variant="outline" disabled={leaving} onClick={() => void leave()}><LogOut className="h-4 w-4" aria-hidden="true" />{leaving ? 'Déconnexion…' : 'Me déconnecter'}</Button>
         </section>

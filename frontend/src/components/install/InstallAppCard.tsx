@@ -13,7 +13,7 @@ export default function InstallAppCard() {
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400"><Smartphone className="h-5 w-5" aria-hidden="true" /></span>
       <div className="min-w-0 flex-1">
         <h2 id="install-card-title" className="font-semibold">L’appli LesCracks</h2>
-        <p className="mt-0.5 text-sm text-white/55">Sur ton écran d’accueil, en plein écran.</p>
+        <p className="mt-0.5 text-sm text-t3">Sur ton écran d’accueil, en plein écran.</p>
       </div>
       <Button type="button" size="sm" className="shrink-0 font-semibold" onClick={() => void install()}>Installer</Button>
     </section>

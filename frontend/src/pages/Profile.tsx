@@ -33,7 +33,7 @@ function Stat({ value, label, Icon }: { value: number | undefined; label: string
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-400/10 text-gold-400"><Icon className="h-5 w-5" aria-hidden="true" /></span>
       <span className="min-w-0">
         <span className="block font-display text-xl font-semibold leading-tight tabular-nums">{value ?? '–'}</span>
-        <span className="block truncate text-xs text-white/50">{label}</span>
+        <span className="block truncate text-xs text-t3">{label}</span>
       </span>
     </li>
   );
@@ -66,7 +66,7 @@ export default function Profile() {
           <AvatarPicker name={name} avatarUrl={user?.avatarUrl} onChanged={refresh} />
           <div className="min-w-0">
             <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{fullName}</h1>
-            {user && <p className="mt-1 text-sm text-white/50">Membre depuis {sinceFormat.format(new Date(user.createdAt))}</p>}
+            {user && <p className="mt-1 text-sm text-t3">Membre depuis {sinceFormat.format(new Date(user.createdAt))}</p>}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -86,12 +86,12 @@ export default function Profile() {
               <Stat value={badges.data?.length} label="Badges" Icon={Medal} />
               <li className="col-span-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 lg:col-span-1">
                 <span className="block text-2xl font-semibold tabular-nums">{user.completion} %</span>
-                <span className="mt-0.5 block text-sm text-white/50">Profil complété</span>
+                <span className="mt-0.5 block text-sm text-t3">Profil complété</span>
                 <span aria-hidden="true" className="mt-2 block h-1 rounded-full bg-white/10"><span className={cn('block h-full rounded-full bg-gold-400', fillClass(user.completion / 100))} /></span>
               </li>
             </ul>
             {user.completion < 100 && user.missing.length > 0 && (
-              <p className="mt-3 text-sm text-white/55">
+              <p className="mt-3 text-sm text-t3">
                 Il manque : {user.missing.map((field) => FIELD_LABEL[field].toLocaleLowerCase('fr')).join(', ')}.{' '}
                 <a href={`#${SECTION_OF[user.missing[0]] ?? 'informations'}`} className="inline-flex items-center gap-1 text-gold-400 underline-offset-4 hover:underline">Compléter<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></a>
               </p>
@@ -105,7 +105,7 @@ export default function Profile() {
               <h2 id="badges-title" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><span className="grid h-8 w-8 place-items-center rounded-lg bg-gold-400/[0.14] text-gold-400"><Medal className="h-[17px] w-[17px]" aria-hidden="true" /></span>Mes badges</h2>
               {badges.data?.length
                 ? <div className="mt-4"><BadgeList badges={badges.data} /></div>
-                : <p className="mt-2 text-sm text-white/55">Les badges récompensent ta participation.</p>}
+                : <p className="mt-2 text-sm text-t3">Les badges récompensent ta participation.</p>}
             </section>
             <section aria-labelledby="certificates-title" className={CARD}>
               <h2 id="certificates-title" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><span className="grid h-8 w-8 place-items-center rounded-lg bg-gold-400/[0.14] text-gold-400"><Award className="h-[17px] w-[17px]" aria-hidden="true" /></span>Mes attestations</h2>
@@ -117,13 +117,13 @@ export default function Profile() {
                         <Award className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium first-letter:uppercase group-hover:text-gold-400">{certificate.title}</span>
-                          {certificate.issuedAt && <span className="block text-xs text-white/45">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>}
+                          {certificate.issuedAt && <span className="block text-xs text-t4">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>}
                         </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
-              ) : <p className="mt-2 text-sm text-white/55">Chaque rendez-vous suivi te vaut une attestation vérifiable.</p>}
+              ) : <p className="mt-2 text-sm text-t3">Chaque rendez-vous suivi te vaut une attestation vérifiable.</p>}
             </section>
           </div>
         )}
@@ -132,7 +132,7 @@ export default function Profile() {
           <div className="min-w-0 space-y-6">
             {user ? <ProfileDetails user={user} onSaved={refresh} /> : (
               <section className={CARD}>
-                <div className="flex items-start gap-3 text-sm leading-relaxed text-white/55">
+                <div className="flex items-start gap-3 text-sm leading-relaxed text-t3">
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
                   <p>{isAdmin ? 'Tu utilises un compte administrateur. La gestion des contenus se fait dans l’administration.' : 'Tu es connecté avec un fournisseur externe. Ton identité se gère chez lui.'}</p>
                 </div>

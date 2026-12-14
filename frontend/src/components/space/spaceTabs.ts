@@ -4,6 +4,8 @@ import { SPACES } from '@/config/site';
 
 export interface SpaceTab {
   label: string;
+  /** For the phone's bottom bar, where the full label would wrap. */
+  short?: string;
   to: string;
   Icon: IconType;
   soon?: boolean;
@@ -17,7 +19,7 @@ export interface TabGroup {
 
 const ICON_OF: Record<string, IconType> = { '/blog': Newspaper, '/rendez-vous': CalendarDays, '/tutoriels': Video, '/cours': GraduationCap };
 
-const DASHBOARD: SpaceTab = { label: 'Dashboard', to: '/', Icon: LayoutDashboard };
+const DASHBOARD: SpaceTab = { label: 'Tableau de bord', short: 'Tableau', to: '/', Icon: LayoutDashboard };
 
 /** The platform's spaces, in the order every menu shows them. */
 const EXPLORE: SpaceTab[] = SPACES.map((space) => ({ label: space.label, to: space.to, Icon: ICON_OF[space.to] ?? Newspaper, soon: space.soon }));

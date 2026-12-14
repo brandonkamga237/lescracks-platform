@@ -34,7 +34,7 @@ export default function Attestation() {
       <SEO title={certificate.data ? `Attestation de ${certificate.data.holderName}` : 'Attestation'} url={`/attestations/${code}`} noindex description="Une attestation LesCracks, vérifiable par son code." />
       <div className="mx-auto max-w-4xl">
         <p className="text-sm font-medium text-gold-400">Attestation</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Vérification <span className="font-mono text-white/40">{code}</span></h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Vérification <span className="font-mono text-t4">{code}</span></h1>
 
         <div className="mt-6">
           {certificate.loading && <div aria-hidden="true" className="aspect-[1.414] w-full animate-pulse rounded-3xl bg-white/[0.03] motion-reduce:animate-none" />}

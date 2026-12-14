@@ -97,7 +97,7 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
             {NETWORKS.map(({ name, source, icon: Icon, href }) => (
               <li key={name}>
                 <a href={href(taggedLink(url, source), shareTitle)} target="_blank" rel="noopener noreferrer" onClick={() => { track('Partage', { réseau: name, page: path ?? window.location.pathname }); setOpen(false); }}
-                  className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white">
+                  className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl text-t3 transition-colors hover:bg-white/[0.05] hover:text-white">
                   <span aria-hidden><Icon className="h-5 w-5" /></span>
                   <span className="text-[11px]">{name}</span>
                 </a>

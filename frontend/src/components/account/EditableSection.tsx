@@ -55,7 +55,7 @@ export default function EditableSection({ id, title, description, view, children
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight">{title}</h2>
-          {description && <p className="mt-1 text-sm text-white/45">{description}</p>}
+          {description && <p className="mt-1 text-sm text-t4">{description}</p>}
         </div>
         {!editing && (
           <Button type="button" size="sm" variant="outline" onClick={() => { setEditing(true); setSaved(false); }} className="shrink-0">Modifier</Button>

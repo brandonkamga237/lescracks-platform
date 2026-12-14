@@ -27,7 +27,7 @@ export default function MyAgenda({ agenda, loading, failed, onRetry }: MyAgendaP
       {loading && !agenda && <RowsLoading rows={2} label="Chargement de tes rendez-vous…" />}
       {agenda && ahead.length === 0 && (
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] px-4 py-3">
-          <p className="text-sm text-white/55">Aucune inscription à venir.</p>
+          <p className="text-sm text-t3">Aucune inscription à venir.</p>
           <Button asChild size="sm" variant="outline" className="shrink-0"><Link to="/rendez-vous">Choisir</Link></Button>
         </div>
       )}
@@ -38,7 +38,7 @@ export default function MyAgenda({ agenda, loading, failed, onRetry }: MyAgendaP
       )}
       {past.length > 0 && (
         <>
-          <h3 className="mb-1 mt-6 text-xs font-medium text-white/40">Déjà passés</h3>
+          <h3 className="mb-1 mt-6 text-xs font-medium text-t4">Déjà passés</h3>
           <ul className="border-t border-white/10">
             {past.map((event) => <li key={event.id}><MyEventRow event={event} tense="past" /></li>)}
           </ul>

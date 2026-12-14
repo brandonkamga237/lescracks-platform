@@ -31,9 +31,9 @@ export function ListRow({ to, title, leading, subtitle, meta, columns, dense = f
       {leading}
       <span className="min-w-0">
         <span className={cn('block font-medium tracking-tight transition-[color,transform] duration-500 ease-out group-hover:translate-x-2 group-hover:text-gold-400', dense ? 'text-base' : 'text-lg sm:text-2xl')}>{title}</span>
-        {subtitle && <span className={cn('mt-1 block text-sm text-white/50', !dense && 'sm:hidden')}>{subtitle}</span>}
+        {subtitle && <span className={cn('mt-1 block text-sm text-t3', !dense && 'sm:hidden')}>{subtitle}</span>}
       </span>
-      {meta && !dense && <span className="hidden text-sm leading-relaxed text-white/50 sm:block">{meta}</span>}
+      {meta && !dense && <span className="hidden text-sm leading-relaxed text-t3 sm:block">{meta}</span>}
       <ArrowCircle size={dense ? 'sm' : 'md'} className="mr-2" />
     </Link>
   );

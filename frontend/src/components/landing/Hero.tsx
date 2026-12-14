@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from '@/components/icons';
@@ -24,7 +24,11 @@ const TITLE_GOLD = 'AI-Driven Engineering';
 function TitleCopy({ className, leadClassName, goldClassName }: { className?: string; leadClassName?: string; goldClassName?: string }) {
   return (
     <p aria-hidden="true" className={cn('pointer-events-none absolute inset-0 select-none font-display text-display-hero font-semibold', className)}>
-      <span className={leadClassName}>{TITLE_LEAD}</span> <span className={cn('sm:block', goldClassName)}>{TITLE_GOLD}</span>
+      <span className={leadClassName}>{TITLE_LEAD}</span>{' '}
+      <span className={cn('sm:block', goldClassName)}>
+        {/* The title splits into unbreakable words: a plain copy must not break at the hyphen either. */}
+        {TITLE_GOLD.split(' ').map((word, index) => <Fragment key={word}>{index > 0 && ' '}<span className="whitespace-nowrap">{word}</span></Fragment>)}
+      </span>
     </p>
   );
 }
@@ -53,7 +57,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
 
   return (
     <section ref={ref} aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28">
-      <motion.div aria-hidden="true" style={reduced ? undefined : { y: glowY }} className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
+      <motion.div aria-hidden="true" style={reduced ? undefined : { y: glowY }} className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(212,175,55,0.10),transparent_70%)]" />
       <TileGrid fade="hero" spotlight />
 
       <motion.div style={reduced ? undefined : { scale, opacity, y, rotateX, transformPerspective: 1200 }} className="mx-auto w-full max-w-5xl origin-top px-4 text-center sm:px-8">
@@ -89,7 +93,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
           {ready && !reduced && <TitleCopy leadClassName="text-transparent" goldClassName="type-glint" />}
         </div>
 
-        <motion.p {...arrive(0.25, ready)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 sm:text-lg">
+        <motion.p {...arrive(0.25, ready)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-t3 sm:text-lg">
           Articles, tutoriels et rendez-vous pour devenir un ingénieur solide sur ses fondamentaux, qui travaille avec l’IA et construit avec elle.
         </motion.p>
 
