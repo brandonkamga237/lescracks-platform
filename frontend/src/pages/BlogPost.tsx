@@ -90,9 +90,12 @@ export default function BlogPost() {
     <article>
       <SEO title={loaded?.title ?? (missing ? 'Article introuvable' : 'Article')} description={loaded?.description ?? 'Les articles du blog LesCracks.'} image={loaded?.coverImage || undefined} url={loaded ? articlePath(loaded) : '/blog'} />
       <Container className="pt-6 sm:pt-8">
-        <Link to="/blog" className="group inline-flex min-h-10 items-center gap-2 text-sm text-t3 transition-colors hover:text-white">
-          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Tous les articles
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/blog" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-t1">
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Tous les articles
+          </Link>
+          {loaded && <ReadingSettings palette={palette} onPaletteChange={setPalette} size={textSize} onSizeChange={setTextSize} />}
+        </div>
 
         {hasSlug && post.loading && <p role="status" className="py-32 text-center text-t3">Chargement de l’article…</p>}
         {missing && <div className="py-16"><EmptyState title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
@@ -105,8 +108,7 @@ export default function BlogPost() {
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
             {/* Edge to edge on a phone: a margin around the sheet would narrow the line for nothing. */}
             <div ref={sheet} data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-3xl sm:border sm:border-line-soft sm:px-8 sm:py-8">
-              <ReadingSettings palette={palette} onPaletteChange={setPalette} size={textSize} onSizeChange={setTextSize} />
-              <header className="pb-6 pt-6">
+              <header className="pb-6">
                 {loaded.categoryName && <p className="text-sm font-medium text-gold-ink">{loaded.categoryName}</p>}
                 <h1 className="mt-2 break-words text-[1.75rem] font-bold leading-tight tracking-tight text-t1 sm:text-4xl">{loaded.title}</h1>
                 <p className="mt-3 text-sm text-t4">
