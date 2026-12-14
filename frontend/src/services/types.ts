@@ -599,6 +599,36 @@ export interface Returns {
   };
 }
 
+export interface Activation {
+  days: number;
+  signedUp: number;
+  confirmed: number;
+  /** Answered or put off the welcome questions. */
+  onboarded: number;
+  returned: number;
+  opened: number;
+}
+
+export interface DataQuality {
+  visitsSince: string | null;
+  daysWithVisits: number;
+  audienceAvailable: boolean;
+  views: number | null;
+  completions: number | null;
+  signups: number;
+  signupsWithSource: number;
+  forecasts: Array<{
+    measure: 'NEW_MEMBERS' | 'ACTIVE_MEMBERS';
+    weeksKnown: number;
+    check: { weeks: number; inside: number; miss: number } | null;
+  }>;
+}
+
+export interface Opportunities {
+  audienceAvailable: boolean;
+  themes: Array<{ theme: string; interested: number; articles: number; opened: number; completed: number }>;
+}
+
 export interface Dashboard {
   activeMembers: WeeklyMetric;
   newMembers: WeeklyMetric;
