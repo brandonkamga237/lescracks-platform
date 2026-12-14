@@ -13,7 +13,6 @@ import AdminLogin from '@/pages/AdminLogin';
 import Landing from '@/pages/Landing';
 import NotFound from '@/pages/NotFound';
 import SiteShell from '@/components/site/SiteShell';
-import { ADMIN_SECTIONS, tabPath } from '@/components/admin/adminNav';
 
 // Only the landing page and sign-in ship in the first load; each other page is its own chunk,
 // so a visitor reading one article never downloads the code highlighter for the whole site.
@@ -39,7 +38,6 @@ const AdminAudience = lazy(() => import('@/pages/admin/AdminAudience'));
 const AdminAcquisition = lazy(() => import('@/pages/admin/AdminAcquisition'));
 const AdminParticipation = lazy(() => import('@/pages/admin/AdminParticipation'));
 const AdminMemberPortrait = lazy(() => import('@/pages/admin/AdminMemberPortrait'));
-const AdminUpcoming = lazy(() => import('@/pages/admin/AdminUpcoming'));
 const AdminCategories = lazy(() => import('@/pages/admin/AdminCategories'));
 const AdminEvents = lazy(() => import('@/pages/admin/AdminEvents'));
 const AdminEventParticipants = lazy(() => import('@/pages/admin/AdminEventParticipants'));
@@ -49,12 +47,12 @@ const Attestation = lazy(() => import('@/pages/Attestation'));
 const MemberProfile = lazy(() => import('@/pages/MemberProfile'));
 const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
 const AdminPerformance = lazy(() => import('@/pages/admin/AdminPerformance'));
-const AdminOpportunities = lazy(() => import('@/pages/admin/AdminOpportunities'));
 const AdminRetention = lazy(() => import('@/pages/admin/AdminRetention'));
-const AdminShareLinks = lazy(() => import('@/pages/admin/AdminShareLinks'));
 const AdminActivation = lazy(() => import('@/pages/admin/AdminActivation'));
-const AdminSegments = lazy(() => import('@/pages/admin/AdminSegments'));
+const AdminOpportunities = lazy(() => import('@/pages/admin/AdminOpportunities'));
 const AdminQuality = lazy(() => import('@/pages/admin/AdminQuality'));
+const AdminShareLinks = lazy(() => import('@/pages/admin/AdminShareLinks'));
+const AdminSegments = lazy(() => import('@/pages/admin/AdminSegments'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
@@ -222,10 +220,6 @@ function AppRoutes() {
         <Route path="reglages/tags" element={<AdminTags />} />
         <Route path="reglages/admins" element={<AdminAdmins />} />
         <Route path="reglages/donnees" element={<AdminQuality />} />
-        {ADMIN_SECTIONS.flatMap((section) => section.tabs.filter((tab) => tab.question).map((tab) => (
-          <Route key={tabPath(section, tab)} path={tabPath(section, tab).replace('/admin/', '')}
-            element={<AdminUpcoming title={tab.label} question={tab.question!} />} />
-        )))}
         {Object.entries(MOVED_ADMIN_PAGES).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
         <Route path="evenements/:id" element={<LegacyAdminEvent />} />
       </Route>

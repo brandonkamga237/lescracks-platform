@@ -4,8 +4,6 @@ export interface AdminTab {
   /** Relative to the section; empty for the one the section opens on. */
   path: string;
   label: string;
-  /** Set while the sub-section is still to be built: the question it will answer. */
-  question?: string;
 }
 
 export interface AdminNavSection {
