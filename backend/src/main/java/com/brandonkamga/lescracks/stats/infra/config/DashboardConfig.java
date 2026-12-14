@@ -2,12 +2,19 @@ package com.brandonkamga.lescracks.stats.infra.config;
 
 import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountStatistics;
+import com.brandonkamga.lescracks.engagement.application.EngagementStatistics;
 import com.brandonkamga.lescracks.content.application.ContentStatistics;
 import com.brandonkamga.lescracks.event.application.EventStatistics;
 import com.brandonkamga.lescracks.member.application.MemberStatistics;
 import com.brandonkamga.lescracks.newsletter.application.NewsletterStatistics;
 import com.brandonkamga.lescracks.stats.application.ContentPerformanceService;
 import com.brandonkamga.lescracks.stats.application.ContentPerformanceServiceImpl;
+import com.brandonkamga.lescracks.stats.application.ActivationService;
+import com.brandonkamga.lescracks.stats.application.ActivationServiceImpl;
+import com.brandonkamga.lescracks.stats.application.DataQualityService;
+import com.brandonkamga.lescracks.stats.application.DataQualityServiceImpl;
+import com.brandonkamga.lescracks.stats.application.OpportunityService;
+import com.brandonkamga.lescracks.stats.application.OpportunityServiceImpl;
 import com.brandonkamga.lescracks.stats.application.DashboardService;
 import com.brandonkamga.lescracks.stats.application.DashboardServiceImpl;
 import com.brandonkamga.lescracks.stats.application.MemberLifecycleService;
@@ -22,6 +29,24 @@ import java.time.Clock;
 
 @Configuration
 public class DashboardConfig {
+
+    @Bean
+    ActivationService activationService(AccountStatistics statistics, AccountDirectory accounts, MemberStatistics members,
+                                        EngagementStatistics engagement) {
+        return new ActivationServiceImpl(statistics, accounts, members, engagement, Clock.systemUTC());
+    }
+
+    // Both read the audience over the network: no transaction around them either.
+    @Bean
+    DataQualityService dataQualityService(AccountStatistics accounts, AudienceHistory audience) {
+        return new DataQualityServiceImpl(accounts, audience, Clock.systemUTC());
+    }
+
+    @Bean
+    OpportunityService opportunityService(MemberStatistics members, ContentStatistics content, TaxonomyService taxonomy,
+                                          AudienceHistory audience) {
+        return new OpportunityServiceImpl(members, content, taxonomy, audience, Clock.systemUTC());
+    }
 
     @Bean
     MemberLifecycleService memberLifecycleService(AccountStatistics statistics, AccountDirectory accounts) {
