@@ -4,6 +4,7 @@ import { CalendarDays, Clock3, Eye } from '@/components/icons';
 
 import { TypeTag } from '@/components/ui/type-tag';
 import { articlePath } from '@/lib/slugs';
+import { VIEWS_SHOWN_FROM } from '@/lib/socialProof';
 import type { ArticleSummary } from '@/services/types';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -49,7 +50,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
           <p className="flex items-center gap-3 text-xs text-t4">
             <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /><time dateTime={published}>{dateFormat.format(new Date(published))}</time></span>
             <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{article.readingMinutes ?? 1} min</span>
-            {views > 0 && <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" aria-hidden="true" />{views.toLocaleString('fr-FR')}<span className="sr-only"> lectures</span></span>}
+            {views >= VIEWS_SHOWN_FROM && <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" aria-hidden="true" />{views.toLocaleString('fr-FR')}<span className="sr-only"> lectures</span></span>}
           </p>
         </div>
       </div>

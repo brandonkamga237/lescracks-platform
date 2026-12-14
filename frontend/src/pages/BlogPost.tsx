@@ -22,6 +22,7 @@ import { PALETTES, TEXT_SIZES } from '@/lib/readingSettings';
 import { articlePath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
 import { browserVisitorId } from '@/lib/visitor';
+import { VIEWS_SHOWN_FROM } from '@/lib/socialProof';
 import { api } from '@/services/api';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
@@ -115,7 +116,7 @@ export default function BlogPost() {
                 <p className="mt-3 text-sm text-t4">
                   {published && <>Publié le <time dateTime={published}>{dateFormat.format(new Date(published))}</time> · </>}
                   {loaded.readingMinutes ?? 1} min de lecture
-                  {viewCount > 0 && <> · {viewCount.toLocaleString('fr-FR')} {viewCount > 1 ? 'lectures' : 'lecture'}</>}
+                  {viewCount >= VIEWS_SHOWN_FROM && <> · {viewCount.toLocaleString('fr-FR')} lectures</>}
                 </p>
               </header>
               <div ref={cover} className="relative aspect-[16/9] overflow-hidden rounded-card bg-noir-900">
