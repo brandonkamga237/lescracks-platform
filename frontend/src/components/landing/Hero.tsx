@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from '@/components/icons';
@@ -24,7 +24,11 @@ const TITLE_GOLD = 'AI-Driven Engineering';
 function TitleCopy({ className, leadClassName, goldClassName }: { className?: string; leadClassName?: string; goldClassName?: string }) {
   return (
     <p aria-hidden="true" className={cn('pointer-events-none absolute inset-0 select-none font-display text-display-hero font-semibold', className)}>
-      <span className={leadClassName}>{TITLE_LEAD}</span> <span className={cn('sm:block', goldClassName)}>{TITLE_GOLD}</span>
+      <span className={leadClassName}>{TITLE_LEAD}</span>{' '}
+      <span className={cn('sm:block', goldClassName)}>
+        {/* The title splits into unbreakable words: a plain copy must not break at the hyphen either. */}
+        {TITLE_GOLD.split(' ').map((word, index) => <Fragment key={word}>{index > 0 && ' '}<span className="whitespace-nowrap">{word}</span></Fragment>)}
+      </span>
     </p>
   );
 }
