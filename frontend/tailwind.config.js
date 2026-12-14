@@ -187,6 +187,8 @@ export default {
     animation: {
       rise: 'rise 300ms var(--ease-out) both',
       'page-in': 'page-in 180ms var(--ease-out) both',
+      // Loading placeholders wait 300ms: an answer that comes at once must not flash.
+      appear: 'page-in 180ms var(--ease-out) 300ms both',
       // `translate`, not `transform`, so a float can run under a scroll-driven transform.
       float: 'float 6s ease-in-out infinite',
     },
