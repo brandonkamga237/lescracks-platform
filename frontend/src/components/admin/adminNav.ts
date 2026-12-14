@@ -29,7 +29,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
   { to: '/admin/contenus', label: 'Contenus', icon: BookOpen, tabs: [
     { path: '', label: 'Articles' },
     { path: 'tutoriels', label: 'Tutoriels' },
-    { path: 'performance', label: 'Performance', question: 'Quels contenus sont vraiment lus jusqu’au bout, même avec peu de lecteurs ?' },
+    { path: 'performance', label: 'Performance' },
     { path: 'opportunites', label: 'Opportunités', question: 'Quels thèmes les membres demandent-ils sans les trouver ?' },
     { path: 'commentaires', label: 'Commentaires' },
   ] },

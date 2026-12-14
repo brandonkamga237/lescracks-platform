@@ -48,6 +48,7 @@ const AdminComments = lazy(() => import('@/pages/admin/AdminComments'));
 const Attestation = lazy(() => import('@/pages/Attestation'));
 const MemberProfile = lazy(() => import('@/pages/MemberProfile'));
 const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
+const AdminPerformance = lazy(() => import('@/pages/admin/AdminPerformance'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
@@ -197,6 +198,7 @@ function AppRoutes() {
         <Route path="croissance/audience" element={<AdminAudience />} />
         <Route path="contenus" element={<AdminBlog />} />
         <Route path="contenus/tutoriels" element={<AdminTutorials />} />
+        <Route path="contenus/performance" element={<AdminPerformance />} />
         <Route path="contenus/commentaires" element={<AdminComments />} />
         <Route path="rendez-vous" element={<AdminEvents />} />
         <Route path="rendez-vous/participation" element={<AdminParticipation />} />
