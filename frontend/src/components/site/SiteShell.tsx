@@ -54,11 +54,12 @@ export default function SiteShell() {
       <SpaceSidebar member={member} />
       <div className="flex min-h-screen min-w-0 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
         <SpaceTopBar member={member} />
-        {member ? <VerifyEmailBanner /> : <SignupNudge />}
+        {member && <VerifyEmailBanner />}
         {/* Opacity only: moving between tabs happens all day, movement would tire. */}
         <main id="main-content" tabIndex={-1} key={pathname} className="flex-1 animate-page-in focus:outline-none">
           <Suspense fallback={<ContentLoading />}><Outlet /></Suspense>
         </main>
+        {!member && <SignupNudge />}
         <footer className="border-t border-white/10 px-4 py-4 text-xs text-white/35 sm:px-8 sm:py-6 sm:text-sm">
           <p className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-x-6">
             <span>© {new Date().getFullYear()} LesCracks</span>
@@ -68,7 +69,7 @@ export default function SiteShell() {
         </footer>
       </div>
       <SpaceTabBar member={member} />
-      {!isAdmin && <InstallAppBanner member={member} aboveTabBar />}
+      {!isAdmin && <InstallAppBanner aboveTabBar />}
     </div>
   );
 }

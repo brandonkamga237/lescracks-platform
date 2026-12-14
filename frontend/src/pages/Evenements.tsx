@@ -89,7 +89,8 @@ export default function Evenements() {
             <>
               <p className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-white/65">
                 <CalendarClock className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
-                Le prochain rendez-vous se prépare. En attendant, retrouve les derniers ci-dessous.
+                Le prochain rendez-vous se prépare.
+                {!!lately.data?.content.length && ' En attendant, retrouve les derniers ci-dessous.'}
               </p>
               {!!lately.data?.content.length && (
                 <section aria-labelledby="lately-title" className="mt-8">
