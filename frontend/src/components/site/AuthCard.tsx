@@ -22,7 +22,7 @@ export default function AuthCard({ eyebrow, title, lead, children, wide = false 
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
       aria-labelledby="auth-title"
-      className={cn('w-full rounded-3xl border border-line bg-card/90 p-6 shadow-large backdrop-blur-xl sm:p-10', wide && 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 lg:p-9')}
+      className={cn('w-full rounded-card border border-line bg-card/90 p-6 shadow-large backdrop-blur-xl sm:p-10', wide && 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 lg:p-9')}
     >
       <div className={cn(wide && 'lg:flex lg:flex-col lg:justify-center lg:border-r lg:border-line-soft lg:pr-10')}>
         <p className="label !text-gold-400">{eyebrow}</p>
