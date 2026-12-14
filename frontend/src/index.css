@@ -291,16 +291,24 @@
   }
 
   /* ========== INPUTS ========== */
+  /* The one field. 16px under a finger, or iOS zooms into the page on focus. */
   .input {
-    @apply h-12 w-full rounded border border-control bg-transparent px-4 py-3
-           text-sm text-t1 placeholder:text-t4
+    @apply h-12 w-full rounded-control border border-control bg-transparent px-4
+           text-base text-t1 placeholder:text-t4
            transition-colors duration-200
-           focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/25;
+           focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/25
+           disabled:opacity-60 aria-[invalid=true]:border-error;
+  }
+
+  @media (pointer: fine) {
+    .input {
+      font-size: 0.9375rem;
+    }
   }
 
   /* A text area takes its height from rows, not from the 48px of a one-line field. */
   textarea.input {
-    @apply h-auto min-h-24 leading-relaxed;
+    @apply h-auto min-h-24 py-3 leading-relaxed;
   }
 
   /* ========== LINKS ========== */
