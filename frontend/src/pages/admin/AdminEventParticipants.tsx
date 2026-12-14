@@ -223,7 +223,7 @@ export default function AdminEventParticipants() {
 
   return (
     <AdminSection title={title} description="Inscrits, présence, projets et attestations de cet événement."
-      action={<Link to="/admin/evenements" className="btn-secondary inline-flex items-center gap-2"><ArrowLeft className="h-4 w-4" aria-hidden />Événements</Link>}>
+      action={<Link to="/admin/rendez-vous" className="btn-secondary inline-flex items-center gap-2"><ArrowLeft className="h-4 w-4" aria-hidden />Événements</Link>}>
       <AdminState loading={event.loading} error={event.error} empty={false} emptyMessage="" onRetry={event.reload}>
         <ol className="mb-6 grid gap-3 sm:grid-cols-3">
           {[

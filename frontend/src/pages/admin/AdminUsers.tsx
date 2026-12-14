@@ -4,7 +4,6 @@ import { Download, Eye, Search, SlidersHorizontal, Trash2 } from '@/components/i
 import { GOAL_LABEL, PROVIDER_LABEL as providerLabels, SITUATION_LABEL } from '@/lib/memberProfile';
 import { countryName, displayPhone } from '@/lib/phone';
 import MemberActivityPanel from '@/components/admin/MemberActivityPanel';
-import MemberPortrait from '@/components/admin/MemberPortrait';
 import SignupFunnel from '@/components/admin/SignupFunnel';
 import { AdminAction, AdminConfirm, AdminModal, AdminPagination, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { Kpi } from '@/components/admin/viz';
@@ -261,10 +260,6 @@ export default function AdminUsers() {
       {overview.data && overview.data.signupFunnel.signedUp > 0 && (
         <SignupFunnel className="order-3 mt-6 sm:order-none sm:mb-6 sm:mt-0" funnel={overview.data.signupFunnel} />
       )}
-
-      <div className="order-4 mt-6 sm:order-none sm:mb-6 sm:mt-0">
-        <MemberPortrait />
-      </div>
 
       <div className="order-1 sm:order-none">
       <AdminState

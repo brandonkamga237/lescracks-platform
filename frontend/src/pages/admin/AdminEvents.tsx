@@ -82,7 +82,7 @@ export default function AdminEvents() {
         <div className="min-w-0 flex-1 basis-48"><h2 className="break-words text-base font-semibold leading-snug tracking-normal text-t1 sm:text-lg">{event.title}</h2><p className="mt-1 text-xs leading-relaxed text-t3">{TYPE_LABEL[event.type]} · {formatLabels[event.format]}</p><p className="mt-1 text-xs text-t4"><time dateTime={event.startDate}>{dateFormat.format(new Date(event.startDate))}</time></p></div>
         <StatusBadge status={event.status} scheduledAt={event.scheduledAt} />
         <div className="flex flex-wrap gap-2" role="group" aria-label={`Actions pour ${event.title}`}>
-          {event.status !== 'DRAFT' && <AdminAction icon={Users} label={event.acceptsSubmissions ? 'Inscrits et projets' : 'Inscrits'} onClick={() => navigate(`/admin/evenements/${event.id}`)} />}
+          {event.status !== 'DRAFT' && <AdminAction icon={Users} label={event.acceptsSubmissions ? 'Inscrits et projets' : 'Inscrits'} onClick={() => navigate(`/admin/rendez-vous/${event.id}`)} />}
           <AdminAction icon={Pencil} label="Modifier" disabled={!!busy[event.id]} onClick={() => setEditor(event)} />
           {event.status !== 'PUBLISHED' && <AdminAction icon={Send} label={busy[event.id] === 'publish' ? 'Publication…' : event.scheduledAt ? 'Publier maintenant' : 'Publier'} disabled={!!busy[event.id]} onClick={() => void act(event, 'publish')} />}
           {event.status === 'PUBLISHED' && <AdminAction icon={CheckCircle2} label={busy[event.id] === 'complete' ? 'En cours…' : 'Marquer terminé'} disabled={!!busy[event.id]} onClick={() => void act(event, 'complete')} />}

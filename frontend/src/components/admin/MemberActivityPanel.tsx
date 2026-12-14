@@ -62,7 +62,7 @@ export default function MemberActivityPanel({ memberId, email }: MemberActivityP
             {data.events.map((item) => (
               <li key={item.id} className="rounded border border-line-soft p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link to={`/admin/evenements/${item.id}`} className="link min-w-0 truncate">{item.title}</Link>
+                  <Link to={`/admin/rendez-vous/${item.id}`} className="link min-w-0 truncate">{item.title}</Link>
                   <span className="text-xs text-t3">{dayFormat.format(new Date(item.startDate))} · {REGISTRATION_LABEL[item.status]}</span>
                 </div>
                 {item.project && (
