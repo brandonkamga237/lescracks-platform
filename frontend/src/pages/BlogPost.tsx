@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, MessageCircle } from '@/components/icons';
+import { ArrowLeft, MessageCircle } from '@/components/icons';
 
 import ArticleCover from '@/components/blog/ArticleCover';
 import ArticleOutline from '@/components/blog/ArticleOutline';
 import ArticleRenderer from '@/components/blog/ArticleRenderer';
 import ReadingProgress from '@/components/blog/ReadingProgress';
 import ReadingSettings from '@/components/blog/ReadingSettings';
+import RelatedArticles from '@/components/blog/RelatedArticles';
 import ArticleComments from '@/components/community/ArticleComments';
 import ReadMarker from '@/components/common/ReadMarker';
 import SEO from '@/components/common/SEO';
@@ -153,11 +154,7 @@ export default function BlogPost() {
 
           <ArticleComments resourceId={loaded.id} returnPath={articlePath(loaded)} articleSlug={loaded.slug ?? String(loaded.id)} onCountChange={setCommentCount} />
 
-          <div className="mt-16 border-t border-white/10 pt-8">
-            <Link to="/blog" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t2 transition-colors hover:text-white">
-              Lire d’autres articles<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-          </div>
+          <RelatedArticles article={loaded} />
 
           {/* On a phone the reactions sit after the article: the bar keeps them in reach while reading. */}
           <StickyActionBar anchor={actions} startAfter={cover} label="Réagir à l’article" className="lg:hidden" yieldsWhileReading>
