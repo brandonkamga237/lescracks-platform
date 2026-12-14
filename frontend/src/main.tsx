@@ -25,24 +25,14 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// The loader drawn by index.html covers the bundle download. A first visit in the session keeps it on
-// screen long enough to be read as intentional; a reload within the session drops it at once.
+// The loader drawn by index.html covers the bundle download, and leaves as soon as React has painted:
+// holding it longer only delays the page the reader asked for.
 function dismissBootLoader() {
   const loader = document.getElementById('boot-loader');
   if (!loader) return;
-  let seen = false;
-  try {
-    seen = sessionStorage.getItem('boot-seen') === '1';
-    sessionStorage.setItem('boot-seen', '1');
-  } catch {
-    // Storage blocked: behave as a first visit.
-  }
-  // A first visit waits for the logo to finish drawing; the wipe then needs its full transition.
-  window.setTimeout(() => {
-    loader.classList.add('is-done');
-    window.dispatchEvent(new Event(BOOT_DONE_EVENT));
-    window.setTimeout(() => loader.remove(), 850);
-  }, seen ? 0 : Math.max(0, 2300 - performance.now()));
+  loader.classList.add('is-done');
+  window.dispatchEvent(new Event(BOOT_DONE_EVENT));
+  window.setTimeout(() => loader.remove(), 850);
 }
 
 requestAnimationFrame(dismissBootLoader);
