@@ -571,6 +571,34 @@ export interface ContentPerformance {
   articles: ArticlePerformance[];
 }
 
+export type MemberState = 'NEW' | 'REGULAR' | 'ACTIVE' | 'SLIPPING' | 'DORMANT' | 'NEVER_RETURNED' | 'UNKNOWN';
+
+export interface SegmentMember {
+  id: number;
+  name: string;
+  email: string;
+  state: MemberState;
+  lastActive: string | null;
+  /** Days active among the last thirty. */
+  activeDays: number;
+  /** Chance they have not left for good; null when it cannot be estimated. */
+  there: number | null;
+}
+
+export interface Segments {
+  measuredSince: string | null;
+  predicting: boolean;
+  members: SegmentMember[];
+}
+
+export interface Returns {
+  measuredSince: string | null;
+  retention: {
+    windows: Array<{ from: number; to: number; members: number; returned: number }>;
+    cohorts: Array<{ week: string; members: number; returned: number[] }>;
+  };
+}
+
 export interface Dashboard {
   activeMembers: WeeklyMetric;
   newMembers: WeeklyMetric;
