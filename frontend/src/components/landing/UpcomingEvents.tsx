@@ -11,7 +11,7 @@ export default function UpcomingEvents({ events }: { events: EventSummary[] }) {
   return (
     <Band id="rendez-vous" overlap labelledBy="events-title">
       <Container className="pb-20 pt-20 sm:pt-28">
-        <SectionHeading id="events-title" eyebrow="Agenda" title={['Prochains rendez-vous.', { text: 'Ateliers, webinaires et conférences.', className: 'text-white/40' }]} action={{ to: '/rendez-vous', label: 'Tout l’agenda' }} />
+        <SectionHeading id="events-title" eyebrow="Agenda" title={['Prochains rendez-vous.', { text: 'Ateliers, webinaires et conférences.', className: 'text-t4' }]} action={{ to: '/rendez-vous', label: 'Tout l’agenda' }} />
         <div className="relative mt-14">
           <DrawLine className="top-0 bg-gold-400/50" />
           <ul className="overflow-hidden">

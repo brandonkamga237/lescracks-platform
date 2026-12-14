@@ -46,7 +46,7 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
           <SplitText id="join-title" parts={title} className={`relative ${TITLE_CLASS}`} />
         </Drift>
         <Reveal>
-          <p className="mt-6 max-w-lg text-lg text-white/55">
+          <p className="mt-6 max-w-lg text-lg text-t3">
             {isSignedIn
               ? 'Questions, entraide et annonces des rendez-vous, chaque jour sur WhatsApp.'
               : 'Un compte pour t’inscrire aux rendez-vous, garder tes attestations et recevoir les nouveaux articles.'}

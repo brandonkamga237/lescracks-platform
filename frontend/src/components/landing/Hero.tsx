@@ -89,7 +89,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
           {ready && !reduced && <TitleCopy leadClassName="text-transparent" goldClassName="type-glint" />}
         </div>
 
-        <motion.p {...arrive(0.25, ready)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 sm:text-lg">
+        <motion.p {...arrive(0.25, ready)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-t3 sm:text-lg">
           Articles, tutoriels et rendez-vous pour devenir un ingénieur solide sur ses fondamentaux, qui travaille avec l’IA et construit avec elle.
         </motion.p>
 
