@@ -170,7 +170,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
           wide
           eyebrow={registering ? 'Rejoindre LesCracks' : 'Heureux de te revoir'}
           title={registering ? 'Crée ton compte.' : 'Connecte-toi.'}
-          lead={registering ? 'Inscris-toi aux rendez-vous, garde tes attestations et suis les nouveaux articles.' : 'Ton dashboard, tes rendez-vous et tes attestations t’attendent.'}
+          lead={registering ? 'Inscris-toi aux rendez-vous, garde tes attestations et suis les nouveaux articles.' : 'Ton tableau de bord, tes rendez-vous et tes attestations t’attendent.'}
         >
           {state?.expired && <Notice tone="info" className="mt-6">Connecte-toi pour accéder à cette page. Si ta session a expiré, tu reprendras là où tu en étais.</Notice>}
           {sessionError && <Notice tone="error" className="mt-6">{sessionError.message}</Notice>}

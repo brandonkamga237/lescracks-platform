@@ -38,7 +38,7 @@ export default function SpaceTabBar({ member }: { member: boolean }) {
                 <span className={cn('grid h-8 w-14 place-items-center rounded-full transition-colors duration-200', active ? 'bg-gold-400/15' : 'group-hover:bg-white/[0.04]')}>
                   <tab.Icon className={cn('h-5 w-5', active && 'text-gold-400')} aria-hidden="true" />
                 </span>
-                {tab.label}
+                {tab.short ?? tab.label}
               </Link>
             </li>
           );

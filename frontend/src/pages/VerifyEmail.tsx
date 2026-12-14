@@ -49,7 +49,7 @@ export default function VerifyEmail() {
           {!busy && (
             <Button asChild size="lg" className="mt-8 w-full font-semibold">
               {isSignedIn
-                ? <Link to="/" replace>Aller à mon dashboard<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                ? <Link to="/" replace>Aller à mon tableau de bord<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                 : <Link to="/connexion" replace>Me connecter<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             </Button>
           )}
