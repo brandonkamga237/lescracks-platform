@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
+import ForecastPanel from '@/components/admin/ForecastPanel';
 import { Headline, VerdictChip, WeekBars } from '@/components/admin/WeeklyFigures';
 import { Panel } from '@/components/admin/viz';
 import { useApi } from '@/hooks/useApi';
@@ -25,6 +26,12 @@ export default function AdminDashboard() {
               <Headline label="Nouveaux membres" metric={data.newMembers} waiting={WAITING} />
               <Headline label="Articles lus jusqu’au bout" metric={data.completedReads} waiting={WAITING} />
             </div>
+
+            <ForecastPanel className="mt-4" figures={[
+              ['Membres actifs', data.activeMembers],
+              ['Nouveaux membres', data.newMembers],
+              ['Articles lus jusqu’au bout', data.completedReads],
+            ]} />
 
             <Panel className="mt-4" title="Le reste de la plateforme" subtitle="Le même repère pour chaque domaine">
               <ul className="divide-y divide-line-soft">

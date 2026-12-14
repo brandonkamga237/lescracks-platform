@@ -528,6 +528,16 @@ export interface AdminComment {
 /** ABOVE and BELOW are real changes; NORMAL is the usual noise. */
 export type Verdict = 'ABOVE' | 'BELOW' | 'NORMAL' | 'TOO_EARLY';
 
+/** The next weeks of a count, by the method that was least wrong about the past ones. */
+export interface Forecast {
+  method: 'LAST_WEEK' | 'AVERAGE' | 'TREND';
+  /** Average miss per week over the {@code tested} past weeks. */
+  error: number;
+  tested: number;
+  /** {@code low} and {@code high} hold the week eight times in ten. */
+  weeks: Array<{ expected: number; low: number; high: number }>;
+}
+
 export interface WeeklyMetric {
   /** Oldest first, the last one being the seven days ending today; null where nothing was measured. */
   weeks: Array<number | null>;
@@ -535,6 +545,7 @@ export interface WeeklyMetric {
   low: number | null;
   high: number | null;
   verdict: Verdict;
+  forecast: Forecast | null;
 }
 
 export interface ThemeGap {
