@@ -273,7 +273,7 @@
     @apply py-20 lg:py-28;
   }
 
-  /* ========== BUTTONS — 4px, gold is the only fill. The press scale confirms the tap. ========== */
+  /* ========== BACK OFFICE BUTTONS — public pages use components/ui/button. ========== */
   .btn-primary {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded bg-gold-400 px-5 py-2.5
            text-sm font-semibold text-black transition-[background-color,transform] duration-150 ease-out
