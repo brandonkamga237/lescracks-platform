@@ -20,7 +20,7 @@ function SectionLinks({ titles, className }: { titles: string[]; className?: str
     <ol className={className}>
       {titles.map((title) => (
         <li key={title}>
-          <a href={`#${headingId(title)}`} className="block py-2 text-sm leading-snug text-t3 transition-colors hover:text-t1">
+          <a href={`#${headingId(title)}`} className="block py-2 text-sm leading-snug [@media(pointer:coarse)]:py-3 text-t3 transition-colors hover:text-t1">
             {title.replace(/[*`]/g, '')}
           </a>
         </li>
