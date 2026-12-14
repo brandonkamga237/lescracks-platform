@@ -23,7 +23,7 @@ function SidebarFoot({ member }: { member: boolean }) {
     return (
       <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
         <p className="text-sm font-medium text-white">Connecté en administrateur</p>
-        <p className="mt-1 truncate text-xs text-white/50">{name}</p>
+        <p className="mt-1 truncate text-xs text-t3">{name}</p>
         <Button asChild size="sm" className="mt-4 w-full font-semibold"><Link to="/admin">Administration</Link></Button>
       </div>
     );
@@ -33,7 +33,7 @@ function SidebarFoot({ member }: { member: boolean }) {
     return (
       <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
         <p className="text-sm font-medium text-white">Ton espace t’attend.</p>
-        <p className="mt-1.5 text-xs leading-relaxed text-white/50">Inscris-toi aux rendez-vous et garde tes attestations au même endroit.</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-t3">Inscris-toi aux rendez-vous et garde tes attestations au même endroit.</p>
         <Button asChild size="sm" className="mt-4 w-full font-semibold"><Link to={`/inscription${back}`}>Rejoindre</Link></Button>
         <Button asChild size="sm" variant="ghost" className="mt-1 w-full"><Link to={`/connexion${back}`}>Se connecter</Link></Button>
       </div>
@@ -59,10 +59,10 @@ function SidebarFoot({ member }: { member: boolean }) {
         <MemberAvatar name={name} avatarUrl={user?.avatarUrl} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-white">{firstName || 'Membre'}</span>
-          <span className="block truncate text-xs text-white/45">{user?.email}</span>
+          <span className="block truncate text-xs text-t4">{user?.email}</span>
         </span>
       </div>
-      <button type="button" disabled={leaving} onClick={() => void leave()} className="mt-2 flex min-h-10 w-full items-center gap-3 rounded-full px-4 text-sm text-white/45 transition-colors hover:text-white disabled:opacity-50">
+      <button type="button" disabled={leaving} onClick={() => void leave()} className="mt-2 flex min-h-10 w-full items-center gap-3 rounded-full px-4 text-sm text-t4 transition-colors hover:text-white disabled:opacity-50">
         <LogOut className="h-4 w-4" aria-hidden="true" />{leaving ? 'Déconnexion…' : 'Se déconnecter'}
       </button>
     </>
@@ -107,7 +107,7 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
             <a href={COMMUNITY_LINK.href} target="_blank" rel="noopener noreferrer" aria-label="Le groupe WhatsApp, nouvel onglet" className="group flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] text-t2 transition-colors hover:bg-noir-700 hover:text-t1">
               <COMMUNITY_LINK.Icon className="h-[18px] w-[18px] shrink-0 text-mint" />
               WhatsApp
-              <ArrowUpRight className="ml-auto h-4 w-4 text-white/30 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowUpRight className="ml-auto h-4 w-4 text-t4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
           </div>
         </nav>

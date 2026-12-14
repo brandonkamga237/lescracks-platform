@@ -16,7 +16,7 @@ interface DesktopNavProps {
 export default function DesktopNav({ items, active }: DesktopNavProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   return (
-    <nav aria-label="Principale" onMouseLeave={() => setHovered(null)} className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center rounded-full border border-white/10 bg-white/[0.045] p-1 text-[15px] font-medium text-white/75 backdrop-blur-md lg:flex">
+    <nav aria-label="Principale" onMouseLeave={() => setHovered(null)} className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center rounded-full border border-white/10 bg-white/[0.045] p-1 text-[15px] font-medium text-t2 backdrop-blur-md lg:flex">
       {items.map((item) => {
         const current = item.section !== undefined && item.section === active;
         return (

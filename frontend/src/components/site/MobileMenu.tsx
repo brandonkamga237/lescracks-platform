@@ -75,9 +75,9 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
                   {item.label}
                   {item.soon && <Badge size="sm">Bientôt</Badge>}
                 </span>
-                {item.summary && <span className="block truncate text-sm text-white/50">{item.summary}</span>}
+                {item.summary && <span className="block truncate text-sm text-t3">{item.summary}</span>}
               </span>
-              <ArrowRight className="h-5 w-5 shrink-0 text-white/35" aria-hidden="true" />
+              <ArrowRight className="h-5 w-5 shrink-0 text-t4" aria-hidden="true" />
             </NavItemLink>
           </motion.li>
         ))}
@@ -98,7 +98,7 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
             <Button asChild size="lg" className="font-semibold"><Link to="/inscription" onClick={onClose}>Rejoindre</Link></Button>
           </div>
         )}
-        <div className="mt-6 flex items-center justify-between text-sm text-white/40">
+        <div className="mt-6 flex items-center justify-between text-sm text-t4">
           <span>© {new Date().getFullYear()} LesCracks</span>
           <span className="flex gap-4">
             {SOCIAL_LINKS.map(({ label, href, Icon }) => (

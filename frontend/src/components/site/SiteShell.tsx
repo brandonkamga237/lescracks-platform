@@ -60,7 +60,7 @@ export default function SiteShell() {
           <Suspense fallback={<ContentLoading />}><Outlet /></Suspense>
         </main>
         {!member && <SignupNudge />}
-        <footer className="border-t border-white/10 px-4 py-4 text-xs text-white/35 sm:px-8 sm:py-6 sm:text-sm">
+        <footer className="border-t border-white/10 px-4 py-4 text-xs text-t4 sm:px-8 sm:py-6 sm:text-sm">
           <p className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-x-6">
             <span>© {new Date().getFullYear()} LesCracks</span>
             <Link to="/a-propos" className="transition-colors hover:text-white">À propos</Link>
