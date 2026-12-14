@@ -1,6 +1,7 @@
 package com.brandonkamga.lescracks.stats.api.dto;
 
 import com.brandonkamga.lescracks.stats.application.DashboardService.Dashboard;
+import com.brandonkamga.lescracks.stats.domain.model.Forecast;
 import com.brandonkamga.lescracks.stats.domain.model.ThemeGap;
 import com.brandonkamga.lescracks.stats.domain.model.WeeklyMetric;
 
@@ -11,12 +12,12 @@ public record DashboardResponse(Metric activeMembers, Metric newMembers, Metric 
                                 long unconfirmedAccounts, long staleDrafts, List<ThemeGap> writeNext) {
 
     /** {@code weeks} are oldest first; {@code low} and {@code high} bound an ordinary week, once there is one. */
-    public record Metric(List<Long> weeks, Long current, Long low, Long high, String verdict) {
+    public record Metric(List<Long> weeks, Long current, Long low, Long high, String verdict, Forecast forecast) {
         static Metric of(WeeklyMetric metric) {
             return new Metric(metric.weeks(), metric.current(),
                     metric.usual() == null ? null : metric.usual().low(),
                     metric.usual() == null ? null : metric.usual().high(),
-                    metric.verdict().name());
+                    metric.verdict().name(), metric.forecast());
         }
     }
 

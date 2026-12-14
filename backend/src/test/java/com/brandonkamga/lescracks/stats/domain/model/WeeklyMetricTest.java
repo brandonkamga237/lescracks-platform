@@ -36,6 +36,8 @@ class WeeklyMetricTest {
         assertThat(metric.verdict()).isEqualTo(Verdict.TOO_EARLY);
         assertThat(metric.current()).isEqualTo(40L);
         assertThat(metric.usual()).isNull();
+        assertThat(metric.forecast()).isNull();
+        assertThat(WeeklyMetric.of(Arrays.asList(null, null, 2L, 3L, 4L, 3L, 2L, 3L, 4L)).forecast()).isNotNull();
         assertThat(WeeklyMetric.of(Arrays.asList(1L, 1L, 1L, 1L, null)).verdict()).isEqualTo(Verdict.TOO_EARLY);
     }
 
