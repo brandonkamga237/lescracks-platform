@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ExternalLink, Play } from '@/components/icons';
 
 import { videoSource } from '@/lib/videoEmbed';
+import { Button } from '@/components/ui/button';
 
 interface VideoPlayerProps {
   url: string;
@@ -51,9 +52,9 @@ export default function VideoPlayer({ url, title, poster, autoStart = false, pla
               </button>
             ) : (
               <span className="absolute inset-0 flex items-center justify-center bg-black/50 p-6 text-center">
-                <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                <Button asChild><a href={url} target="_blank" rel="noopener noreferrer">
                   Ouvrir sur {platform || 'la plateforme'}<ExternalLink className="h-4 w-4" aria-hidden /><span className="sr-only"> (nouvel onglet)</span>
-                </a>
+                </a></Button>
               </span>
             )}
           </>
