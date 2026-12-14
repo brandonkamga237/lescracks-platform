@@ -15,7 +15,7 @@ interface CatalogFiltersProps {
   onTag: (id: number | undefined) => void;
 }
 
-const HEADING = 'mb-2 px-4 text-xs font-medium uppercase tracking-wider text-t4';
+const HEADING = 'mb-2 px-4 text-sm font-medium text-t4';
 
 /** A catalogue's filters in their own column on a wide screen: themes as a list with their counts, tags as chips. */
 export default function CatalogFilters({ themes, tags, theme, tag, onTheme, onTag }: CatalogFiltersProps) {
@@ -25,21 +25,22 @@ export default function CatalogFilters({ themes, tags, theme, tag, onTheme, onTa
 
   return (
     <div className="space-y-6">
-      <div role="group" aria-labelledby="catalog-themes">
+      {/* Nothing until the themes arrive: a count of zero would say the catalogue is empty. */}
+      {themes.length > 0 && <div role="group" aria-labelledby="catalog-themes">
         <p id="catalog-themes" className={HEADING}>Catégories</p>
         <div className="space-y-0.5">
           {[{ slug: undefined, name: 'Toutes', count: total }, ...themes].map((item) => {
             const active = item.slug === theme;
             return (
               <button key={item.slug ?? 'all'} type="button" aria-pressed={active} onClick={() => onTheme(item.slug)}
-                className={cn('flex w-full items-center justify-between gap-3 rounded-full px-4 py-2 text-left text-sm transition-colors', active ? 'bg-white/[0.08] font-medium text-white' : 'text-t2 hover:bg-white/[0.04] hover:text-white')}>
+                className={cn('flex w-full items-center justify-between gap-3 rounded-control px-4 py-2 text-left text-sm transition-colors', active ? 'bg-line-soft font-medium text-t1' : 'text-t2 hover:text-t1')}>
                 <span className="truncate">{item.name}</span>
                 <span className={cn('tabular-nums text-xs', active ? 'text-gold-400' : 'text-t4')}>{item.count}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </div>}
 
       {tags.length > 0 && (
         <div role="group" aria-labelledby="catalog-tags">
