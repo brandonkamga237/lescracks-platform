@@ -56,6 +56,7 @@ export default function BlogPost() {
   // Once per article and page: the development double effect would otherwise post twice.
   const counted = useRef<number | null>(null);
   const actions = useRef<HTMLElement>(null);
+  const cover = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const missing = !hasSlug || post.error?.status === 404;
   const published = loaded ? loaded.publishedAt ?? loaded.createdAt : undefined;
@@ -117,7 +118,7 @@ export default function BlogPost() {
                   {viewCount > 0 && <> · {viewCount.toLocaleString('fr-FR')} {viewCount > 1 ? 'lectures' : 'lecture'}</>}
                 </p>
               </header>
-              <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-noir-900">
+              <div ref={cover} className="relative aspect-[16/9] overflow-hidden rounded-card bg-noir-900">
                 {loaded.coverImage && failedImage !== loaded.coverImage
                   ? <img src={loaded.coverImage} alt={`Illustration de ${loaded.title}`} onError={() => setFailedImage(loaded.coverImage)} className="h-full w-full object-cover" />
                   : <ArticleCover size="spotlight" />}
@@ -155,7 +156,7 @@ export default function BlogPost() {
           </div>
 
           {/* On a phone the reactions sit after the article: the bar keeps them in reach while reading. */}
-          <StickyActionBar anchor={actions} label="Réagir à l’article" className="lg:hidden" yieldsWhileReading>
+          <StickyActionBar anchor={actions} startAfter={cover} label="Réagir à l’article" className="lg:hidden" yieldsWhileReading>
             <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
               <button type="button" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked}
                 className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-white' : 'border-white/10 bg-white/[0.04] text-t1 hover:text-white')}>
