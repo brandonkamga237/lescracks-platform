@@ -45,7 +45,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
   ] },
   { to: '/admin/diffusion', label: 'Diffusion', icon: Mail, tabs: [
     { path: '', label: 'Newsletter' },
-    { path: 'liens', label: 'Liens à partager', question: 'Quel lien copier pour chaque contenu et chaque réseau, et lesquels ramènent du monde ?' },
+    { path: 'liens', label: 'Liens à partager' },
   ] },
   { to: '/admin/reglages', label: 'Réglages', icon: Settings2, tabs: [
     { path: '', label: 'Thèmes' },
