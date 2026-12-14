@@ -11,7 +11,8 @@ import { Stagger, StaggerItem } from '@/components/motion/Stagger';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SearchField } from '@/components/ui/search-field';
 import { SpaceHeader } from '@/components/ui/space-header';
 import { useApi } from '@/hooks/useApi';
@@ -122,14 +123,13 @@ export default function Blog() {
 
           <div role="region" aria-label="Articles" aria-live="polite" aria-busy={blog.loading}>
             {blog.loading && articles.length === 0 && (
-              <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {[0, 1, 2].map((index) => <div key={index} aria-hidden="true" className="h-80 animate-pulse rounded-3xl bg-white/[0.03] motion-reduce:animate-none" />)}
-                <span className="sr-only">Chargement des articles…</span>
-              </div>
+              <Loading label="Chargement des articles…" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {[0, 1, 2].map((index) => <Skeleton key={index} className="h-80" />)}
+              </Loading>
             )}
-            {blog.error && <ErrorPanel title="Le blog est momentanément indisponible." message={blog.error.message} onRetry={blog.reload} />}
+            {blog.error && <ErrorState title="Le blog est momentanément indisponible." message={blog.error.message} onRetry={blog.reload} />}
             {!blog.loading && !blog.error && articles.length === 0 && (
-              <EmptyPanel
+              <EmptyState
                 title={filtered ? 'Aucun article ne correspond.' : 'Les premiers articles arrivent.'}
                 description={filtered ? 'Essaie d’autres mots, une autre catégorie ou un autre tag.' : 'Ils apparaîtront ici dès leur publication.'}
                 action={filtered && <Button type="button" variant="secondary" onClick={clearAll}>Voir tous les articles</Button>}

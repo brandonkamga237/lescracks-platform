@@ -14,7 +14,7 @@ import ShareButton from '@/components/common/ShareButton';
 import StickyActionBar from '@/components/common/StickyActionBar';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
@@ -95,8 +95,8 @@ export default function BlogPost() {
         </Link>
 
         {hasSlug && post.loading && <p role="status" className="py-32 text-center text-t3">Chargement de l’article…</p>}
-        {missing && <div className="py-16"><EmptyPanel title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
-        {!missing && post.error && <div className="py-16"><ErrorPanel title="Impossible de charger l’article." message={post.error.message} onRetry={post.reload} /></div>}
+        {missing && <div className="py-16"><EmptyState title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
+        {!missing && post.error && <div className="py-16"><ErrorState title="Impossible de charger l’article." message={post.error.message} onRetry={post.reload} /></div>}
       </Container>
 
       {loaded && (
