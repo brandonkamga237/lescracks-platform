@@ -1,26 +1,30 @@
-import { ListRow } from '@/components/ui/list-row';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+
 import { articlePath } from '@/lib/slugs';
+import { cn } from '@/lib/utils';
 import type { ArticleSummary } from '@/services/types';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** An article as one line of a list: its cover, in colour on hover, then the title. */
+/** An article as one line of a list: the title and its facts, the cover small on the right. */
 export default function ArticleRow({ article, dense = false }: { article: ArticleSummary; dense?: boolean }) {
+  const [broken, setBroken] = useState(false);
   const published = article.publishedAt ?? article.createdAt;
-  const minutes = `${article.readingMinutes ?? 1} min`;
   return (
-    <ListRow
-      to={articlePath(article)}
-      dense={dense}
-      columns={dense ? 'grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[5rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto] py-5 sm:grid-cols-[8.5rem_minmax(0,1fr)_12rem_auto]'}
-      leading={(
-        <span className="ml-2 hidden aspect-[4/3] overflow-hidden rounded-lg bg-gradient-to-br from-gold-400/20 to-white/[0.03] sm:block">
-          {article.coverImage && <img src={article.coverImage} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover grayscale transition duration-700 group-hover:scale-110 group-hover:grayscale-0" />}
+    <Link to={articlePath(article)} className={cn('group flex items-start gap-4 border-b border-line-soft sm:gap-6', dense ? 'py-4' : 'py-4 sm:py-5')}>
+      <span className="min-w-0 flex-1">
+        <span className={cn('block font-semibold leading-snug tracking-tight text-t1 transition-colors group-hover:text-gold-ink', dense ? 'line-clamp-2 text-base' : 'line-clamp-3 text-[17px] sm:line-clamp-2 sm:text-xl')}>{article.title}</span>
+        {!dense && article.description && <span className="mt-1.5 hidden text-sm leading-relaxed text-t3 sm:line-clamp-2">{article.description}</span>}
+        <span className="mt-2 block text-[13px] text-t4">
+          {article.categoryName && <>{article.categoryName} · </>}
+          <time dateTime={published}>{dateFormat.format(new Date(published))}</time> · {article.readingMinutes ?? 1} min
         </span>
+      </span>
+      {article.coverImage && !broken && (
+        <img src={article.coverImage} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)}
+          className={cn('shrink-0 rounded-card border border-line-soft object-cover', dense ? 'h-16 w-16' : 'h-20 w-20 sm:h-24 sm:w-40')} />
       )}
-      title={<span className="pl-2 sm:pl-0">{article.title}</span>}
-      subtitle={<span className="pl-2 sm:pl-0">{article.categoryName} · {dense && <><time dateTime={published}>{dateFormat.format(new Date(published))}</time> · </>}{minutes}</span>}
-      meta={<>{article.categoryName}<br /><time dateTime={published}>{dateFormat.format(new Date(published))}</time> · {minutes}</>}
-    />
+    </Link>
   );
 }
