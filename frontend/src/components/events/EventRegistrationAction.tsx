@@ -36,7 +36,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
 
   let action;
   if (state.isAdmin) {
-    action = bar ? null : <p className="text-sm text-white/55">Les inscriptions se suivent dans l’administration.</p>;
+    action = bar ? null : <p className="text-sm text-t3">Les inscriptions se suivent dans l’administration.</p>;
   } else if (state.member && state.registered) {
     action = event.acceptsSubmissions ? (
       <button type="button" onClick={scrollToProject} className={primary}><Send className="h-4 w-4" aria-hidden />Soumettre mon projet</button>
@@ -58,7 +58,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
       <>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">{event.title}</p>
-          <p className="truncate text-xs text-white/55">{[state.member && state.registered ? 'Tu participes' : people, deadline].filter(Boolean).join(' · ') || 'Inscription en un clic'}</p>
+          <p className="truncate text-xs text-t3">{[state.member && state.registered ? 'Tu participes' : people, deadline].filter(Boolean).join(' · ') || 'Inscription en un clic'}</p>
         </div>
         {action}
       </>
@@ -73,15 +73,15 @@ export default function EventRegistrationAction({ event, state, variant }: Event
           <ShareButton title={event.title} path={eventPath(event)} label="Partager le rendez-vous" iconOnly className="shrink-0" />
         </div>
         {(people || deadline) && (
-          <p className="flex items-center gap-2 text-sm text-white/70">
+          <p className="flex items-center gap-2 text-sm text-t2">
             {people && <><Users className="h-4 w-4 shrink-0 text-gold-400" aria-hidden />{people}</>}
-            {people && deadline && <span aria-hidden className="text-white/35">·</span>}
+            {people && deadline && <span aria-hidden className="text-t4">·</span>}
             {deadline}
           </p>
         )}
       </div>
       {state.member && state.registered && (
-        <p className="text-sm text-white/55">
+        <p className="text-sm text-t3">
           {event.acceptsSubmissions && <span className="mr-2 inline-flex items-center gap-1.5 font-medium text-gold-400"><Check className="h-4 w-4" aria-hidden />Inscription confirmée.</span>}
           <button type="button" disabled={state.busy} onClick={() => void state.toggle()} className="underline-offset-4 hover:text-white hover:underline disabled:opacity-50">
             {state.busy ? 'Annulation…' : 'Annuler ma participation'}
@@ -89,7 +89,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
         </p>
       )}
       {!state.member && !state.isAdmin && (
-        <p className="text-sm text-white/55">Il faut un compte LesCracks. Déjà membre ? <Link to="/connexion" state={{ from: pathname }} className="text-gold-400 underline-offset-4 hover:underline">Se connecter</Link></p>
+        <p className="text-sm text-t3">Il faut un compte LesCracks. Déjà membre ? <Link to="/connexion" state={{ from: pathname }} className="text-gold-400 underline-offset-4 hover:underline">Se connecter</Link></p>
       )}
       {state.failure && <p role="alert" className="text-sm text-error-ink">{state.failure}</p>}
     </div>

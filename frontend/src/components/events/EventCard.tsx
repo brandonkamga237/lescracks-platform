@@ -31,8 +31,8 @@ export default function EventCard({ event, past = false, registered = false }: E
           ? <img src={event.coverImage} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className={cn('h-full w-full object-cover transition duration-700 group-hover:scale-105', past && 'grayscale')} />
           : <span aria-hidden="true" className="dots absolute inset-0 grid place-items-center bg-cover-amber font-mono text-3xl text-gold-400">{'{ }'}</span>}
         <time dateTime={event.startDate} className="absolute left-3 top-3 grid min-w-14 place-items-center rounded-2xl bg-black/80 px-2.5 py-2 leading-none backdrop-blur">
-          <span className={cn('text-2xl font-semibold tracking-tight', past ? 'text-white/60' : 'text-gold-400')}>{eventDay(event.startDate)}</span>
-          <span className="mt-1 text-[11px] uppercase text-white/60">{eventMonth(event.startDate)}</span>
+          <span className={cn('text-2xl font-semibold tracking-tight', past ? 'text-t2' : 'text-gold-400')}>{eventDay(event.startDate)}</span>
+          <span className="mt-1 text-[11px] uppercase text-t2">{eventMonth(event.startDate)}</span>
         </time>
         {live && <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-gold-400 px-2.5 py-1 text-xs font-semibold text-black"><PulseDot className="[&>span]:bg-black" />En direct</span>}
       </div>
@@ -43,10 +43,10 @@ export default function EventCard({ event, past = false, registered = false }: E
         </p>
         <h3 className="mt-3 line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight transition-colors group-hover:text-gold-400">{event.title}</h3>
         <div aria-hidden="true" className="min-h-4 flex-1" />
-        <ul className="space-y-1.5 border-t border-white/[0.07] pt-3 text-sm text-white/55">
-          <li className="flex items-center gap-2"><Clock3 className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" />{eventHour(event.startDate)}</li>
-          <li className="flex items-center gap-2"><Place className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" /><span className="truncate">{eventPlace(event)}</span></li>
-          {count && <li className="flex items-center gap-2"><Users className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" />{count}</li>}
+        <ul className="space-y-1.5 border-t border-white/[0.07] pt-3 text-sm text-t3">
+          <li className="flex items-center gap-2"><Clock3 className="h-4 w-4 shrink-0 text-t4" aria-hidden="true" />{eventHour(event.startDate)}</li>
+          <li className="flex items-center gap-2"><Place className="h-4 w-4 shrink-0 text-t4" aria-hidden="true" /><span className="truncate">{eventPlace(event)}</span></li>
+          {count && <li className="flex items-center gap-2"><Users className="h-4 w-4 shrink-0 text-t4" aria-hidden="true" />{count}</li>}
         </ul>
       </div>
     </Link>
