@@ -1,4 +1,3 @@
-import SignupNudge from '@/components/account/SignupNudge';
 import SEO from '@/components/common/SEO';
 import Faq from '@/components/landing/Faq';
 import InstallAppBanner from '@/components/install/InstallAppBanner';
@@ -43,7 +42,6 @@ export default function Landing() {
       <a href="#main-content" className="sr-only z-[60] rounded-full bg-gold-400 px-5 py-3 font-medium text-black focus:not-sr-only focus:fixed focus:left-5 focus:top-3">Aller au contenu</a>
       <ScrollProgress />
       <SiteHeader items={NAV_ITEMS} isSignedIn={isSignedIn} nextEvent={events[0]} />
-      <SignupNudge />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <Hero nextEvent={events[0]} isSignedIn={isSignedIn} />
         <Subjects />
