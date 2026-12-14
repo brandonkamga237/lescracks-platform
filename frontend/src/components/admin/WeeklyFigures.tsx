@@ -23,7 +23,7 @@ export function WeekBars({ metric, label, className }: { metric: WeeklyMetric; l
     <div role="img" aria-label={`${label}, semaine par semaine : ${spoken}`} className={cn('flex h-12 items-end gap-1', className)}>
       {metric.weeks.map((value, index) => (
         <span key={index} style={value === null ? undefined : { height: `${Math.max(4, (value / highest) * 100)}%` }}
-          className={cn('min-w-1 flex-1 rounded-t-sm', value === null ? 'h-px bg-line-soft' : index === metric.weeks.length - 1 ? 'bg-gold-400' : 'bg-noir-800 ring-1 ring-inset ring-line')} />
+          className={cn('min-w-1 flex-1 rounded-t-sm', value === null ? 'h-px bg-noir-700' : index === metric.weeks.length - 1 ? 'bg-gold-400' : 'bg-noir-700')} />
       ))}
     </div>
   );
