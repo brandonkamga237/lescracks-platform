@@ -94,7 +94,7 @@ export default function BlogPost() {
     <article>
       <SEO title={loaded?.title ?? (missing ? 'Article introuvable' : 'Article')} description={loaded?.description ?? 'Les articles du blog LesCracks.'} image={loaded?.coverImage || undefined} url={loaded ? articlePath(loaded) : '/blog'} />
       <Container className="pt-6 sm:pt-8">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex max-w-[46rem] flex-wrap items-center gap-3">
           <Link to="/blog" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-t1">
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Tous les articles
           </Link>
