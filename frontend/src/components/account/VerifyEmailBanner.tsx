@@ -45,7 +45,7 @@ export default function VerifyEmailBanner() {
 
   // One line on a phone: the address is already known to the member, the action is what matters.
   return (
-    <div role="status" className="border-b border-gold-400/20 bg-gold-400/[0.06] px-4 py-2 text-sm text-white/70 sm:px-8">
+    <div role="status" className="border-b border-gold-400/20 bg-gold-400/[0.06] px-4 py-2 text-sm text-t2 sm:px-8">
       <div className="flex items-center gap-3">
         <MailCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-400" />
         <p className="min-w-0 flex-1 truncate">
@@ -61,7 +61,7 @@ export default function VerifyEmailBanner() {
           </button>
         )}
         <button type="button" onClick={close} aria-label="Masquer ce message"
-          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/40 transition-colors hover:text-white">
+          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-t4 transition-colors hover:text-white">
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>

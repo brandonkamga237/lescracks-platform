@@ -34,21 +34,21 @@ export default function MemberProfile() {
               <div className="min-w-0">
                 <p className="text-sm font-medium text-gold-400">Membre depuis {sinceFormat.format(new Date(data.memberSince))}</p>
                 <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight sm:text-3xl">{data.name}</h1>
-                {data.location && <p className="mt-2 flex items-center gap-1.5 text-sm text-white/55"><MapPin className="h-4 w-4" aria-hidden="true" />{data.location}</p>}
+                {data.location && <p className="mt-2 flex items-center gap-1.5 text-sm text-t3"><MapPin className="h-4 w-4" aria-hidden="true" />{data.location}</p>}
               </div>
             </header>
-            {data.bio && <p className="mt-6 whitespace-pre-line leading-relaxed text-white/70">{data.bio}</p>}
+            {data.bio && <p className="mt-6 whitespace-pre-line leading-relaxed text-t2">{data.bio}</p>}
             {data.links && (
               <ul className="mt-6 flex flex-wrap gap-2">
                 {Object.entries(data.links).map(([platform, url]) => (
-                  <li key={platform}><a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/12 px-4 text-sm capitalize text-white/70 transition-colors hover:border-white/35 hover:text-white">{platform}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a></li>
+                  <li key={platform}><a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/12 px-4 text-sm capitalize text-t2 transition-colors hover:border-white/35 hover:text-white">{platform}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a></li>
                 ))}
               </ul>
             )}
 
             <section aria-labelledby="badges-title" className="mt-10">
               <h2 id="badges-title" className="text-lg font-semibold tracking-tight">Badges</h2>
-              {data.badges.length ? <div className="mt-5"><BadgeList badges={data.badges} /></div> : <p className="mt-3 text-sm text-white/45">Pas encore de badge.</p>}
+              {data.badges.length ? <div className="mt-5"><BadgeList badges={data.badges} /></div> : <p className="mt-3 text-sm text-t4">Pas encore de badge.</p>}
             </section>
 
             {data.certificates.length > 0 && (
@@ -61,7 +61,7 @@ export default function MemberProfile() {
                         <Award className="h-6 w-6 shrink-0 text-gold-400" aria-hidden="true" />
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium first-letter:uppercase">{certificate.title}</span>
-                          <span className="mt-1 block text-sm text-white/50">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>
+                          <span className="mt-1 block text-sm text-t3">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>
                         </span>
                         <ArrowCircle />
                       </Link>

@@ -96,9 +96,9 @@ export default function MemberHome() {
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-400/10 text-gold-400"><Target className="h-5 w-5" aria-hidden="true" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">Choisis tes thèmes</span>
-                    <span className="mt-0.5 block text-xs text-white/55">Ton dashboard te proposera les articles qui vont avec.</span>
+                    <span className="mt-0.5 block text-xs text-t3">Ton dashboard te proposera les articles qui vont avec.</span>
                   </span>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-white/40 transition-transform group-hover:translate-x-0.5 group-hover:text-gold-400" aria-hidden="true" />
+                  <ArrowRight className="h-5 w-5 shrink-0 text-t4 transition-transform group-hover:translate-x-0.5 group-hover:text-gold-400" aria-hidden="true" />
                 </Link>
               )}
           </div>

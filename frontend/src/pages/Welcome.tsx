@@ -32,7 +32,7 @@ function Choice<T extends string>({ options, value, onChange, label }: ChoicePro
       {(Object.entries(options) as [T, string][]).map(([key, text]) => (
         <button key={key} type="button" role="radio" aria-checked={value === key} onClick={() => onChange(key)}
           className={cn('flex min-h-12 items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm transition-colors duration-150',
-            value === key ? 'border-gold-400 bg-gold-400/10 text-white' : 'border-white/12 text-white/70 hover:border-white/35 hover:text-white')}>
+            value === key ? 'border-gold-400 bg-gold-400/10 text-white' : 'border-white/12 text-t2 hover:border-white/35 hover:text-white')}>
           {text}
           {value === key && <Check className="h-4 w-4 shrink-0 text-gold-400" aria-hidden />}
         </button>
@@ -127,10 +127,10 @@ export default function Welcome() {
           {step === 0 && (
             <>
               <h1 className="text-balance text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.04em]">{firstName ? `Bienvenue ${firstName}.` : 'Bienvenue.'} Ton numéro ?</h1>
-              <p className="mt-3 text-white/55">Pour te prévenir des ateliers, des lives et des nouveaux articles. Il n’est jamais affiché publiquement.</p>
+              <p className="mt-3 text-t3">Pour te prévenir des ateliers, des lives et des nouveaux articles. Il n’est jamais affiché publiquement.</p>
               <div className="mt-8 space-y-4">
                 <PhoneField value={phone ?? ''} onChange={setPhone} autoFocus hint="Le pays de ton compte est déduit de l’indicatif." />
-                <label className="flex items-start gap-3 text-sm text-white/55">
+                <label className="flex items-start gap-3 text-sm text-t3">
                   <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
                   <span>Je veux recevoir les nouveautés par WhatsApp ou SMS. Je peux arrêter à tout moment.</span>
                 </label>
@@ -140,22 +140,22 @@ export default function Welcome() {
           {step === 1 && (
             <>
               <h1 className="text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.04em]">Où en es-tu ?</h1>
-              <p className="mt-3 text-white/55">Pour te proposer des contenus adaptés à ce que tu vis en ce moment.</p>
+              <p className="mt-3 text-t3">Pour te proposer des contenus adaptés à ce que tu vis en ce moment.</p>
               <div className="mt-8"><Choice label="Ta situation" options={SITUATION_LABEL} value={situation} onChange={setSituation} /></div>
             </>
           )}
           {step === 2 && (
             <>
               <h1 className="text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.04em]">Qu’est-ce qui t’intéresse ?</h1>
-              <p className="mt-3 text-white/55">Choisis les thèmes qui t’intéressent : le blog s’en sert pour te guider.</p>
+              <p className="mt-3 text-t3">Choisis les thèmes qui t’intéressent : le blog s’en sert pour te guider.</p>
               <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Centres d’intérêt">
-                {categories.loading && <p role="status" className="text-sm text-white/45">Chargement des sujets…</p>}
+                {categories.loading && <p role="status" className="text-sm text-t4">Chargement des sujets…</p>}
                 {categories.data?.map((category) => {
                   const on = interests.includes(category.id);
                   return (
                     <button key={category.id} type="button" aria-pressed={on} disabled={!on && interests.length >= 10}
                       onClick={() => setInterests((list) => (on ? list.filter((id) => id !== category.id) : [...list, category.id]))}
-                      className={cn('min-h-10 rounded-full border px-4 text-sm transition-colors duration-150 disabled:opacity-40', on ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-white/70 hover:border-white/35 hover:text-white')}>
+                      className={cn('min-h-10 rounded-full border px-4 text-sm transition-colors duration-150 disabled:opacity-40', on ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-t2 hover:border-white/35 hover:text-white')}>
                       {category.name}
                     </button>
                   );
@@ -166,11 +166,11 @@ export default function Welcome() {
           {step === 3 && (
             <>
               <h1 className="text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.04em]">Ton objectif, et ta ville ?</h1>
-              <p className="mt-3 text-white/55">Pour savoir quels ateliers organiser, et où.</p>
+              <p className="mt-3 text-t3">Pour savoir quels ateliers organiser, et où.</p>
               <div className="mt-8 space-y-6">
                 <Choice label="Ton objectif" options={GOAL_LABEL} value={goal} onChange={setGoal} />
                 <div>
-                  <label htmlFor="welcome-city" className="text-sm font-medium text-white/80">Ville</label>
+                  <label htmlFor="welcome-city" className="text-sm font-medium text-t1">Ville</label>
                   <input id="welcome-city" value={city} onChange={(event) => setCity(event.target.value)} maxLength={100} autoComplete="address-level2"
                     placeholder="Douala, Abidjan, Dakar…" className={cn(fieldClass, 'text-base')} />
                 </div>
