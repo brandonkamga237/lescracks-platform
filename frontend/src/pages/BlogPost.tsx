@@ -14,7 +14,7 @@ import ShareButton from '@/components/common/ShareButton';
 import StickyActionBar from '@/components/common/StickyActionBar';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
@@ -34,9 +34,9 @@ function Heart({ filled }: { filled: boolean }) {
   );
 }
 
-const COUNT = 'rounded-full bg-white/10 px-2 py-0.5 text-xs tabular-nums text-white/70';
+const COUNT = 'rounded-full bg-white/10 px-2 py-0.5 text-xs tabular-nums text-t2';
 // One of the three equal buttons of the phone bar: icon and short label on one line, never wider than its cell.
-const BAR_BUTTON = 'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] font-medium transition-colors disabled:opacity-50';
+const BAR_BUTTON = 'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border px-2 text-[13px] font-medium transition-colors disabled:opacity-50';
 
 /** An article: title and reading time up front, the text in a reading column, reactions beside it. */
 export default function BlogPost() {
@@ -90,13 +90,13 @@ export default function BlogPost() {
     <article>
       <SEO title={loaded?.title ?? (missing ? 'Article introuvable' : 'Article')} description={loaded?.description ?? 'Les articles du blog LesCracks.'} image={loaded?.coverImage || undefined} url={loaded ? articlePath(loaded) : '/blog'} />
       <Container className="pt-6 sm:pt-8">
-        <Link to="/blog" className="group inline-flex min-h-10 items-center gap-2 text-sm text-white/55 transition-colors hover:text-white">
+        <Link to="/blog" className="group inline-flex min-h-10 items-center gap-2 text-sm text-t3 transition-colors hover:text-white">
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Tous les articles
         </Link>
 
-        {hasSlug && post.loading && <p role="status" className="py-32 text-center text-white/50">Chargement de l’article…</p>}
-        {missing && <div className="py-16"><EmptyPanel title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="outline"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
-        {!missing && post.error && <div className="py-16"><ErrorPanel title="Impossible de charger l’article." message={post.error.message} onRetry={post.reload} /></div>}
+        {hasSlug && post.loading && <p role="status" className="py-32 text-center text-t3">Chargement de l’article…</p>}
+        {missing && <div className="py-16"><EmptyState title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
+        {!missing && post.error && <div className="py-16"><ErrorState title="Impossible de charger l’article." message={post.error.message} onRetry={post.reload} /></div>}
       </Container>
 
       {loaded && (
@@ -133,11 +133,11 @@ export default function BlogPost() {
             </div>
 
             <aside ref={actions} aria-label="Réagir à l’article" className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 lg:sticky lg:top-6">
-              <p className="text-sm leading-relaxed text-white/55">Cet article t’a aidé ? Fais-le savoir, ou envoie-le à quelqu’un qui en a besoin.</p>
-              <Button type="button" variant="outline" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-white')}>
+              <p className="text-sm leading-relaxed text-t3">Cet article t’a aidé ? Fais-le savoir, ou envoie-le à quelqu’un qui en a besoin.</p>
+              <Button type="button" variant="secondary" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-white')}>
                 <Heart filled={liked} />{liked ? 'Coup de cœur envoyé' : 'Coup de cœur'}{likeCount > 0 && <span className={COUNT}>{likeCount}</span>}
               </Button>
-              <Button type="button" variant="outline" onClick={goToDiscussion} className="mt-3 w-full">
+              <Button type="button" variant="secondary" onClick={goToDiscussion} className="mt-3 w-full">
                 <MessageCircle className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />Commenter{commentCount > 0 && <span className={COUNT}>{commentCount}</span>}
               </Button>
               <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager l’article" className="mt-3" />
@@ -147,7 +147,7 @@ export default function BlogPost() {
           <ArticleComments resourceId={loaded.id} returnPath={articlePath(loaded)} articleSlug={loaded.slug ?? String(loaded.id)} onCountChange={setCommentCount} />
 
           <div className="mt-16 border-t border-white/10 pt-8">
-            <Link to="/blog" className="group inline-flex min-h-11 items-center gap-2 text-sm text-white/60 transition-colors hover:text-white">
+            <Link to="/blog" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t2 transition-colors hover:text-white">
               Lire d’autres articles<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
@@ -156,13 +156,13 @@ export default function BlogPost() {
           <StickyActionBar anchor={actions} label="Réagir à l’article" className="lg:hidden" yieldsWhileReading>
             <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
               <button type="button" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked}
-                className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-white' : 'border-white/10 bg-white/[0.04] text-white/80 hover:text-white')}>
+                className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-white' : 'border-white/10 bg-white/[0.04] text-t1 hover:text-white')}>
                 <Heart filled={liked} /><span className="truncate">{likeCount > 0 ? likeCount : 'J’aime'}</span><span className="sr-only"> coup de cœur</span>
               </button>
-              <button type="button" onClick={goToDiscussion} className={cn(BAR_BUTTON, 'border-white/10 bg-white/[0.04] text-white/80 hover:text-white')}>
+              <button type="button" onClick={goToDiscussion} className={cn(BAR_BUTTON, 'border-white/10 bg-white/[0.04] text-t1 hover:text-white')}>
                 <MessageCircle className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" /><span className="truncate">{commentCount > 0 ? commentCount : 'Avis'}</span><span className="sr-only">{commentCount > 0 ? ' commentaires' : ' : commenter'}</span>
               </button>
-              <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager" variant="primary" className="min-w-0 [&>button]:min-h-11 [&>button]:rounded-full [&>button]:px-2 [&>button]:text-[13px]" />
+              <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager" variant="primary" className="min-w-0 [&>button]:min-h-11 [&>button]:px-2 [&>button]:text-[13px]" />
             </div>
           </StickyActionBar>
         </Container>

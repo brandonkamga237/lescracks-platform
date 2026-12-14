@@ -31,7 +31,7 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
   const title: TextPart[] = isSignedIn ? ['La conversation', { text: 'continue.', className: 'text-gold-400' }] : ['Rejoins', { text: 'l’école.', className: 'text-gold-400' }];
   return (
     <Band overlap labelledBy="join-title" className="overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_70%_100%,rgba(245,184,61,0.10),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_70%_100%,rgba(212,175,55,0.10),transparent_70%)]" />
       <span className="pointer-events-none absolute right-[8%] top-1/2 hidden -translate-y-1/2 md:block">
         <ParallaxImage src={illustrationSrc('handshake')} rotate={-8} className="w-44 xl:w-60" />
       </span>
@@ -46,7 +46,7 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
           <SplitText id="join-title" parts={title} className={`relative ${TITLE_CLASS}`} />
         </Drift>
         <Reveal>
-          <p className="mt-6 max-w-lg text-lg text-white/55">
+          <p className="mt-6 max-w-lg text-lg text-t3">
             {isSignedIn
               ? 'Questions, entraide et annonces des rendez-vous, chaque jour sur WhatsApp.'
               : 'Un compte pour t’inscrire aux rendez-vous, garder tes attestations et recevoir les nouveaux articles.'}
@@ -62,7 +62,7 @@ export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
             </Button>
           </Magnetic>
           <Magnetic>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="secondary">
               <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" aria-label="Le groupe WhatsApp, nouvel onglet">
                 Le groupe WhatsApp
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />

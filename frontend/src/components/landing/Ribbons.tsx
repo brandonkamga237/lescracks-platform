@@ -14,7 +14,7 @@ function Words({ words, dark }: { words: string[]; dark: boolean }) {
     <>
       {line.map((word, index) => (
         <Fragment key={index}>
-          <span className={`whitespace-nowrap px-5 text-lg font-semibold uppercase tracking-[0.04em] sm:px-7 sm:text-2xl ${dark ? 'text-white/85' : ''}`}>{word}</span>
+          <span className={`whitespace-nowrap px-5 text-lg font-semibold uppercase tracking-[0.04em] sm:px-7 sm:text-2xl ${dark ? 'text-t1' : ''}`}>{word}</span>
           <span className={`text-lg sm:text-2xl ${dark ? 'text-gold-400' : ''}`}>✦</span>
         </Fragment>
       ))}

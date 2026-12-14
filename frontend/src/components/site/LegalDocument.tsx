@@ -24,7 +24,7 @@ export default function LegalDocument({ title, lead, sections }: LegalDocumentPr
               <span aria-hidden="true" className="text-lg font-semibold tabular-nums text-gold-400">{String(index + 1).padStart(2, '0')}</span>
               <div>
                 <h2 className="text-lg font-semibold tracking-tight">{section.title}</h2>
-                {section.paragraphs.map((paragraph) => <p key={paragraph} className="mt-3 text-[15px] leading-relaxed text-white/60">{paragraph}</p>)}
+                {section.paragraphs.map((paragraph) => <p key={paragraph} className="mt-3 text-[15px] leading-relaxed text-t2">{paragraph}</p>)}
               </div>
             </li>
           ))}

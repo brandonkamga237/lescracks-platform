@@ -60,7 +60,7 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
       transition={{ duration: 0.75, ease: CURTAIN }}
       className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-noir-900 px-5 pb-8 pt-28 sm:px-8 lg:hidden"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_70%_60%_at_85%_0%,rgba(245,184,61,0.14),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_70%_60%_at_85%_0%,rgba(212,175,55,0.14),transparent_70%)]" />
       <motion.ul variants={LIST} initial="closed" animate="open" className="relative space-y-1">
         {items.map((item) => (
           <motion.li key={item.label} variants={ITEM}>
@@ -75,9 +75,9 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
                   {item.label}
                   {item.soon && <Badge size="sm">Bientôt</Badge>}
                 </span>
-                {item.summary && <span className="block truncate text-sm text-white/50">{item.summary}</span>}
+                {item.summary && <span className="block truncate text-sm text-t3">{item.summary}</span>}
               </span>
-              <ArrowRight className="h-5 w-5 shrink-0 text-white/35" aria-hidden="true" />
+              <ArrowRight className="h-5 w-5 shrink-0 text-t4" aria-hidden="true" />
             </NavItemLink>
           </motion.li>
         ))}
@@ -94,11 +94,11 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
           <Button asChild size="lg" className="w-full font-semibold">{isAdmin ? <Link to="/admin" onClick={onClose}>Administration</Link> : <Link to="/profil" onClick={onClose}>Mon compte</Link>}</Button>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            <Button asChild size="lg" variant="outline"><Link to="/connexion" onClick={onClose}>Se connecter</Link></Button>
+            <Button asChild size="lg" variant="secondary"><Link to="/connexion" onClick={onClose}>Se connecter</Link></Button>
             <Button asChild size="lg" className="font-semibold"><Link to="/inscription" onClick={onClose}>Rejoindre</Link></Button>
           </div>
         )}
-        <div className="mt-6 flex items-center justify-between text-sm text-white/40">
+        <div className="mt-6 flex items-center justify-between text-sm text-t4">
           <span>© {new Date().getFullYear()} LesCracks</span>
           <span className="flex gap-4">
             {SOCIAL_LINKS.map(({ label, href, Icon }) => (

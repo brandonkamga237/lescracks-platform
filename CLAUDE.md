@@ -37,7 +37,7 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   for what users read: UI text, page content, API error messages, emails
 - Marketing copy never says "gratuit" and never mentions French or francophone audiences
 - Comments explain why, never what. No file headers, no generated javadoc, no commented-out code
-- Keep the Ink & Amber palette: anthracite surfaces (`#15171c`), one amber accent (`#f5b83d`) for
+- Keep the Ink & Amber palette: anthracite surfaces (`#15171c`), one gold accent, the logo's own (`#d4af37`), for
   action, one hue per content type. The logo keeps its form and its colours
 - The current controllers, DTOs and migrations are the truth; when a document disagrees, the
   code wins and the document gets fixed

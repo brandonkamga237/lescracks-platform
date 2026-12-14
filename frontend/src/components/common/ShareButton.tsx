@@ -86,7 +86,7 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
 
   return (
     <div ref={container} className={`relative ${className}`}>
-      <button type="button" onClick={() => void trigger()} aria-expanded={open} aria-controls={panelId} className={cn(buttonVariants({ variant: variant === 'primary' ? 'primary' : 'outline' }), iconOnly ? 'w-11 px-0' : 'w-full')}
+      <button type="button" onClick={() => void trigger()} aria-expanded={open} aria-controls={panelId} className={cn(buttonVariants({ variant: variant === 'primary' ? 'primary' : 'secondary' }), iconOnly ? 'w-11 px-0' : 'w-full')}
         title={iconOnly ? label : undefined}>
         <Share2 className="h-4 w-4 shrink-0" aria-hidden />{iconOnly ? <span className="sr-only">{label}</span> : label}
       </button>
@@ -97,7 +97,7 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
             {NETWORKS.map(({ name, source, icon: Icon, href }) => (
               <li key={name}>
                 <a href={href(taggedLink(url, source), shareTitle)} target="_blank" rel="noopener noreferrer" onClick={() => { track('Partage', { réseau: name, page: path ?? window.location.pathname }); setOpen(false); }}
-                  className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white">
+                  className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl text-t3 transition-colors hover:bg-white/[0.05] hover:text-white">
                   <span aria-hidden><Icon className="h-5 w-5" /></span>
                   <span className="text-[11px]">{name}</span>
                 </a>
@@ -106,7 +106,7 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
           </ul>
           <div className="mt-3 flex items-center gap-2 rounded border border-line bg-noir-900 p-1 pl-3">
             <span className="min-w-0 flex-1 truncate text-xs text-t3">{url.replace(/^https?:\/\//, '')}</span>
-            <button type="button" onClick={() => void copy()} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded bg-gold-400 px-3 text-xs font-semibold text-black transition-colors hover:bg-gold-300">
+            <button type="button" onClick={() => void copy()} className={cn(buttonVariants({ size: 'sm' }), 'gap-1.5 px-3 text-xs')}>
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Link2 className="h-3.5 w-3.5" aria-hidden />}
               {copied ? 'Copié' : 'Copier'}
             </button>

@@ -10,7 +10,7 @@ export default function LatestArticles({ articles }: { articles: ArticleSummary[
   return (
     <section id="blog" aria-labelledby="articles-title">
       <Container className="pb-28 pt-16 sm:pt-20">
-        <SectionHeading id="articles-title" eyebrow="Blog" title={['À lire.', { text: 'Les derniers articles du blog.', className: 'text-white/40' }]} action={{ to: '/blog', label: 'Tous les articles' }} />
+        <SectionHeading id="articles-title" eyebrow="Blog" title={['À lire.', { text: 'Les derniers articles du blog.', className: 'text-t4' }]} action={{ to: '/blog', label: 'Tous les articles' }} />
         <div className="relative mt-14">
           <DrawLine className="top-0 bg-gold-400/50" />
           <ul className="overflow-hidden">

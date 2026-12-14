@@ -6,7 +6,7 @@ import ShareButton from '@/components/common/ShareButton';
 import VideoPlayer from '@/components/media/VideoPlayer';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { TypeTag } from '@/components/ui/type-tag';
 import { useApi } from '@/hooks/useApi';
 import { tutorialPath } from '@/lib/slugs';
@@ -27,13 +27,13 @@ export default function TutorialDetail() {
     <article>
       <SEO title={tutorial?.title ?? (missing ? 'Tutoriel introuvable' : 'Tutoriel')} description={tutorial?.description ?? 'Les tutoriels vidéo LesCracks.'} image={poster || undefined} url={tutorial ? tutorialPath(tutorial) : '/tutoriels'} />
       <Container className="pb-20 pt-6 sm:pt-8">
-        <Link to="/tutoriels" className="group inline-flex min-h-10 items-center gap-2 text-sm text-white/55 transition-colors hover:text-white">
+        <Link to="/tutoriels" className="group inline-flex min-h-10 items-center gap-2 text-sm text-t3 transition-colors hover:text-white">
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Tous les tutoriels
         </Link>
 
-        {request.loading && <p role="status" className="py-32 text-center text-white/50">Chargement du tutoriel…</p>}
-        {missing && <div className="py-16"><EmptyPanel title="Ce tutoriel est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="outline"><Link to="/tutoriels">Retour aux tutoriels</Link></Button>} /></div>}
-        {!missing && request.error && <div className="py-16"><ErrorPanel title="Impossible de charger le tutoriel." message={request.error.message} onRetry={request.reload} /></div>}
+        {request.loading && <p role="status" className="py-32 text-center text-t3">Chargement du tutoriel…</p>}
+        {missing && <div className="py-16"><EmptyState title="Ce tutoriel est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/tutoriels">Retour aux tutoriels</Link></Button>} /></div>}
+        {!missing && request.error && <div className="py-16"><ErrorState title="Impossible de charger le tutoriel." message={request.error.message} onRetry={request.reload} /></div>}
 
         {tutorial && (
           <div className="mt-3 max-w-4xl">

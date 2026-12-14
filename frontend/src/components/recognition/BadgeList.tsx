@@ -19,7 +19,7 @@ export default function BadgeList({ badges, compact = false }: BadgeListProps) {
           <BadgeIcon icon={badge.icon} size={compact ? 'sm' : 'lg'} />
           <span className="min-w-0">
             <span className={`block truncate font-medium text-white ${compact ? 'text-xs' : 'text-sm'}`}>{badge.name}</span>
-            {!compact && <span className="block truncate text-xs text-white/45">depuis {dateFormat.format(new Date(badge.awardedAt))}</span>}
+            {!compact && <span className="block truncate text-xs text-t4">depuis {dateFormat.format(new Date(badge.awardedAt))}</span>}
           </span>
         </li>
       ))}

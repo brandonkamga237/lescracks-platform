@@ -19,7 +19,7 @@ export default function AccountActions({ isSignedIn }: { isSignedIn: boolean }) 
   }
   return (
     <>
-      <Button asChild variant="ghost" className="hidden px-4 sm:inline-flex"><Link to="/connexion">Se connecter</Link></Button>
+      <Button asChild variant="quiet" className="hidden px-4 sm:inline-flex"><Link to="/connexion">Se connecter</Link></Button>
       <Magnetic className="hidden sm:inline-flex">
         <Button asChild className="font-semibold"><Link to="/inscription">Rejoindre {ARROW}</Link></Button>
       </Magnetic>

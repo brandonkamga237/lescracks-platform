@@ -34,14 +34,14 @@ export default function AuthCallback() {
         {failed ? (
           <AuthCard eyebrow="Connexion" title="La connexion n’a pas abouti." lead="La connexion sécurisée a été interrompue ou a expiré. Tu peux réessayer sans perdre ta destination.">
             {error && <Notice tone="error" className="mt-6">{error.message}</Notice>}
-            {error && <Button type="button" size="lg" variant="outline" onClick={() => void reload().catch(() => undefined)} className="mt-6 w-full">Réessayer la vérification</Button>}
+            {error && <Button type="button" size="lg" variant="secondary" onClick={() => void reload().catch(() => undefined)} className="mt-6 w-full">Réessayer la vérification</Button>}
             <Button asChild size="lg" className="mt-3 w-full font-semibold"><Link to={`/connexion?retour=${encodeURIComponent(from)}`} replace>Revenir à la connexion</Link></Button>
           </AuthCard>
         ) : (
           <div role="status" className="text-center">
             <div aria-hidden="true" className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-gold-400 border-t-transparent motion-reduce:animate-none" />
             <p className="mt-6 text-2xl font-semibold tracking-tight">On prépare ton espace.</p>
-            <p className="mt-2 text-sm text-white/55">Vérification de ta connexion en cours…</p>
+            <p className="mt-2 text-sm text-t3">Vérification de ta connexion en cours…</p>
           </div>
         )}
       </div>

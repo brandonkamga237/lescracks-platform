@@ -44,11 +44,11 @@ export default function NewsletterCard() {
       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400"><Mail className="h-5 w-5" aria-hidden /></div>
       <div className="flex-1">
         <h3 className="text-xl font-semibold tracking-tight">Newsletter</h3>
-        <p className="mt-1 text-sm leading-relaxed text-white/55">Les nouveaux articles et rendez-vous, directement par email.</p>
+        <p className="mt-1 text-sm leading-relaxed text-t3">Les nouveaux articles et rendez-vous, directement par email.</p>
         <Button
           type="button"
           size="sm"
-          variant={subscribed ? 'outline' : 'primary'}
+          variant={subscribed ? 'secondary' : 'primary'}
           onClick={() => void toggle()}
           disabled={busy || subscribed == null}
           className="mt-5 font-semibold"

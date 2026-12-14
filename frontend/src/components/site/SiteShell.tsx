@@ -6,8 +6,12 @@ import VerifyEmailBanner from '@/components/account/VerifyEmailBanner';
 import InstallAppBanner from '@/components/install/InstallAppBanner';
 import SpaceSidebar from '@/components/space/SpaceSidebar';
 import SpaceTabBar, { SpaceTopBar } from '@/components/space/SpaceTabBar';
+import { upcomingTabs } from '@/components/space/spaceTabs';
 import { LEGAL_LINKS } from '@/config/site';
 import { useSession } from '@/hooks/useSession';
+
+// 44px under a finger, and no less than 32px under a mouse.
+const FOOTER_LINK = 'inline-flex min-h-11 items-center transition-colors hover:text-t1 [@media(pointer:fine)]:min-h-8';
 
 const SKIP = 'sr-only z-[60] rounded-full bg-gold-400 px-5 py-3 font-medium text-black focus:not-sr-only focus:fixed focus:left-5 focus:top-3';
 
@@ -60,11 +64,12 @@ export default function SiteShell() {
           <Suspense fallback={<ContentLoading />}><Outlet /></Suspense>
         </main>
         {!member && <SignupNudge />}
-        <footer className="border-t border-white/10 px-4 py-4 text-xs text-white/35 sm:px-8 sm:py-6 sm:text-sm">
-          <p className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-x-6">
+        <footer className="border-t border-line-soft px-4 py-2 text-xs text-t4 sm:px-8 sm:py-4 sm:text-sm">
+          <p className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
             <span>© {new Date().getFullYear()} LesCracks</span>
-            <Link to="/a-propos" className="transition-colors hover:text-white">À propos</Link>
-            {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className="transition-colors hover:text-white">{link.label}</Link>)}
+            {upcomingTabs.map((tab) => <Link key={tab.to} to={tab.to} className={`${FOOTER_LINK} lg:hidden`}>{tab.label}</Link>)}
+            <Link to="/a-propos" className={FOOTER_LINK}>À propos</Link>
+            {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.label}</Link>)}
           </p>
         </footer>
       </div>

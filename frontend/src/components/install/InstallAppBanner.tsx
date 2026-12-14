@@ -34,18 +34,18 @@ export default function InstallAppBanner({ aboveTabBar = false }: InstallAppBann
             aboveTabBar ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]',
           )}
         >
-          <button type="button" onClick={later} aria-label="Plus tard" className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-white/40 transition-colors hover:text-white">
+          <button type="button" onClick={later} aria-label="Plus tard" className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-t4 transition-colors hover:text-white">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
           <div className="flex items-center gap-3 pr-8">
             <img src="/icon-192.png" alt="" className="h-12 w-12 shrink-0 rounded-2xl" />
             <div className="min-w-0">
               <p id="install-title" className="font-semibold leading-tight">L’appli LesCracks</p>
-              <p className="mt-0.5 text-sm leading-snug text-white/55">Plein écran, ouverte en un tap depuis ton écran d’accueil.</p>
+              <p className="mt-0.5 text-sm leading-snug text-t3">Plein écran, ouverte en un tap depuis ton écran d’accueil.</p>
             </div>
           </div>
           <div className="mt-3 flex gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={later} className="flex-1 text-white/60">Plus tard</Button>
+            <Button type="button" variant="quiet" size="sm" onClick={later} className="flex-1 text-t2">Plus tard</Button>
             <Button type="button" size="sm" onClick={() => void act()} className="flex-[2] font-semibold">Installer</Button>
           </div>
         </motion.aside>

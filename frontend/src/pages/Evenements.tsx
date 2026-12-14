@@ -7,7 +7,8 @@ import EventCard from '@/components/events/EventCard';
 import EventFeature from '@/components/events/EventFeature';
 import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SpaceHeader } from '@/components/ui/space-header';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
@@ -65,7 +66,7 @@ export default function Evenements() {
           <div role="tablist" aria-label="Période" className="flex w-full rounded-full border border-white/10 bg-white/[0.03] p-1 sm:inline-flex sm:w-auto">
             {VIEWS.map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => show(key)}
-                className={cn('h-9 flex-1 whitespace-nowrap rounded-full px-5 text-sm transition-[color,background-color] duration-200 active:scale-95 motion-reduce:active:scale-100 sm:flex-none', view === key ? 'bg-gold-400 font-medium text-black' : 'text-white/60 hover:text-white')}>
+                className={cn('h-9 flex-1 whitespace-nowrap rounded-full px-5 text-sm transition-[color,background-color] duration-200 active:scale-95 motion-reduce:active:scale-100 sm:flex-none', view === key ? 'bg-gold-400 font-medium text-black' : 'text-t2 hover:text-white')}>
                 {label}
               </button>
             ))}
@@ -76,18 +77,17 @@ export default function Evenements() {
       <Container className="pb-20">
         <div role="region" aria-label="Rendez-vous" aria-live="polite" aria-busy={events.loading}>
           {events.loading && list.length === 0 && (
-            <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {[0, 1, 2].map((index) => <div key={index} aria-hidden="true" className="h-80 animate-pulse rounded-3xl bg-white/[0.03] motion-reduce:animate-none" />)}
-              <span className="sr-only">Chargement des rendez-vous…</span>
-            </div>
+            <Loading label="Chargement des rendez-vous…" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {[0, 1, 2].map((index) => <Skeleton key={index} className="h-80" />)}
+            </Loading>
           )}
-          {events.error && <ErrorPanel title="L’agenda est momentanément indisponible." message={events.error.message} onRetry={events.reload} />}
+          {events.error && <ErrorState title="L’agenda est momentanément indisponible." message={events.error.message} onRetry={events.reload} />}
           {!events.loading && !events.error && list.length === 0 && view === 'past' && (
-            <EmptyPanel title="Aucun rendez-vous passé pour l’instant." description="Les rendez-vous terminés apparaîtront ici." />
+            <EmptyState title="Aucun rendez-vous passé pour l’instant." description="Les rendez-vous terminés apparaîtront ici." />
           )}
           {nothingAhead && (
             <>
-              <p className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-white/65">
+              <p className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-t2">
                 <CalendarClock className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
                 Le prochain rendez-vous se prépare.
                 {!!lately.data?.content.length && ' En attendant, retrouve les derniers ci-dessous.'}

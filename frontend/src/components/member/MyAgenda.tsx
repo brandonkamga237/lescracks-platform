@@ -4,7 +4,8 @@ import { CalendarCheck } from '@/components/icons';
 import DashSection from '@/components/member/DashSection';
 import MyEventRow from '@/components/member/MyEventRow';
 import { Button } from '@/components/ui/button';
-import { ErrorPanel, RowsLoading } from '@/components/ui/panels';
+import { RowsLoading } from '@/components/ui/skeleton';
+import { ErrorState } from '@/components/ui/states';
 import type { MyAgenda as Agenda } from '@/lib/myEvents';
 
 const PAST_SHOWN = 3;
@@ -23,12 +24,12 @@ export default function MyAgenda({ agenda, loading, failed, onRetry }: MyAgendaP
 
   return (
     <DashSection id="my-events-title" title="Mes rendez-vous" Icon={CalendarCheck} more={{ to: '/rendez-vous', label: 'Agenda' }}>
-      {failed && <ErrorPanel title="Impossible de charger tes rendez-vous." onRetry={onRetry} />}
+      {failed && <ErrorState title="Impossible de charger tes rendez-vous." onRetry={onRetry} />}
       {loading && !agenda && <RowsLoading rows={2} label="Chargement de tes rendez-vous…" />}
       {agenda && ahead.length === 0 && (
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] px-4 py-3">
-          <p className="text-sm text-white/55">Aucune inscription à venir.</p>
-          <Button asChild size="sm" variant="outline" className="shrink-0"><Link to="/rendez-vous">Choisir</Link></Button>
+          <p className="text-sm text-t3">Aucune inscription à venir.</p>
+          <Button asChild size="sm" variant="secondary" className="shrink-0"><Link to="/rendez-vous">Choisir</Link></Button>
         </div>
       )}
       {ahead.length > 0 && (
@@ -38,7 +39,7 @@ export default function MyAgenda({ agenda, loading, failed, onRetry }: MyAgendaP
       )}
       {past.length > 0 && (
         <>
-          <h3 className="mb-1 mt-6 text-xs font-medium text-white/40">Déjà passés</h3>
+          <h3 className="mb-1 mt-6 text-xs font-medium text-t4">Déjà passés</h3>
           <ul className="border-t border-white/10">
             {past.map((event) => <li key={event.id}><MyEventRow event={event} tense="past" /></li>)}
           </ul>

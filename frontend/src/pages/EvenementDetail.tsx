@@ -13,7 +13,7 @@ import ProjectSubmission from '@/components/events/ProjectSubmission';
 import ViewCount from '@/components/events/ViewCount';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { PulseDot } from '@/components/ui/pulse-dot';
 import { useApi } from '@/hooks/useApi';
 import { useEventRegistration } from '@/hooks/useEventRegistration';
@@ -38,7 +38,7 @@ function Fact({ Icon, label, children }: FactProps) {
     <div className="flex gap-3">
       <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
       <div className="min-w-0">
-        <dt className="text-xs text-white/45">{label}</dt>
+        <dt className="text-xs text-t4">{label}</dt>
         <dd className="mt-1 break-words text-sm leading-relaxed text-white">{children}</dd>
       </div>
     </div>
@@ -78,31 +78,31 @@ export default function EvenementDetail() {
     <article>
       <SEO title={loaded?.title ?? (missing ? 'Rendez-vous introuvable' : 'Rendez-vous')} description={loaded ? markdownToPlainText(loaded.description).slice(0, 300) : 'Découvre les rendez-vous LesCracks pour apprendre et pratiquer la tech ensemble.'} image={loaded?.coverImage || undefined} url={loaded ? eventPath(loaded) : '/rendez-vous'} />
       <Container className="pb-20 pt-6 sm:pt-8">
-        <Link to="/rendez-vous" className="group inline-flex min-h-10 items-center gap-2 text-sm text-white/55 transition-colors hover:text-white">
+        <Link to="/rendez-vous" className="group inline-flex min-h-10 items-center gap-2 text-sm text-t3 transition-colors hover:text-white">
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Tous les rendez-vous
         </Link>
 
-        {hasParam && event.loading && <p role="status" className="py-24 text-center text-white/50">Chargement du rendez-vous…</p>}
-        {missing && <div className="py-12"><EmptyPanel title="Ce rendez-vous est introuvable." description="Il n’est peut-être plus publié. Retrouve les autres dans l’agenda." action={<Button asChild variant="outline"><Link to="/rendez-vous">Retour à l’agenda</Link></Button>} /></div>}
-        {!missing && event.error && <div className="py-12"><ErrorPanel title="Impossible de charger ce rendez-vous." message={event.error.message} onRetry={event.reload} /></div>}
+        {hasParam && event.loading && <p role="status" className="py-24 text-center text-t3">Chargement du rendez-vous…</p>}
+        {missing && <div className="py-12"><EmptyState title="Ce rendez-vous est introuvable." description="Il n’est peut-être plus publié. Retrouve les autres dans l’agenda." action={<Button asChild variant="secondary"><Link to="/rendez-vous">Retour à l’agenda</Link></Button>} /></div>}
+        {!missing && event.error && <div className="py-12"><ErrorState title="Impossible de charger ce rendez-vous." message={event.error.message} onRetry={event.reload} /></div>}
 
         {loaded && (
           <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                 <span className="rounded-full bg-gold-400 px-2.5 py-0.5 text-xs font-semibold text-black">{TYPE_LABEL[loaded.type]}</span>
-                <span className="inline-flex items-center gap-2 text-white/55">{tense === 'open' && isOpen && <PulseDot />}{state}</span>
-                <ViewCount count={viewCount} spelledOut className="text-white/45" />
+                <span className="inline-flex items-center gap-2 text-t3">{tense === 'open' && isOpen && <PulseDot />}{state}</span>
+                <ViewCount count={viewCount} spelledOut className="text-t4" />
               </div>
               <h1 className="mt-3 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">{loaded.title}</h1>
-              <p className="mt-3 text-white/70 first-letter:uppercase">
+              <p className="mt-3 text-t2 first-letter:uppercase">
                 <time dateTime={loaded.startDate}>{dateFormat.format(new Date(loaded.startDate))}</time> · {FORMAT_LABEL[loaded.format]}{loaded.location && ` · ${loaded.location}`}
               </p>
               {isOpen && <div ref={heroAction}><EventRegistrationAction event={loaded} state={registration} variant="hero" /></div>}
               {loaded.acceptsSubmissions && <HackathonSteps event={loaded} />}
 
-              {cancelled && <p role="status" className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/70">Ce rendez-vous a été annulé. Les informations restent là pour référence.</p>}
-              {over && <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/55">Ce rendez-vous est terminé. <Link to="/rendez-vous" className="text-gold-400 underline-offset-4 hover:underline">Voir les prochains</Link></p>}
+              {cancelled && <p role="status" className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-t2">Ce rendez-vous a été annulé. Les informations restent là pour référence.</p>}
+              {over && <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-t3">Ce rendez-vous est terminé. <Link to="/rendez-vous" className="text-gold-400 underline-offset-4 hover:underline">Voir les prochains</Link></p>}
 
               <section aria-labelledby="programme-title" className="mt-10 border-t border-white/10 pt-8">
                 <h2 id="programme-title" className="text-lg font-semibold tracking-tight">Au programme</h2>
@@ -124,13 +124,13 @@ export default function EvenementDetail() {
                   <Fact Icon={Radio} label="Format">{FORMAT_LABEL[loaded.format]}</Fact>
                   {loaded.location && <Fact Icon={MapPin} label="Lieu">{loaded.location}</Fact>}
                 </dl>
-                <p className="mt-4 text-xs text-white/40">Horaires dans ton fuseau horaire.</p>
+                <p className="mt-4 text-xs text-t4">Horaires dans ton fuseau horaire.</p>
                 <div className="mt-4 grid gap-2">
                   <ShareButton title={loaded.title} path={eventPath(loaded)} label="Partager" />
                   {isOpen && (
                     <>
-                      <Button asChild variant="outline" className="w-full"><a href={googleCalendarUrl(loaded, `${window.location.origin}${eventPath(loaded)}`)} target="_blank" rel="noopener noreferrer"><CalendarPlus className="h-4 w-4" aria-hidden="true" />Google Agenda</a></Button>
-                      <button type="button" onClick={() => downloadIcs(loaded, `${window.location.origin}${eventPath(loaded)}`)} className="inline-flex min-h-10 items-center justify-center gap-2 text-sm text-white/55 underline-offset-4 transition-colors hover:text-white hover:underline"><Download className="h-4 w-4" aria-hidden="true" />Apple, Outlook (.ics)</button>
+                      <Button asChild variant="secondary" className="w-full"><a href={googleCalendarUrl(loaded, `${window.location.origin}${eventPath(loaded)}`)} target="_blank" rel="noopener noreferrer"><CalendarPlus className="h-4 w-4" aria-hidden="true" />Google Agenda</a></Button>
+                      <button type="button" onClick={() => downloadIcs(loaded, `${window.location.origin}${eventPath(loaded)}`)} className="inline-flex min-h-10 items-center justify-center gap-2 text-sm text-t3 underline-offset-4 transition-colors hover:text-white hover:underline"><Download className="h-4 w-4" aria-hidden="true" />Apple, Outlook (.ics)</button>
                     </>
                   )}
                 </div>

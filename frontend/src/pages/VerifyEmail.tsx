@@ -38,18 +38,18 @@ export default function VerifyEmail() {
       <SEO title="Vérification d’email" description="Confirme ton adresse email pour recevoir les emails LesCracks." url="/verifier-email" />
       <div className="w-full max-w-md">
         <AuthCard eyebrow="Ton compte" title={verified ? 'Adresse confirmée.' : 'Confirmation de ton email.'} lead="Une adresse confirmée, c’est la garantie de recevoir tes attestations et les rappels de tes rendez-vous.">
-          {busy && <p role="status" className="mt-7 flex items-center gap-3 text-sm text-white/55"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Vérification en cours…</p>}
+          {busy && <p role="status" className="mt-7 flex items-center gap-3 text-sm text-t3"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Vérification en cours…</p>}
           {!busy && verified && <Notice tone="info" className="mt-7">Ton adresse email est confirmée. Tu recevras désormais nos emails.</Notice>}
           {!busy && !verified && (
             <Notice tone="error" className="mt-7">
               {error || 'Ce lien est invalide ou a expiré.'}
-              {isSignedIn && <span className="mt-2 block text-white/55">Tu peux demander un nouveau lien depuis le bandeau en haut de ton espace.</span>}
+              {isSignedIn && <span className="mt-2 block text-t3">Tu peux demander un nouveau lien depuis le bandeau en haut de ton espace.</span>}
             </Notice>
           )}
           {!busy && (
             <Button asChild size="lg" className="mt-8 w-full font-semibold">
               {isSignedIn
-                ? <Link to="/" replace>Aller à mon dashboard<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                ? <Link to="/" replace>Aller à mon tableau de bord<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                 : <Link to="/connexion" replace>Me connecter<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             </Button>
           )}
