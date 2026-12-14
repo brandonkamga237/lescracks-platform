@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -28,6 +29,7 @@ class JdbcAccountStoreIT extends PostgresIT {
 
     @Autowired private AccountStore accounts;
     @Autowired private JdbcLastSeen lastSeen;
+    @Autowired private JdbcClient jdbc;
 
     private Account save(String email, String passwordHash, AuthProvider provider, boolean verified) {
         return accounts.save(Account.builder().email(email).firstName("A").lastName("B")
@@ -72,6 +74,19 @@ class JdbcAccountStoreIT extends PostgresIT {
         assertThat(stored.getStatus()).isEqualTo(AccountStatus.BANNED);
         assertThat(stored.isEmailVerified()).isTrue();
         assertThat(stored.getLastSeenAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("a member's active day is kept once, even when they were already seen within the hour")
+    void activeDays() {
+        Account saved = accounts.save(Account.builder().email("days@example.com").passwordHash("h")
+                .firstName("A").lastName("B").lastSeenAt(Instant.now()).build());
+
+        lastSeen.touch("Days@example.com");
+        lastSeen.touch("days@example.com");
+
+        assertThat(jdbc.sql("SELECT count(*) FROM account_activity_days WHERE account_id = :id")
+                .param("id", saved.getId()).query(Long.class).single()).isEqualTo(1);
     }
 
     @Test

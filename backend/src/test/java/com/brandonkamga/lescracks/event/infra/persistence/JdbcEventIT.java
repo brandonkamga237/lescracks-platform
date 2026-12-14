@@ -106,6 +106,19 @@ class JdbcEventIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("an event has a history as soon as someone registered, even if they cancelled since")
+    void participation() {
+        Event quiet = event("it-quiet", EventStatus.PUBLISHED, now.plus(1, ChronoUnit.DAYS), null);
+        Event joined = event("it-joined", EventStatus.PUBLISHED, now.plus(2, ChronoUnit.DAYS), null);
+        Registration registration = registrations.save(Registration.builder().eventId(joined.getId()).userId(awa).build());
+        registration.cancel();
+        registrations.save(registration);
+
+        assertThat(events.hasParticipation(quiet.getId())).isFalse();
+        assertThat(events.hasParticipation(joined.getId())).isTrue();
+    }
+
+    @Test
     @DisplayName("a member registers once per event; their events come latest first")
     void registrations() {
         Event first = event("it-reg-1", EventStatus.PUBLISHED, now.plus(1, ChronoUnit.DAYS), null);

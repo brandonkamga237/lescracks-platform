@@ -7,6 +7,7 @@ import type { IconType } from '@/components/icons';
 import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { track } from '@/lib/analytics';
+import { taggedLink, type ShareSource } from '@/lib/arrival';
 import { cn } from '@/lib/utils';
 
 interface ShareButtonProps {
@@ -25,16 +26,16 @@ interface ShareButtonProps {
   className?: string;
 }
 
-type Network = { name: string; icon: IconType | ComponentType<{ className?: string }>; href: (url: string, title: string) => string };
+type Network = { name: string; source: ShareSource; icon: IconType | ComponentType<{ className?: string }>; href: (url: string, title: string) => string };
 
 // WhatsApp first: it is where the community lives and where most links get passed on.
 const NETWORKS: Network[] = [
-  { name: 'WhatsApp', icon: WhatsAppIcon, href: (url, title) => `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}` },
-  { name: 'LinkedIn', icon: LinkedInIcon, href: (url) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
-  { name: 'X', icon: XIcon, href: (url, title) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}` },
-  { name: 'Facebook', icon: FacebookIcon, href: (url) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
-  { name: 'Telegram', icon: Send, href: (url, title) => `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}` },
-  { name: 'E-mail', icon: Mail, href: (url, title) => `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n\n${url}`)}` },
+  { name: 'WhatsApp', source: 'whatsapp', icon: WhatsAppIcon, href: (url, title) => `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}` },
+  { name: 'LinkedIn', source: 'linkedin', icon: LinkedInIcon, href: (url) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
+  { name: 'X', source: 'x', icon: XIcon, href: (url, title) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}` },
+  { name: 'Facebook', source: 'facebook', icon: FacebookIcon, href: (url) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
+  { name: 'Telegram', source: 'telegram', icon: Send, href: (url, title) => `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}` },
+  { name: 'E-mail', source: 'email', icon: Mail, href: (url, title) => `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n\n${url}`)}` },
 ];
 
 /**
@@ -93,9 +94,9 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
       {open && (
         <div id={panelId} role="dialog" aria-label={label} className="absolute bottom-full right-0 z-50 mb-2 w-72 rounded-3xl border border-white/10 bg-noir-900 p-4 shadow-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2">
           <ul className="grid grid-cols-3 gap-1">
-            {NETWORKS.map(({ name, icon: Icon, href }) => (
+            {NETWORKS.map(({ name, source, icon: Icon, href }) => (
               <li key={name}>
-                <a href={href(url, shareTitle)} target="_blank" rel="noopener noreferrer" onClick={() => { track('Partage', { réseau: name, page: path ?? window.location.pathname }); setOpen(false); }}
+                <a href={href(taggedLink(url, source), shareTitle)} target="_blank" rel="noopener noreferrer" onClick={() => { track('Partage', { réseau: name, page: path ?? window.location.pathname }); setOpen(false); }}
                   className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white">
                   <span aria-hidden><Icon className="h-5 w-5" /></span>
                   <span className="text-[11px]">{name}</span>

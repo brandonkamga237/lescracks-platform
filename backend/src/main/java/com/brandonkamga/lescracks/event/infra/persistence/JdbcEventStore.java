@@ -164,6 +164,14 @@ class JdbcEventStore implements EventStore {
     }
 
     @Override
+    public boolean hasParticipation(Long id) {
+        return jdbc.sql("""
+                        SELECT EXISTS (SELECT 1 FROM event_registrations WHERE event_id = :id)
+                            OR EXISTS (SELECT 1 FROM event_submissions WHERE event_id = :id)""")
+                .param("id", id).query(Boolean.class).single();
+    }
+
+    @Override
     public void delete(Long id) {
         jdbc.sql("DELETE FROM events WHERE id = :id").param("id", id).update();
     }

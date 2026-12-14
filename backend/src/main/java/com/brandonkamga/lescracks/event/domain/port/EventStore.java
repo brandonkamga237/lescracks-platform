@@ -28,5 +28,8 @@ public interface EventStore {
     /** Leaves registration_count alone: only the registration SQL writes it. */
     Event save(Event event);
 
+    /** Whether anyone ever registered for it or handed in a project: history a delete would take away. */
+    boolean hasParticipation(Long id);
+
     void delete(Long id);
 }
