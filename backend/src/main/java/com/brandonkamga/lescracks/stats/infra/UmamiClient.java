@@ -87,6 +87,13 @@ public class UmamiClient {
                 "type", type, "limit", limit));
     }
 
+    /** How often each value of an event's property was sent: [{value, total}]. */
+    public JsonNode eventValues(String event, String property, Instant from, Instant to) {
+        return get("/api/websites/" + websiteId + "/event-data/values", Map.of(
+                "startAt", from.toEpochMilli(), "endAt", to.toEpochMilli(),
+                "eventName", event, "propertyName", property));
+    }
+
     private JsonNode get(String path, Map<String, ?> params) {
         try {
             return fetch(path, params);

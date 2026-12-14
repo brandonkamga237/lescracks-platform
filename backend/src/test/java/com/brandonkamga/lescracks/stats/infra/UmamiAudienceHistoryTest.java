@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 class UmamiAudienceHistoryTest {
 
@@ -34,6 +35,19 @@ class UmamiAudienceHistoryTest {
                 "[{\"x\":\"Article lu en entier\",\"y\":3},{\"x\":\"Partage\",\"y\":7}]"));
 
         assertThat(history.readings(week)).contains(List.of(new Reading(6, 3)));
+    }
+
+    @Test
+    @DisplayName("each article adds up its openings under both addresses and its complete reads")
+    void articles() throws Exception {
+        ObjectMapper json = new ObjectMapper();
+        when(umami.isEnabled()).thenReturn(true);
+        when(umami.metrics(eq("url"), any(), any(), anyInt())).thenReturn(json.readTree(
+                "[{\"x\":\"/blog/a\",\"y\":4},{\"x\":\"/ressources/a\",\"y\":2},{\"x\":\"/blog\",\"y\":9}]"));
+        when(umami.eventValues(eq("Article lu en entier"), eq("article"), any(), any())).thenReturn(json.readTree(
+                "[{\"value\":\"a\",\"total\":3}]"));
+
+        assertThat(history.articles(week.getFirst())).contains(Map.of("a", new Reading(6, 3)));
     }
 
     @Test
