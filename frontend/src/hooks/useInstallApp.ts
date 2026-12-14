@@ -8,8 +8,6 @@ import { installPromptState, promptInstall, subscribeInstallPrompt } from '@/lib
 const VIEWS = 'lescracks.install.views';
 const SHOWN = 'lescracks.install.shown';
 const SNOOZED = 'lescracks.install.snoozedUntil';
-// The signup invitation's snooze: a visitor is asked for an account before being asked for the app.
-const SIGNUP_SNOOZED = 'lescracks.nudge.snoozedUntil';
 const SNOOZE_MS = 14 * 24 * 3600 * 1000;
 const DELAY_MS = 5000;
 
@@ -43,8 +41,9 @@ export function useInstallApp(): { canInstall: boolean; install: () => Promise<b
 /**
  * When to invite a phone reader to install: once they are clearly using the site (second page of the
  * visit), never on arrival, once per visit, and not again for two weeks after "Plus tard".
+ * Visitors and members alike: installing needs no account.
  */
-export function useInstallNudge(member: boolean) {
+export function useInstallNudge() {
   const { pathname } = useLocation();
   const { canInstall, install } = useInstallApp();
   const [open, setOpen] = useState(false);
@@ -54,15 +53,14 @@ export function useInstallNudge(member: boolean) {
     const views = Number(read(sessionStorage, VIEWS) ?? '0') + 1;
     write(sessionStorage, VIEWS, String(views));
     const snoozed = Number(read(localStorage, SNOOZED) ?? '0') > Date.now();
-    const visitorNotReady = !member && Number(read(localStorage, SIGNUP_SNOOZED) ?? '0') <= Date.now();
-    if (views < 2 || snoozed || visitorNotReady || read(sessionStorage, SHOWN)) return;
+    if (views < 2 || snoozed || read(sessionStorage, SHOWN)) return;
     const timer = window.setTimeout(() => {
       setOpen(true);
       write(sessionStorage, SHOWN, '1');
       track('Installation appli proposée');
     }, DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [pathname, canInstall, member]);
+  }, [pathname, canInstall]);
 
   function later() {
     write(localStorage, SNOOZED, String(Date.now() + SNOOZE_MS));

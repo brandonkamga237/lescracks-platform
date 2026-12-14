@@ -7,14 +7,13 @@ import { EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 interface InstallAppBannerProps {
-  member: boolean;
   /** The platform's phone tab bar sits at the bottom: the card rests just above it. */
   aboveTabBar?: boolean;
 }
 
 /** The invitation to install LesCracks on a phone still reading it in the browser. */
-export default function InstallAppBanner({ member, aboveTabBar = false }: InstallAppBannerProps) {
-  const { open, install, later } = useInstallNudge(member);
+export default function InstallAppBanner({ aboveTabBar = false }: InstallAppBannerProps) {
+  const { open, install, later } = useInstallNudge();
 
   // A refusal in the browser's dialog counts as « Plus tard ».
   async function act() {

@@ -55,7 +55,7 @@ export default function Landing() {
         <JoinCall isSignedIn={isSignedIn} />
       </main>
       <SiteFooter />
-      {!isAdmin && <InstallAppBanner member={false} />}
+      {!isAdmin && <InstallAppBanner />}
     </div>
   );
 }
