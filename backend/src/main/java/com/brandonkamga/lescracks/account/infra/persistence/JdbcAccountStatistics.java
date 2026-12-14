@@ -10,6 +10,8 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
@@ -74,6 +76,24 @@ class JdbcAccountStatistics implements AccountStatistics {
     @Override
     public long seenSince(Instant since) {
         return jdbc.sql("SELECT count(*) FROM accounts WHERE last_seen_at > :since").param("since", at(since)).query(Long.class).single();
+    }
+
+    @Override
+    public Map<Integer, Long> activeMembersByWeek(LocalDate today, int weeks) {
+        Map<Integer, Long> counts = new LinkedHashMap<>();
+        jdbc.sql("""
+                        SELECT (CAST(:today AS date) - day) / 7 AS weeks_back, count(DISTINCT account_id) AS n
+                        FROM account_activity_days WHERE day > :after AND day <= :today GROUP BY 1""")
+                .param("today", today).param("after", today.minusWeeks(weeks))
+                .query(row -> { counts.put(row.getInt("weeks_back"), row.getLong("n")); });
+        return counts;
+    }
+
+    @Override
+    public Optional<LocalDate> firstActivityDay() {
+        return jdbc.sql("SELECT min(day) AS day FROM account_activity_days")
+                .query((row, number) -> row.getObject("day", LocalDate.class))
+                .list().stream().filter(Objects::nonNull).findFirst();
     }
 
     @Override
