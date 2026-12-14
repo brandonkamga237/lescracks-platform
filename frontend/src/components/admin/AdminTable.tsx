@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { CalendarClock, ChevronLeft, ChevronRight, X } from '@/components/icons';
 import type { IconType } from '@/components/icons';
-import { EmptyState, ErrorState } from '@/components/common/States';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { formatScheduleLong, formatScheduleShort } from '@/lib/schedule';
 import type { ApiError } from '@/services/http';
 import type { EventStatus, ResourceStatus } from '@/services/types';
