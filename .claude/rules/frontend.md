@@ -53,9 +53,10 @@ paths:
   or `TextField`. An empty list is an `EmptyState` (a true sentence and a way out, no icon), a
   failure an `ErrorState` with its retry, a wait a `Loading` of placeholders in the content's shape
 - Controls use `rounded-control`, cards `rounded-card`; `rounded-full` is for chips and avatars
-- Inside the platform, design for the phone first: compact page headers, cards that turn into
-  rows on a phone (`ArticleCard compactOnPhone`), filters in a bottom sheet rather than a row
-  that hides most of them, a sticky search, and data keyed in `useApi` so a page comes back at once
+- Inside the platform, design for the phone first: compact page headers, a catalogue is a list
+  of lines (`ArticleRow`), a card only for something browsed by sight, filters in a bottom sheet
+  rather than a row that hides most of them, a sticky search, and data keyed in `useApi` so a
+  page comes back at once
 - The site installs as an app (PWA): `public/site.webmanifest`, and `public/sw.js`, which only
   answers failed page loads with `offline.html` and must never cache the bundles. Phones still in
   the browser are invited to install by `components/install/` (`InstallAppBanner`,
