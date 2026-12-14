@@ -6,7 +6,8 @@ import MemberAvatar from '@/components/community/MemberAvatar';
 import BadgeList from '@/components/recognition/BadgeList';
 import { ArrowCircle } from '@/components/ui/arrow-circle';
 import { Container } from '@/components/ui/container';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
 
@@ -24,9 +25,9 @@ export default function MemberProfile() {
     <Container className="pb-16 pt-8 sm:pt-10">
       <SEO title={data?.name ?? 'Membre'} url={`/membres/${id}`} noindex description="Un membre de la communauté LesCracks." />
       <div className="mx-auto max-w-3xl">
-        {profile.loading && <div aria-hidden="true" className="h-48 animate-pulse rounded-3xl bg-white/[0.03] motion-reduce:animate-none" />}
-        {profile.error?.status === 404 && <EmptyPanel title="Ce profil n’existe pas." description="Le membre a peut-être quitté LesCracks." />}
-        {profile.error && profile.error.status !== 404 && <ErrorPanel title="Le profil est momentanément indisponible." message={profile.error.message} onRetry={profile.reload} />}
+        {profile.loading && <Loading label="Chargement du profil…"><Skeleton className="h-48" /></Loading>}
+        {profile.error?.status === 404 && <EmptyState title="Ce profil n’existe pas." description="Le membre a peut-être quitté LesCracks." />}
+        {profile.error && profile.error.status !== 404 && <ErrorState title="Le profil est momentanément indisponible." message={profile.error.message} onRetry={profile.reload} />}
         {data && (
           <>
             <header className="flex items-center gap-5">
