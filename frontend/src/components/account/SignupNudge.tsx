@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { X } from '@/components/icons';
 
 import { useSession } from '@/hooks/useSession';
+import { Button } from '@/components/ui/button';
 
 const SNOOZED = 'lescracks.nudge.snoozedUntil';
 const WEEK = 7 * 24 * 3600 * 1000;
@@ -43,8 +44,8 @@ export default function SignupNudge() {
       <p id="nudge-title" className="pr-8 font-medium text-t1">Crée ton compte LesCracks</p>
       <p className="mt-1.5 text-sm leading-relaxed text-t3">Les nouveaux articles par email et les ateliers. Dix secondes avec Google.</p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <button type="button" onClick={() => void socialSignIn('google', from)} className="btn-primary flex-1">Continuer avec Google</button>
-        <Link to="/inscription" state={{ from }} className="btn-secondary flex-1">Avec mon email</Link>
+        <Button type="button" onClick={() => void socialSignIn('google', from)} className="flex-1">Continuer avec Google</Button>
+        <Button asChild variant="secondary" className="flex-1"><Link to="/inscription" state={{ from }}>Avec mon email</Link></Button>
       </div>
       <button type="button" onClick={later} className="mt-3 text-xs text-t4 underline-offset-4 hover:text-t2 hover:underline">Plus tard</button>
     </aside>
