@@ -15,6 +15,7 @@ import ShareButton from '@/components/common/ShareButton';
 import StickyActionBar from '@/components/common/StickyActionBar';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
@@ -100,7 +101,13 @@ export default function BlogPost() {
           {loaded && <ReadingSettings palette={palette} onPaletteChange={setPalette} size={textSize} onSizeChange={setTextSize} />}
         </div>
 
-        {hasSlug && post.loading && <p role="status" className="py-32 text-center text-t3">Chargement de l’article…</p>}
+        {hasSlug && post.loading && (
+          <Loading label="Chargement de l’article…" className="max-w-[46rem] space-y-4 py-6">
+            <Skeleton className="h-9 w-3/4" />
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="aspect-[16/9]" />
+          </Loading>
+        )}
         {missing && <div className="py-16"><EmptyState title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
         {!missing && post.error && <div className="py-16"><ErrorState title="Impossible de charger l’article." message={post.error.message} onRetry={post.reload} /></div>}
       </Container>
@@ -110,7 +117,7 @@ export default function BlogPost() {
           <ReadingProgress target={sheet} />
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
             {/* Edge to edge on a phone: a margin around the sheet would narrow the line for nothing. */}
-            <div ref={sheet} data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-3xl sm:border sm:border-line-soft sm:px-8 sm:py-8">
+            <div ref={sheet} data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-card sm:border sm:border-line-soft sm:px-8 sm:py-8">
               <header className="pb-6">
                 {loaded.categoryName && <p className="text-sm font-medium text-gold-ink">{loaded.categoryName}</p>}
                 <h1 className="mt-2 break-words text-[1.75rem] font-bold leading-tight tracking-tight text-t1 sm:text-4xl">{loaded.title}</h1>
