@@ -22,7 +22,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
   { to: '/admin', label: 'Tableau de bord', short: 'Tableau', icon: LayoutDashboard, tabs: [] },
   { to: '/admin/croissance', label: 'Croissance', icon: Globe2, tabs: [
     { path: '', label: 'Acquisition' },
-    { path: 'activation', label: 'Activation', question: 'Les nouveaux membres confirment-ils leur compte, répondent-ils aux questions et lisent-ils un premier article ?' },
+    { path: 'activation', label: 'Activation' },
     { path: 'retention', label: 'Rétention' },
     { path: 'audience', label: 'Audience' },
   ] },
