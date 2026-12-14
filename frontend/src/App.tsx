@@ -13,6 +13,7 @@ import AdminLogin from '@/pages/AdminLogin';
 import Landing from '@/pages/Landing';
 import NotFound from '@/pages/NotFound';
 import SiteShell from '@/components/site/SiteShell';
+import { Button } from '@/components/ui/button';
 
 // Only the landing page and sign-in ship in the first load; each other page is its own chunk,
 // so a visitor reading one article never downloads the code highlighter for the whole site.
@@ -85,7 +86,7 @@ function SessionFailure() {
     <h1 className="font-display text-3xl text-t1">Ta session est indisponible</h1>
     <p role="alert" className="mt-4 text-t3">{error?.message}</p>
     <p className="mt-3 text-sm text-t4">Un problème de serveur ne signifie pas que tu es déconnecté.</p>
-    <button type="button" onClick={() => void reload().catch(() => undefined)} className="mt-6 rounded-full bg-gold-400 px-6 py-3 font-semibold text-black">Réessayer</button>
+    <Button type="button" onClick={() => void reload().catch(() => undefined)} className="mt-6">Réessayer</Button>
     <Link to="/blog" className="mt-4 text-sm text-t2 underline">Lire le blog</Link>
   </div>;
 }
