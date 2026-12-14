@@ -1,30 +1,22 @@
 import type { ReactNode } from 'react';
 
-/**
- * The empty and error states, written once.
- *
- * Each page previously invented its own panel — different radii, different padding,
- * different button shapes — which made otherwise identical situations look unrelated.
- */
-
-const PANEL = 'rounded-lg px-6 py-16 text-center';
+import { Button } from '@/components/ui/button';
 
 interface EmptyStateProps {
   title: string;
   description?: string;
-  /** Icon element, already sized by the caller. */
-  icon?: ReactNode;
+  /** Where to go instead: it must lead to content that exists. */
   action?: ReactNode;
-  /** Inside a dense screen (the back office, a dashboard card), the title stays body-sized. */
+  /** Inside a dense screen (a table, a dashboard block), the title stays body-sized. */
   compact?: boolean;
 }
 
-export function EmptyState({ title, description, icon, action, compact = false }: EmptyStateProps) {
+/** Nothing to show yet: a true sentence and a way out, without decoration. */
+export function EmptyState({ title, description, action, compact = false }: EmptyStateProps) {
   return (
-    <div role="status" className={`${compact ? 'rounded-lg px-5 py-10 text-center' : PANEL} border border-dashed border-line bg-card`}>
-      {icon && <div className="mb-5 flex justify-center text-gold-ink">{icon}</div>}
-      <p className={compact ? 'text-sm font-medium text-t2' : 'font-display text-2xl font-bold leading-tight text-t1 sm:text-3xl'}>{title}</p>
-      {description && <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-t3">{description}</p>}
+    <div role="status" className={`rounded-card border border-line-soft bg-card text-center ${compact ? 'px-5 py-8' : 'px-6 py-10'}`}>
+      <p className={compact ? 'text-sm font-medium text-t2' : 'text-lg font-semibold tracking-tight text-t1'}>{title}</p>
+      {description && <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-t3">{description}</p>}
       {action && <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>
   );
@@ -39,14 +31,10 @@ interface ErrorStateProps {
 
 export function ErrorState({ title, message, onRetry }: ErrorStateProps) {
   return (
-    <div role="alert" className={`${PANEL} border border-line-soft bg-card`}>
+    <div role="alert" className="rounded-card border border-line-soft bg-card px-6 py-10 text-center">
       <p className="font-medium text-t1">{title}</p>
-      {message && <p className="mt-3 text-sm text-t3">{message}</p>}
-      {onRetry && (
-        <button type="button" onClick={onRetry} className="btn-secondary mt-6">
-          Réessayer
-        </button>
-      )}
+      {message && <p className="mt-2 text-sm text-t3">{message}</p>}
+      {onRetry && <Button type="button" variant="secondary" className="mt-6" onClick={onRetry}>Réessayer</Button>}
     </div>
   );
 }
