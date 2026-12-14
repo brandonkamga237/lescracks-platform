@@ -24,9 +24,9 @@ export function SpaceHeader({ title, meta, lead, action, children, className }: 
         <div className="min-w-0">
           <h1 className="flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight sm:text-3xl">
             {title}
-            {meta && <span className="text-sm font-normal tabular-nums text-white/45">{meta}</span>}
+            {meta && <span className="text-sm font-normal tabular-nums text-t4">{meta}</span>}
           </h1>
-          {lead && <p className="mt-1.5 max-w-2xl text-sm text-white/50">{lead}</p>}
+          {lead && <p className="mt-1.5 max-w-2xl text-sm text-t3">{lead}</p>}
         </div>
         {action && <div className="w-full shrink-0 sm:w-auto">{action}</div>}
       </div>

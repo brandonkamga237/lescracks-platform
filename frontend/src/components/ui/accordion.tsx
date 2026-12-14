@@ -59,7 +59,7 @@ export function Accordion({ items, defaultOpen = 0, tone = 'dark', className }: 
                   transition={{ duration: 0.45, ease: EASE }}
                   className="overflow-hidden"
                 >
-                  <div className={cn('max-w-2xl pb-6 leading-relaxed', tone === 'light' ? 'text-black/65' : 'text-white/65')}>{item.content}</div>
+                  <div className={cn('max-w-2xl pb-6 leading-relaxed', tone === 'light' ? 'text-black/65' : 'text-t2')}>{item.content}</div>
                 </motion.div>
               )}
             </AnimatePresence>

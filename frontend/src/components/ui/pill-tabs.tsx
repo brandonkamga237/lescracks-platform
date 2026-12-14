@@ -20,7 +20,7 @@ export function PillTabs<T extends string>({ legend, options, value, onChange, a
           const active = key === value;
           return (
             <button key={key ?? 'all'} type="button" aria-pressed={active} onClick={() => onChange(key)}
-              className={cn('h-10 shrink-0 rounded-full border px-4 text-sm transition-colors', active ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-white/65 hover:border-white/35 hover:text-white')}>
+              className={cn('h-10 shrink-0 rounded-full border px-4 text-sm transition-colors', active ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-t2 hover:border-white/35 hover:text-white')}>
               {label}
             </button>
           );

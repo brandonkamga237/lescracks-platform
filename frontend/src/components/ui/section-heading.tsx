@@ -27,7 +27,7 @@ export function SectionHeading({ id, eyebrow, title, action, tone = 'dark', clas
       </div>
       {action && (
         <Reveal>
-          <Link to={action.to} className={cn('group inline-flex shrink-0 items-center gap-2 text-sm transition-colors', tone === 'light' ? 'text-black/60 hover:text-black' : 'text-white/60 hover:text-white')}>
+          <Link to={action.to} className={cn('group inline-flex shrink-0 items-center gap-2 text-sm transition-colors', tone === 'light' ? 'text-black/60 hover:text-black' : 'text-t2 hover:text-white')}>
             {action.label}
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>

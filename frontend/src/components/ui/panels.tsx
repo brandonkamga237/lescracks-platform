@@ -15,7 +15,7 @@ export function EmptyPanel({ title, description, action }: EmptyPanelProps) {
     <div role="status" className="rounded-3xl border border-white/10 bg-white/[0.02] px-6 py-10 text-center sm:px-10">
       <span aria-hidden="true" className="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-gold-400/10 text-gold-400"><Inbox className="h-5 w-5" /></span>
       <p className="text-lg font-semibold tracking-tight">{title}</p>
-      {description && <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/55">{description}</p>}
+      {description && <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-t3">{description}</p>}
       {action && <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>
   );
@@ -32,7 +32,7 @@ export function ErrorPanel({ title, message, onRetry }: ErrorPanelProps) {
   return (
     <div role="alert" className="rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-14 text-center">
       <p className="font-medium">{title}</p>
-      {message && <p className="mt-2 text-sm text-white/55">{message}</p>}
+      {message && <p className="mt-2 text-sm text-t3">{message}</p>}
       {onRetry && <Button type="button" variant="outline" className="mt-6" onClick={onRetry}>Réessayer</Button>}
     </div>
   );
