@@ -45,7 +45,7 @@ export default function InstallAppBanner({ aboveTabBar = false }: InstallAppBann
             </div>
           </div>
           <div className="mt-3 flex gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={later} className="flex-1 text-t2">Plus tard</Button>
+            <Button type="button" variant="quiet" size="sm" onClick={later} className="flex-1 text-t2">Plus tard</Button>
             <Button type="button" size="sm" onClick={() => void act()} className="flex-[2] font-semibold">Installer</Button>
           </div>
         </motion.aside>

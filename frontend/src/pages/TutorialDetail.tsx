@@ -32,7 +32,7 @@ export default function TutorialDetail() {
         </Link>
 
         {request.loading && <p role="status" className="py-32 text-center text-t3">Chargement du tutoriel…</p>}
-        {missing && <div className="py-16"><EmptyPanel title="Ce tutoriel est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="outline"><Link to="/tutoriels">Retour aux tutoriels</Link></Button>} /></div>}
+        {missing && <div className="py-16"><EmptyPanel title="Ce tutoriel est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/tutoriels">Retour aux tutoriels</Link></Button>} /></div>}
         {!missing && request.error && <div className="py-16"><ErrorPanel title="Impossible de charger le tutoriel." message={request.error.message} onRetry={request.reload} /></div>}
 
         {tutorial && (

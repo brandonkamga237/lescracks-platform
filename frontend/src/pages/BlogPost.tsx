@@ -95,7 +95,7 @@ export default function BlogPost() {
         </Link>
 
         {hasSlug && post.loading && <p role="status" className="py-32 text-center text-t3">Chargement de l’article…</p>}
-        {missing && <div className="py-16"><EmptyPanel title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="outline"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
+        {missing && <div className="py-16"><EmptyPanel title="Cet article est introuvable." description="Il a peut-être été retiré, ou le lien est incomplet." action={<Button asChild variant="secondary"><Link to="/blog">Retour au blog</Link></Button>} /></div>}
         {!missing && post.error && <div className="py-16"><ErrorPanel title="Impossible de charger l’article." message={post.error.message} onRetry={post.reload} /></div>}
       </Container>
 
@@ -134,10 +134,10 @@ export default function BlogPost() {
 
             <aside ref={actions} aria-label="Réagir à l’article" className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 lg:sticky lg:top-6">
               <p className="text-sm leading-relaxed text-t3">Cet article t’a aidé ? Fais-le savoir, ou envoie-le à quelqu’un qui en a besoin.</p>
-              <Button type="button" variant="outline" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-white')}>
+              <Button type="button" variant="secondary" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-white')}>
                 <Heart filled={liked} />{liked ? 'Coup de cœur envoyé' : 'Coup de cœur'}{likeCount > 0 && <span className={COUNT}>{likeCount}</span>}
               </Button>
-              <Button type="button" variant="outline" onClick={goToDiscussion} className="mt-3 w-full">
+              <Button type="button" variant="secondary" onClick={goToDiscussion} className="mt-3 w-full">
                 <MessageCircle className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />Commenter{commentCount > 0 && <span className={COUNT}>{commentCount}</span>}
               </Button>
               <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager l’article" className="mt-3" />

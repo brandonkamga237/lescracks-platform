@@ -110,7 +110,7 @@ export default function Welcome() {
       <SEO title="Bienvenue" description="Finalise ton compte LesCracks." url="/bienvenue" />
       <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-6 sm:px-0">
         <LesCracksLogo height={34} className="w-auto" />
-        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => void finish()}>Plus tard</Button>
+        <Button type="button" variant="quiet" size="sm" disabled={busy} onClick={() => void finish()}>Plus tard</Button>
       </header>
 
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pb-10 pt-10 sm:px-0 sm:pt-16">
@@ -181,8 +181,8 @@ export default function Welcome() {
         </section>
 
         <div className="mt-10 flex items-center gap-2">
-          {step > 0 && <Button type="button" variant="outline" disabled={busy} onClick={() => setStep(step - 1)} className="w-11 px-0" aria-label="Étape précédente"><ArrowLeft className="h-4 w-4" aria-hidden /></Button>}
-          <Button type="button" variant="ghost" disabled={busy} onClick={skip}>Passer</Button>
+          {step > 0 && <Button type="button" variant="secondary" disabled={busy} onClick={() => setStep(step - 1)} className="w-11 px-0" aria-label="Étape précédente"><ArrowLeft className="h-4 w-4" aria-hidden /></Button>}
+          <Button type="button" variant="quiet" disabled={busy} onClick={skip}>Passer</Button>
           <Button type="button" size="lg" disabled={busy} onClick={next} className="ml-auto font-semibold">
             {busy ? 'Enregistrement…' : last ? 'C’est parti' : 'Continuer'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Button>

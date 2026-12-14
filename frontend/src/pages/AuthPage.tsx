@@ -176,8 +176,8 @@ export default function AuthPage({ mode }: AuthPageProps) {
           {sessionError && <Notice tone="error" className="mt-6">{sessionError.message}</Notice>}
 
           <div className="mt-7 grid grid-cols-2 gap-3 lg:mt-0">
-            <Button type="button" variant="outline" disabled={Boolean(busy) || isLoading} onClick={() => void social('google')}><GoogleIcon />{busy === 'google' ? 'Redirection…' : 'Google'}</Button>
-            <Button type="button" variant="outline" disabled={Boolean(busy) || isLoading} onClick={() => void social('github')}><GitHubIcon className="h-4 w-4" />{busy === 'github' ? 'Redirection…' : 'GitHub'}</Button>
+            <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('google')}><GoogleIcon />{busy === 'google' ? 'Redirection…' : 'Google'}</Button>
+            <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('github')}><GitHubIcon className="h-4 w-4" />{busy === 'github' ? 'Redirection…' : 'GitHub'}</Button>
           </div>
           <div className="my-5 flex items-center gap-3 text-xs text-t4"><span className="h-px flex-1 bg-white/10" />ou avec ton email<span className="h-px flex-1 bg-white/10" /></div>
 

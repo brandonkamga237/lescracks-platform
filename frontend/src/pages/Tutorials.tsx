@@ -27,7 +27,7 @@ function positive(value: string | null): number | undefined {
   return Number(value);
 }
 
-const FOLLOW = <Button asChild variant="outline"><a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer"><YouTubeIcon className="h-4 w-4" />Suivre la chaîne</a></Button>;
+const FOLLOW = <Button asChild variant="secondary"><a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer"><YouTubeIcon className="h-4 w-4" />Suivre la chaîne</a></Button>;
 
 /** The tutorials, browsed like the blog: a search, the themes and tags beside it, the videos as cards. */
 export default function Tutorials() {
@@ -118,7 +118,7 @@ export default function Tutorials() {
               <EmptyPanel
                 title={filtered ? 'Aucun tutoriel ne correspond.' : 'Les premiers tutoriels arrivent.'}
                 description={filtered ? 'Essaie d’autres mots, une autre catégorie ou un autre tag.' : 'Ils apparaîtront ici dès leur publication.'}
-                action={filtered && <Button type="button" variant="outline" onClick={clearAll}>Voir tous les tutoriels</Button>}
+                action={filtered && <Button type="button" variant="secondary" onClick={clearAll}>Voir tous les tutoriels</Button>}
               />
             )}
             {tutorials.length > 0 && !catalog.error && (

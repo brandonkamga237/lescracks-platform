@@ -132,7 +132,7 @@ export default function Blog() {
               <EmptyPanel
                 title={filtered ? 'Aucun article ne correspond.' : 'Les premiers articles arrivent.'}
                 description={filtered ? 'Essaie d’autres mots, une autre catégorie ou un autre tag.' : 'Ils apparaîtront ici dès leur publication.'}
-                action={filtered && <Button type="button" variant="outline" onClick={clearAll}>Voir tous les articles</Button>}
+                action={filtered && <Button type="button" variant="secondary" onClick={clearAll}>Voir tous les articles</Button>}
               />
             )}
             {articles.length > 0 && !blog.error && (

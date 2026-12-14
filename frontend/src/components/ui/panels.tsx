@@ -33,7 +33,7 @@ export function ErrorPanel({ title, message, onRetry }: ErrorPanelProps) {
     <div role="alert" className="rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-14 text-center">
       <p className="font-medium">{title}</p>
       {message && <p className="mt-2 text-sm text-t3">{message}</p>}
-      {onRetry && <Button type="button" variant="outline" className="mt-6" onClick={onRetry}>Réessayer</Button>}
+      {onRetry && <Button type="button" variant="secondary" className="mt-6" onClick={onRetry}>Réessayer</Button>}
     </div>
   );
 }

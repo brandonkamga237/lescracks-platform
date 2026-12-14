@@ -92,7 +92,7 @@ export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, 
           )}
 
           <div className="sticky bottom-0 mt-6 flex gap-3 border-t border-white/10 bg-noir-900 px-5 pb-1 pt-4">
-            <Button type="button" variant="outline" size="lg" disabled={active === 0} onClick={onClear} className="flex-1">Effacer</Button>
+            <Button type="button" variant="secondary" size="lg" disabled={active === 0} onClick={onClear} className="flex-1">Effacer</Button>
             <Button type="button" size="lg" onClick={() => setOpen(false)} className="flex-[2] font-semibold">
               {found === undefined ? `Voir les ${noun}s` : `Voir ${found} ${noun}${found > 1 ? 's' : ''}`}
             </Button>

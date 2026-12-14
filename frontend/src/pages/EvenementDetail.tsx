@@ -83,7 +83,7 @@ export default function EvenementDetail() {
         </Link>
 
         {hasParam && event.loading && <p role="status" className="py-24 text-center text-t3">Chargement du rendez-vous…</p>}
-        {missing && <div className="py-12"><EmptyPanel title="Ce rendez-vous est introuvable." description="Il n’est peut-être plus publié. Retrouve les autres dans l’agenda." action={<Button asChild variant="outline"><Link to="/rendez-vous">Retour à l’agenda</Link></Button>} /></div>}
+        {missing && <div className="py-12"><EmptyPanel title="Ce rendez-vous est introuvable." description="Il n’est peut-être plus publié. Retrouve les autres dans l’agenda." action={<Button asChild variant="secondary"><Link to="/rendez-vous">Retour à l’agenda</Link></Button>} /></div>}
         {!missing && event.error && <div className="py-12"><ErrorPanel title="Impossible de charger ce rendez-vous." message={event.error.message} onRetry={event.reload} /></div>}
 
         {loaded && (
@@ -129,7 +129,7 @@ export default function EvenementDetail() {
                   <ShareButton title={loaded.title} path={eventPath(loaded)} label="Partager" />
                   {isOpen && (
                     <>
-                      <Button asChild variant="outline" className="w-full"><a href={googleCalendarUrl(loaded, `${window.location.origin}${eventPath(loaded)}`)} target="_blank" rel="noopener noreferrer"><CalendarPlus className="h-4 w-4" aria-hidden="true" />Google Agenda</a></Button>
+                      <Button asChild variant="secondary" className="w-full"><a href={googleCalendarUrl(loaded, `${window.location.origin}${eventPath(loaded)}`)} target="_blank" rel="noopener noreferrer"><CalendarPlus className="h-4 w-4" aria-hidden="true" />Google Agenda</a></Button>
                       <button type="button" onClick={() => downloadIcs(loaded, `${window.location.origin}${eventPath(loaded)}`)} className="inline-flex min-h-10 items-center justify-center gap-2 text-sm text-t3 underline-offset-4 transition-colors hover:text-white hover:underline"><Download className="h-4 w-4" aria-hidden="true" />Apple, Outlook (.ics)</button>
                     </>
                   )}

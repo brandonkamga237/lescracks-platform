@@ -35,7 +35,7 @@ function SidebarFoot({ member }: { member: boolean }) {
         <p className="text-sm font-medium text-white">Ton espace t’attend.</p>
         <p className="mt-1.5 text-xs leading-relaxed text-t3">Inscris-toi aux rendez-vous et garde tes attestations au même endroit.</p>
         <Button asChild size="sm" className="mt-4 w-full font-semibold"><Link to={`/inscription${back}`}>Rejoindre</Link></Button>
-        <Button asChild size="sm" variant="ghost" className="mt-1 w-full"><Link to={`/connexion${back}`}>Se connecter</Link></Button>
+        <Button asChild size="sm" variant="quiet" className="mt-1 w-full"><Link to={`/connexion${back}`}>Se connecter</Link></Button>
       </div>
     );
   }

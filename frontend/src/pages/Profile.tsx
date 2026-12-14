@@ -70,8 +70,8 @@ export default function Profile() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {user && <Button asChild size="sm" variant="outline"><Link to={`/membres/${user.id}`}>Mon profil public<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link></Button>}
-          <Button asChild size="sm" variant="outline"><Link to="/profil/securite"><Lock className="h-4 w-4" aria-hidden="true" />Sécurité</Link></Button>
+          {user && <Button asChild size="sm" variant="secondary"><Link to={`/membres/${user.id}`}>Mon profil public<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link></Button>}
+          <Button asChild size="sm" variant="secondary"><Link to="/profil/securite"><Lock className="h-4 w-4" aria-hidden="true" />Sécurité</Link></Button>
         </div>
       </Container>
 

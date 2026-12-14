@@ -50,7 +50,7 @@ export default function Attestation() {
               {!certificate.data.revoked && (
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Button type="button" size="lg" className="font-semibold" onClick={() => { track('Attestation téléchargée'); window.print(); }}><Download className="h-4 w-4" aria-hidden="true" />Télécharger en PDF</Button>
-                  <Button type="button" size="lg" variant="outline" onClick={() => void copyLink()}>{copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}{copied ? 'Lien copié' : 'Copier le lien'}</Button>
+                  <Button type="button" size="lg" variant="secondary" onClick={() => void copyLink()}>{copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}{copied ? 'Lien copié' : 'Copier le lien'}</Button>
                 </div>
               )}
             </>

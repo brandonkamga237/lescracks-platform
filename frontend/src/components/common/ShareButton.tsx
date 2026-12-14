@@ -86,7 +86,7 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
 
   return (
     <div ref={container} className={`relative ${className}`}>
-      <button type="button" onClick={() => void trigger()} aria-expanded={open} aria-controls={panelId} className={cn(buttonVariants({ variant: variant === 'primary' ? 'primary' : 'outline' }), iconOnly ? 'w-11 px-0' : 'w-full')}
+      <button type="button" onClick={() => void trigger()} aria-expanded={open} aria-controls={panelId} className={cn(buttonVariants({ variant: variant === 'primary' ? 'primary' : 'secondary' }), iconOnly ? 'w-11 px-0' : 'w-full')}
         title={iconOnly ? label : undefined}>
         <Share2 className="h-4 w-4 shrink-0" aria-hidden />{iconOnly ? <span className="sr-only">{label}</span> : label}
       </button>

@@ -107,7 +107,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
             </Button>
           </Magnetic>
           <Magnetic className="w-full sm:w-auto">
-            <Button asChild size="lg" variant="outline" className="w-full"><Link to="/blog">Lire le blog</Link></Button>
+            <Button asChild size="lg" variant="secondary" className="w-full"><Link to="/blog">Lire le blog</Link></Button>
           </Magnetic>
         </motion.div>
       </motion.div>

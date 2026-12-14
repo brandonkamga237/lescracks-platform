@@ -28,7 +28,7 @@ export default function MyAgenda({ agenda, loading, failed, onRetry }: MyAgendaP
       {agenda && ahead.length === 0 && (
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] px-4 py-3">
           <p className="text-sm text-t3">Aucune inscription à venir.</p>
-          <Button asChild size="sm" variant="outline" className="shrink-0"><Link to="/rendez-vous">Choisir</Link></Button>
+          <Button asChild size="sm" variant="secondary" className="shrink-0"><Link to="/rendez-vous">Choisir</Link></Button>
         </div>
       )}
       {ahead.length > 0 && (
