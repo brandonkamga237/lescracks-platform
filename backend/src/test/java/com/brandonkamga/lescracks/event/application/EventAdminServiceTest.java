@@ -1,5 +1,6 @@
 package com.brandonkamga.lescracks.event.application;
 
+import com.brandonkamga.lescracks.shared.exception.ConflictException;
 import com.brandonkamga.lescracks.engagement.domain.model.Target;
 import com.brandonkamga.lescracks.event.domain.model.Event;
 import com.brandonkamga.lescracks.event.domain.model.EventFormat;
@@ -106,5 +107,18 @@ class EventAdminServiceTest {
         assertThat(events.findById(id)).isEmpty();
         assertThat(files.deleted).containsExactly("key-c.png");
         assertThat(engagement.forgotten).containsExactly(Target.event(id));
+    }
+
+    @Test
+    @DisplayName("an event someone registered for is kept, with its cover and audience")
+    void keepsAnEventWithHistory() {
+        Long id = service.create(draft(EventStatus.PUBLISHED, null, null), new Upload("c.png", "image/png", new byte[] {1})).event().getId();
+        events.participate(id);
+
+        assertThatThrownBy(() -> service.delete(id)).isInstanceOf(ConflictException.class);
+
+        assertThat(events.findById(id)).isPresent();
+        assertThat(files.deleted).isEmpty();
+        assertThat(engagement.forgotten).isEmpty();
     }
 }
