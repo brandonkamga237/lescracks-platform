@@ -52,6 +52,9 @@ export default {
     t3: 'var(--text-3)',
     t4: 'var(--text-4)',
 
+    // The edge of inputs and other controls.
+    control: 'var(--control-border)',
+
     // ── BORDER RAMP — decorative only, never used for text.
     line: {
       soft: 'var(--line-soft)',

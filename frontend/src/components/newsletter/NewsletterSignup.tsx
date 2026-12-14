@@ -50,7 +50,7 @@ export default function NewsletterSignup({ id = 'newsletter-email' }: { id?: str
         !emailSent && (
           <form onSubmit={submit} noValidate>
             <label htmlFor={id} className="sr-only">Adresse e-mail</label>
-            <motion.div animate={field} className="flex items-center gap-2 rounded-full border border-white/12 bg-black/60 p-1.5 transition-colors focus-within:border-gold-400/60">
+            <motion.div animate={field} className="flex items-center gap-2 rounded-full border border-control bg-black/60 p-1.5 transition-colors focus-within:border-gold-400/60">
               {/* 16px text: anything smaller makes iOS zoom the page on focus. */}
               <input
                 id={id}

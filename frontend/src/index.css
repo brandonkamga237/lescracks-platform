@@ -39,6 +39,9 @@
     --line:        #30343d;
     --line-strong: #3a3f4a;
 
+    /* The edge of a control: what says "you can type here" must reach 3:1, unlike a divider. */
+    --control-border: #6b727e;
+
     /* Surfaces — depth on anthracite comes from lift, never from shadow. */
     --surface-0: #15171c;
     --surface-1: #1a1d23;
@@ -95,6 +98,7 @@
     --tone-tip: 18 105 72;
     --tone-warning: 176 36 24;
     --tone-example: 105 60 175;
+    --control-border: #7a7263;
   }
 
   [data-palette='paper'] {
@@ -288,7 +292,7 @@
 
   /* ========== INPUTS ========== */
   .input {
-    @apply h-12 w-full rounded border border-line bg-transparent px-4 py-3
+    @apply h-12 w-full rounded border border-control bg-transparent px-4 py-3
            text-sm text-t1 placeholder:text-t4
            transition-colors duration-200
            focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/25;

@@ -14,7 +14,7 @@ export default function CertificateLookup({ id = 'certificate-code' }: { id?: st
   };
 
   return (
-    <form onSubmit={submit} className="flex items-center gap-2 rounded-2xl border border-white/12 bg-white/[0.03] p-1.5 transition-colors focus-within:border-gold-400/60">
+    <form onSubmit={submit} className="flex items-center gap-2 rounded-2xl border border-control bg-white/[0.03] p-1.5 transition-colors focus-within:border-gold-400/60">
       <label htmlFor={id} className="sr-only">Code de l’attestation</label>
       {/* 16px text: anything smaller makes iOS zoom the page on focus. */}
       <input
