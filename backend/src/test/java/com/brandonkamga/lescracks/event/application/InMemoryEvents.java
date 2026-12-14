@@ -49,6 +49,11 @@ final class InMemoryEvents {
     static final class Events implements EventStore {
         private final Map<Long, Event> rows = new LinkedHashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
+        private final Set<Long> participated = new HashSet<>();
+
+        void participate(Long id) {
+            participated.add(id);
+        }
 
         Event stored(Long id) {
             return rows.get(id).toBuilder().build();
@@ -114,6 +119,11 @@ final class InMemoryEvents {
             stored.setRegistrationCount(rows.containsKey(stored.getId()) ? rows.get(stored.getId()).getRegistrationCount() : 0);
             rows.put(stored.getId(), stored);
             return stored.toBuilder().build();
+        }
+
+        @Override
+        public boolean hasParticipation(Long id) {
+            return participated.contains(id);
         }
 
         @Override

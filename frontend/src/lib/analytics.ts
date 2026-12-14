@@ -3,8 +3,22 @@ type EventData = Record<string, string | number>;
 declare global {
   interface Window {
     umami?: { track: (event: string, data?: EventData) => void };
+    lescracksBeforeSend?: typeof measured;
   }
 }
+
+const UNMEASURED = /^\/(admin|auth)(\/|$)/;
+
+/**
+ * The tracker calls this before each send (data-before-send on the tag nginx injects) and drops
+ * what it answers false to: neither the back office nor the sign-in round trip is audience.
+ */
+function measured<T extends { url?: string }>(_type: string, payload: T): T | false {
+  const { pathname } = new URL(payload.url ?? window.location.href, window.location.origin);
+  return UNMEASURED.test(pathname) ? false : payload;
+}
+
+window.lescracksBeforeSend = measured;
 
 /**
  * Sends a custom event to Umami, which records the page it happened on. The tracker only exists
@@ -15,6 +29,18 @@ export function track(event: string, data?: EventData) {
     window.umami?.track(event, data);
   } catch {
     // Analytics must never stop a click from working.
+  }
+}
+
+/**
+ * Turns measurement off on this browser for good: in a community this size, the team's own
+ * visits would outweigh the audience. The tracker reads this key before every send.
+ */
+export function excludeTeamBrowser() {
+  try {
+    localStorage.setItem('umami.disabled', '1');
+  } catch {
+    // Storage blocked: this browser stays counted.
   }
 }
 

@@ -4,8 +4,6 @@ import { Download, Eye, Search, SlidersHorizontal, Trash2 } from '@/components/i
 import { GOAL_LABEL, PROVIDER_LABEL as providerLabels, SITUATION_LABEL } from '@/lib/memberProfile';
 import { countryName, displayPhone } from '@/lib/phone';
 import MemberActivityPanel from '@/components/admin/MemberActivityPanel';
-import MemberPortrait from '@/components/admin/MemberPortrait';
-import SignupFunnel from '@/components/admin/SignupFunnel';
 import { AdminAction, AdminConfirm, AdminModal, AdminPagination, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { Kpi } from '@/components/admin/viz';
 import { useApi } from '@/hooks/useApi';
@@ -243,10 +241,10 @@ export default function AdminUsers() {
       {error && <p role="alert" className="mb-5 rounded-lg border border-error/25 bg-error/5 p-3 text-sm text-error-ink">{error}</p>}
       {notice && <p role="status" className="mb-5 rounded-lg border border-success/25 bg-success/5 p-3 text-sm text-success-ink">{notice}</p>}
 
-      {/* On a phone the list comes first: the figures follow it instead of pushing it three screens down. */}
+      {/* The list comes first: the figures follow it instead of pushing it down the screen. */}
       <div className="flex flex-col">
       {overview.data && (
-        <div className="order-2 mt-6 grid grid-cols-2 gap-3 sm:order-none sm:mb-6 sm:mt-0 sm:gap-4 xl:grid-cols-4">
+        <div className="order-2 mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <Kpi label="Membres" value={overview.data.users.toLocaleString('fr-FR')}
             hint={`${overview.data.verifiedUsers.toLocaleString('fr-FR')} emails confirmés · ${overview.data.newsletterContacts.toLocaleString('fr-FR')} abonnés newsletter sans compte`} />
           <Kpi label="Nouveaux · 30 jours" value={overview.data.usersNewLast30d.toLocaleString('fr-FR')}
@@ -258,15 +256,7 @@ export default function AdminUsers() {
         </div>
       )}
 
-      {overview.data && overview.data.signupFunnel.signedUp > 0 && (
-        <SignupFunnel className="order-3 mt-6 sm:order-none sm:mb-6 sm:mt-0" funnel={overview.data.signupFunnel} />
-      )}
-
-      <div className="order-4 mt-6 sm:order-none sm:mb-6 sm:mt-0">
-        <MemberPortrait />
-      </div>
-
-      <div className="order-1 sm:order-none">
+      <div className="order-1">
       <AdminState
         loading={users.loading}
         error={users.error}

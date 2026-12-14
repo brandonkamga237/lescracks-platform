@@ -524,3 +524,120 @@ export interface AdminComment {
   /** What the comment is under; absent once that content was deleted. */
   target?: { type: 'ARTICLE' | 'EVENT' | 'TUTORIAL'; id: number; title: string; path: string };
 }
+
+/** ABOVE and BELOW are real changes; NORMAL is the usual noise. */
+export type Verdict = 'ABOVE' | 'BELOW' | 'NORMAL' | 'TOO_EARLY';
+
+/** The next weeks of a count, by the method that was least wrong about the past ones. */
+export interface Forecast {
+  method: 'LAST_WEEK' | 'AVERAGE' | 'TREND';
+  /** Average miss per week over the {@code tested} past weeks. */
+  error: number;
+  tested: number;
+  /** {@code low} and {@code high} hold the week eight times in ten. */
+  weeks: Array<{ expected: number; low: number; high: number }>;
+}
+
+export interface WeeklyMetric {
+  /** Oldest first, the last one being the seven days ending today; null where nothing was measured. */
+  weeks: Array<number | null>;
+  current: number | null;
+  low: number | null;
+  high: number | null;
+  verdict: Verdict;
+  forecast: Forecast | null;
+}
+
+export interface ThemeGap {
+  theme: string;
+  interested: number;
+  articles: number;
+}
+
+export interface ArticlePerformance {
+  slug: string;
+  title: string;
+  /** Visitors who opened the article; `completed` of them reached its end. */
+  opened: number;
+  completed: number;
+  signups: number;
+  /** Share expected to finish it, pulled towards the blog's while its readers are few. */
+  estimate: number;
+}
+
+export interface ContentPerformance {
+  audienceAvailable: boolean;
+  share: number;
+  articles: ArticlePerformance[];
+}
+
+export type MemberState = 'NEW' | 'REGULAR' | 'ACTIVE' | 'SLIPPING' | 'DORMANT' | 'NEVER_RETURNED' | 'UNKNOWN';
+
+export interface SegmentMember {
+  id: number;
+  name: string;
+  email: string;
+  state: MemberState;
+  lastActive: string | null;
+  /** Days active among the last thirty. */
+  activeDays: number;
+  /** Chance they have not left for good; null when it cannot be estimated. */
+  there: number | null;
+}
+
+export interface Segments {
+  measuredSince: string | null;
+  predicting: boolean;
+  members: SegmentMember[];
+}
+
+export interface Returns {
+  measuredSince: string | null;
+  retention: {
+    windows: Array<{ from: number; to: number; members: number; returned: number }>;
+    cohorts: Array<{ week: string; members: number; returned: number[] }>;
+  };
+}
+
+export interface Activation {
+  days: number;
+  signedUp: number;
+  confirmed: number;
+  /** Answered or put off the welcome questions. */
+  onboarded: number;
+  returned: number;
+  opened: number;
+}
+
+export interface DataQuality {
+  visitsSince: string | null;
+  daysWithVisits: number;
+  audienceAvailable: boolean;
+  views: number | null;
+  completions: number | null;
+  signups: number;
+  signupsWithSource: number;
+  forecasts: Array<{
+    measure: 'NEW_MEMBERS' | 'ACTIVE_MEMBERS';
+    weeksKnown: number;
+    check: { weeks: number; inside: number; miss: number } | null;
+  }>;
+}
+
+export interface Opportunities {
+  audienceAvailable: boolean;
+  themes: Array<{ theme: string; interested: number; articles: number; opened: number; completed: number }>;
+}
+
+export interface Dashboard {
+  activeMembers: WeeklyMetric;
+  newMembers: WeeklyMetric;
+  completedReads: WeeklyMetric;
+  articleViews: WeeklyMetric;
+  newSubscribers: WeeklyMetric;
+  audienceAvailable: boolean;
+  upcomingEvents: number;
+  unconfirmedAccounts: number;
+  staleDrafts: number;
+  writeNext: ThemeGap[];
+}

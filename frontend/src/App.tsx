@@ -35,6 +35,9 @@ const TutorialDetail = lazy(() => import('@/pages/TutorialDetail'));
 // The back office is never part of a visitor's first load: it ships as its own chunk.
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
 const AdminAudience = lazy(() => import('@/pages/admin/AdminAudience'));
+const AdminAcquisition = lazy(() => import('@/pages/admin/AdminAcquisition'));
+const AdminParticipation = lazy(() => import('@/pages/admin/AdminParticipation'));
+const AdminMemberPortrait = lazy(() => import('@/pages/admin/AdminMemberPortrait'));
 const AdminCategories = lazy(() => import('@/pages/admin/AdminCategories'));
 const AdminEvents = lazy(() => import('@/pages/admin/AdminEvents'));
 const AdminEventParticipants = lazy(() => import('@/pages/admin/AdminEventParticipants'));
@@ -43,6 +46,13 @@ const AdminComments = lazy(() => import('@/pages/admin/AdminComments'));
 const Attestation = lazy(() => import('@/pages/Attestation'));
 const MemberProfile = lazy(() => import('@/pages/MemberProfile'));
 const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
+const AdminPerformance = lazy(() => import('@/pages/admin/AdminPerformance'));
+const AdminRetention = lazy(() => import('@/pages/admin/AdminRetention'));
+const AdminActivation = lazy(() => import('@/pages/admin/AdminActivation'));
+const AdminOpportunities = lazy(() => import('@/pages/admin/AdminOpportunities'));
+const AdminQuality = lazy(() => import('@/pages/admin/AdminQuality'));
+const AdminShareLinks = lazy(() => import('@/pages/admin/AdminShareLinks'));
+const AdminSegments = lazy(() => import('@/pages/admin/AdminSegments'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
@@ -188,24 +198,56 @@ function AppRoutes() {
       </Route>
       <Route path="/admin" element={<AdminRoute />}>
         <Route index element={<AdminDashboard />} />
-        <Route path="audience" element={<AdminAudience />} />
-        <Route path="blog" element={<AdminBlog />} />
-        <Route path="ressources" element={<Navigate to="/admin/blog" replace />} />
-        <Route path="evenements" element={<AdminEvents />} />
-        <Route path="evenements/:id" element={<AdminEventParticipants />} />
-        <Route path="badges" element={<AdminBadges />} />
-        <Route path="commentaires" element={<AdminComments />} />
-        <Route path="tutoriels" element={<AdminTutorials />} />
-        <Route path="categories" element={<AdminCategories />} />
-        <Route path="tags" element={<AdminTags />} />
-        <Route path="admins" element={<AdminAdmins />} />
-        <Route path="utilisateurs" element={<AdminUsers />} />
-        <Route path="newsletter" element={<AdminNewsletter />} />
+        <Route path="croissance" element={<AdminAcquisition />} />
+        <Route path="croissance/audience" element={<AdminAudience />} />
+        <Route path="croissance/activation" element={<AdminActivation />} />
+        <Route path="croissance/retention" element={<AdminRetention />} />
+        <Route path="contenus" element={<AdminBlog />} />
+        <Route path="contenus/tutoriels" element={<AdminTutorials />} />
+        <Route path="contenus/performance" element={<AdminPerformance />} />
+        <Route path="contenus/opportunites" element={<AdminOpportunities />} />
+        <Route path="contenus/commentaires" element={<AdminComments />} />
+        <Route path="rendez-vous" element={<AdminEvents />} />
+        <Route path="rendez-vous/participation" element={<AdminParticipation />} />
+        <Route path="rendez-vous/:id" element={<AdminEventParticipants />} />
+        <Route path="membres" element={<AdminUsers />} />
+        <Route path="membres/segments" element={<AdminSegments />} />
+        <Route path="membres/portrait" element={<AdminMemberPortrait />} />
+        <Route path="membres/badges" element={<AdminBadges />} />
+        <Route path="diffusion" element={<AdminNewsletter />} />
+        <Route path="diffusion/liens" element={<AdminShareLinks />} />
+        <Route path="reglages" element={<AdminCategories />} />
+        <Route path="reglages/tags" element={<AdminTags />} />
+        <Route path="reglages/admins" element={<AdminAdmins />} />
+        <Route path="reglages/donnees" element={<AdminQuality />} />
+        {Object.entries(MOVED_ADMIN_PAGES).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
+        <Route path="evenements/:id" element={<LegacyAdminEvent />} />
       </Route>
 
     </Routes>
     </Suspense>
   );
+}
+
+/** Where the back office pages lived before they were arranged in sections: bookmarks still work. */
+const MOVED_ADMIN_PAGES: Record<string, string> = {
+  audience: '/admin/croissance/audience',
+  blog: '/admin/contenus',
+  ressources: '/admin/contenus',
+  tutoriels: '/admin/contenus/tutoriels',
+  commentaires: '/admin/contenus/commentaires',
+  evenements: '/admin/rendez-vous',
+  utilisateurs: '/admin/membres',
+  badges: '/admin/membres/badges',
+  newsletter: '/admin/diffusion',
+  categories: '/admin/reglages',
+  tags: '/admin/reglages/tags',
+  admins: '/admin/reglages/admins',
+};
+
+function LegacyAdminEvent() {
+  const { id = '' } = useParams();
+  return <Navigate to={`/admin/rendez-vous/${id}`} replace />;
 }
 
 /** /ressources/videos, /ressources/ebooks and /ressources/articles were listings; anything else was an article. */

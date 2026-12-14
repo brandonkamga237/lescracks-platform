@@ -6,6 +6,7 @@ import com.brandonkamga.lescracks.event.domain.port.EventStore;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.engagement.domain.model.Target;
 import com.brandonkamga.lescracks.newsletter.application.Announcements;
+import com.brandonkamga.lescracks.shared.exception.ConflictException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
@@ -57,6 +58,11 @@ public class EventAdminServiceImpl implements EventAdminService {
     @Override
     public void delete(Long id) {
         Event event = require(id);
+        // Registrations and projects are deleted with their event: once there are any, it is kept.
+        if (events.hasParticipation(id)) {
+            throw new ConflictException("Ce rendez-vous a des inscrits ou des projets : il ne peut pas être supprimé, pour garder son historique. "
+                    + "Annule-le s’il ne doit plus apparaître sur le site.");
+        }
         CoverImages.discard(storage, event.getCoverImage());
         events.delete(id);
         engagement.forget(Target.event(id));

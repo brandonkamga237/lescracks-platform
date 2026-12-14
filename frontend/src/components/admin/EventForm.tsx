@@ -62,11 +62,11 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
     const end = form.endDate ? new Date(form.endDate) : undefined;
     if (!form.title.trim() || !form.description.trim()) { setFailure('Renseigne le titre et la description.'); return; }
     // Creating without a cover reaches the backend and fails there; say so before the round trip.
-    if (!initial && !coverImageFile) { setFailure('Ajoute une image de couverture : elle est obligatoire pour créer un événement.'); return; }
+    if (!initial && !coverImageFile) { setFailure('Ajoute une image de couverture : elle est obligatoire pour créer un rendez-vous.'); return; }
     if (Number.isNaN(start.getTime()) || (end && Number.isNaN(end.getTime()))) { setFailure('Renseigne des dates valides.'); return; }
     if (localDate(start.toISOString()).slice(0, 16) !== form.startDate.slice(0, 16) || (end && localDate(end.toISOString()).slice(0, 16) !== form.endDate?.slice(0, 16))) { setFailure('Cette heure n’existe pas dans ton fuseau horaire lors du changement d’heure. Choisis une autre heure.'); return; }
     if (end && end < start) { setFailure('La date de fin ne peut pas précéder la date de début.'); return; }
-    if (scheduled && !scheduleIsValid(scheduledAt, start.toISOString())) { setFailure('Choisis une date de publication à venir, avant le début de l’événement.'); return; }
+    if (scheduled && !scheduleIsValid(scheduledAt, start.toISOString())) { setFailure('Choisis une date de publication à venir, avant le début du rendez-vous.'); return; }
     setBusy(true);
     try {
       const deadline = form.acceptsSubmissions && form.submissionDeadline ? new Date(form.submissionDeadline) : null;
@@ -81,7 +81,7 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
     } finally { setBusy(false); }
   }
 
-  return <AdminModal open onClose={onCancel} title={initial ? 'Modifier l’événement' : 'Nouvel événement'} description="Prépare le programme, ajoute une couverture et choisis sa visibilité." busy={busy} wide>
+  return <AdminModal open onClose={onCancel} title={initial ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'} description="Prépare le programme, ajoute une couverture et choisis sa visibilité." busy={busy} wide>
     <form onSubmit={submit} className="space-y-6">
       <fieldset disabled={busy} className="space-y-5">
         <legend className="mb-4 font-display text-lg font-medium">01 · Le programme</legend>
@@ -113,7 +113,7 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
       </fieldset>
       <fieldset disabled={busy} className="space-y-4 border-t border-line-soft pt-5">
         <legend className="pr-3 font-display text-lg font-medium">04 · Participation</legend>
-        <p className="text-xs leading-relaxed text-t3">Les membres s’inscrivent toujours avec « Je participe ». Coche la case si l’événement attend aussi un projet (un hackathon par exemple).</p>
+        <p className="text-xs leading-relaxed text-t3">Les membres s’inscrivent toujours avec « Je participe ». Coche la case si le rendez-vous attend aussi un projet (un hackathon par exemple).</p>
         <label className="flex items-start gap-3 text-sm text-t2">
           <input type="checkbox" checked={Boolean(form.acceptsSubmissions)} onChange={(event) => setForm({ ...form, acceptsSubmissions: event.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-[#f5b83d]" />
           <span>Les participants soumettent un projet sur la plateforme</span>
@@ -128,7 +128,7 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
             </label>
             <label className="block text-sm text-t2">Date limite (facultatif)
               <input type="datetime-local" step="1" aria-describedby="event-timezone" value={form.submissionDeadline ?? ''} onChange={(event) => setForm({ ...form, submissionDeadline: event.target.value })} className={field} />
-              <span className="mt-1.5 block text-xs text-t4">Sans date limite, les soumissions ferment à la fin de l’événement.</span>
+              <span className="mt-1.5 block text-xs text-t4">Sans date limite, les soumissions ferment à la fin du rendez-vous.</span>
             </label>
           </div>
         )}
@@ -137,7 +137,7 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
         <legend className="pr-3 font-display text-lg font-medium">05 · Visibilité</legend>
         <label className="block text-sm text-t2">Statut<select value={visibility} onChange={(event) => setVisibility(event.target.value as Visibility)} className={field}><option value="DRAFT">Brouillon</option><option value="SCHEDULED">Programmé</option><option value="PUBLISHED">Publié</option><option value="COMPLETED">Terminé</option><option value="CANCELLED">Annulé</option></select></label>
         {scheduled ? <ScheduleField value={scheduledAt} onChange={setScheduledAt} before={startInstant} />
-          : <p className="text-xs text-t3">{visibility === 'PUBLISHED' ? 'En enregistrant, cet événement sera visible sur le site public.' : 'Seuls les événements publiés sont visibles sur le site public.'}</p>}
+          : <p className="text-xs text-t3">{visibility === 'PUBLISHED' ? 'En enregistrant, ce rendez-vous sera visible sur le site public.' : 'Seuls les rendez-vous publiés sont visibles sur le site public.'}</p>}
       </fieldset>
       {failure && <div role="alert" className="rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-t1"><p>{failure}</p>{fieldErrors.length > 0 && <ul className="mt-2 list-inside list-disc">{fieldErrors.map((error, index) => <li key={index}>{error}</li>)}</ul>}</div>}
       <div className="flex flex-wrap justify-end gap-3 border-t border-line-soft pt-5"><button type="button" disabled={busy} onClick={onCancel} className="btn-secondary">Annuler</button><button disabled={busy} className="btn-primary">{busy ? 'Enregistrement…' : visibility === 'PUBLISHED' ? 'Enregistrer et publier' : scheduled ? 'Programmer' : 'Enregistrer'}</button></div>
