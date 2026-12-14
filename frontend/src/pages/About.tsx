@@ -39,7 +39,7 @@ export default function About() {
                 <img src={illustrationSrc(way.illustration)} alt="" className="ml-2 h-10 w-10 sm:h-12 sm:w-12" />
                 <span className="min-w-0">
                   <span className="block text-base font-medium tracking-tight transition-[color,transform] duration-500 ease-out group-hover:translate-x-2 group-hover:text-gold-400 sm:text-lg">{way.title}</span>
-                  <span className="mt-1 block max-w-xl text-sm leading-relaxed text-white/55">{way.body}</span>
+                  <span className="mt-1 block max-w-xl text-sm leading-relaxed text-t3">{way.body}</span>
                 </span>
                 <ArrowCircle size="sm" className="mr-2" />
               </>
@@ -59,7 +59,7 @@ export default function About() {
             <img src="/images/photo-brandon.jpeg" alt="Brandon Kamga, fondateur de LesCracks" className="h-12 w-12 shrink-0 rounded-full object-cover" loading="lazy" />
             <div className="min-w-0">
               <p className="font-semibold">Brandon Kamga</p>
-              <p className="mt-0.5 text-sm text-white/50">Fondateur</p>
+              <p className="mt-0.5 text-sm text-t3">Fondateur</p>
             </div>
           </div>
           <Button asChild className="font-semibold"><a href={`mailto:${CONTACT_EMAIL}`}>Écrire à l’équipe<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a></Button>

@@ -35,14 +35,14 @@ export default function TutorialCard({ tutorial }: TutorialCardProps) {
 
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight transition-colors group-hover:text-gold-400">{tutorial.title}</h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/55">{tutorial.description}</p>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-t3">{tutorial.description}</p>
         <div aria-hidden="true" className="min-h-4 flex-1" />
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-white/[0.07] pt-4">
           <p className="flex min-w-0 items-center gap-2">
             <TypeTag kind="tutorial">Tutoriel</TypeTag>
             {tutorial.categoryName && <span className="truncate text-xs text-t3">{tutorial.categoryName}</span>}
           </p>
-          <p className="flex items-center gap-3 text-xs text-white/45">
+          <p className="flex items-center gap-3 text-xs text-t4">
             <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /><time dateTime={published}>{dateFormat.format(new Date(published))}</time></span>
             {tutorial.durationMinutes && <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{tutorial.durationMinutes} min</span>}
           </p>

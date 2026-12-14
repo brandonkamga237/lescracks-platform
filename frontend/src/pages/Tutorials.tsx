@@ -99,10 +99,10 @@ export default function Tutorials() {
         <div className="min-w-0 lg:col-start-2">
           {filtered && (
             <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-              {search && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-white/70">« {search} »</span>}
-              {theme && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-white/70">{theme.name}</span>}
-              {tag && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-white/70">#{tag.name}</span>}
-              <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 px-2 text-white/45 transition-colors hover:text-white"><X className="h-3.5 w-3.5" aria-hidden="true" />Tout effacer</button>
+              {search && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">« {search} »</span>}
+              {theme && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">{theme.name}</span>}
+              {tag && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">#{tag.name}</span>}
+              <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 px-2 text-t4 transition-colors hover:text-white"><X className="h-3.5 w-3.5" aria-hidden="true" />Tout effacer</button>
             </div>
           )}
 

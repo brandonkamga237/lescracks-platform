@@ -60,7 +60,7 @@ export default function Formations() {
                 <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-400"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
                 <span>
                   <span className="block text-base font-medium sm:text-lg">{promise.title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-white/55">{promise.text}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-t3">{promise.text}</span>
                 </span>
               </StaggerItem>
             ))}
@@ -70,10 +70,10 @@ export default function Formations() {
             <p className="label !text-gold-400">À l’ouverture</p>
             <h2 className="mt-2 text-lg font-semibold tracking-tight">Sois prévenu en premier.</h2>
             {state === 'done' && <Notice tone="info" className="mt-5">{isSignedIn ? 'C’est noté : tu recevras l’annonce par email.' : 'Presque fini : confirme ton adresse avec le lien reçu par email.'}</Notice>}
-            {state !== 'done' && isAdmin && <p className="mt-4 text-sm text-white/55">L’annonce partira par la newsletter.</p>}
+            {state !== 'done' && isAdmin && <p className="mt-4 text-sm text-t3">L’annonce partira par la newsletter.</p>}
             {state !== 'done' && !isAdmin && isSignedIn && (
               <>
-                <p className="mt-3 text-sm leading-relaxed text-white/55">L’annonce partira par la newsletter. Un clic pour la recevoir.</p>
+                <p className="mt-3 text-sm leading-relaxed text-t3">L’annonce partira par la newsletter. Un clic pour la recevoir.</p>
                 <Button type="button" size="lg" onClick={() => void notifyMe()} disabled={state === 'busy'} className="mt-6 w-full font-semibold">{busy}Me prévenir</Button>
               </>
             )}
@@ -84,7 +84,7 @@ export default function Formations() {
               </form>
             )}
             {error && <Notice tone="error" className="mt-4">{error}</Notice>}
-            <p className="mt-6 border-t border-white/10 pt-5 text-sm text-white/55">En attendant, <Link to="/blog" className="text-gold-400 underline-offset-4 hover:underline">lis le blog</Link> ou <Link to="/tutoriels" className="text-gold-400 underline-offset-4 hover:underline">regarde un tutoriel</Link>.</p>
+            <p className="mt-6 border-t border-white/10 pt-5 text-sm text-t3">En attendant, <Link to="/blog" className="text-gold-400 underline-offset-4 hover:underline">lis le blog</Link> ou <Link to="/tutoriels" className="text-gold-400 underline-offset-4 hover:underline">regarde un tutoriel</Link>.</p>
           </div>
         </div>
       </Container>

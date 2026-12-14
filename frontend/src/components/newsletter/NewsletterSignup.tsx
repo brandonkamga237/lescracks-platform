@@ -35,7 +35,7 @@ export default function NewsletterSignup({ id = 'newsletter-email' }: { id?: str
     ? { key: 'done', className: 'flex items-center gap-2 text-gold-400', text: subscribed ? 'Tu reçois déjà la newsletter.' : 'C’est noté : confirme ton inscription depuis l’e-mail reçu.', role: 'status' }
     : failure || invalid
       ? { key: 'error', className: 'text-error-ink', text: invalid ? 'Saisis une adresse e-mail valide.' : failure, role: 'alert' }
-      : { key: 'help', className: 'text-white/45', text: audience === 'member' ? 'Un clic, et tu les reçois. Désinscription en un clic.' : 'Un e-mail de confirmation t’est envoyé. Désinscription en un clic.', role: undefined };
+      : { key: 'help', className: 'text-t4', text: audience === 'member' ? 'Un clic, et tu les reçois. Désinscription en un clic.' : 'Un e-mail de confirmation t’est envoyé. Désinscription en un clic.', role: undefined };
 
   return (
     <div className="mt-6">
@@ -62,7 +62,7 @@ export default function NewsletterSignup({ id = 'newsletter-email' }: { id?: str
                 placeholder="ton@email.com"
                 aria-describedby={`${id}-note`}
                 aria-invalid={invalid || undefined}
-                className="min-w-0 flex-1 bg-transparent px-4 text-base text-white placeholder:text-white/35 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent px-4 text-base text-white placeholder:text-t4 focus:outline-none"
               />
               <Button type="submit" size="md" disabled={busy} className="text-sm font-semibold">
                 {busy ? 'Envoi…' : 'S’inscrire'}
