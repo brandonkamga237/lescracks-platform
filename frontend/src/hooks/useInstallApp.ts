@@ -2,14 +2,12 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { track } from '@/lib/analytics';
-import { installRoute, isStandalone, type InstallRoute } from '@/lib/installPlatform';
+import { isPhoneOrTablet, isStandalone } from '@/lib/installPlatform';
 import { installPromptState, promptInstall, subscribeInstallPrompt } from '@/lib/installPrompt';
 
 const VIEWS = 'lescracks.install.views';
 const SHOWN = 'lescracks.install.shown';
 const SNOOZED = 'lescracks.install.snoozedUntil';
-// The signup invitation's snooze: a visitor is asked for an account before being asked for the app.
-const SIGNUP_SNOOZED = 'lescracks.nudge.snoozedUntil';
 const SNOOZE_MS = 14 * 24 * 3600 * 1000;
 const DELAY_MS = 5000;
 
@@ -22,13 +20,14 @@ function write(storage: Storage, key: string, value: string) {
 
 const promptSnapshot = () => { const state = installPromptState(); return `${state.canPrompt}:${state.installed}`; };
 
-/** Which install gesture this phone has, and the one-tap install where the browser offers it. */
-export function useInstallApp(): { route: InstallRoute; install: () => Promise<boolean> } {
+/**
+ * The one-tap install, offered only where the browser can carry it out by itself. A browser that
+ * cannot (iOS, the ones inside social apps) is offered nothing: never a set of instructions.
+ */
+export function useInstallApp(): { canInstall: boolean; install: () => Promise<boolean> } {
   const snapshot = useSyncExternalStore(subscribeInstallPrompt, promptSnapshot, () => 'false:false');
   const [canPrompt, installed] = snapshot.split(':').map((part) => part === 'true');
-  const route = typeof navigator === 'undefined'
-    ? 'desktop'
-    : installRoute({ userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints, standalone: installed || isStandalone(), canPrompt });
+  const canInstall = canPrompt && !installed && !isStandalone() && isPhoneOrTablet(navigator.userAgent, navigator.maxTouchPoints);
 
   async function install() {
     const outcome = await promptInstall();
@@ -36,41 +35,39 @@ export function useInstallApp(): { route: InstallRoute; install: () => Promise<b
     return outcome === 'accepted';
   }
 
-  return { route, install };
+  return { canInstall, install };
 }
-
-const OFFERED: InstallRoute[] = ['android-prompt', 'android-menu', 'ios-safari', 'ios-other', 'in-app'];
 
 /**
  * When to invite a phone reader to install: once they are clearly using the site (second page of the
  * visit), never on arrival, once per visit, and not again for two weeks after "Plus tard".
+ * Visitors and members alike: installing needs no account.
  */
-export function useInstallNudge(member: boolean) {
+export function useInstallNudge() {
   const { pathname } = useLocation();
-  const { route, install } = useInstallApp();
+  const { canInstall, install } = useInstallApp();
   const [open, setOpen] = useState(false);
-  const offered = OFFERED.includes(route);
 
   useEffect(() => {
-    if (!offered) return;
+    if (!canInstall) return;
     const views = Number(read(sessionStorage, VIEWS) ?? '0') + 1;
     write(sessionStorage, VIEWS, String(views));
     const snoozed = Number(read(localStorage, SNOOZED) ?? '0') > Date.now();
-    const visitorNotReady = !member && Number(read(localStorage, SIGNUP_SNOOZED) ?? '0') <= Date.now();
-    if (views < 2 || snoozed || visitorNotReady || read(sessionStorage, SHOWN)) return;
+    if (views < 2 || snoozed || read(sessionStorage, SHOWN)) return;
     const timer = window.setTimeout(() => {
       setOpen(true);
       write(sessionStorage, SHOWN, '1');
-      track('Installation appli proposée', { voie: route });
+      track('Installation appli proposée');
     }, DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [pathname, offered, member]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pathname, canInstall]);
 
   function later() {
     write(localStorage, SNOOZED, String(Date.now() + SNOOZE_MS));
     setOpen(false);
-    track('Installation appli reportée', { voie: route });
+    track('Installation appli reportée');
   }
 
-  return { open: open && offered, route, install, later, close: () => setOpen(false) };
+  // The browser's dialog can be used once: after it, the card has nothing left to offer.
+  return { open: open && canInstall, install, later };
 }

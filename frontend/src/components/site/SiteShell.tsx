@@ -69,7 +69,7 @@ export default function SiteShell() {
         </footer>
       </div>
       <SpaceTabBar member={member} />
-      {!isAdmin && <InstallAppBanner member={member} aboveTabBar />}
+      {!isAdmin && <InstallAppBanner aboveTabBar />}
     </div>
   );
 }
