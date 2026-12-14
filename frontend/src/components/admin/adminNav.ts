@@ -30,7 +30,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
     { path: '', label: 'Articles' },
     { path: 'tutoriels', label: 'Tutoriels' },
     { path: 'performance', label: 'Performance' },
-    { path: 'opportunites', label: 'Opportunités', question: 'Quels thèmes les membres demandent-ils sans les trouver ?' },
+    { path: 'opportunites', label: 'Opportunités' },
     { path: 'commentaires', label: 'Commentaires' },
   ] },
   { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarDays, tabs: [
