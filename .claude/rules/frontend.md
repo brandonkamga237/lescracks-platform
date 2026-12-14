@@ -39,13 +39,19 @@ paths:
 - Compose pages from shared layers, never from page-local copies:
   - `components/ui/`: design primitives without domain knowledge, variants with `cva`
     (`Button`, `Badge`, `ArrowCircle`, `ListRow`, `Band`, `SectionHeading`, `SpaceHeader`,
-    `TextField`, `SearchField`, `PillTabs`, `Pager`, `CardRail`, `CategoryChip`, `EmptyPanel`…)
+    `TextField`, `SearchField`, `PillTabs`, `Pager`, `CardRail`, `CategoryChip`, `EmptyState`,
+    `ErrorState`, `Loading`, `Skeleton`…)
   - `components/motion/`: motion behaviours (`Reveal`, `SplitText`, `Stagger`, `Parallax`,
     `ScaleInSection`, `Marquee`, `Magnetic`); each honours reduced motion itself
   - `components/site/`: the frames (`SiteShell`, `AuthShell`) and the landing chrome
   - `components/space/`: the platform's sidebar, phone bars and tabs
   - domain pieces in their area (`events/EventRow`, `blog/ArticleRow`, `member/`,
     `recognition/CertificateLookup`); `components/landing/` only holds landing sections
+- One component per role. Buttons are `ui/button` (`primary` once per screen, `secondary`,
+  `quiet`); `.btn-primary` and `.btn-secondary` belong to the back office. Fields are `.input`
+  or `TextField`. An empty list is an `EmptyState` (a true sentence and a way out, no icon), a
+  failure an `ErrorState` with its retry, a wait a `Loading` of placeholders in the content's shape
+- Controls use `rounded-control`, cards `rounded-card`; `rounded-full` is for chips and avatars
 - Inside the platform, design for the phone first: compact page headers, cards that turn into
   rows on a phone (`ArticleCard compactOnPhone`), filters in a bottom sheet rather than a row
   that hides most of them, a sticky search, and data keyed in `useApi` so a page comes back at once
