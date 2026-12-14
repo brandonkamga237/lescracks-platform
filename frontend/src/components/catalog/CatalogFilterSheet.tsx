@@ -38,7 +38,7 @@ export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, 
         type="button"
         onClick={() => setOpen(true)}
         aria-label={active ? `Filtres, ${active} actif${active > 1 ? 's' : ''}` : 'Filtres'}
-        className={cn('relative flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors active:scale-95 motion-reduce:active:scale-100', active ? 'border-gold-400/60 bg-gold-400/10 text-gold-400' : 'border-white/12 bg-white/[0.04] text-t1', className)}
+        className={cn('relative flex h-11 shrink-0 items-center gap-2 rounded-control border px-4 text-sm font-medium transition-colors active:scale-95 motion-reduce:active:scale-100', active ? 'border-gold-400/60 bg-gold-400/10 text-gold-400' : 'border-white/12 bg-white/[0.04] text-t1', className)}
       >
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         Filtres
