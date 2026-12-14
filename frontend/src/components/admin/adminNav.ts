@@ -39,7 +39,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
   ] },
   { to: '/admin/membres', label: 'Membres', icon: Users, tabs: [
     { path: '', label: 'Liste' },
-    { path: 'segments', label: 'Segments', question: 'Qui est nouveau, actif, régulier, en train de décrocher ou endormi ?' },
+    { path: 'segments', label: 'Segments' },
     { path: 'portrait', label: 'Portrait' },
     { path: 'badges', label: 'Badges' },
   ] },
