@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -94,6 +95,20 @@ class JdbcAccountStatisticsIT extends PostgresIT {
 
         assertThat(statistics.activeMembersByWeek(today, 2)).containsExactlyInAnyOrderEntriesOf(Map.of(0, 2L, 1, 1L));
         assertThat(statistics.firstActivityDay()).hasValueSatisfying(first -> assertThat(first).isBeforeOrEqualTo(today.minusDays(14)));
+    }
+
+    @Test
+    @DisplayName("each member comes with their sign-up day and their active days in order")
+    void memberDays() {
+        Account quiet = save("quiet@example.com", "hash", AuthProvider.LOCAL, true);
+        Account busy = save("busy@example.com", "hash", AuthProvider.LOCAL, true);
+        active(busy, LocalDate.of(2031, 3, 30));
+        active(busy, LocalDate.of(2031, 3, 2));
+
+        assertThat(statistics.memberDays())
+                .filteredOn(member -> member.accountId() == quiet.getId() || member.accountId() == busy.getId())
+                .extracting(AccountStatistics.MemberDays::days)
+                .containsExactlyInAnyOrder(List.of(), List.of(LocalDate.of(2031, 3, 2), LocalDate.of(2031, 3, 30)));
     }
 
     private void active(Account account, LocalDate day) {

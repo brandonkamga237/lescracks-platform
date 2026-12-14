@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.account.application;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -28,6 +29,12 @@ public interface AccountStatistics {
 
     /** The first day activity was recorded: before it, a week without any is unknown, not quiet. */
     Optional<LocalDate> firstActivityDay();
+
+    /** Every active account with the day it was created and the days it was active, in order. */
+    List<MemberDays> memberDays();
+
+    record MemberDays(long accountId, LocalDate signedUp, List<LocalDate> days) {
+    }
 
     /** New members per UTC day, in order; days without one are absent. */
     Map<LocalDate, Long> memberGrowth(Instant from, Instant to);
