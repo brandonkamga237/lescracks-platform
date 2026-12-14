@@ -58,7 +58,7 @@ export default function AdminRetention() {
                               return (
                                 <td key={index} className="px-1 py-1 text-center tabular-nums text-t1"
                                   // The deeper the amber, the more of them came back: the value is only known at run time.
-                                  style={share === null ? undefined : { backgroundColor: `rgb(245 184 61 / ${0.06 + share * 0.5})` }}>
+                                  style={share === null ? undefined : { backgroundColor: `rgb(212 175 55 / ${0.06 + share * 0.5})` }}>
                                   {share === null ? '' : percent(share)}
                                 </td>
                               );

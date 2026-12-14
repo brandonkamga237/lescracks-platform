@@ -32,7 +32,7 @@ export default function ArticleCard({ article, wide = false, compactOnPhone = fa
     <Link
       to={articlePath(article)}
       className={cn(
-        'group relative flex h-full overflow-hidden border border-white/10 bg-white/[0.03] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:border-gold-400/40 hover:bg-white/[0.05] active:scale-[0.99] motion-reduce:transform-none sm:hover:-translate-y-1 sm:hover:shadow-[0_24px_48px_-24px_rgba(245,184,61,0.25)] sm:active:translate-y-0',
+        'group relative flex h-full overflow-hidden border border-white/10 bg-white/[0.03] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:border-gold-400/40 hover:bg-white/[0.05] active:scale-[0.99] motion-reduce:transform-none sm:hover:-translate-y-1 sm:hover:shadow-[0_24px_48px_-24px_rgba(212,175,55,0.25)] sm:active:translate-y-0',
         wide ? 'flex-col rounded-3xl md:flex-row' : compact ? 'flex-row rounded-2xl sm:flex-col sm:rounded-3xl' : 'flex-col rounded-3xl',
       )}
     >

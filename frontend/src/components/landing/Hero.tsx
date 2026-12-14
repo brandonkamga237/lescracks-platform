@@ -53,7 +53,7 @@ export default function Hero({ nextEvent, isSignedIn }: HeroProps) {
 
   return (
     <section ref={ref} aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28">
-      <motion.div aria-hidden="true" style={reduced ? undefined : { y: glowY }} className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(245,184,61,0.10),transparent_70%)]" />
+      <motion.div aria-hidden="true" style={reduced ? undefined : { y: glowY }} className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(212,175,55,0.10),transparent_70%)]" />
       <TileGrid fade="hero" spotlight />
 
       <motion.div style={reduced ? undefined : { scale, opacity, y, rotateX, transformPerspective: 1200 }} className="mx-auto w-full max-w-5xl origin-top px-4 text-center sm:px-8">

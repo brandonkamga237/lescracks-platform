@@ -4,7 +4,7 @@
 
 /* ============================================
    DESIGN SYSTEM — LESCRACKS « INK & AMBER »
-   Anthracite surfaces, one amber accent for action,
+   Anthracite surfaces, one gold accent, the logo's, for action,
    Space Grotesk titles, Inter text, JetBrains Mono meta.
    ============================================ */
 
@@ -16,12 +16,12 @@
     --background: #15171c;
     --foreground: #eceef0;
 
-    --primary: #f5b83d;
+    --primary: #d4af37;
     --primary-foreground: #14110a;
 
     --destructive: #ef4444;
     --destructive-foreground: #ffffff;
-    --ring: #f5b83d;
+    --ring: #d4af37;
 
     --success: #22c55e;
     --warning: #f59e0b;
@@ -47,7 +47,7 @@
     --surface-4: #30343d;
     --card: #1f2229;
 
-    --gold-ink: #f5b83d;
+    --gold-ink: #d4af37;
 
     /* What a colour means inside an article. RGB triplets, so a tint can take an opacity. */
     --tone-note: 125 184 247;
@@ -90,7 +90,7 @@
 
   [data-palette='paper'],
   [data-palette='sepia'] {
-    --gold-ink: #855608;
+    --gold-ink: #7a5a0c;
     --tone-note: 29 90 160;
     --tone-tip: 18 105 72;
     --tone-warning: 176 36 24;
@@ -155,7 +155,7 @@
 
   /* ========== KEYBOARD FOCUS — one rule, every interactive element ========== */
   :focus-visible {
-    outline: 2px solid #f5b83d;
+    outline: 2px solid #d4af37;
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -236,7 +236,7 @@
   }
 
   ::selection {
-    background-color: rgba(245, 184, 61, 0.35);
+    background-color: rgba(212, 175, 55, 0.35);
     color: inherit;
   }
 }
@@ -337,7 +337,7 @@
 
   /* The same lines in gold, only inside a circle that follows the pointer (--spot-x / --spot-y). */
   .tile-grid-gold {
-    background-image: linear-gradient(rgba(245, 184, 61, 0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(245, 184, 61, 0.45) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(212, 175, 55, 0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(212, 175, 55, 0.45) 1px, transparent 1px);
     background-size: 64px 64px;
     -webkit-mask-image: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, -30%), #000, transparent 70%);
     mask-image: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, -30%), #000, transparent 70%);
@@ -356,7 +356,7 @@
   /* ========== MOTION ACCENTS — the landing's outline echoes, glints and shines ========== */
   .type-outline {
     color: transparent;
-    -webkit-text-stroke: 1px rgba(245, 184, 61, 0.55);
+    -webkit-text-stroke: 1px rgba(212, 175, 55, 0.55);
   }
 
   /* A bright band that crosses the text now and then: the text itself stays transparent over the real title. */

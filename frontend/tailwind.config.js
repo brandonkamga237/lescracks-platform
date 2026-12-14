@@ -69,21 +69,21 @@ export default {
     // Pure black is retired: every `bg-black` and `text-black` lands on the anthracite ink.
     black: '#15171c',
 
-    // Amber, the one accent: action, active state, the course type.
+    // The logo gold, the one accent: action, active state, the course type.
     gold: {
-      50: '#fff8e6',
-      100: '#feedbf',
-      200: '#fcdc8a',
-      300: '#f9ca5e',
-      400: '#f5b83d',
-      500: '#d99a1e',
-      600: '#b87b12',
-      700: '#9a6410',
-      800: '#6e4710',
-      900: '#4a300c',
-      DEFAULT: '#f5b83d',
-      light: '#f9ca5e',
-      dark: '#d99a1e',
+      50: '#fbf6e4',
+      100: '#f4e9bd',
+      200: '#eada92',
+      300: '#e0c55c',
+      400: '#d4af37',
+      500: '#b8962a',
+      600: '#977a1f',
+      700: '#7a5a0c',
+      800: '#564008',
+      900: '#3a2b06',
+      DEFAULT: '#d4af37',
+      light: '#e0c55c',
+      dark: '#b8962a',
       // Accent text that stays AA on both ink and light sections.
       ink: 'var(--gold-ink)',
     },
@@ -145,10 +145,10 @@ export default {
     },
     // Legacy - garder pour compatibilite
     primary: {
-      DEFAULT: '#f5b83d',
+      DEFAULT: '#d4af37',
       foreground: '#14110a',
       blue: '#0a0f1e',
-      yellow: '#f5b83d',
+      yellow: '#d4af37',
     },
     background: '#15171c',
     foreground: '#eceef0',
@@ -169,7 +169,7 @@ export default {
       foreground: '#a3a9b5',
     },
     accent: {
-      DEFAULT: '#f5b83d',
+      DEFAULT: '#d4af37',
       foreground: '#14110a',
     },
     destructive: {
@@ -178,7 +178,7 @@ export default {
     },
     border: 'var(--line-soft)',
     input: 'var(--line)',
-    ring: '#f5b83d',
+    ring: '#d4af37',
   },
     // Only what the app uses. `rise` staggers the hero in; `page-in` softens route changes.
     animation: {
@@ -215,8 +215,8 @@ export default {
       soft: '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
       medium: '0 4px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 30px -5px rgba(0, 0, 0, 0.05)',
       large: '0 10px 40px -10px rgba(0, 0, 0, 0.15), 0 20px 50px -10px rgba(0, 0, 0, 0.1)',
-      gold: '0 10px 40px -10px rgba(245, 184, 61, 0.28)',
-      'gold-lg': '0 20px 60px -10px rgba(245, 184, 61, 0.36)',
+      gold: '0 10px 40px -10px rgba(212, 175, 55, 0.28)',
+      'gold-lg': '0 20px 60px -10px rgba(212, 175, 55, 0.36)',
     },
     backdropBlur: {
       xs: '2px'
