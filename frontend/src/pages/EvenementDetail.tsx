@@ -13,7 +13,7 @@ import ProjectSubmission from '@/components/events/ProjectSubmission';
 import ViewCount from '@/components/events/ViewCount';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
-import { EmptyPanel, ErrorPanel } from '@/components/ui/panels';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import { PulseDot } from '@/components/ui/pulse-dot';
 import { useApi } from '@/hooks/useApi';
 import { useEventRegistration } from '@/hooks/useEventRegistration';
@@ -83,8 +83,8 @@ export default function EvenementDetail() {
         </Link>
 
         {hasParam && event.loading && <p role="status" className="py-24 text-center text-t3">Chargement du rendez-vous…</p>}
-        {missing && <div className="py-12"><EmptyPanel title="Ce rendez-vous est introuvable." description="Il n’est peut-être plus publié. Retrouve les autres dans l’agenda." action={<Button asChild variant="secondary"><Link to="/rendez-vous">Retour à l’agenda</Link></Button>} /></div>}
-        {!missing && event.error && <div className="py-12"><ErrorPanel title="Impossible de charger ce rendez-vous." message={event.error.message} onRetry={event.reload} /></div>}
+        {missing && <div className="py-12"><EmptyState title="Ce rendez-vous est introuvable." description="Il n’est peut-être plus publié. Retrouve les autres dans l’agenda." action={<Button asChild variant="secondary"><Link to="/rendez-vous">Retour à l’agenda</Link></Button>} /></div>}
+        {!missing && event.error && <div className="py-12"><ErrorState title="Impossible de charger ce rendez-vous." message={event.error.message} onRetry={event.reload} /></div>}
 
         {loaded && (
           <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">
