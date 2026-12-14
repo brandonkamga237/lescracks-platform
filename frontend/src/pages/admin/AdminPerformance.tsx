@@ -51,14 +51,17 @@ export default function AdminPerformance() {
                     className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-left transition-colors hover:bg-noir-800 sm:flex-nowrap">
                     <span className="w-6 shrink-0 text-xs tabular-nums text-t3">{index + 1}</span>
                     <span className="min-w-0 flex-1 basis-3/4 truncate text-sm font-medium text-t1 sm:basis-auto">{article.title}</span>
-                    {COLUMNS.map((item) => (
-                      <span key={item.key} className="w-24 shrink-0 text-xs text-t3 sm:text-right">
-                        <span className={`block text-sm font-semibold tabular-nums ${sort === item.key ? 'text-t1' : 'text-t2'}`}>
-                          {item.key === 'estimate' ? percent(article.estimate) : item.value(article).toLocaleString('fr-FR')}
+                    {/* One line of four on a phone too: a row per figure would make the list unreadable. */}
+                    <span className="grid w-full grid-cols-4 gap-2 sm:flex sm:w-auto sm:gap-4">
+                      {COLUMNS.map((item) => (
+                        <span key={item.key} className="text-xs text-t3 sm:w-24 sm:text-right">
+                          <span className={`block text-sm font-semibold tabular-nums ${sort === item.key ? 'text-t1' : 'text-t2'}`}>
+                            {item.key === 'estimate' ? percent(article.estimate) : item.value(article).toLocaleString('fr-FR')}
+                          </span>
+                          {item.label}
                         </span>
-                        {item.label}
-                      </span>
-                    ))}
+                      ))}
+                    </span>
                   </button>
                 </li>
               ))}
