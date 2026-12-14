@@ -23,7 +23,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
   { to: '/admin/croissance', label: 'Croissance', icon: Globe2, tabs: [
     { path: '', label: 'Acquisition' },
     { path: 'activation', label: 'Activation', question: 'Les nouveaux membres confirment-ils leur compte, répondent-ils aux questions et lisent-ils un premier article ?' },
-    { path: 'retention', label: 'Rétention', question: 'Combien de membres reviennent après 7, 30 et 60 jours ?' },
+    { path: 'retention', label: 'Rétention' },
     { path: 'audience', label: 'Audience' },
   ] },
   { to: '/admin/contenus', label: 'Contenus', icon: BookOpen, tabs: [
