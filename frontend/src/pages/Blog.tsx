@@ -2,16 +2,15 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { X } from '@/components/icons';
 
-import ArticleCard from '@/components/blog/ArticleCard';
+import ArticleRow from '@/components/blog/ArticleRow';
 import CatalogFilterSheet from '@/components/catalog/CatalogFilterSheet';
 import CatalogFilters from '@/components/catalog/CatalogFilters';
 import ThemeChips from '@/components/catalog/ThemeChips';
 import SEO from '@/components/common/SEO';
-import { Stagger, StaggerItem } from '@/components/motion/Stagger';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
-import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { RowsLoading } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SearchField } from '@/components/ui/search-field';
 import { SpaceHeader } from '@/components/ui/space-header';
@@ -26,7 +25,7 @@ function positive(value: string | null): number | undefined {
   return Number(value);
 }
 
-/** The blog: a search, the themes and tags beside it, the articles as cards. */
+/** The blog: a search, the themes and tags beside it, the articles as a list. */
 export default function Blog() {
   const [params, setParams] = useSearchParams();
   const page = positive(params.get('page')) ?? 1;
@@ -81,7 +80,7 @@ export default function Blog() {
       <Container className="grid gap-x-10 gap-y-5 pb-20 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         {/* On a phone, search and filters stay pinned under the top bar while the list scrolls;
             from a laptop the wrapper dissolves and each part takes its grid place. */}
-        <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-white/10 bg-black/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
+        <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-black/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
           <div className="flex min-w-0 gap-2 lg:col-start-2">
             <SearchField value={typed} onChange={setTyped} label="Rechercher un article" className="min-w-0 flex-1" />
             <CatalogFilterSheet
@@ -114,18 +113,16 @@ export default function Blog() {
         <div className="min-w-0 lg:col-start-2">
           {filtered && (
             <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-              {search && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">« {search} »</span>}
-              {theme && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">{theme.name}</span>}
-              {tag && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">#{tag.name}</span>}
-              <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 px-2 text-t4 transition-colors hover:text-white"><X className="h-3.5 w-3.5" aria-hidden="true" />Tout effacer</button>
+              {search && <span className="rounded-full bg-card px-3 py-1 text-t2">« {search} »</span>}
+              {theme && <span className="rounded-full bg-card px-3 py-1 text-t2">{theme.name}</span>}
+              {tag && <span className="rounded-full bg-card px-3 py-1 text-t2">#{tag.name}</span>}
+              <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 px-2 text-t4 transition-colors hover:text-t1"><X className="h-3.5 w-3.5" aria-hidden="true" />Tout effacer</button>
             </div>
           )}
 
           <div role="region" aria-label="Articles" aria-live="polite" aria-busy={blog.loading}>
             {blog.loading && articles.length === 0 && (
-              <Loading label="Chargement des articles…" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {[0, 1, 2].map((index) => <Skeleton key={index} className="h-80" />)}
-              </Loading>
+              <RowsLoading rows={4} label="Chargement des articles…" />
             )}
             {blog.error && <ErrorState title="Le blog est momentanément indisponible." message={blog.error.message} onRetry={blog.reload} />}
             {!blog.loading && !blog.error && articles.length === 0 && (
@@ -137,13 +134,9 @@ export default function Blog() {
             )}
             {articles.length > 0 && !blog.error && (
               <div className={cn('transition-opacity', blog.loading && 'opacity-60')}>
-                <Stagger key={`${search}:${theme?.id}:${tagId}:${page}`} className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-                  {articles.map((article, index) => {
-                    // The newest article of the first unfiltered page leads, as a wide card.
-                    const lead = index === 0 && page === 1 && !filtered && articles.length > 2;
-                    return <StaggerItem key={article.id} className={lead ? 'sm:col-span-2 xl:col-span-3' : undefined}><ArticleCard article={article} wide={lead} compactOnPhone /></StaggerItem>;
-                  })}
-                </Stagger>
+                <ul className="border-t border-line-soft">
+                  {articles.map((article) => <li key={article.id}><ArticleRow article={article} /></li>)}
+                </ul>
                 <Pager page={page} totalPages={blog.data?.totalPages ?? 0} onPageChange={(value) => update({ page: value > 1 ? String(value) : undefined })} />
               </div>
             )}
