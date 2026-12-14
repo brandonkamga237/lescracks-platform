@@ -53,6 +53,7 @@ const AdminOpportunities = lazy(() => import('@/pages/admin/AdminOpportunities')
 const AdminRetention = lazy(() => import('@/pages/admin/AdminRetention'));
 const AdminActivation = lazy(() => import('@/pages/admin/AdminActivation'));
 const AdminSegments = lazy(() => import('@/pages/admin/AdminSegments'));
+const AdminQuality = lazy(() => import('@/pages/admin/AdminQuality'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
@@ -218,6 +219,7 @@ function AppRoutes() {
         <Route path="reglages" element={<AdminCategories />} />
         <Route path="reglages/tags" element={<AdminTags />} />
         <Route path="reglages/admins" element={<AdminAdmins />} />
+        <Route path="reglages/donnees" element={<AdminQuality />} />
         {ADMIN_SECTIONS.flatMap((section) => section.tabs.filter((tab) => tab.question).map((tab) => (
           <Route key={tabPath(section, tab)} path={tabPath(section, tab).replace('/admin/', '')}
             element={<AdminUpcoming title={tab.label} question={tab.question!} />} />

@@ -51,7 +51,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
     { path: '', label: 'Thèmes' },
     { path: 'tags', label: 'Tags' },
     { path: 'admins', label: 'Administrateurs' },
-    { path: 'donnees', label: 'Qualité des données', question: 'Les mesures arrivent-elles, et les prévisions se sont-elles vérifiées ?' },
+    { path: 'donnees', label: 'Qualité des données' },
   ] },
 ];
 
