@@ -240,8 +240,10 @@ export default {
       'extra-tight': '1.1',
       'extra-loose': '2'
     },
-    // Buttons and fields 11px, cards 18px, chips 99px (`rounded-full`).
+    // Controls 6px, cards 10px, chips `rounded-full`; the numbered sizes stay with the older screens.
     borderRadius: {
+      control: '0.375rem',
+      card: '0.625rem',
       DEFAULT: '0.6875rem',
       xl: '0.875rem',
       '2xl': '1rem',
