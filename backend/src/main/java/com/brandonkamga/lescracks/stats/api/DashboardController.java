@@ -1,6 +1,7 @@
 package com.brandonkamga.lescracks.stats.api;
 
 import com.brandonkamga.lescracks.stats.api.dto.DashboardResponse;
+import com.brandonkamga.lescracks.stats.application.ContentPerformanceService;
 import com.brandonkamga.lescracks.stats.application.DashboardService;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,8 +16,16 @@ public class DashboardController {
 
     private final DashboardService dashboard;
 
-    public DashboardController(DashboardService dashboard) {
+    private final ContentPerformanceService performance;
+
+    public DashboardController(DashboardService dashboard, ContentPerformanceService performance) {
         this.dashboard = dashboard;
+        this.performance = performance;
+    }
+
+    @GetMapping("/content-performance")
+    public ContentPerformanceService.Performance contentPerformance() {
+        return performance.performance();
     }
 
     @GetMapping("/dashboard")
