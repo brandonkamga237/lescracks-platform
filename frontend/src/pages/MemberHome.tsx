@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Sparkles, Target } from '@/components/icons';
+import { ArrowRight, BookOpen, Target } from '@/components/icons';
 
 import ArticleCard from '@/components/blog/ArticleCard';
 import SEO from '@/components/common/SEO';
 import InterestShelf from '@/components/dashboard/InterestShelf';
 import NextUp from '@/components/dashboard/NextUp';
-import PlatformNews, { type NewsItem } from '@/components/dashboard/PlatformNews';
 import DashboardTools from '@/components/member/DashboardTools';
 import DashSection from '@/components/member/DashSection';
 import MyAgenda from '@/components/member/MyAgenda';
@@ -14,19 +13,16 @@ import { CardRail } from '@/components/ui/card-rail';
 import { Container } from '@/components/ui/container';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
-import { eventTeaser } from '@/lib/eventMoment';
 import { withoutHackathons } from '@/lib/events';
 import { nextOfMine, splitMyEvents } from '@/lib/myEvents';
-import { articlePath, eventPath, tutorialPath } from '@/lib/slugs';
 import { api } from '@/services/api';
 
-const NEWS_SHOWN = 6;
 const SHELVES = 2;
 const todayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /**
- * The member's dashboard answers three questions: what is next for me, where did I leave off,
- * and what is new on the platform. Figures and badges live on the profile.
+ * The member's dashboard answers three questions: what is ahead for me, what to read, and what
+ * is in the themes I picked. Figures, badges and past rendez-vous live on the profile.
  */
 export default function MemberHome() {
   const { user } = useSession();
@@ -35,7 +31,6 @@ export default function MemberHome() {
   const reading = useApi((signal) => api.myReading(4, signal), [], `my-reading:${user?.id}`);
   const upcoming = useApi((signal) => api.upcomingEvents(0, 9, signal), [], 'events:upcoming:dashboard');
   const recent = useApi((signal) => api.articles(0, 5, signal), [], 'articles:latest');
-  const tutorials = useApi((signal) => api.tutorials({ size: 2 }, signal), [], 'tutorials:latest');
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
 
   const agenda = mine.data ? splitMyEvents(mine.data) : null;
@@ -46,12 +41,6 @@ export default function MemberHome() {
   // Nothing read yet: the newest articles stand in, so the first visit already offers something to open.
   const starters = (recent.data?.content ?? []).slice(0, 4);
   const shelves = (themes.data ?? []).filter((theme) => user?.interestIds.includes(theme.id)).slice(0, SHELVES);
-
-  const news: NewsItem[] = [
-    ...(recent.data?.content ?? []).map((article): NewsItem => ({ key: `a${article.id}`, kind: 'Article', title: article.title, at: article.publishedAt ?? article.createdAt, to: articlePath(article), detail: article.categoryName })),
-    ...(tutorials.data?.content ?? []).map((tutorial): NewsItem => ({ key: `t${tutorial.id}`, kind: 'Tutoriel', title: tutorial.title, at: tutorial.publishedAt ?? tutorial.createdAt, to: tutorialPath(tutorial), detail: tutorial.categoryName })),
-    ...open.map((event): NewsItem => ({ key: `e${event.id}`, kind: 'Rendez-vous', title: event.title, at: event.createdAt, to: eventPath(event), detail: eventTeaser(event.startDate) })),
-  ].sort((left, right) => right.at.localeCompare(left.at)).slice(0, NEWS_SHOWN);
 
   return (
     <>
@@ -67,7 +56,7 @@ export default function MemberHome() {
       <Container className="space-y-10 pb-20">
         <NextUp memberId={user?.id ?? 'anonymous'} mine={next} live={Boolean(agenda?.live.length)} others={agenda ? Math.max(0, agenda.live.length + agenda.coming.length - 1) : 0} suggestion={next ? undefined : open[0]} />
 
-        {/* A phone reads top to bottom by importance; a wide screen puts the feeds beside the reading. */}
+        {/* A phone reads top to bottom by importance; a wide screen puts the agenda beside the reading. */}
         <div className="grid gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12">
           <div className="min-w-0 xl:col-start-1 xl:row-start-1">
             {reading.data?.length ? (
@@ -82,9 +71,6 @@ export default function MemberHome() {
           </div>
 
           <div className="min-w-0 space-y-10 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-            <DashSection id="news-title" title="Nouveau sur LesCracks" Icon={Sparkles}>
-              <PlatformNews items={news} now={now} />
-            </DashSection>
             <MyAgenda agenda={agenda} loading={mine.loading} failed={Boolean(mine.error)} onRetry={mine.reload} />
           </div>
 
