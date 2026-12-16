@@ -2,7 +2,7 @@ import SEO from '@/components/common/SEO';
 import Faq from '@/components/landing/Faq';
 import InstallAppBanner from '@/components/install/InstallAppBanner';
 import { ScrollProgress } from '@/components/motion/ScrollProgress';
-import Hero from '@/components/landing/Hero';
+import Front from '@/components/landing/Front';
 import JoinCall from '@/components/landing/JoinCall';
 import LatestArticles from '@/components/landing/LatestArticles';
 import Platform from '@/components/landing/Platform';
@@ -41,7 +41,7 @@ export default function Landing() {
       <ScrollProgress />
       <SiteHeader items={NAV_ITEMS} isSignedIn={isSignedIn} nextEvent={events[0]} />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
-        <Hero nextEvent={events[0]} isSignedIn={isSignedIn} />
+        <Front article={articles[0]} loading={recent.loading} nextEvent={events[0]} isSignedIn={isSignedIn} />
         <Platform />
         {events.length > 0 && <UpcomingEvents events={events} />}
         {articles.length > 0 && <LatestArticles articles={articles} />}

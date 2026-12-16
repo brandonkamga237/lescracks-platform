@@ -191,6 +191,8 @@ export default {
       appear: 'page-in 180ms var(--ease-out) 300ms both',
       // `translate`, not `transform`, so a float can run under a scroll-driven transform.
       float: 'float 6s ease-in-out infinite',
+      // The landing's one gesture: the gold line over the article of the moment.
+      'draw-line': 'draw-line 900ms var(--ease-out) 150ms both',
     },
     keyframes: {
       rise: {
@@ -203,6 +205,10 @@ export default {
       },
       float: {
         '50%': { translate: '0 -10px' },
+      },
+      'draw-line': {
+        from: { transform: 'scaleX(0)' },
+        to: { transform: 'scaleX(1)' },
       },
     },
     // Overrides Tailwind's weak defaults so every existing `ease-out` / `ease-in-out` gets the strong curve.
