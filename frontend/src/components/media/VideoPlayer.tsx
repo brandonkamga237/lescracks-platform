@@ -63,7 +63,7 @@ export default function VideoPlayer({ url, title, poster, autoStart = false, pla
       {source && (
         <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-t4">
           <span>Lecture via {source.provider === 'Fichier' ? 'le lecteur du navigateur' : source.provider}</span>
-          {!source.file && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:text-t2 hover:underline">Ouvrir sur {source.provider}<ExternalLink className="h-3 w-3" aria-hidden /></a>}
+          {!source.file && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 underline-offset-4 hover:text-t2 hover:underline">Ouvrir sur {source.provider}<ExternalLink className="h-3 w-3" aria-hidden /></a>}
         </figcaption>
       )}
     </figure>

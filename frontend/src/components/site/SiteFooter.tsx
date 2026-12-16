@@ -26,7 +26,8 @@ const COLUMNS: Array<{ title: string; links: FooterLink[]; onPage?: boolean }> =
   { title: 'Légal', links: LEGAL_LINKS },
 ];
 
-const LINK = 'underline-offset-4 transition-colors hover:text-t1 hover:underline';
+// 44px under a finger, and no less than 32px under a mouse.
+const LINK = 'inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-t1 hover:underline [@media(pointer:fine)]:min-h-8';
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
   return (
@@ -70,7 +71,7 @@ export default function SiteFooter() {
           {COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title} className={column.onPage ? 'hidden sm:block' : undefined}>
               <p className="text-sm font-medium text-t1">{column.title}</p>
-              <ul className="mt-5 space-y-3.5 text-[15px] text-t3">
+              <ul className="mt-2 text-[15px] text-t3">
                 {column.links.map((link) => <FooterLinkItem key={link.label} link={link} />)}
               </ul>
             </nav>
