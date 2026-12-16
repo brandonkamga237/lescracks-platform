@@ -20,6 +20,7 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
+import { useTheme } from '@/hooks/useThemePreference';
 import { PALETTES, TEXT_SIZES } from '@/lib/readingSettings';
 import { articlePath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
@@ -31,13 +32,13 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
 function Heart({ filled }: { filled: boolean }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
     </svg>
   );
 }
 
-const COUNT = 'rounded-full bg-white/10 px-2 py-0.5 text-xs tabular-nums text-t2';
+const COUNT = 'rounded-full bg-tint/10 px-2 py-0.5 text-xs tabular-nums text-t2';
 // One of the three equal buttons of the phone bar: icon and short label on one line, never wider than its cell.
 const BAR_BUTTON = 'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border px-2 text-[13px] font-medium transition-colors disabled:opacity-50';
 
@@ -54,7 +55,8 @@ export default function BlogPost() {
   const [mine, setMine] = useState<{ liked: boolean; count: number } | null>(null);
   const [views, setViews] = useState<{ id: number; count: number } | null>(null);
   const [commentCount, setCommentCount] = useState(0);
-  const [palette, setPalette] = useStoredChoice('reading:palette', PALETTES, 'night');
+  // Until the reader picks a sheet, the article follows the theme of the site.
+  const [palette, setPalette] = useStoredChoice('reading:palette', PALETTES, useTheme() === 'light' ? 'paper' : 'night');
   const [textSize, setTextSize] = useStoredChoice('reading:size', TEXT_SIZES, 'medium');
   // Once per article and page: the development double effect would otherwise post twice.
   const counted = useRef<number | null>(null);
@@ -148,11 +150,11 @@ export default function BlogPost() {
             <ArticleOutline body={loaded.body} placement="margin" />
             <aside ref={actions} aria-label="Réagir à l’article" className="rounded-card border border-line-soft bg-card p-5">
               <p className="text-sm leading-relaxed text-t3">Cet article t’a aidé ? Fais-le savoir, ou envoie-le à quelqu’un qui en a besoin.</p>
-              <Button type="button" variant="secondary" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-white')}>
+              <Button type="button" variant="secondary" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-t1')}>
                 <Heart filled={liked} />{liked ? 'Coup de cœur envoyé' : 'Coup de cœur'}{likeCount > 0 && <span className={COUNT}>{likeCount}</span>}
               </Button>
               <Button type="button" variant="secondary" onClick={goToDiscussion} className="mt-3 w-full">
-                <MessageCircle className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />Commenter{commentCount > 0 && <span className={COUNT}>{commentCount}</span>}
+                <MessageCircle className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />Commenter{commentCount > 0 && <span className={COUNT}>{commentCount}</span>}
               </Button>
               <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager l’article" className="mt-3" />
             </aside>
@@ -167,11 +169,11 @@ export default function BlogPost() {
           <StickyActionBar anchor={actions} startAfter={cover} label="Réagir à l’article" className="lg:hidden" yieldsWhileReading>
             <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
               <button type="button" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked}
-                className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-white' : 'border-white/10 bg-white/[0.04] text-t1 hover:text-white')}>
+                className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-t1' : 'border-line bg-tint/[0.04] text-t1 hover:text-t1')}>
                 <Heart filled={liked} /><span className="truncate">{likeCount > 0 ? likeCount : 'J’aime'}</span><span className="sr-only"> coup de cœur</span>
               </button>
-              <button type="button" onClick={goToDiscussion} className={cn(BAR_BUTTON, 'border-white/10 bg-white/[0.04] text-t1 hover:text-white')}>
-                <MessageCircle className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" /><span className="truncate">{commentCount > 0 ? commentCount : 'Avis'}</span><span className="sr-only">{commentCount > 0 ? ' commentaires' : ' : commenter'}</span>
+              <button type="button" onClick={goToDiscussion} className={cn(BAR_BUTTON, 'border-line bg-tint/[0.04] text-t1 hover:text-t1')}>
+                <MessageCircle className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" /><span className="truncate">{commentCount > 0 ? commentCount : 'Avis'}</span><span className="sr-only">{commentCount > 0 ? ' commentaires' : ' : commenter'}</span>
               </button>
               <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager" variant="primary" className="min-w-0 [&>button]:min-h-11 [&>button]:px-2 [&>button]:text-[13px]" />
             </div>

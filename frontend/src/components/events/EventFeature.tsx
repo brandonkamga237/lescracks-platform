@@ -24,13 +24,13 @@ export default function EventFeature({ event }: { event: EventSummary }) {
       )}
       <div className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-end sm:p-6">
         <div>
-          <p className="flex items-center gap-2 text-sm font-medium text-gold-400">{live && <PulseDot />}{live ? 'En direct' : 'Prochain rendez-vous'}</p>
-          <p className="mt-2 text-xl font-semibold leading-tight tracking-tight transition-colors group-hover:text-gold-400 sm:text-2xl">{event.title}</p>
+          <p className="flex items-center gap-2 text-sm font-medium text-gold-ink">{live && <PulseDot />}{live ? 'En direct' : 'Prochain rendez-vous'}</p>
+          <p className="mt-2 text-xl font-semibold leading-tight tracking-tight transition-colors group-hover:text-gold-ink sm:text-2xl">{event.title}</p>
           <p className="mt-2 text-sm text-t3">{TYPE_LABEL[event.type]} · {eventPlace(event)}{count && ` · ${count}`}</p>
         </div>
         <div className="flex shrink-0 items-end gap-5">
           <time dateTime={event.startDate} className="leading-none">
-            <span className="block text-4xl font-semibold tracking-tight text-gold-400">{eventDay(event.startDate)}</span>
+            <span className="block text-4xl font-semibold tracking-tight text-gold-ink">{eventDay(event.startDate)}</span>
             <span className="mt-1.5 block text-xs text-t3">{eventMonth(event.startDate)} · {eventHour(event.startDate)}</span>
           </time>
           <Button asChild><span>{live ? 'Rejoindre' : 'Voir et s’inscrire'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></Button>

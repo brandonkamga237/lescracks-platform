@@ -52,7 +52,7 @@ export function Section({
   ...rest
 }: SectionProps) {
   const surface = [
-    tone === 'raised' ? 'mode-raised' : 'bg-black',
+    tone === 'raised' ? 'mode-raised' : 'bg-page',
     muted ? 'bg-noir-900' : '',
     bordered && tone === 'dark' ? 'border-t border-line-soft' : '',
   ].filter(Boolean).join(' ');

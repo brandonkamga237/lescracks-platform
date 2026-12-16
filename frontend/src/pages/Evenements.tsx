@@ -90,7 +90,7 @@ export default function Evenements() {
           {nothingAhead && !!lately.data?.content.length && (
             <>
               <p className="flex items-center gap-3 rounded-card border border-line-soft bg-card px-4 py-3.5 text-sm text-t2">
-                <CalendarClock className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
+                <CalendarClock className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
                 Le prochain rendez-vous se prépare. En attendant, retrouve les derniers ci-dessous.
               </p>
               <section aria-labelledby="lately-title" className="mt-8">

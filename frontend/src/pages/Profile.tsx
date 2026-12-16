@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Award, Lock, ShieldCheck } from '@/components
 import AvatarPicker from '@/components/account/AvatarPicker';
 import ProfileDetails from '@/components/account/ProfileDetails';
 import NewsletterCard from '@/components/common/NewsletterCard';
+import ThemeChoice from '@/components/common/ThemeChoice';
 import InstallAppCard from '@/components/install/InstallAppCard';
 import SEO from '@/components/common/SEO';
 import MyEventRow from '@/components/member/MyEventRow';
@@ -81,7 +82,7 @@ export default function Profile() {
                   Profil complété à {user.completion} %. Il manque : {user.missing.map((field) => FIELD_LABEL[field].toLocaleLowerCase('fr')).join(', ')}.{' '}
                   <a href={`#${SECTION_OF[user.missing[0]] ?? 'informations'}`} className="inline-flex items-center gap-1 text-gold-ink underline-offset-4 hover:underline">Compléter<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></a>
                 </p>
-                <span aria-hidden="true" className="mt-2 block h-1 rounded-full bg-white/10"><span className={cn('block h-full rounded-full bg-gold-400', fillClass(user.completion / 100))} /></span>
+                <span aria-hidden="true" className="mt-2 block h-1 rounded-full bg-tint/10"><span className={cn('block h-full rounded-full bg-gold-400', fillClass(user.completion / 100))} /></span>
               </div>
             )}
           </header>
@@ -100,7 +101,7 @@ export default function Profile() {
                 {issued.map((certificate) => (
                   <li key={certificate.code} className="border-b border-line">
                     <Link to={`/attestations/${certificate.code}`} className="group flex items-center gap-3 py-3">
-                      <Award className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
+                      <Award className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium first-letter:uppercase group-hover:text-gold-ink">{certificate.title}</span>
                         {certificate.issuedAt && <span className="block text-xs text-t4">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>}
@@ -124,14 +125,21 @@ export default function Profile() {
           {user ? <ProfileDetails user={user} onSaved={refresh} /> : (
             <section className="border-y border-line py-4">
               <div className="flex items-start gap-3 text-sm leading-relaxed text-t3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
                 <p>{isAdmin ? 'Tu utilises un compte administrateur. La gestion des contenus se fait dans l’administration.' : 'Tu es connecté avec un fournisseur externe. Ton identité se gère chez lui.'}</p>
               </div>
               {isAdmin && <Link to="/admin" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-gold-ink">Ouvrir l’administration<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             </section>
           )}
 
-          <div className="space-y-3"><InstallAppCard /><NewsletterCard /></div>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+              <h2 className="text-base font-semibold tracking-tight">Thème</h2>
+              <ThemeChoice />
+            </div>
+            <InstallAppCard />
+            <NewsletterCard />
+          </div>
         </div>
       </Container>
     </>

@@ -21,7 +21,7 @@ export default function InterestShelf({ theme, listed }: InterestShelfProps) {
 
   return (
     <DashSection id={`interest-${theme.id}`} title={`Ton thème · ${theme.name}`} more={{ to: `/blog?theme=${theme.slug}`, label: `${theme.articleCount} article${theme.articleCount > 1 ? 's' : ''}` }}>
-      <ul className="border-t border-white/10">
+      <ul className="border-t border-line">
         {fresh.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}
       </ul>
     </DashSection>

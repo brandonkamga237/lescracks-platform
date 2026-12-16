@@ -37,7 +37,7 @@ interface FactProps {
 function Fact({ Icon, label, children }: FactProps) {
   return (
     <div className="flex gap-3">
-      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
       <div className="min-w-0">
         <dt className="text-xs text-t4">{label}</dt>
         <dd className="mt-1 break-words text-sm leading-relaxed text-t1">{children}</dd>
@@ -112,7 +112,7 @@ export default function EvenementDetail() {
               {loaded.acceptsSubmissions && <HackathonSteps event={loaded} />}
 
               {cancelled && <p role="status" className="mt-6 rounded-card border border-line-soft bg-card px-4 py-3 text-sm text-t2">Ce rendez-vous a été annulé. Les informations restent là pour référence.</p>}
-              {over && <p className="mt-6 rounded-card border border-line-soft bg-card px-4 py-3 text-sm text-t3">Ce rendez-vous est terminé. <Link to="/rendez-vous" className="text-gold-400 underline-offset-4 hover:underline">Voir les prochains</Link></p>}
+              {over && <p className="mt-6 rounded-card border border-line-soft bg-card px-4 py-3 text-sm text-t3">Ce rendez-vous est terminé. <Link to="/rendez-vous" className="text-gold-ink underline-offset-4 hover:underline">Voir les prochains</Link></p>}
 
               <section aria-labelledby="programme-title" className="mt-10 border-t border-line-soft pt-8">
                 <h2 id="programme-title" className="text-lg font-semibold tracking-tight">Au programme</h2>
@@ -138,7 +138,7 @@ export default function EvenementDetail() {
                   {isOpen && (
                     <>
                       <Button asChild variant="secondary" className="w-full"><a href={googleCalendarUrl(loaded, `${window.location.origin}${eventPath(loaded)}`)} target="_blank" rel="noopener noreferrer"><CalendarPlus className="h-4 w-4" aria-hidden="true" />Google Agenda</a></Button>
-                      <button type="button" onClick={() => downloadIcs(loaded, `${window.location.origin}${eventPath(loaded)}`)} className="inline-flex min-h-10 items-center justify-center gap-2 text-sm text-t3 underline-offset-4 transition-colors hover:text-white hover:underline"><Download className="h-4 w-4" aria-hidden="true" />Apple, Outlook (.ics)</button>
+                      <button type="button" onClick={() => downloadIcs(loaded, `${window.location.origin}${eventPath(loaded)}`)} className="inline-flex min-h-10 items-center justify-center gap-2 text-sm text-t3 underline-offset-4 transition-colors hover:text-t1 hover:underline"><Download className="h-4 w-4" aria-hidden="true" />Apple, Outlook (.ics)</button>
                     </>
                   )}
                 </div>

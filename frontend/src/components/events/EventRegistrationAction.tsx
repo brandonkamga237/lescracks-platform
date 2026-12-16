@@ -41,7 +41,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
     action = event.acceptsSubmissions ? (
       <button type="button" onClick={scrollToProject} className={primary}><Send className="h-4 w-4" aria-hidden />Soumettre mon projet</button>
     ) : (
-      <span className={cn('inline-flex h-11 items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/10 px-5 text-sm font-semibold text-gold-400', bar && 'shrink-0')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
+      <span className={cn('inline-flex h-11 items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/10 px-5 text-sm font-semibold text-gold-ink', bar && 'shrink-0')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
     );
   } else if (state.member) {
     action = (
@@ -57,7 +57,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
     return (
       <>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">{event.title}</p>
+          <p className="truncate text-sm font-semibold text-t1">{event.title}</p>
           <p className="truncate text-xs text-t3">{[state.member && state.registered ? 'Tu participes' : people, deadline].filter(Boolean).join(' · ') || 'Inscription en un clic'}</p>
         </div>
         {action}
@@ -74,7 +74,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
         </div>
         {(people || deadline) && (
           <p className="flex items-center gap-2 text-sm text-t2">
-            {people && <><Users className="h-4 w-4 shrink-0 text-gold-400" aria-hidden />{people}</>}
+            {people && <><Users className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden />{people}</>}
             {people && deadline && <span aria-hidden className="text-t4">·</span>}
             {deadline}
           </p>
@@ -82,14 +82,14 @@ export default function EventRegistrationAction({ event, state, variant }: Event
       </div>
       {state.member && state.registered && (
         <p className="text-sm text-t3">
-          {event.acceptsSubmissions && <span className="mr-2 inline-flex items-center gap-1.5 font-medium text-gold-400"><Check className="h-4 w-4" aria-hidden />Inscription confirmée.</span>}
-          <button type="button" disabled={state.busy} onClick={() => void state.toggle()} className="underline-offset-4 hover:text-white hover:underline disabled:opacity-50">
+          {event.acceptsSubmissions && <span className="mr-2 inline-flex items-center gap-1.5 font-medium text-gold-ink"><Check className="h-4 w-4" aria-hidden />Inscription confirmée.</span>}
+          <button type="button" disabled={state.busy} onClick={() => void state.toggle()} className="underline-offset-4 hover:text-t1 hover:underline disabled:opacity-50">
             {state.busy ? 'Annulation…' : 'Annuler ma participation'}
           </button>
         </p>
       )}
       {!state.member && !state.isAdmin && (
-        <p className="text-sm text-t3">Il faut un compte LesCracks. Déjà membre ? <Link to="/connexion" state={{ from: pathname }} className="text-gold-400 underline-offset-4 hover:underline">Se connecter</Link></p>
+        <p className="text-sm text-t3">Il faut un compte LesCracks. Déjà membre ? <Link to="/connexion" state={{ from: pathname }} className="text-gold-ink underline-offset-4 hover:underline">Se connecter</Link></p>
       )}
       {state.failure && <p role="alert" className="text-sm text-error-ink">{state.failure}</p>}
     </div>

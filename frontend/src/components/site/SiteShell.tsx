@@ -7,6 +7,7 @@ import InstallAppBanner from '@/components/install/InstallAppBanner';
 import SpaceSidebar from '@/components/space/SpaceSidebar';
 import SpaceTabBar, { SpaceTopBar } from '@/components/space/SpaceTabBar';
 import { upcomingTabs } from '@/components/space/spaceTabs';
+import ThemeChoice from '@/components/common/ThemeChoice';
 import { LEGAL_LINKS } from '@/config/site';
 import { useSession } from '@/hooks/useSession';
 
@@ -47,13 +48,13 @@ export default function SiteShell() {
   }, []);
 
   // Black until the session is known: a member never sees the visitor menu, or the landing, flash first.
-  if (isLoading) return <div role="status" aria-label="Chargement" className="min-h-screen bg-black" />;
+  if (isLoading) return <div role="status" aria-label="Chargement" className="min-h-screen bg-page" />;
 
   const member = Boolean(isSignedIn && !isAdmin && user);
   if (pathname === '/' && !member) return <Outlet />;
 
   return (
-    <div className="min-h-screen bg-black font-geist text-white antialiased lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-screen bg-page font-geist text-t1 antialiased lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <a href="#main-content" className={SKIP}>Aller au contenu</a>
       <SpaceSidebar member={member} />
       <div className="flex min-h-screen min-w-0 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
@@ -65,12 +66,16 @@ export default function SiteShell() {
         </main>
         {!member && <SignupNudge />}
         <footer className="border-t border-line-soft px-4 py-2 text-xs text-t4 sm:px-8 sm:py-4 sm:text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
             <span>© {new Date().getFullYear()} LesCracks</span>
             {upcomingTabs.map((tab) => <Link key={tab.to} to={tab.to} className={`${FOOTER_LINK} lg:hidden`}>{tab.label}</Link>)}
             <Link to="/a-propos" className={FOOTER_LINK}>À propos</Link>
             {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.label}</Link>)}
           </p>
+          {/* The profile has its own row for it: once on a page is enough. */}
+          {pathname !== '/profil' && <ThemeChoice />}
+          </div>
         </footer>
       </div>
       <SpaceTabBar member={member} />

@@ -16,13 +16,13 @@ interface DesktopNavProps {
 export default function DesktopNav({ items, active }: DesktopNavProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   return (
-    <nav aria-label="Principale" onMouseLeave={() => setHovered(null)} className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center rounded-full border border-white/10 bg-white/[0.045] p-1 text-[15px] font-medium text-t2 backdrop-blur-md lg:flex">
+    <nav aria-label="Principale" onMouseLeave={() => setHovered(null)} className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center rounded-full border border-line bg-tint/[0.045] p-1 text-[15px] font-medium text-t2 backdrop-blur-md lg:flex">
       {items.map((item) => {
         const current = item.section !== undefined && item.section === active;
         return (
-          <NavItemLink key={item.label} item={item} onMouseEnter={() => setHovered(item.label)} className={cn('relative flex h-10 items-center gap-1.5 rounded-full px-4 transition-colors hover:text-white', current && 'text-white')}>
+          <NavItemLink key={item.label} item={item} onMouseEnter={() => setHovered(item.label)} className={cn('relative flex h-10 items-center gap-1.5 rounded-full px-4 transition-colors hover:text-t1', current && 'text-t1')}>
             {hovered === item.label && (
-              <motion.span layoutId="site-nav-hover" aria-hidden="true" className="absolute inset-0 rounded-full bg-white/[0.09]" transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }} />
+              <motion.span layoutId="site-nav-hover" aria-hidden="true" className="absolute inset-0 rounded-full bg-tint/[0.09]" transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }} />
             )}
             <span className="relative">{item.label}</span>
             {item.soon && <Badge className="relative">Bientôt</Badge>}
