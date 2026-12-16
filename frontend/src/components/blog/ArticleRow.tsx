@@ -14,7 +14,7 @@ export default function ArticleRow({ article, dense = false }: { article: Articl
   return (
     <Link to={articlePath(article)} className="group flex items-start gap-4 border-b border-line-soft py-4 sm:gap-6">
       <span className="min-w-0 flex-1">
-        <span className={cn('block font-semibold leading-snug tracking-tight text-t1 transition-colors group-hover:text-gold-ink', dense ? 'line-clamp-2 text-base' : 'line-clamp-3 text-[17px] sm:line-clamp-2 sm:text-xl')}>{article.title}</span>
+        <span className={cn('block font-semibold leading-snug tracking-tight text-t1 [overflow-wrap:anywhere] transition-colors group-hover:text-gold-ink', dense ? 'line-clamp-2 text-base' : 'line-clamp-3 text-[17px] sm:line-clamp-2 sm:text-xl')}>{article.title}</span>
         {!dense && article.description && <span className="mt-1.5 hidden text-sm leading-relaxed text-t3 sm:line-clamp-1">{article.description}</span>}
         <span className="mt-2 block text-[13px] text-t4">
           {article.categoryName && <>{article.categoryName} · </>}
