@@ -5,7 +5,6 @@ import { ArrowRight, BookOpen, Target } from '@/components/icons';
 import ArticleCard from '@/components/blog/ArticleCard';
 import SEO from '@/components/common/SEO';
 import InterestShelf from '@/components/dashboard/InterestShelf';
-import NextUp from '@/components/dashboard/NextUp';
 import DashboardTools from '@/components/member/DashboardTools';
 import DashSection from '@/components/member/DashSection';
 import MyAgenda from '@/components/member/MyAgenda';
@@ -14,7 +13,7 @@ import { Container } from '@/components/ui/container';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { withoutHackathons } from '@/lib/events';
-import { nextOfMine, splitMyEvents } from '@/lib/myEvents';
+import { splitMyEvents } from '@/lib/myEvents';
 import { api } from '@/services/api';
 
 const SHELVES = 2;
@@ -34,7 +33,6 @@ export default function MemberHome() {
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
 
   const agenda = mine.data ? splitMyEvents(mine.data) : null;
-  const next = agenda ? nextOfMine(agenda) : undefined;
   const registered = new Set(mine.data?.map((event) => event.id));
   const open = withoutHackathons(upcoming.data?.content ?? []).filter((event) => !registered.has(event.id));
   const read = new Set(reading.data?.map((article) => article.id));
@@ -54,10 +52,12 @@ export default function MemberHome() {
       </Container>
 
       <Container className="space-y-10 pb-20">
-        <NextUp memberId={user?.id ?? 'anonymous'} mine={next} live={Boolean(agenda?.live.length)} others={agenda ? Math.max(0, agenda.live.length + agenda.coming.length - 1) : 0} suggestion={next ? undefined : open[0]} />
-
         {/* A phone reads top to bottom by importance; a wide screen puts the agenda beside the reading. */}
         <div className="grid gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12">
+          <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+            <MyAgenda agenda={agenda} loading={mine.loading} failed={Boolean(mine.error)} onRetry={mine.reload} suggestion={open[0]} />
+          </div>
+
           <div className="min-w-0 xl:col-start-1 xl:row-start-1">
             {reading.data?.length ? (
               <DashSection id="reading-title" title="Reprendre ta lecture" Icon={BookOpen} more={{ to: '/blog', label: 'Blog' }}>
@@ -68,10 +68,6 @@ export default function MemberHome() {
                 <CardRail label="Derniers articles">{starters.map((article) => <ArticleCard key={article.id} article={article} />)}</CardRail>
               </DashSection>
             )}
-          </div>
-
-          <div className="min-w-0 space-y-10 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-            <MyAgenda agenda={agenda} loading={mine.loading} failed={Boolean(mine.error)} onRetry={mine.reload} />
           </div>
 
           <div className="min-w-0 space-y-10 xl:col-start-1 xl:row-start-2">
