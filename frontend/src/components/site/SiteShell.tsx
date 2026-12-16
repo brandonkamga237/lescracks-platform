@@ -73,7 +73,8 @@ export default function SiteShell() {
             <Link to="/a-propos" className={FOOTER_LINK}>À propos</Link>
             {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.label}</Link>)}
           </p>
-          <ThemeChoice />
+          {/* The profile has its own row for it: once on a page is enough. */}
+          {pathname !== '/profil' && <ThemeChoice />}
           </div>
         </footer>
       </div>
