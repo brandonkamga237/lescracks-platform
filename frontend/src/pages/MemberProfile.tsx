@@ -33,7 +33,7 @@ export default function MemberProfile() {
             <header className="flex items-center gap-5">
               <MemberAvatar name={data.name} avatarUrl={data.avatarUrl} size="lg" />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-gold-400">Membre depuis {sinceFormat.format(new Date(data.memberSince))}</p>
+                <p className="text-sm text-t3">Membre depuis {sinceFormat.format(new Date(data.memberSince))}</p>
                 <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight sm:text-3xl">{data.name}</h1>
                 {data.location && <p className="mt-2 flex items-center gap-1.5 text-sm text-t3"><MapPin className="h-4 w-4" aria-hidden="true" />{data.location}</p>}
               </div>
@@ -47,21 +47,23 @@ export default function MemberProfile() {
               </ul>
             )}
 
-            <section aria-labelledby="badges-title" className="mt-10">
-              <h2 id="badges-title" className="text-lg font-semibold tracking-tight">Badges</h2>
-              {data.badges.length ? <div className="mt-5"><BadgeList badges={data.badges} /></div> : <p className="mt-3 text-sm text-t4">Pas encore de badge.</p>}
-            </section>
+            {data.badges.length > 0 && (
+              <section aria-labelledby="badges-title" className="mt-10">
+                <h2 id="badges-title" className="mb-3 text-lg font-semibold tracking-tight">Badges</h2>
+                <BadgeList badges={data.badges} />
+              </section>
+            )}
 
             {data.certificates.length > 0 && (
               <section aria-labelledby="certificates-title" className="mt-10">
-                <h2 id="certificates-title" className="text-lg font-semibold tracking-tight">Attestations</h2>
-                <ul className="mt-5 grid gap-3">
+                <h2 id="certificates-title" className="mb-3 text-lg font-semibold tracking-tight">Attestations</h2>
+                <ul className="border-t border-line">
                   {data.certificates.map((certificate) => (
-                    <li key={certificate.code}>
-                      <Link to={`/attestations/${certificate.code}`} className="group flex items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-gold-400/40">
-                        <Award className="h-6 w-6 shrink-0 text-gold-400" aria-hidden="true" />
+                    <li key={certificate.code} className="border-b border-line">
+                      <Link to={`/attestations/${certificate.code}`} className="group flex items-center gap-4 py-4">
+                        <Award className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
                         <span className="min-w-0 flex-1">
-                          <span className="block font-medium first-letter:uppercase">{certificate.title}</span>
+                          <span className="block font-medium first-letter:uppercase group-hover:text-gold-ink">{certificate.title}</span>
                           <span className="mt-1 block text-sm text-t3">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>
                         </span>
                         <ArrowCircle />
