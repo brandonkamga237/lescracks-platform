@@ -1,9 +1,10 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarClock } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import EventFeature from '@/components/events/EventFeature';
 import EventRow from '@/components/events/EventRow';
+import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
 import { RowsLoading } from '@/components/ui/skeleton';
@@ -59,8 +60,8 @@ export default function Evenements() {
       <SEO title="Rendez-vous tech" description="Ateliers, webinaires et conférences : découvre les rendez-vous LesCracks pour apprendre et pratiquer ensemble." url="/rendez-vous" />
       <SpaceHeader
         title="Rendez-vous"
-        meta={!events.loading && !events.error ? `${total} ${view === 'past' ? 'passé' : 'à venir'}${total > 1 && view === 'past' ? 's' : ''}` : undefined}
-        lead="Chaque participation te vaut une attestation vérifiable."
+        meta={!events.loading && !events.error && total > 0 ? `${total} ${view === 'past' ? 'passé' : 'à venir'}${total > 1 && view === 'past' ? 's' : ''}` : undefined}
+        lead={nothingAhead ? undefined : 'Chaque participation te vaut une attestation vérifiable.'}
         action={(
           <div role="tablist" aria-label="Période" className="flex w-full rounded-card border border-line-soft bg-card p-1 sm:inline-flex sm:w-auto">
             {VIEWS.map(([key, label]) => (
@@ -82,21 +83,22 @@ export default function Evenements() {
           {!events.loading && !events.error && list.length === 0 && view === 'past' && (
             <EmptyState title="Aucun rendez-vous passé pour l’instant." description="Les rendez-vous terminés apparaîtront ici." />
           )}
-          {nothingAhead && (
+          {nothingAhead && !lately.loading && !lately.data?.content.length && (
+            <EmptyState title="Le prochain rendez-vous se prépare." description="Il apparaîtra ici dès son annonce."
+              action={<Button asChild variant="secondary"><Link to="/blog">Lire le blog en attendant</Link></Button>} />
+          )}
+          {nothingAhead && !!lately.data?.content.length && (
             <>
               <p className="flex items-center gap-3 rounded-card border border-line-soft bg-card px-4 py-3.5 text-sm text-t2">
                 <CalendarClock className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
-                Le prochain rendez-vous se prépare.
-                {!!lately.data?.content.length && ' En attendant, retrouve les derniers ci-dessous.'}
+                Le prochain rendez-vous se prépare. En attendant, retrouve les derniers ci-dessous.
               </p>
-              {!!lately.data?.content.length && (
-                <section aria-labelledby="lately-title" className="mt-8">
-                  <h2 id="lately-title" className="mb-3 text-lg font-semibold tracking-tight">Les derniers rendez-vous</h2>
-                  <ul className="border-t border-line-soft">
-                    {lately.data.content.map((event) => <li key={event.id}><EventRow event={event} dense past registered={registered.has(event.id)} /></li>)}
-                  </ul>
-                </section>
-              )}
+              <section aria-labelledby="lately-title" className="mt-8">
+                <h2 id="lately-title" className="mb-3 text-lg font-semibold tracking-tight">Les derniers rendez-vous</h2>
+                <ul className="border-t border-line-soft">
+                  {lately.data.content.map((event) => <li key={event.id}><EventRow event={event} dense past registered={registered.has(event.id)} /></li>)}
+                </ul>
+              </section>
             </>
           )}
           {!events.error && list.length > 0 && (
