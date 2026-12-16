@@ -172,18 +172,18 @@ export default function AuthPage({ mode }: AuthPageProps) {
             <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('google')}><GoogleIcon />{busy === 'google' ? 'Redirection…' : 'Google'}</Button>
             <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('github')}><GitHubIcon className="h-4 w-4" />{busy === 'github' ? 'Redirection…' : 'GitHub'}</Button>
           </div>
-          <div className="my-5 flex items-center gap-3 text-xs text-t4"><span className="h-px flex-1 bg-line" />ou avec ton email<span className="h-px flex-1 bg-line" /></div>
+          <div className="my-4 flex items-center gap-3 text-xs text-t4"><span className="h-px flex-1 bg-line" />ou avec ton email<span className="h-px flex-1 bg-line" /></div>
 
           <form onSubmit={submit} aria-busy={Boolean(busy)}>
-            <fieldset disabled={Boolean(busy)} className="space-y-4 lg:space-y-4">
+            <fieldset disabled={Boolean(busy)} className="space-y-4">
               <legend className="sr-only">Tes identifiants</legend>
               {registering && (
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <TextField id="auth-firstName" label="Prénom" autoComplete="given-name" required value={form.firstName} error={fields.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} />
                   <TextField id="auth-lastName" label="Nom" autoComplete="family-name" required value={form.lastName} error={fields.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} />
                 </div>
               )}
-              <div className={registering ? 'grid gap-5 sm:grid-cols-2' : 'space-y-5'}>
+              <div className={registering ? 'grid gap-4 sm:grid-cols-2' : 'space-y-4'}>
               <TextField id="auth-email" label="Adresse email" type="email" autoComplete="email" required value={form.email} error={fields.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
               <div>
                 <PasswordField id="auth-password" label="Mot de passe" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 10 : undefined} value={form.password} error={fields.password} help={registering ? 'Au moins 10 caractères.' : undefined} onChange={(event) => setForm({ ...form, password: event.target.value })} />
