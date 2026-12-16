@@ -66,6 +66,8 @@ export default function EvenementDetail() {
       .catch(() => undefined);
   }, [loaded]);
 
+  // « En ligne · En ligne » says nothing twice over: a place equal to the format is left out.
+  const place = loaded?.location && loaded.location.trim().toLowerCase() !== FORMAT_LABEL[loaded.format].toLowerCase() ? loaded.location : null;
   const viewCount = loaded ? (views?.id === loaded.id ? views.count : loaded.viewCount ?? 0) : 0;
   const missing = !hasParam || event.error?.status === 404;
   const tense = loaded ? deriveEventStatus(loaded.startDate, loaded.endDate) : 'upcoming';
@@ -96,7 +98,7 @@ export default function EvenementDetail() {
               </div>
               <h1 className="mt-3 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">{loaded.title}</h1>
               <p className="mt-3 text-t2 first-letter:uppercase">
-                <time dateTime={loaded.startDate}>{dateFormat.format(new Date(loaded.startDate))}</time> · {FORMAT_LABEL[loaded.format]}{loaded.location && ` · ${loaded.location}`}
+                <time dateTime={loaded.startDate}>{dateFormat.format(new Date(loaded.startDate))}</time> · {FORMAT_LABEL[loaded.format]}{place && ` · ${place}`}
               </p>
               {isOpen && <div ref={heroAction}><EventRegistrationAction event={loaded} state={registration} variant="hero" /></div>}
               {loaded.acceptsSubmissions && <HackathonSteps event={loaded} />}
@@ -122,7 +124,7 @@ export default function EvenementDetail() {
                   <Fact Icon={CalendarDays} label="Début"><time dateTime={loaded.startDate}>{dateFormat.format(new Date(loaded.startDate))}</time></Fact>
                   {loaded.endDate && <Fact Icon={Clock3} label="Fin"><time dateTime={loaded.endDate}>{dateFormat.format(new Date(loaded.endDate))}</time></Fact>}
                   <Fact Icon={Radio} label="Format">{FORMAT_LABEL[loaded.format]}</Fact>
-                  {loaded.location && <Fact Icon={MapPin} label="Lieu">{loaded.location}</Fact>}
+                  {place && <Fact Icon={MapPin} label="Lieu">{place}</Fact>}
                 </dl>
                 <p className="mt-4 text-xs text-t4">Horaires dans ton fuseau horaire.</p>
                 <div className="mt-4 grid gap-2">
