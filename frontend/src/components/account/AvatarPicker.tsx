@@ -74,7 +74,7 @@ export default function AvatarPicker({ name, avatarUrl, onChanged }: AvatarPicke
             <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
           </span>
         )}
-        <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-gold-400 text-black transition-transform group-hover:scale-110 motion-reduce:transition-none sm:h-8 sm:w-8">
+        <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-page bg-gold-400 text-black transition-transform group-hover:scale-110 motion-reduce:transition-none sm:h-8 sm:w-8">
           <Pencil className="h-3.5 w-3.5" strokeWidth={2.5} />
         </span>
       </button>
