@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Target } from '@/components/icons';
+import { ArrowRight } from '@/components/icons';
 
 import ArticleRow from '@/components/blog/ArticleRow';
 import SEO from '@/components/common/SEO';
@@ -63,7 +63,7 @@ export default function MemberHome() {
           </div>
 
           <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-            <DashSection id="reading-title" title={resumed.length ? 'Reprendre ta lecture' : 'À lire'} Icon={BookOpen} more={{ to: '/blog', label: 'Blog' }}>
+            <DashSection id="reading-title" title={resumed.length ? 'Reprendre ta lecture' : 'À lire'} more={{ to: '/blog', label: 'Blog' }}>
               {toRead.length > 0
                 ? <ul className="border-t border-line">{toRead.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}</ul>
                 : (reading.loading || recent.loading) && <RowsLoading rows={STARTERS} label="Chargement des articles…" />}
@@ -74,13 +74,12 @@ export default function MemberHome() {
             {shelves.length > 0
               ? shelves.map((theme) => <InterestShelf key={theme.id} theme={theme} listed={listed} />)
               : themes.data && (
-                <Link to="/profil#a-propos" className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-gold-400/40 active:scale-[0.99] motion-reduce:active:scale-100">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-400/10 text-gold-400"><Target className="h-5 w-5" aria-hidden="true" /></span>
+                <Link to="/profil#a-propos" className="group flex items-center gap-4 border-y border-line py-4">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium">Choisis tes thèmes</span>
+                    <span className="block text-sm font-medium group-hover:text-gold-ink">Choisis tes thèmes</span>
                     <span className="mt-0.5 block text-xs text-t3">Ton tableau de bord te proposera les articles qui vont avec.</span>
                   </span>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-t4 transition-transform group-hover:translate-x-0.5 group-hover:text-gold-400" aria-hidden="true" />
+                  <ArrowRight className="h-5 w-5 shrink-0 text-t4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               )}
           </div>

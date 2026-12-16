@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import EventRow from '@/components/events/EventRow';
 import DashSection from '@/components/member/DashSection';
 import MyEventRow from '@/components/member/MyEventRow';
-import { CalendarCheck } from '@/components/icons';
 import { RowsLoading } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
 import type { MyAgenda as Agenda } from '@/lib/myEvents';
@@ -23,7 +22,7 @@ export default function MyAgenda({ agenda, loading, failed, onRetry, suggestion 
   const ahead = agenda ? [...agenda.live.map((event) => ({ event, tense: 'live' as const })), ...agenda.coming.map((event) => ({ event, tense: 'coming' as const }))] : [];
 
   return (
-    <DashSection id="my-events-title" title="À venir pour toi" Icon={CalendarCheck} more={{ to: '/rendez-vous', label: 'Agenda' }}>
+    <DashSection id="my-events-title" title="À venir pour toi" more={{ to: '/rendez-vous', label: 'Agenda' }}>
       {failed && <ErrorState title="Impossible de charger tes rendez-vous." onRetry={onRetry} />}
       {loading && !agenda && <RowsLoading rows={2} label="Chargement de tes rendez-vous…" />}
       {ahead.length > 0 && (
