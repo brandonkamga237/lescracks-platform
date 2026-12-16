@@ -23,7 +23,7 @@ export default function Platform() {
   return (
     <Band id="plateforme" tone="ivory" labelledBy="platform-title">
       <Container className="pb-24 pt-20 sm:pt-28">
-        <SectionHeading id="platform-title" tone="light" eyebrow="La plateforme" title={['Lire, regarder,', { text: 'pratiquer.', className: 'text-black/40' }]} />
+        <SectionHeading id="platform-title" title="Lire, regarder, pratiquer." />
 
         <div className="relative mt-16">
           <DrawLine className="top-0 bg-black/15" />

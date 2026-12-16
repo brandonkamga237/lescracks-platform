@@ -22,7 +22,7 @@ export default function Faq() {
     <Band id="faq" tone="ivory" labelledBy="faq-title">
       <Container className="grid gap-12 pb-32 pt-20 sm:pt-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
         <div>
-          <SectionHeading id="faq-title" tone="light" eyebrow="FAQ" title={['Questions fréquentes']} />
+          <SectionHeading id="faq-title" title="Questions fréquentes" />
           <Reveal>
             <p className="mt-6 max-w-sm text-black/60">
               Une autre question ? Pose-la sur <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-black underline decoration-black/25 underline-offset-4 hover:decoration-black">WhatsApp</a>.
