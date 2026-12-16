@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Check, Mail } from '@/components/icons';
-
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/hooks/useSession';
 import { api } from '@/services/api';
@@ -40,23 +38,14 @@ export default function NewsletterCard() {
   }
 
   return (
-    <div className="flex gap-4 rounded-[2rem] border border-gold-400/20 bg-gold-400/[0.05] p-6 sm:p-8">
-      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400"><Mail className="h-5 w-5" aria-hidden /></div>
-      <div className="flex-1">
-        <h3 className="text-xl font-semibold tracking-tight">Newsletter</h3>
-        <p className="mt-1 text-sm leading-relaxed text-t3">Les nouveaux articles et rendez-vous, directement par email.</p>
-        <Button
-          type="button"
-          size="sm"
-          variant={subscribed ? 'secondary' : 'primary'}
-          onClick={() => void toggle()}
-          disabled={busy || subscribed == null}
-          className="mt-5 font-semibold"
-        >
-          {subscribed ? <Check className="h-4 w-4" aria-hidden /> : <Mail className="h-4 w-4" aria-hidden />}
-          {subscribed ? (busy ? 'Mise à jour…' : 'Abonné · Se désabonner') : (busy ? 'Abonnement…' : 'M’abonner')}
-        </Button>
+    <section aria-labelledby="newsletter-card-title" className="flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <h2 id="newsletter-card-title" className="text-base font-semibold tracking-tight">Newsletter</h2>
+        <p className="mt-0.5 text-sm text-t3">{subscribed ? 'Tu reçois les nouveautés par email.' : 'Les nouveaux articles et rendez-vous, par email.'}</p>
       </div>
-    </div>
+      <Button type="button" size="sm" variant={subscribed ? 'quiet' : 'secondary'} onClick={() => void toggle()} disabled={busy || subscribed == null} className="shrink-0">
+        {busy ? 'Mise à jour…' : subscribed ? 'Me désabonner' : 'M’abonner'}
+      </Button>
+    </section>
   );
 }
