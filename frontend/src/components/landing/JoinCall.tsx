@@ -7,7 +7,7 @@ import { COMMUNITY_URL } from '@/config/site';
 /** The last call: join, or for a member, the community where the conversation goes on. */
 export default function JoinCall({ isSignedIn }: { isSignedIn: boolean }) {
   return (
-    <section aria-labelledby="join-title" className="mx-auto w-full max-w-[1320px] border-t border-line px-4 py-14 sm:px-8 lg:py-20">
+    <section aria-labelledby="join-title" className="mx-auto w-full max-w-[1320px] border-t border-line px-4 py-10 sm:px-8 lg:py-20">
       <h2 id="join-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">{isSignedIn ? 'La conversation continue.' : 'Rejoins l’école.'}</h2>
       <p className="mt-3 max-w-lg text-t3">
         {isSignedIn

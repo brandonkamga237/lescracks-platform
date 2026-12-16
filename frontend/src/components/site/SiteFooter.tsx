@@ -18,9 +18,9 @@ interface FooterLink {
   soon?: boolean;
 }
 
-const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
+const COLUMNS: Array<{ title: string; links: FooterLink[]; onPage?: boolean }> = [
   // The landing's footer moves through the landing, like its bar; the platform is entered through its calls to action.
-  { title: 'Sur cette page', links: [{ label: 'Blog', href: '#blog' }, { label: 'Agenda', href: '#rendez-vous' }, { label: 'La plateforme', href: '#plateforme' }, { label: 'FAQ', href: '#faq' }] },
+  { title: 'Sur cette page', onPage: true, links: [{ label: 'Blog', href: '#blog' }, { label: 'Agenda', href: '#rendez-vous' }, { label: 'La plateforme', href: '#plateforme' }, { label: 'FAQ', href: '#faq' }] },
   { title: 'LesCracks', links: [{ label: 'À propos', to: '/a-propos' }, { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }] },
   { title: 'Légal', links: LEGAL_LINKS },
 ];
@@ -43,7 +43,7 @@ export default function SiteFooter() {
 
   return (
     <footer className="border-t border-line bg-black">
-      <Container className="pt-14">
+      <Container className="pt-10 sm:pt-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
           <div>
             <LesCracksLogo height={40} className="w-auto" />
@@ -65,9 +65,9 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-10 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
+        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 sm:mt-14 sm:pt-10 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
           {COLUMNS.map((column) => (
-            <nav key={column.title} aria-label={column.title}>
+            <nav key={column.title} aria-label={column.title} className={column.onPage ? 'hidden sm:block' : undefined}>
               <p className="text-sm font-medium text-white">{column.title}</p>
               <ul className="mt-5 space-y-3.5 text-[15px] text-t3">
                 {column.links.map((link) => <FooterLinkItem key={link.label} link={link} />)}
@@ -81,7 +81,7 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t border-line py-5 sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-t4">© {new Date().getFullYear()} LesCracks. Tous droits réservés.</p>
           <p className="flex items-center gap-2 text-sm text-t3">
             <PulseDot className="h-2 w-2" />

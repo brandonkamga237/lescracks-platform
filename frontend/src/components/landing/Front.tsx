@@ -46,7 +46,7 @@ function FeaturedArticle({ article }: { article: ArticleSummary }) {
 /** The front page: what LesCracks is in a few words, beside what can be read and attended now. */
 export default function Front({ article, loading, nextEvent, isSignedIn }: FrontProps) {
   return (
-    <section aria-labelledby="front-title" className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 pb-14 pt-28 sm:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:pb-20 lg:pt-32">
+    <section aria-labelledby="front-title" className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 pb-10 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:pb-20 lg:pt-32">
       <div className="lg:pt-4">
         <h1 id="front-title" className="text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-tight">
           The School of <span className="block text-gold-400">AI-Driven <span className="whitespace-nowrap">Engineering</span></span>

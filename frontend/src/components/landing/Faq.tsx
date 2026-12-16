@@ -14,7 +14,7 @@ const QUESTIONS: AccordionItem[] = [
 /** The questions people ask before signing up. */
 export default function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="mx-auto grid w-full max-w-[1320px] scroll-mt-24 gap-8 border-t border-line px-4 py-14 sm:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 lg:py-20">
+    <section id="faq" aria-labelledby="faq-title" className="mx-auto grid w-full max-w-[1320px] scroll-mt-24 gap-6 border-t border-line px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 lg:py-20">
       <div>
         <SectionHeading id="faq-title" title="Questions fréquentes" />
         <p className="mt-4 max-w-sm text-sm text-t3">
