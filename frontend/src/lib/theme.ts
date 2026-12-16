@@ -1,0 +1,24 @@
+/** What the reader chose: follow the device, or always one of the two. */
+export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const;
+export type ThemePreference = (typeof THEME_PREFERENCES)[number];
+export type Theme = 'light' | 'dark';
+
+export const THEME_LABELS: Record<ThemePreference, string> = { system: 'Appareil', light: 'Clair', dark: 'Sombre' };
+
+/** Read by the script of index.html too, which colours the page before the application loads. */
+export const THEME_KEY = 'lc:ui:theme';
+export const LIGHT_QUERY = '(prefers-color-scheme: light)';
+
+const PAGE_COLOUR: Record<Theme, string> = { dark: '#15171c', light: '#fafaf8' };
+
+/** The back office is designed for the dark page only. */
+export function resolveTheme(preference: ThemePreference, deviceIsLight: boolean, pathname: string): Theme {
+  if (pathname.startsWith('/admin')) return 'dark';
+  if (preference === 'system') return deviceIsLight ? 'light' : 'dark';
+  return preference;
+}
+
+export function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', PAGE_COLOUR[theme]);
+}
