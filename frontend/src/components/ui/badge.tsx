@@ -6,8 +6,6 @@ const badgeVariants = cva('inline-flex shrink-0 items-center rounded-full font-m
   variants: {
     tone: {
       gold: 'bg-gold-400/15 text-gold-ink',
-      // On the ivory band gold-400 text falls under 3:1; the darker gold keeps it readable.
-      light: 'border border-black/15 bg-white text-gold-700',
     },
     size: {
       xs: 'px-1.5 py-px text-[10px]',
