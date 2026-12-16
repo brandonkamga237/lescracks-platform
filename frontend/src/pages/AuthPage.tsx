@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowRight, Loader2 } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
@@ -11,13 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Notice, PasswordField, TextField } from '@/components/ui/field';
 import { useSession } from '@/hooks/useSession';
 import { signupContext } from '@/lib/arrival';
-import { EASE } from '@/lib/motion';
 import { api } from '@/services/api';
 import { safeReturnPath } from '@/services/auth';
 import { ApiError } from '@/services/http';
-
-const ARRIVE = { initial: { opacity: 0, y: 16, filter: 'blur(6px)' }, animate: { opacity: 1, y: 0, filter: 'blur(0px)' } };
-const arrive = (delay: number) => ({ ...ARRIVE, transition: { duration: 0.8, delay, ease: EASE } });
 
 function GoogleIcon() {
   return (
@@ -64,8 +59,7 @@ export function ResetPasswordPage() {
     <AuthShell>
       <SEO title="Nouveau mot de passe" description="Choisis un nouveau mot de passe pour ton compte LesCracks." url="/reinitialiser" />
       <div className="w-full max-w-md">
-        <AuthCard
-          eyebrow="Sécurité" title="Un nouveau départ." lead="Choisis un nouveau mot de passe pour retrouver ton compte.">
+        <AuthCard title="Nouveau mot de passe" lead="Choisis-le pour retrouver ton compte.">
           {done && <Notice tone="info" className="mt-7">Ton mot de passe a été mis à jour. Tu peux maintenant te connecter.</Notice>}
           {!done && !token && <Notice tone="error" className="mt-7">Ce lien est incomplet. Retourne à la connexion pour demander un nouveau lien.</Notice>}
           {!done && token && (
@@ -79,7 +73,7 @@ export function ResetPasswordPage() {
               </fieldset>
             </form>
           )}
-          <p className="mt-8 border-t border-white/10 pt-6 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-400 underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
+          <p className="mt-8 border-t border-line pt-6 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-400 underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
         </AuthCard>
       </div>
     </AuthShell>
@@ -168,7 +162,6 @@ export default function AuthPage({ mode }: AuthPageProps) {
       <div className="w-full max-w-md lg:max-w-5xl">
         <AuthCard
           wide
-          eyebrow={registering ? 'Rejoindre LesCracks' : 'Heureux de te revoir'}
           title={registering ? 'Crée ton compte.' : 'Connecte-toi.'}
           lead={registering ? 'Inscris-toi aux rendez-vous, garde tes attestations et suis les nouveaux articles.' : 'Ton tableau de bord, tes rendez-vous et tes attestations t’attendent.'}
         >
@@ -179,18 +172,18 @@ export default function AuthPage({ mode }: AuthPageProps) {
             <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('google')}><GoogleIcon />{busy === 'google' ? 'Redirection…' : 'Google'}</Button>
             <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('github')}><GitHubIcon className="h-4 w-4" />{busy === 'github' ? 'Redirection…' : 'GitHub'}</Button>
           </div>
-          <div className="my-5 flex items-center gap-3 text-xs text-t4"><span className="h-px flex-1 bg-white/10" />ou avec ton email<span className="h-px flex-1 bg-white/10" /></div>
+          <div className="my-4 flex items-center gap-3 text-xs text-t4"><span className="h-px flex-1 bg-line" />ou avec ton email<span className="h-px flex-1 bg-line" /></div>
 
           <form onSubmit={submit} aria-busy={Boolean(busy)}>
-            <fieldset disabled={Boolean(busy)} className="space-y-4 lg:space-y-4">
+            <fieldset disabled={Boolean(busy)} className="space-y-4">
               <legend className="sr-only">Tes identifiants</legend>
               {registering && (
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <TextField id="auth-firstName" label="Prénom" autoComplete="given-name" required value={form.firstName} error={fields.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} />
                   <TextField id="auth-lastName" label="Nom" autoComplete="family-name" required value={form.lastName} error={fields.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} />
                 </div>
               )}
-              <div className={registering ? 'grid gap-5 sm:grid-cols-2' : 'space-y-5'}>
+              <div className={registering ? 'grid gap-4 sm:grid-cols-2' : 'space-y-4'}>
               <TextField id="auth-email" label="Adresse email" type="email" autoComplete="email" required value={form.email} error={fields.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
               <div>
                 <PasswordField id="auth-password" label="Mot de passe" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 10 : undefined} value={form.password} error={fields.password} help={registering ? 'Au moins 10 caractères.' : undefined} onChange={(event) => setForm({ ...form, password: event.target.value })} />
@@ -213,14 +206,14 @@ export default function AuthPage({ mode }: AuthPageProps) {
             </fieldset>
           </form>
 
-          <p className="mt-8 border-t border-white/10 pt-6 text-center text-sm text-t3">
+          <p className="mt-8 border-t border-line pt-6 text-center text-sm text-t3">
             {registering ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
             <Link to={other} className="font-medium text-gold-400 underline-offset-4 hover:underline">{registering ? 'Connecte-toi' : 'Crée-le en une minute'}</Link>
           </p>
         </AuthCard>
-        <motion.p {...arrive(0.3)} className="mt-6 text-center text-sm text-t4">
+        <p className="mt-6 text-center text-sm text-t4">
           Tu veux juste lire ? <Link to="/blog" className="text-t2 underline-offset-4 hover:text-white hover:underline">Le blog est ouvert à tous</Link>
-        </motion.p>
+        </p>
       </div>
 
       {(busy === 'google' || busy === 'github') && (
