@@ -24,7 +24,7 @@ export function SearchField({ value, onChange, label, className }: SearchFieldPr
         className="h-11 w-full rounded-control border border-control bg-transparent pl-11 pr-12 text-base sm:h-12 [@media(pointer:fine)]:text-[15px] text-t1 placeholder:text-t4 transition-colors focus:border-gold-400/60 focus:outline-none focus:ring-2 focus:ring-gold-400/20 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Effacer la recherche" className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-t4 transition-colors hover:text-white">
+        <button type="button" onClick={() => onChange('')} aria-label="Effacer la recherche" className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-t4 transition-colors hover:text-t1">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}

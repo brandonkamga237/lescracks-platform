@@ -11,13 +11,13 @@ export function SpaceTopBar({ member }: { member: boolean }) {
   const { pathname, search } = useLocation();
   const { name, user, isAdmin } = useSession();
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line-soft bg-black/90 px-4 backdrop-blur-xl lg:hidden">
+    <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line-soft bg-page/90 px-4 backdrop-blur-xl lg:hidden">
       <Link to="/" aria-label={member ? 'LesCracks, mon espace' : 'LesCracks, accueil'} className="flex min-h-11 items-center"><LesCracksLogo height={30} className="w-auto" /></Link>
       {isAdmin
-        ? <Link to="/admin" className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-gold-400">Administration</Link>
+        ? <Link to="/admin" className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-gold-ink">Administration</Link>
         : member
         ? <Link to="/profil" aria-label="Mon compte" className="flex min-h-11 min-w-11 items-center justify-end"><MemberAvatar name={name} avatarUrl={user?.avatarUrl} className="h-8 w-8" /></Link>
-        : <Link to={`/connexion?retour=${encodeURIComponent(`${pathname}${search}`)}`} className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-gold-400">Se connecter</Link>}
+        : <Link to={`/connexion?retour=${encodeURIComponent(`${pathname}${search}`)}`} className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-gold-ink">Se connecter</Link>}
     </header>
   );
 }
@@ -27,7 +27,7 @@ export default function SpaceTabBar({ member }: { member: boolean }) {
   const { pathname } = useLocation();
   const tabs = tabBarTabs(member);
   return (
-    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-black/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-page/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
       <ul className="grid auto-cols-fr grid-flow-col">
         {tabs.map((tab) => {
           const active = isTabActive(tab, pathname);
@@ -35,8 +35,8 @@ export default function SpaceTabBar({ member }: { member: boolean }) {
             <li key={tab.to}>
               <Link to={tab.to} aria-current={active ? 'page' : undefined} className={cn('group flex min-h-16 flex-col items-center gap-0.5 px-1 pb-1 pt-1.5 text-center text-[11px] font-medium leading-tight transition-colors active:scale-95 motion-reduce:active:scale-100', active ? 'text-t1' : 'text-t4')}>
                 {/* The active tab sits on a pill: a phone user finds where they are without reading the labels. */}
-                <span className={cn('grid h-8 w-14 place-items-center rounded-full transition-colors duration-200', active ? 'bg-gold-400/15' : 'group-hover:bg-white/[0.04]')}>
-                  <tab.Icon className={cn('h-5 w-5', active && 'text-gold-400')} aria-hidden="true" />
+                <span className={cn('grid h-8 w-14 place-items-center rounded-full transition-colors duration-200', active ? 'bg-gold-400/15' : 'group-hover:bg-tint/[0.04]')}>
+                  <tab.Icon className={cn('h-5 w-5', active && 'text-gold-ink')} aria-hidden="true" />
                 </span>
                 {tab.label}
               </Link>

@@ -47,13 +47,13 @@ export default function SiteShell() {
   }, []);
 
   // Black until the session is known: a member never sees the visitor menu, or the landing, flash first.
-  if (isLoading) return <div role="status" aria-label="Chargement" className="min-h-screen bg-black" />;
+  if (isLoading) return <div role="status" aria-label="Chargement" className="min-h-screen bg-page" />;
 
   const member = Boolean(isSignedIn && !isAdmin && user);
   if (pathname === '/' && !member) return <Outlet />;
 
   return (
-    <div className="min-h-screen bg-black font-geist text-white antialiased lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-screen bg-page font-geist text-t1 antialiased lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <a href="#main-content" className={SKIP}>Aller au contenu</a>
       <SpaceSidebar member={member} />
       <div className="flex min-h-screen min-w-0 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">

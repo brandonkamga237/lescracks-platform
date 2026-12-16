@@ -27,13 +27,13 @@ export default function MyEventRow({ event, tense }: { event: MyEvent; tense: Te
       columns="grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:grid-cols-[4rem_minmax(0,1fr)_auto]"
       leading={(
         <time dateTime={event.startDate} className="pl-2 leading-none">
-          <span className={cn('block text-2xl font-semibold tracking-tight sm:text-3xl', tense === 'past' ? 'text-t4' : 'text-gold-400')}>{eventDay(event.startDate)}</span>
+          <span className={cn('block text-2xl font-semibold tracking-tight sm:text-3xl', tense === 'past' ? 'text-t4' : 'text-gold-ink')}>{eventDay(event.startDate)}</span>
           <span className="mt-1.5 block whitespace-nowrap text-xs text-t3">{eventMonth(event.startDate)}</span>
           <span className="mt-1 block whitespace-nowrap text-xs text-t4">{eventHour(event.startDate)}</span>
         </time>
       )}
       title={event.title}
-      subtitle={<span className={cn('inline-flex items-center gap-2', tense === 'live' && 'text-gold-400')}>{tense === 'live' && <PulseDot />}{what}</span>}
+      subtitle={<span className={cn('inline-flex items-center gap-2', tense === 'live' && 'text-gold-ink')}>{tense === 'live' && <PulseDot />}{what}</span>}
     />
   );
 }

@@ -58,7 +58,7 @@ export default function CertificateDocument({ certificate, draft = false }: Cert
       </div>
 
       {certificate.revoked && (
-        <p role="status" className="absolute inset-x-0 top-1/2 -translate-y-1/2 -rotate-6 bg-error/90 py-2 text-center text-sm font-semibold uppercase tracking-[0.2em] text-white">
+        <p role="status" className="absolute inset-x-0 top-1/2 -translate-y-1/2 -rotate-6 bg-error/90 py-2 text-center text-sm font-semibold uppercase tracking-[0.2em] text-t1">
           Attestation révoquée
         </p>
       )}

@@ -73,7 +73,7 @@ export function ResetPasswordPage() {
               </fieldset>
             </form>
           )}
-          <p className="mt-8 border-t border-line pt-6 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-400 underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
+          <p className="mt-8 border-t border-line pt-6 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-ink underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
         </AuthCard>
       </div>
     </AuthShell>
@@ -187,7 +187,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
               <TextField id="auth-email" label="Adresse email" type="email" autoComplete="email" required value={form.email} error={fields.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
               <div>
                 <PasswordField id="auth-password" label="Mot de passe" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 10 : undefined} value={form.password} error={fields.password} help={registering ? 'Au moins 10 caractères.' : undefined} onChange={(event) => setForm({ ...form, password: event.target.value })} />
-                {!registering && <button type="button" onClick={() => void forgot()} className="mt-2 min-h-10 text-sm text-t3 underline-offset-4 transition-colors hover:text-gold-400 hover:underline">{busy === 'forgot' ? 'Envoi du lien…' : 'Mot de passe oublié ?'}</button>}
+                {!registering && <button type="button" onClick={() => void forgot()} className="mt-2 min-h-10 text-sm text-t3 underline-offset-4 transition-colors hover:text-gold-ink hover:underline">{busy === 'forgot' ? 'Envoi du lien…' : 'Mot de passe oublié ?'}</button>}
               </div>
               </div>
               {registering && (
@@ -208,17 +208,17 @@ export default function AuthPage({ mode }: AuthPageProps) {
 
           <p className="mt-8 border-t border-line pt-6 text-center text-sm text-t3">
             {registering ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
-            <Link to={other} className="font-medium text-gold-400 underline-offset-4 hover:underline">{registering ? 'Connecte-toi' : 'Crée-le en une minute'}</Link>
+            <Link to={other} className="font-medium text-gold-ink underline-offset-4 hover:underline">{registering ? 'Connecte-toi' : 'Crée-le en une minute'}</Link>
           </p>
         </AuthCard>
         <p className="mt-6 text-center text-sm text-t4">
-          Tu veux juste lire ? <Link to="/blog" className="text-t2 underline-offset-4 hover:text-white hover:underline">Le blog est ouvert à tous</Link>
+          Tu veux juste lire ? <Link to="/blog" className="text-t2 underline-offset-4 hover:text-t1 hover:underline">Le blog est ouvert à tous</Link>
         </p>
       </div>
 
       {(busy === 'google' || busy === 'github') && (
-        <div role="status" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-black/95">
-          <Loader2 className="h-10 w-10 animate-spin text-gold-400 motion-reduce:animate-none" aria-hidden="true" />
+        <div role="status" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-page/95">
+          <Loader2 className="h-10 w-10 animate-spin text-gold-ink motion-reduce:animate-none" aria-hidden="true" />
           <div className="text-center">
             <p className="text-2xl font-semibold tracking-tight">On prépare ton espace.</p>
             <p className="mt-2 text-sm text-t3">Connexion {busy === 'google' ? 'Google' : 'GitHub'} en cours…</p>

@@ -11,7 +11,7 @@ import { LEGAL_LINKS } from '@/config/site';
  */
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-black font-geist text-white antialiased">
+    <div className="flex min-h-[100dvh] flex-col bg-page font-geist text-t1 antialiased">
       <header className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-4 pt-5 sm:px-8 sm:pt-7">
         <Link to="/" aria-label="LesCracks, accueil"><LesCracksLogo height={36} className="w-auto" /></Link>
         <Link to="/" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-t1">

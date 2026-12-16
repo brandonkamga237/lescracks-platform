@@ -63,9 +63,9 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
       <motion.ul variants={LIST} initial="closed" animate="open" className="relative space-y-1">
         {items.map((item) => (
           <motion.li key={item.label} variants={ITEM}>
-            <NavItemLink item={item} onClick={onClose} className="-mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors active:bg-white/[0.05]">
+            <NavItemLink item={item} onClick={onClose} className="-mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors active:bg-tint/[0.05]">
               {item.illustration && (
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.04]">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-line bg-tint/[0.04]">
                   <img src={illustrationSrc(item.illustration)} alt="" className="h-9 w-9" />
                 </span>
               )}
@@ -101,7 +101,7 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
           <span>© {new Date().getFullYear()} LesCracks</span>
           <span className="flex gap-4">
             {SOCIAL_LINKS.map(({ label, href, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}, nouvel onglet`} className="transition-colors hover:text-white"><Icon className="h-4 w-4" /></a>
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}, nouvel onglet`} className="transition-colors hover:text-t1"><Icon className="h-4 w-4" /></a>
             ))}
           </span>
         </div>

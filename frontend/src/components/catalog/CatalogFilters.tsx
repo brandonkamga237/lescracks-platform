@@ -30,7 +30,7 @@ export default function CatalogFilters({ themes, tags, theme, tag, onTheme, onTa
               <button key={item.slug ?? 'all'} type="button" aria-pressed={active} onClick={() => onTheme(item.slug)}
                 className={cn('flex w-full items-center justify-between gap-3 rounded-control px-4 py-2 text-left text-sm transition-colors', active ? 'bg-line-soft font-medium text-t1' : 'text-t2 hover:text-t1')}>
                 <span className="truncate">{item.name}</span>
-                <span className={cn('tabular-nums text-xs', active ? 'text-gold-400' : 'text-t4')}>{item.count}</span>
+                <span className={cn('tabular-nums text-xs', active ? 'text-gold-ink' : 'text-t4')}>{item.count}</span>
               </button>
             );
           })}

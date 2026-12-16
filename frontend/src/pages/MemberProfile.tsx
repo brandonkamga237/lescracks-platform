@@ -42,7 +42,7 @@ export default function MemberProfile() {
             {data.links && (
               <ul className="mt-6 flex flex-wrap gap-2">
                 {Object.entries(data.links).map(([platform, url]) => (
-                  <li key={platform}><a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/12 px-4 text-sm capitalize text-t2 transition-colors hover:border-white/35 hover:text-white">{platform}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a></li>
+                  <li key={platform}><a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line-strong px-4 text-sm capitalize text-t2 transition-colors hover:border-control hover:text-t1">{platform}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a></li>
                 ))}
               </ul>
             )}
@@ -61,7 +61,7 @@ export default function MemberProfile() {
                   {data.certificates.map((certificate) => (
                     <li key={certificate.code} className="border-b border-line">
                       <Link to={`/attestations/${certificate.code}`} className="group flex items-center gap-4 py-4">
-                        <Award className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
+                        <Award className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium first-letter:uppercase group-hover:text-gold-ink">{certificate.title}</span>
                           <span className="mt-1 block text-sm text-t3">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>

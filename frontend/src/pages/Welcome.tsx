@@ -34,9 +34,9 @@ function Choice<T extends string>({ options, value, onChange, label }: ChoicePro
       {(Object.entries(options) as [T, string][]).map(([key, text]) => (
         <button key={key} type="button" role="radio" aria-checked={value === key} onClick={() => onChange(key)}
           className={cn('flex min-h-12 items-center justify-between gap-3 rounded-control border px-4 py-3 text-left text-sm transition-colors duration-150',
-            value === key ? 'border-gold-400 bg-gold-400/10 text-white' : 'border-line text-t2 hover:border-line-strong hover:text-white')}>
+            value === key ? 'border-gold-400 bg-gold-400/10 text-t1' : 'border-line text-t2 hover:border-line-strong hover:text-t1')}>
           {text}
-          {value === key && <Check className="h-4 w-4 shrink-0 text-gold-400" aria-hidden />}
+          {value === key && <Check className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden />}
         </button>
       ))}
     </div>
@@ -107,7 +107,7 @@ export default function Welcome() {
   const firstName = user?.firstName?.trim();
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-black font-geist text-white antialiased">
+    <div className="flex min-h-[100dvh] flex-col bg-page font-geist text-t1 antialiased">
       <SEO title="Bienvenue" description="Finalise ton compte LesCracks." url="/bienvenue" />
       <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-6 sm:px-0">
         <LesCracksLogo height={34} className="w-auto" />
@@ -117,12 +117,12 @@ export default function Welcome() {
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pb-10 pt-10 sm:px-0 sm:pt-16">
         <ol aria-label="Étapes" className="grid grid-cols-4 gap-1.5">
           {STEPS.map((label, index) => (
-            <li key={label} aria-current={index === step ? 'step' : undefined} className={`h-1 rounded-full ${index <= step ? 'bg-gold-400' : 'bg-white/10'}`}>
+            <li key={label} aria-current={index === step ? 'step' : undefined} className={`h-1 rounded-full ${index <= step ? 'bg-gold-400' : 'bg-tint/10'}`}>
               <span className="sr-only">{label}{index < step ? ' : faite' : ''}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm tabular-nums text-gold-400">{step + 1} / {STEPS.length}</p>
+        <p className="mt-6 text-sm tabular-nums text-gold-ink">{step + 1} / {STEPS.length}</p>
 
         <section className="mt-3 flex-1" aria-live="polite">
           {step === 0 && (
@@ -136,7 +136,7 @@ export default function Welcome() {
                   return (
                     <button key={category.id} type="button" aria-pressed={on} disabled={!on && interests.length >= 10}
                       onClick={() => setInterests((list) => (on ? list.filter((id) => id !== category.id) : [...list, category.id]))}
-                      className={cn('min-h-10 rounded-full border px-4 text-sm transition-colors duration-150 disabled:opacity-40', on ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-t2 hover:border-white/35 hover:text-white')}>
+                      className={cn('min-h-10 rounded-full border px-4 text-sm transition-colors duration-150 disabled:opacity-40', on ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-line-strong text-t2 hover:border-control hover:text-t1')}>
                       {category.name}
                     </button>
                   );

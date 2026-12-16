@@ -47,21 +47,21 @@ export default function VerifyEmailBanner() {
   return (
     <div role="status" className="border-b border-gold-400/20 bg-gold-400/[0.06] px-4 py-2 text-sm text-t2 sm:px-8">
       <div className="flex items-center gap-3">
-        <MailCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-400" />
+        <MailCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-ink" />
         <p className="min-w-0 flex-1 truncate">
           {state === 'sent'
             ? <>Lien envoyé. <span className="hidden sm:inline">Pense à regarder dans les indésirables.</span></>
-            : <>Confirme ton email<span className="hidden sm:inline"> <span className="font-medium text-white">{user.email}</span> pour recevoir nos emails</span>.</>}
+            : <>Confirme ton email<span className="hidden sm:inline"> <span className="font-medium text-t1">{user.email}</span> pour recevoir nos emails</span>.</>}
           {failure && <span className="ml-2 text-error-ink">{failure}</span>}
         </p>
         {state !== 'sent' && (
           <button type="button" disabled={state === 'sending'} onClick={() => void resend()}
-            className="shrink-0 rounded-full bg-gold-400/15 px-3 py-1 text-xs font-medium text-gold-400 transition-colors hover:bg-gold-400/25 active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100">
+            className="shrink-0 rounded-full bg-gold-400/15 px-3 py-1 text-xs font-medium text-gold-ink transition-colors hover:bg-gold-400/25 active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100">
             {state === 'sending' ? 'Envoi…' : 'Renvoyer'}
           </button>
         )}
         <button type="button" onClick={close} aria-label="Masquer ce message"
-          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-t4 transition-colors hover:text-white">
+          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-t4 transition-colors hover:text-t1">
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>

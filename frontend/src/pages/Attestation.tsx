@@ -36,7 +36,7 @@ export default function Attestation() {
       <div className="mx-auto max-w-4xl">
         {/* The verdict is the page's title: whoever checks a code reads it before anything else. */}
         <h1 className="flex items-start gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {certificate.data && <ShieldCheck className={cn('mt-1 h-6 w-6 shrink-0', certificate.data.revoked ? 'text-error-ink' : 'text-gold-400')} aria-hidden="true" />}
+          {certificate.data && <ShieldCheck className={cn('mt-1 h-6 w-6 shrink-0', certificate.data.revoked ? 'text-error-ink' : 'text-gold-ink')} aria-hidden="true" />}
           {!certificate.data ? 'Vérification d’une attestation' : certificate.data.revoked ? 'Attestation révoquée' : 'Attestation authentique'}
         </h1>
         <p className="mt-2 text-sm text-t3">

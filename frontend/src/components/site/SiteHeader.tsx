@@ -43,7 +43,7 @@ export default function SiteHeader({ items, isSignedIn, nextEvent }: SiteHeaderP
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
         <div className={cn(
           'relative mx-auto flex h-[72px] items-center justify-between gap-4 rounded-full border pl-5 pr-3 transition-[max-width,background-color,border-color,box-shadow] duration-700 ease-out sm:pl-6',
-          island ? 'max-w-[1140px] border-white/10 bg-black/90 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl' : 'max-w-[1320px] border-transparent',
+          island ? 'max-w-[1140px] border-line bg-page/90 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl' : 'max-w-[1320px] border-transparent',
         )}>
           <Link to="/" aria-label="LesCracks, accueil" className="relative z-10 shrink-0"><LesCracksLogo height={36} className="w-auto" /></Link>
           <DesktopNav items={items} active={active} />

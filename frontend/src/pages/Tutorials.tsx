@@ -85,7 +85,7 @@ export default function Tutorials() {
       <SpaceHeader title="Tutoriels" meta={!catalog.loading && !catalog.error && !nothingYet ? `${total} tutoriel${total > 1 ? 's' : ''}${filtered ? ' trouvé' + (total > 1 ? 's' : '') : ''}` : undefined} action={FOLLOW} />
 
       <Container className="grid gap-x-10 gap-y-5 pb-20 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-        {!nothingYet && <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-black/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
+        {!nothingYet && <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-page/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
           <div className="flex min-w-0 gap-2 lg:col-start-2">
             <SearchField value={typed} onChange={setTyped} label="Rechercher un tutoriel" className="min-w-0 flex-1" />
             <CatalogFilterSheet noun="tutoriel" themes={filterThemes} tags={tags.data ?? []} theme={theme?.slug} tag={tagId}
