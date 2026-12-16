@@ -69,3 +69,7 @@ paths:
   `useActiveSection`, `useScrollLock`, `useClock`); formatting and rules are `lib/` helpers
 - Colours come from the theme (`gold-*`, `noir-*`, `line`, `t1`–`t4`, `ease-out`), not from
   arbitrary values
+- Two themes, light and dark, following the device unless the reader picks one (`ThemeChoice`,
+  `lib/theme.ts`); the back office stays dark. Public screens take their colours from role tokens
+  (`bg-page`, `bg-tint/N`, `text-t1`, `border-line`, `text-gold-ink`, `shadow-float`), never from
+  `white` or `black`, which are kept for text on gold and for veils over images and videos
