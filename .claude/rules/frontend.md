@@ -67,5 +67,5 @@ paths:
   community URL or a space's route in a component
 - Behaviour shared by several components is a hook (`useNewsletter`, `useScrolledPast`,
   `useActiveSection`, `useScrollLock`, `useClock`); formatting and rules are `lib/` helpers
-- Colours and sizes come from the theme (`ivory`, `noir-*`, `text-display`, `ease-out`), not
-  from arbitrary values
+- Colours come from the theme (`gold-*`, `noir-*`, `line`, `t1`–`t4`, `ease-out`), not from
+  arbitrary values
