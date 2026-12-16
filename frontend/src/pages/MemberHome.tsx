@@ -36,11 +36,12 @@ export default function MemberHome() {
   const agenda = mine.data ? splitMyEvents(mine.data) : null;
   const registered = new Set(mine.data?.map((event) => event.id));
   const open = withoutHackathons(upcoming.data?.content ?? []).filter((event) => !registered.has(event.id));
-  const read = new Set(reading.data?.map((article) => article.id));
   // Nothing read yet: the newest articles stand in, so the first visit already offers something to open.
   const starters = (recent.data?.content ?? []).slice(0, STARTERS);
   const resumed = reading.data ?? [];
   const toRead = resumed.length ? resumed : reading.loading ? [] : starters;
+  // The themes never repeat an article already listed above them.
+  const listed = new Set(toRead.map((article) => article.id));
   const shelves = (themes.data ?? []).filter((theme) => user?.interestIds.includes(theme.id)).slice(0, SHELVES);
 
   return (
@@ -71,7 +72,7 @@ export default function MemberHome() {
 
           <div className="min-w-0 space-y-10 xl:col-start-1 xl:row-start-2">
             {shelves.length > 0
-              ? shelves.map((theme) => <InterestShelf key={theme.id} theme={theme} read={read} />)
+              ? shelves.map((theme) => <InterestShelf key={theme.id} theme={theme} listed={listed} />)
               : themes.data && (
                 <Link to="/profil#a-propos" className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-gold-400/40 active:scale-[0.99] motion-reduce:active:scale-100">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-400/10 text-gold-400"><Target className="h-5 w-5" aria-hidden="true" /></span>
