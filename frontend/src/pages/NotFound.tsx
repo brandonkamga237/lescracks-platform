@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <Container className="flex min-h-[50vh] flex-col justify-center py-16">
       <SEO title="Page introuvable" description="Cette page n’existe pas ou a été déplacée." url="/404" />
-      <p className="text-sm font-medium text-gold-400">Erreur 404</p>
+      <p className="text-sm font-medium text-gold-ink">Erreur 404</p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Cette page n’existe pas.</h1>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-t3">Elle a peut-être été déplacée ou retirée. Le blog et l’agenda, eux, restent à portée de clic.</p>
       <div className="mt-6 flex flex-wrap gap-3">

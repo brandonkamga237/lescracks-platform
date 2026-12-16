@@ -17,17 +17,17 @@ export function Pager({ page, totalPages, onPageChange }: PagerProps) {
 
   return (
     <nav aria-label="Pagination" className="mt-14 flex flex-wrap items-center justify-center gap-2">
-      <button type="button" aria-label="Page précédente" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className={cn(CIRCLE, 'border-white/15 text-t2 hover:border-gold-400 hover:text-white')}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></button>
+      <button type="button" aria-label="Page précédente" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className={cn(CIRCLE, 'border-line-strong text-t2 hover:border-gold-400 hover:text-t1')}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></button>
       {pages.map((value, index) => (
         <span key={value} className="flex items-center gap-2">
           {index > 0 && value - pages[index - 1] > 1 && <span aria-hidden="true" className="px-1 text-t4">…</span>}
           <button type="button" aria-current={value === page ? 'page' : undefined} onClick={() => onPageChange(value)}
-            className={cn(CIRCLE, value === page ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/15 text-t2 hover:border-white/40 hover:text-white')}>
+            className={cn(CIRCLE, value === page ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-line-strong text-t2 hover:border-control hover:text-t1')}>
             {value}
           </button>
         </span>
       ))}
-      <button type="button" aria-label="Page suivante" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} className={cn(CIRCLE, 'border-white/15 text-t2 hover:border-gold-400 hover:text-white')}><ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+      <button type="button" aria-label="Page suivante" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} className={cn(CIRCLE, 'border-line-strong text-t2 hover:border-gold-400 hover:text-t1')}><ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
     </nav>
   );
 }

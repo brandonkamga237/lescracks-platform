@@ -1,6 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
-
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 
 import EditableSection from '@/components/account/EditableSection';
 import PhoneField from '@/components/account/PhoneField';
@@ -18,27 +16,10 @@ interface ProfileDetailsProps {
   onSaved: () => Promise<void>;
 }
 
-interface RowsProps {
-  rows: [string, ReactNode | null][];
-}
+/** A line's summary: what is filled in, or that nothing is yet. */
+const summary = (parts: (string | false | null | undefined)[], empty = 'À compléter') => parts.filter(Boolean).join(' · ') || empty;
 
-function Rows({ rows }: RowsProps) {
-  return (
-    <dl className="divide-y divide-white/10 border-y border-white/10 text-sm">
-      {rows.map(([label, value]) => (
-        // Stacked on phones: a long email beside its label would wrap one character per line.
-        <div key={label} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-          <dt className="text-t4 sm:shrink-0">{label}</dt>
-          <dd className={`min-w-0 [overflow-wrap:anywhere] sm:text-right ${value ? 'text-white' : 'text-t4'}`}>{value ?? 'À compléter'}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-const providerLabels = { LOCAL: 'Email et mot de passe', GOOGLE: 'Google', GITHUB: 'GitHub' };
-
-/** The member's profile as four short sections, each edited and saved on its own. */
+/** What the member tells us, as lines that each open, save and close on their own. */
 export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
   const categories = useApi((signal) => api.categories(signal), []);
   const categoryName = (id: number) => categories.data?.find((category) => category.id === id)?.name;
@@ -69,24 +50,20 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
     await onSaved();
   }
 
-  const joined = new Date(user.createdAt);
   const city = user.location ? `${user.location}${user.country ? `, ${countryName(user.country)}` : ''}` : user.country ? countryName(user.country) : null;
+  const interests = user.interestIds.map(categoryName).filter(Boolean).join(', ');
+  const shown = [user.publicBio && 'bio', user.publicLocation && 'ville', user.publicLinks && 'liens'].filter(Boolean).join(', ');
+  const linkNames = Object.keys(user.socialLinks ?? {}).map((name) => name.charAt(0).toUpperCase() + name.slice(1)).join(', ');
 
   return (
-    <div className="space-y-6">
+    <div className="border-t border-line">
       <EditableSection id="informations" title="Identité" description="Ton nom tel qu’il apparaît sur LesCracks."
         onCancel={reset}
         onSave={() => {
           if (!identity.firstName.trim() || !identity.lastName.trim()) throw new Error('Renseigne ton prénom et ton nom.');
           return save({ firstName: identity.firstName.trim(), lastName: identity.lastName.trim(), username: identity.username.trim() });
         }}
-        view={<Rows rows={[
-          ['Nom', `${user.firstName} ${user.lastName}`.trim() || null],
-          ['Nom d’utilisateur', user.username || null],
-          ['Email', user.email],
-          ['Connexion', providerLabels[user.provider] ?? user.provider],
-          ['Membre depuis', Number.isNaN(joined.getTime()) ? null : joined.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })],
-        ]} />}>
+        summary={summary([`${user.firstName} ${user.lastName}`.trim(), user.username && `@${user.username}`, user.email])}>
         <div className="grid gap-5 sm:grid-cols-2">
           <div><label htmlFor="profile-firstName" className="text-sm font-medium text-t2">Prénom</label>
             <input id="profile-firstName" autoComplete="given-name" required value={identity.firstName} onChange={(event) => setIdentity({ ...identity, firstName: event.target.value })} className={fieldClass} /></div>
@@ -101,16 +78,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
       <EditableSection id="a-propos" title="À propos de toi" description="Pour te proposer les bonnes ressources et les bons ateliers."
         onCancel={reset}
         onSave={() => save({ situation: about.situation, goal: about.goal, location: about.location.trim(), bio: about.bio.trim(), interestIds: about.interestIds })}
-        view={<>
-          <Rows rows={[
-            ['Situation', user.situation ? SITUATION_LABEL[user.situation] : null],
-            ['Objectif', user.goal ? GOAL_LABEL[user.goal] : null],
-            ['Ville', city],
-          ]} />
-          {user.interestIds.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{user.interestIds.map((id) => categoryName(id) &&
-            <span key={id} className="rounded-full border border-white/12 px-2.5 py-0.5 text-xs text-t2">{categoryName(id)}</span>)}</div>}
-          {user.bio && <p className="mt-4 whitespace-pre-line text-sm text-t2">{user.bio}</p>}
-        </>}>
+        summary={summary([user.situation && SITUATION_LABEL[user.situation], user.goal && GOAL_LABEL[user.goal], city, interests, user.bio])}>
         <div className="grid gap-5 sm:grid-cols-2">
           <div><label htmlFor="profile-situation" className="text-sm font-medium text-t2">Situation</label>
             <select id="profile-situation" value={about.situation ?? ''} onChange={(event) => setAbout({ ...about, situation: (event.target.value || undefined) as MemberSituation | undefined })} className={fieldClass}>
@@ -130,7 +98,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
               const on = about.interestIds.includes(category.id);
               return <button key={category.id} type="button" aria-pressed={on} disabled={!on && about.interestIds.length >= 10}
                 onClick={() => setAbout({ ...about, interestIds: on ? about.interestIds.filter((id) => id !== category.id) : [...about.interestIds, category.id] })}
-                className={`min-h-9 rounded-full border px-3.5 text-sm transition-colors disabled:opacity-40 ${on ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-white/12 text-t2 hover:text-white'}`}>{category.name}</button>;
+                className={`min-h-9 rounded-full border px-3.5 text-sm transition-colors disabled:opacity-40 ${on ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-line-strong text-t2 hover:text-t1'}`}>{category.name}</button>;
             })}
           </div>
         </div>
@@ -144,10 +112,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
           if (phone === null) throw new Error('Ce numéro ne correspond pas au pays choisi. Corrige-le ou vide le champ.');
           return save({ phone, marketingConsent: consent });
         }}
-        view={<Rows rows={[
-          ['Numéro', user.phone ? displayPhone(user.phone) : null],
-          ['Nouveautés par WhatsApp ou SMS', user.marketingConsent ? 'Oui' : 'Non'],
-        ]} />}>
+        summary={summary([user.phone && displayPhone(user.phone), user.marketingConsent && 'Nouveautés par WhatsApp ou SMS'], 'Facultatif, non renseigné')}>
         <PhoneField value={phone ?? ''} onChange={setPhone} hint="Le pays de ton compte est déduit de l’indicatif." />
         <label className="flex items-start gap-3 text-sm text-t3">
           <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
@@ -158,14 +123,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
       <EditableSection id="profil-public" title="Profil public" description="Ce que voient les autres membres en cliquant sur ton nom. Ton nom, ta photo et tes badges y figurent toujours ; ton email et ton téléphone jamais."
         onCancel={reset}
         onSave={() => save(visibility)}
-        view={<>
-          <Rows rows={[
-            ['Bio', user.publicBio ? 'Visible' : 'Privée'],
-            ['Ville', user.publicLocation ? 'Visible' : 'Privée'],
-            ['Liens', user.publicLinks ? 'Visibles' : 'Privés'],
-          ]} />
-          <Link to={`/membres/${user.id}`} className="link mt-4 inline-flex text-sm">Voir mon profil public</Link>
-        </>}>
+        summary={shown ? `Visible : nom, photo, badges, ${shown}` : 'Visible : nom, photo et badges'}>
         {([['publicBio', 'Montrer ma bio'], ['publicLocation', 'Montrer ma ville'], ['publicLinks', 'Montrer mes liens']] as const).map(([key, label]) => (
           <label key={key} className="flex items-center gap-3 text-sm text-t2">
             <input type="checkbox" checked={visibility[key]} onChange={(event) => setVisibility({ ...visibility, [key]: event.target.checked })} className="h-4 w-4 shrink-0 accent-[#d4af37]" />
@@ -180,11 +138,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
           const all = newLink.platform.trim() && newLink.url.trim() ? { ...links, [newLink.platform.trim().toLowerCase()]: newLink.url.trim() } : links;
           return save({ socialLinks: all });
         }}
-        view={user.socialLinks && Object.keys(user.socialLinks).length > 0
-          ? <ul className="space-y-2 text-sm">{Object.entries(user.socialLinks).map(([platform, url]) => (
-            <li key={platform} className="flex items-baseline justify-between gap-4"><span className="capitalize text-t4">{platform}</span>
-              <a href={url} target="_blank" rel="noreferrer" className="min-w-0 truncate text-gold-400 underline-offset-4 hover:underline">{url.replace(/^https?:\/\//, '')}</a></li>))}</ul>
-          : <p className="text-sm text-t4">Aucun lien pour l’instant.</p>}>
+        summary={linkNames || 'Aucun lien pour l’instant'}>
         {Object.entries(links).map(([platform, url]) => (
           <div key={platform} className="flex items-center gap-2">
             <span className="w-20 shrink-0 truncate text-sm capitalize text-t2 sm:w-24">{platform}</span>

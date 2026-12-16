@@ -39,7 +39,7 @@ export function PasswordField(props: Omit<TextFieldProps, 'type' | 'trailing'>) 
       {...props}
       type={visible ? 'text' : 'password'}
       trailing={(
-        <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible} className="flex h-9 w-9 items-center justify-center rounded-full text-t4 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-400">
+        <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible} className="flex h-9 w-9 items-center justify-center rounded-control text-t4 transition-colors hover:text-t1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-400">
           {visible ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
         </button>
       )}
@@ -56,7 +56,7 @@ interface NoticeProps {
 /** A sentence that answers what the member just did: a refusal, or what happens next. */
 export function Notice({ tone, children, className }: NoticeProps) {
   return (
-    <p role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-2xl border px-4 py-3 text-sm leading-relaxed', tone === 'error' ? 'border-error/25 bg-error/5 text-error-ink' : 'border-gold-400/25 bg-gold-400/5 text-gold-400', className)}>
+    <p role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-control border px-4 py-3 text-sm leading-relaxed', tone === 'error' ? 'border-error/25 bg-error/5 text-error-ink' : 'border-gold-400/25 bg-gold-400/5 text-gold-ink', className)}>
       {children}
     </p>
   );

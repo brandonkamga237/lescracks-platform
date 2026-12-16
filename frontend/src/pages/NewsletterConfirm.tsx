@@ -34,7 +34,6 @@ export default function NewsletterConfirm() {
       <SEO title="Confirmer l’inscription" description="Confirme ton inscription à la newsletter LesCracks." url="/newsletter/confirmer" />
       <div className="w-full max-w-md">
         <AuthCard
-          eyebrow="Newsletter"
           title={state === 'done' ? 'Bienvenue.' : 'Confirme ton inscription.'}
           lead={state === 'done' ? 'C’est confirmé : les nouveaux articles et les prochains ateliers arriveront dans ta boîte mail.' : 'Un clic pour recevoir la newsletter LesCracks.'}
         >
@@ -45,7 +44,7 @@ export default function NewsletterConfirm() {
               {state === 'busy' ? 'Confirmation…' : 'Confirmer mon inscription'}
             </Button>
           )}
-          <p className="mt-8 border-t border-white/10 pt-6 text-center text-sm"><Link to="/blog" className="font-medium text-gold-400 underline-offset-4 hover:underline">Lire le blog</Link></p>
+          <p className="mt-8 border-t border-line pt-6 text-center text-sm"><Link to="/blog" className="font-medium text-gold-ink underline-offset-4 hover:underline">Lire le blog</Link></p>
         </AuthCard>
       </div>
     </AuthShell>

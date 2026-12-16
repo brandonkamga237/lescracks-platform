@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { KeyRound, Loader2, Lock, LogOut } from '@/components/icons';
+import { Loader2, LogOut } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { Button } from '@/components/ui/button';
@@ -18,18 +18,15 @@ const PROVIDER_LABEL = { LOCAL: 'Email et mot de passe', GOOGLE: 'Google', GITHU
 type IdentityProvider = Exclude<AuthProvider, 'LOCAL'>;
 const IDENTITY_PROVIDERS: IdentityProvider[] = ['GOOGLE', 'GITHUB'];
 
-const CARD = 'rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-6';
-const ROW = 'flex items-center justify-between gap-4 rounded-2xl border border-white/10 px-4 py-3';
+const PART = 'border-b border-line py-5';
+const ROW = 'flex items-center justify-between gap-4 border-t border-line py-2.5';
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
-function CardHeading({ id, Icon, title, text }: { id: string; Icon: typeof Lock; title: string; text: string }) {
+function Heading({ id, title, text }: { id: string; title: string; text: string }) {
   return (
-    <div className="flex items-start gap-4">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-      <div>
-        <h2 id={id} className="text-lg font-semibold tracking-tight">{title}</h2>
-        <p className="mt-0.5 text-sm text-t3">{text}</p>
-      </div>
+    <div className="min-w-0">
+      <h2 id={id} className="text-base font-semibold tracking-tight">{title}</h2>
+      <p className="mt-0.5 text-sm text-t3">{text}</p>
     </div>
   );
 }
@@ -121,10 +118,10 @@ export default function Security() {
       <SpaceHeader title="Sécurité" lead="Ton mot de passe et les comptes qui te permettent de te connecter." />
 
       <Container className="pb-20">
-        <div className="grid max-w-3xl gap-6">
-        <section aria-labelledby="password-title" className={CARD}>
+        <div className="max-w-3xl border-t border-line">
+        <section aria-labelledby="password-title" className={PART}>
           <div className="flex items-start justify-between gap-4">
-            <CardHeading id="password-title" Icon={local ? Lock : KeyRound} title="Mot de passe" text={local ? 'Change-le quand tu le souhaites.' : 'Ton compte est lié à un fournisseur externe : le mot de passe se gère chez lui.'} />
+            <Heading id="password-title" title="Mot de passe" text={local ? 'Change-le quand tu le souhaites.' : 'Ton compte est lié à un fournisseur externe : le mot de passe se gère chez lui.'} />
             {local && !editingPassword && <Button type="button" size="sm" variant="secondary" className="shrink-0" onClick={() => { setEditingPassword(true); setPasswordNotice(''); setPasswordError(''); }}>Modifier</Button>}
           </div>
           {passwordNotice && <Notice tone="info" className="mt-5">{passwordNotice}</Notice>}
@@ -146,14 +143,14 @@ export default function Security() {
         </section>
 
         {user && (
-          <section aria-labelledby="identities-title" className={CARD}>
-            <CardHeading id="identities-title" Icon={KeyRound} title="Méthodes de connexion" text="Les façons de te connecter à ton compte." />
+          <section aria-labelledby="identities-title" className={PART}>
+            <Heading id="identities-title" title="Méthodes de connexion" text="Les façons de te connecter à ton compte." />
             {identityError && <Notice tone="error" className="mt-5">{identityError}</Notice>}
             {identityNotice && <Notice tone="info" className="mt-5">{identityNotice}</Notice>}
-            <ul className="mt-5 space-y-2">
+            <ul className="mt-4">
               <li className={ROW}>
                 <span className="text-sm">{PROVIDER_LABEL.LOCAL}</span>
-                <span className={cn('text-xs font-medium', local ? 'text-gold-400' : 'text-t4')}>{local ? 'Actif' : 'Inactif'}</span>
+                <span className={cn('text-xs font-medium', local ? 'text-gold-ink' : 'text-t4')}>{local ? 'Actif' : 'Inactif'}</span>
               </li>
               {IDENTITY_PROVIDERS.map((provider) => {
                 const linked = user.identities?.some((identity) => identity.provider === provider);
@@ -162,8 +159,8 @@ export default function Security() {
                   <li key={provider} className={ROW}>
                     <span className="text-sm">{PROVIDER_LABEL[provider]}</span>
                     {linked
-                      ? <button type="button" disabled={Boolean(unlinkBusy) || onlyMethod} onClick={() => void unlinkProvider(provider)} className="min-h-9 text-xs font-medium text-error-ink disabled:opacity-50">{unlinkBusy === provider ? 'Retrait…' : onlyMethod ? 'Obligatoire' : 'Retirer'}</button>
-                      : <button type="button" disabled={identityBusy} onClick={() => void linkProvider(provider)} className="min-h-9 text-xs font-medium text-gold-400 disabled:opacity-50">{identityBusy ? 'Redirection…' : 'Lier'}</button>}
+                      ? <button type="button" disabled={Boolean(unlinkBusy) || onlyMethod} onClick={() => void unlinkProvider(provider)} className="min-h-11 text-sm font-medium text-error-ink disabled:opacity-50">{unlinkBusy === provider ? 'Retrait…' : onlyMethod ? 'Obligatoire' : 'Retirer'}</button>
+                      : <button type="button" disabled={identityBusy} onClick={() => void linkProvider(provider)} className="min-h-11 text-sm font-medium text-gold-ink disabled:opacity-50">{identityBusy ? 'Redirection…' : 'Lier'}</button>}
                   </li>
                 );
               })}
@@ -171,9 +168,9 @@ export default function Security() {
           </section>
         )}
 
-        <section aria-labelledby="session-title" className={cn(CARD, 'flex flex-wrap items-center justify-between gap-4')}>
+        <section aria-labelledby="session-title" className={cn(PART, 'flex flex-wrap items-center justify-between gap-4')}>
           <div>
-            <h2 id="session-title" className="text-lg font-semibold tracking-tight">Session</h2>
+            <h2 id="session-title" className="text-base font-semibold tracking-tight">Session</h2>
             <p className="mt-0.5 text-sm text-t3">Déconnecte-toi de LesCracks sur cet appareil.</p>
           </div>
           <Button type="button" variant="secondary" disabled={leaving} onClick={() => void leave()}><LogOut className="h-4 w-4" aria-hidden="true" />{leaving ? 'Déconnexion…' : 'Me déconnecter'}</Button>

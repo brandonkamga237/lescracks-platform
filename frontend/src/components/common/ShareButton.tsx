@@ -92,12 +92,12 @@ export default function ShareButton({ title, path, url: absolute, label = 'Parta
       </button>
 
       {open && (
-        <div id={panelId} role="dialog" aria-label={label} className="absolute bottom-full right-0 z-50 mb-2 w-72 rounded-3xl border border-white/10 bg-noir-900 p-4 shadow-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2">
+        <div id={panelId} role="dialog" aria-label={label} className="absolute bottom-full right-0 z-50 mb-2 w-72 rounded-3xl border border-line bg-noir-900 p-4 shadow-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2">
           <ul className="grid grid-cols-3 gap-1">
             {NETWORKS.map(({ name, source, icon: Icon, href }) => (
               <li key={name}>
                 <a href={href(taggedLink(url, source), shareTitle)} target="_blank" rel="noopener noreferrer" onClick={() => { track('Partage', { réseau: name, page: path ?? window.location.pathname }); setOpen(false); }}
-                  className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl text-t3 transition-colors hover:bg-white/[0.05] hover:text-white">
+                  className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl text-t3 transition-colors hover:bg-tint/[0.05] hover:text-t1">
                   <span aria-hidden><Icon className="h-5 w-5" /></span>
                   <span className="text-[11px]">{name}</span>
                 </a>

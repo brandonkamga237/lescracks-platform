@@ -34,8 +34,15 @@ export default function Attestation() {
     <Container className="pb-16 pt-8 sm:pt-10">
       <SEO title={certificate.data ? `Attestation de ${certificate.data.holderName}` : 'Attestation'} url={`/attestations/${code}`} noindex description="Une attestation LesCracks, vérifiable par son code." />
       <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-medium text-gold-400">Attestation</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Vérification <span className="font-mono text-t4">{code}</span></h1>
+        {/* The verdict is the page's title: whoever checks a code reads it before anything else. */}
+        <h1 className="flex items-start gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+          {certificate.data && <ShieldCheck className={cn('mt-1 h-6 w-6 shrink-0', certificate.data.revoked ? 'text-error-ink' : 'text-gold-ink')} aria-hidden="true" />}
+          {!certificate.data ? 'Vérification d’une attestation' : certificate.data.revoked ? 'Attestation révoquée' : 'Attestation authentique'}
+        </h1>
+        <p className="mt-2 text-sm text-t3">
+          {certificate.data && (certificate.data.revoked ? 'Elle a été révoquée par LesCracks. ' : `Délivrée par LesCracks à ${certificate.data.holderName}. `)}
+          Code <span className="font-mono tracking-wider text-t1">{code}</span>
+        </p>
 
         <div className="mt-6">
           {certificate.loading && <Loading label="Chargement de l’attestation…"><Skeleton className="aspect-[1.414] w-full" /></Loading>}
@@ -43,10 +50,6 @@ export default function Attestation() {
           {!missing && certificate.error && <ErrorState title="L’attestation est momentanément indisponible." message={certificate.error.message} onRetry={certificate.reload} />}
           {certificate.data && (
             <>
-              <p className={cn('mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm', certificate.data.revoked ? 'border-error/30 text-error-ink' : 'border-gold-400/30 bg-gold-400/10 text-gold-400')}>
-                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {certificate.data.revoked ? 'Cette attestation a été révoquée par LesCracks.' : 'Attestation authentique, délivrée par LesCracks.'}
-              </p>
               <CertificateDocument certificate={certificate.data} />
               {!certificate.data.revoked && (
                 <div className="mt-6 flex flex-wrap gap-3">

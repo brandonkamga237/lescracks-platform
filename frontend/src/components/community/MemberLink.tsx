@@ -60,7 +60,7 @@ export default function MemberLink({ id, name, className = '', children }: Membe
           {children ?? name}
         </button>
       </DialogTrigger>
-      <DialogContent className="mode-raised w-[calc(100%-2rem)] max-w-sm rounded-lg border-line bg-card">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-lg border-line bg-card">
         {open && <Preview id={id} name={name} />}
       </DialogContent>
     </Dialog>

@@ -95,9 +95,9 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
                         aria-current={active ? 'page' : undefined}
                         className={cn(ITEM, active ? 'font-semibold text-t1 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-gold-400' : 'text-t2 hover:text-t1')}
                       >
-                        <tab.Icon className={cn('h-5 w-5 shrink-0', active ? 'text-gold-400' : 'text-t4 group-hover:text-t2')} aria-hidden="true" />
+                        <tab.Icon className={cn('h-5 w-5 shrink-0', active ? 'text-gold-ink' : 'text-t4 group-hover:text-t2')} aria-hidden="true" />
                         {tab.label}
-                        {tab.soon && <span className="ml-auto rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-400">Bientôt</span>}
+                        {tab.soon && <span className="ml-auto rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-ink">Bientôt</span>}
                       </Link>
                     </li>
                   );

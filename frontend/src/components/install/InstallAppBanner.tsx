@@ -30,11 +30,11 @@ export default function InstallAppBanner({ aboveTabBar = false }: InstallAppBann
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.4, ease: EASE }}
           className={cn(
-            'fixed inset-x-3 z-50 rounded-3xl border border-white/10 bg-noir-900/95 p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl lg:hidden',
+            'fixed inset-x-3 z-50 rounded-3xl border border-line bg-noir-900/95 p-4 shadow-float backdrop-blur-xl lg:hidden',
             aboveTabBar ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]',
           )}
         >
-          <button type="button" onClick={later} aria-label="Plus tard" className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-t4 transition-colors hover:text-white">
+          <button type="button" onClick={later} aria-label="Plus tard" className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-t4 transition-colors hover:text-t1">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
           <div className="flex items-center gap-3 pr-8">

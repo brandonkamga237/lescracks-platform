@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 
-import { ThemeProvider } from '@/contexts/ThemeContext';
+import ThemeSync from '@/components/common/ThemeSync';
 import { rememberArrival } from '@/lib/arrival';
 import { useSession } from '@/hooks/useSession';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -270,11 +270,10 @@ export default function App() {
       CSS media query alone cannot: framer animates through inline styles it sets itself.
     */
     <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <div className="min-h-screen bg-background text-foreground">
-          <AppRoutes />
-        </div>
-      </ThemeProvider>
+      <ThemeSync />
+      <div className="min-h-screen bg-background text-foreground">
+        <AppRoutes />
+      </div>
     </MotionConfig>
   );
 }

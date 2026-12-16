@@ -12,7 +12,30 @@
   /* ========== MODE INK — the default ========== */
   :root,
   .dark {
+    color-scheme: dark;
     --radius: 0.6875rem;
+
+    /* RGB triplets, so a utility can take an opacity: the page, and the wash laid over it. */
+    --page: 21 23 28;
+    --tint: 255 255 255;
+
+    /* What lifts a floating bar off the page, and what dims it behind a window. */
+    --shadow-float: 0 16px 40px -16px rgb(0 0 0 / 0.9);
+    --scrim: rgb(0 0 0 / 0.8);
+
+    --popover: #22252c;
+    --muted: #272a32;
+
+    /* Accent and status colours as text, each readable on the page. */
+    --success-ink: #4ade80;
+    --error-ink: #f87171;
+    --warning-ink: #fcd34d;
+
+    /* One colour per content type. */
+    --sky: 125 184 247;
+    --lavender: 195 166 247;
+    --mint: 111 211 168;
+
     --background: #15171c;
     --foreground: #eceef0;
 
@@ -64,6 +87,51 @@
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
+  /* ========== MODE PAPER — the light theme, chosen by the device or the reader ==========
+     Same names, second set of values. All text tones are AA on the page and on cards. */
+  :root[data-theme='light'] {
+    color-scheme: light;
+
+    --page: 250 250 248;
+    --tint: 23 25 28;
+    --shadow-float: 0 16px 40px -18px rgb(23 25 28 / 0.22);
+    --scrim: rgb(23 25 28 / 0.45);
+    --background: #fafaf8;
+    --foreground: #17191c;
+    --popover: #ffffff;
+    --muted: #f0f0ec;
+
+    --success-ink: #126948;
+    --error-ink: #b02418;
+    --warning-ink: #7a5300;
+    --sky: 29 90 160;
+    --lavender: 105 60 175;
+    --mint: 18 105 72;
+    --gold-ink: #7a5a0c;
+
+    --text-1: #17191c;
+    --text-2: #3b4046;
+    --text-3: #4c525a;
+    --text-4: #646a73;
+
+    --line-soft: #e9e9e4;
+    --line: #e0e0da;
+    --line-strong: #c9c9c1;
+    --control-border: #868c94;
+
+    --surface-0: #fafaf8;
+    --surface-1: #ffffff;
+    --surface-2: #ffffff;
+    --surface-3: #f0f0ec;
+    --surface-4: #e3e3de;
+    --card: #ffffff;
+
+    --tone-note: 29 90 160;
+    --tone-tip: 18 105 72;
+    --tone-warning: 176 36 24;
+    --tone-example: 105 60 175;
+  }
+
   /* ========== MODE RAISED — a lifted ink band ==========
      Alternates with the page ink so sections read apart without any white.
      Ramps stay the dark ones; only the surfaces step up one notch. */
@@ -87,8 +155,24 @@
 
   /* Night body text sits a step brighter than elsewhere: it is read for minutes, not scanned. */
   [data-palette='night'] {
+    color-scheme: dark;
+    --gold-ink: #d4af37;
+    --tone-note: 125 184 247;
+    --tone-tip: 111 211 168;
+    --tone-warning: 248 113 113;
+    --tone-example: 195 166 247;
+    --control-border: #6b727e;
     --surface-0: #15171c;
+    --surface-1: #1a1d23;
+    --surface-2: #1f2229;
+    --surface-3: #272a32;
+    --text-1: #eceef0;
     --text-2: #c6cad2;
+    --text-3: #a3a9b5;
+    --text-4: #8f95a1;
+    --line-soft: #2a2d35;
+    --line: #30343d;
+    --line-strong: #3a3f4a;
   }
 
   [data-palette='paper'],
@@ -146,11 +230,6 @@
     scroll-behavior: smooth;
   }
 
-  /* Lenis drives the scroll itself; native smoothing on top of it makes every wheel step stutter. */
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
   body {
     @apply bg-background text-foreground antialiased font-sans;
     font-feature-settings: "rlig" 1, "calt" 1;
@@ -159,15 +238,9 @@
 
   /* ========== KEYBOARD FOCUS — one rule, every interactive element ========== */
   :focus-visible {
-    outline: 2px solid #d4af37;
+    outline: 2px solid var(--gold-ink);
     outline-offset: 2px;
     border-radius: 2px;
-  }
-
-  /* Amber disappears on a light sheet. */
-  [data-palette='paper'] :focus-visible,
-  [data-palette='sepia'] :focus-visible {
-    outline-color: var(--gold-ink);
   }
 
   :focus:not(:focus-visible) {
@@ -197,18 +270,18 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #3a3f4a;
+    background: var(--line-strong);
     border-radius: 20px;
-    border: 1px solid #15171c;
+    border: 1px solid var(--background);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #4a505c;
+    background: var(--control-border);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #3a3f4a transparent;
+    scrollbar-color: var(--line-strong) transparent;
   }
 
   /* A grid item may shrink below its content. By default it cannot, so one truncated title or
@@ -339,115 +412,6 @@
   .dots {
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
     background-size: 12px 12px;
-  }
-
-  /* ========== TILE GRID — the squared ground of the landing hero and footer ========== */
-  .tile-grid {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-
-  /* The same lines in gold, only inside a circle that follows the pointer (--spot-x / --spot-y). */
-  .tile-grid-gold {
-    background-image: linear-gradient(rgba(212, 175, 55, 0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(212, 175, 55, 0.45) 1px, transparent 1px);
-    background-size: 64px 64px;
-    -webkit-mask-image: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, -30%), #000, transparent 70%);
-    mask-image: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, -30%), #000, transparent 70%);
-  }
-
-  .fade-hero {
-    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 35%, transparent 80%);
-    mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 35%, transparent 80%);
-  }
-
-  .fade-up {
-    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 85%);
-    mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 85%);
-  }
-
-  /* ========== MOTION ACCENTS — the landing's outline echoes, glints and shines ========== */
-  .type-outline {
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(212, 175, 55, 0.55);
-  }
-
-  /* A bright band that crosses the text now and then: the text itself stays transparent over the real title. */
-  .type-glint {
-    color: transparent;
-    background-image: linear-gradient(105deg, transparent 40%, rgba(255, 246, 220, 0.95) 50%, transparent 60%);
-    background-size: 250% 100%;
-    background-position: 130% 0;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    animation: glint-sweep 6s 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-
-  @keyframes glint-sweep {
-    0% { background-position: 130% 0; }
-    22%, 100% { background-position: -30% 0; }
-  }
-
-  /* A light that crosses a call to action on hover, and once on its own after the page settles. */
-  .btn-shine {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  .btn-shine::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
-    transform: translateX(-120%);
-    animation: btn-shine 1.1s 1.8s cubic-bezier(0.65, 0, 0.35, 1) 1 both;
-  }
-
-  /* A keyframe of its own name, so that hovering restarts the sweep. */
-  .btn-shine:hover::after {
-    animation: btn-shine-hover 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1 both;
-  }
-
-  @keyframes btn-shine {
-    from { transform: translateX(-120%); }
-    to { transform: translateX(120%); }
-  }
-
-  @keyframes btn-shine-hover {
-    from { transform: translateX(-120%); }
-    to { transform: translateX(120%); }
-  }
-
-  /* A light that keeps crossing a band, every few seconds. */
-  .sheen-loop {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .sheen-loop::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.6) 50%, transparent 58%);
-    transform: translateX(-100%);
-    animation: sheen-loop 5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-
-  @keyframes sheen-loop {
-    0% { transform: translateX(-100%); }
-    35%, 100% { transform: translateX(100%); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .type-glint,
-    .btn-shine::after,
-    .sheen-loop::after {
-      animation: none;
-    }
   }
 
   /* ========== STAT TILE — charcoal lift, never a shadow ========== */

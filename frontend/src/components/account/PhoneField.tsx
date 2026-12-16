@@ -34,7 +34,7 @@ export default function PhoneField({ value, onChange, label = 'Téléphone', hin
 
   return (
     <div>
-      <label htmlFor={`${id}-number`} className="text-sm font-medium text-white">{label}</label>
+      <label htmlFor={`${id}-number`} className="text-sm font-medium text-t1">{label}</label>
       <div className="mt-2 flex gap-2">
         <label htmlFor={`${id}-country`} className="sr-only">Pays</label>
         <select id={`${id}-country`} value={country} onChange={(event) => update(event.target.value as CountryCode, national)}

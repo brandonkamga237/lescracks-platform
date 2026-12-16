@@ -12,7 +12,7 @@ export default function ArticleCover({ size = 'card' }: ArticleCoverProps) {
       {size === 'spotlight' && (
         <span className="absolute bottom-4 left-6 font-display text-6xl font-bold leading-none text-t4 opacity-20 sm:text-8xl">Blog</span>
       )}
-      <LineArt motif="code" className="relative h-3/5 text-gold-400" />
+      <LineArt motif="code" className="relative h-3/5 text-gold-ink" />
     </span>
   );
 }
