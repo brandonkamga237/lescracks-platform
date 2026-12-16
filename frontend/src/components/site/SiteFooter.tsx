@@ -1,11 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowUp, ArrowUpRight, BadgeCheck, Mail } from '@/components/icons';
+import { ArrowUp, ArrowUpRight, BadgeCheck } from '@/components/icons';
 
 import LesCracksLogo from '@/components/common/LesCracksLogo';
-import TileGrid from '@/components/decor/TileGrid';
-import { Reveal } from '@/components/motion/Reveal';
-import { SplitText } from '@/components/motion/SplitText';
 import NewsletterSignup from '@/components/newsletter/NewsletterSignup';
 import CertificateLookup from '@/components/recognition/CertificateLookup';
 import { Badge } from '@/components/ui/badge';
@@ -23,13 +20,12 @@ interface FooterLink {
 
 const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
   // The landing's footer moves through the landing, like its bar; the platform is entered through its calls to action.
-  { title: 'Sur cette page', links: [{ label: 'La plateforme', href: '#plateforme' }, { label: 'Agenda', href: '#rendez-vous' }, { label: 'Blog', href: '#blog' }, { label: 'FAQ', href: '#faq' }] },
+  { title: 'Sur cette page', links: [{ label: 'Blog', href: '#blog' }, { label: 'Agenda', href: '#rendez-vous' }, { label: 'La plateforme', href: '#plateforme' }, { label: 'FAQ', href: '#faq' }] },
   { title: 'LesCracks', links: [{ label: 'À propos', to: '/a-propos' }, { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }] },
   { title: 'Légal', links: LEGAL_LINKS },
 ];
 
-// The underline draws itself from the left on hover.
-const LINK = 'bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[color,background-size] duration-[400ms] ease-out hover:bg-[length:100%_1px] hover:text-white';
+const LINK = 'underline-offset-4 transition-colors hover:text-white hover:underline';
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
   return (
@@ -46,35 +42,30 @@ export default function SiteFooter() {
   const reduced = useReducedMotion();
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-white/10 bg-black">
-      <TileGrid fade="bottom" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,rgba(212,175,55,0.13),transparent_70%)]" />
-
-      <Container className="pt-20 sm:pt-28">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-20">
+    <footer className="border-t border-line bg-black">
+      <Container className="pt-14">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
           <div>
             <LesCracksLogo height={40} className="w-auto" />
-            <SplitText as="p" className="mt-8 max-w-xl text-[clamp(1.85rem,3.6vw,3rem)] font-semibold leading-[1.08] tracking-[-0.04em]" parts={['Learn. Engineer.', { text: 'Build with AI.', className: 'text-gold-400' }]} />
-            <Reveal className="mt-8 flex flex-wrap gap-2">
+            <p className="mt-6 text-2xl font-semibold tracking-tight">Learn. Engineer. <span className="text-gold-400">Build with AI.</span></p>
+            <div className="mt-6 flex flex-wrap gap-2">
               {[COMMUNITY_LINK, ...SOCIAL_LINKS].map(({ label, href, Icon }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}, nouvel onglet`} className="group inline-flex h-11 items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] pl-3 pr-4 text-sm text-t1 transition-[border-color,background-color,color,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-gold-400/50 hover:bg-gold-400/[0.08] hover:text-white">
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}, nouvel onglet`} className="inline-flex h-11 items-center gap-2 rounded-control border border-line px-3.5 text-sm text-t1 transition-colors hover:border-line-strong">
                   <Icon className={label === COMMUNITY_LINK.label ? 'h-4 w-4 text-gold-400' : 'h-4 w-4'} />
                   {label}
-                  <ArrowUpRight className="h-3.5 w-3.5 text-t4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-t4" aria-hidden="true" />
                 </a>
               ))}
-            </Reveal>
+            </div>
           </div>
 
-          <Reveal className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-noir-900/80 p-6 backdrop-blur sm:p-8">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gold-400/10 blur-3xl" />
-            <p className="relative flex items-center gap-2 text-sm font-medium text-gold-400"><Mail className="h-4 w-4" aria-hidden="true" />Newsletter</p>
-            <h2 className="relative mt-3 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">Les prochains rendez-vous et articles, dans ta boîte mail.</h2>
-            <div className="relative"><NewsletterSignup id="footer-email" /></div>
-          </Reveal>
+          <div className="rounded-card border border-line bg-card p-5 sm:p-6">
+            <h2 className="text-lg font-semibold leading-snug tracking-tight">Les prochains rendez-vous et articles, dans ta boîte mail.</h2>
+            <NewsletterSignup id="footer-email" />
+          </div>
         </div>
 
-        <div className="mt-20 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-white/10 pt-12 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
+        <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-10 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
           {COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <p className="text-sm font-medium text-white">{column.title}</p>
@@ -90,17 +81,14 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-6 border-t border-white/10 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-t4">© {new Date().getFullYear()} LesCracks. Tous droits réservés.</p>
           <p className="flex items-center gap-2 text-sm text-t3">
             <PulseDot className="h-2 w-2" />
             Depuis Yaoundé · <time className="tabular-nums text-white">{time}</time> <span className="text-t4">GMT+1</span>
           </p>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })} className="group inline-flex items-center gap-3 self-start text-sm text-t2 transition-colors hover:text-white sm:self-auto">
-            Haut de page
-            <span className="grid h-11 w-11 place-items-center rounded-full border border-white/15 transition-colors group-hover:border-gold-400 group-hover:bg-gold-400 group-hover:text-black">
-              <ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true" />
-            </span>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })} className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-t2 transition-colors hover:text-white sm:self-auto">
+            Haut de page<ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </Container>
