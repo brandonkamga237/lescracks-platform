@@ -6,8 +6,6 @@ import Hero from '@/components/landing/Hero';
 import JoinCall from '@/components/landing/JoinCall';
 import LatestArticles from '@/components/landing/LatestArticles';
 import Platform from '@/components/landing/Platform';
-import Ribbons from '@/components/landing/Ribbons';
-import Subjects from '@/components/landing/Subjects';
 import UpcomingEvents from '@/components/landing/UpcomingEvents';
 import type { NavItem } from '@/components/site/navigation';
 import SiteFooter from '@/components/site/SiteFooter';
@@ -44,10 +42,8 @@ export default function Landing() {
       <SiteHeader items={NAV_ITEMS} isSignedIn={isSignedIn} nextEvent={events[0]} />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <Hero nextEvent={events[0]} isSignedIn={isSignedIn} />
-        <Subjects />
         <Platform />
         {events.length > 0 && <UpcomingEvents events={events} />}
-        <Ribbons />
         {articles.length > 0 && <LatestArticles articles={articles} />}
         <Faq />
         <JoinCall isSignedIn={isSignedIn} />
