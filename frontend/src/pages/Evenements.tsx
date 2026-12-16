@@ -2,12 +2,11 @@ import { useSearchParams } from 'react-router-dom';
 import { CalendarClock } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
-import { Stagger, StaggerItem } from '@/components/motion/Stagger';
-import EventCard from '@/components/events/EventCard';
 import EventFeature from '@/components/events/EventFeature';
+import EventRow from '@/components/events/EventRow';
 import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
-import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { RowsLoading } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SpaceHeader } from '@/components/ui/space-header';
 import { useApi } from '@/hooks/useApi';
@@ -63,10 +62,10 @@ export default function Evenements() {
         meta={!events.loading && !events.error ? `${total} ${view === 'past' ? 'passé' : 'à venir'}${total > 1 && view === 'past' ? 's' : ''}` : undefined}
         lead="Chaque participation te vaut une attestation vérifiable."
         action={(
-          <div role="tablist" aria-label="Période" className="flex w-full rounded-full border border-white/10 bg-white/[0.03] p-1 sm:inline-flex sm:w-auto">
+          <div role="tablist" aria-label="Période" className="flex w-full rounded-card border border-line-soft bg-card p-1 sm:inline-flex sm:w-auto">
             {VIEWS.map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => show(key)}
-                className={cn('h-9 flex-1 whitespace-nowrap rounded-full px-5 text-sm transition-[color,background-color] duration-200 active:scale-95 motion-reduce:active:scale-100 sm:flex-none', view === key ? 'bg-gold-400 font-medium text-black' : 'text-t2 hover:text-white')}>
+                className={cn('h-11 flex-1 whitespace-nowrap rounded-control px-5 text-sm transition-[color,background-color] duration-200 active:scale-95 motion-reduce:active:scale-100 sm:flex-none [@media(pointer:fine)]:h-9', view === key ? 'bg-gold-400 font-medium text-black' : 'text-t2 hover:text-t1')}>
                 {label}
               </button>
             ))}
@@ -77,9 +76,7 @@ export default function Evenements() {
       <Container className="pb-20">
         <div role="region" aria-label="Rendez-vous" aria-live="polite" aria-busy={events.loading}>
           {events.loading && list.length === 0 && (
-            <Loading label="Chargement des rendez-vous…" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {[0, 1, 2].map((index) => <Skeleton key={index} className="h-80" />)}
-            </Loading>
+            <RowsLoading rows={3} label="Chargement des rendez-vous…" />
           )}
           {events.error && <ErrorState title="L’agenda est momentanément indisponible." message={events.error.message} onRetry={events.reload} />}
           {!events.loading && !events.error && list.length === 0 && view === 'past' && (
@@ -87,7 +84,7 @@ export default function Evenements() {
           )}
           {nothingAhead && (
             <>
-              <p className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-t2">
+              <p className="flex items-center gap-3 rounded-card border border-line-soft bg-card px-4 py-3.5 text-sm text-t2">
                 <CalendarClock className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
                 Le prochain rendez-vous se prépare.
                 {!!lately.data?.content.length && ' En attendant, retrouve les derniers ci-dessous.'}
@@ -95,8 +92,8 @@ export default function Evenements() {
               {!!lately.data?.content.length && (
                 <section aria-labelledby="lately-title" className="mt-8">
                   <h2 id="lately-title" className="mb-3 text-lg font-semibold tracking-tight">Les derniers rendez-vous</h2>
-                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {lately.data.content.map((event) => <li key={event.id}><EventCard event={event} past registered={registered.has(event.id)} /></li>)}
+                  <ul className="border-t border-line-soft">
+                    {lately.data.content.map((event) => <li key={event.id}><EventRow event={event} dense past registered={registered.has(event.id)} /></li>)}
                   </ul>
                 </section>
               )}
@@ -106,9 +103,9 @@ export default function Evenements() {
             <div className={cn('transition-opacity', events.loading && 'opacity-60')}>
               {featured && <div className="mb-6"><EventFeature event={featured} /></div>}
               {cards.length > 0 && (
-                <Stagger key={`${view}:${page}`} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {cards.map((event) => <StaggerItem key={event.id}><EventCard event={event} past={view === 'past'} registered={registered.has(event.id)} /></StaggerItem>)}
-                </Stagger>
+                <ul className="border-t border-line-soft">
+                  {cards.map((event) => <li key={event.id}><EventRow event={event} dense past={view === 'past'} registered={registered.has(event.id)} /></li>)}
+                </ul>
               )}
               <Pager page={page} totalPages={events.data?.totalPages ?? 0} onPageChange={(value) => setParams({ ...(view === 'past' ? { vue: 'passes' } : {}), ...(value > 1 ? { page: String(value) } : {}) })} />
             </div>
