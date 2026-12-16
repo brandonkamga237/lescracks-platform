@@ -7,6 +7,7 @@ import InstallAppBanner from '@/components/install/InstallAppBanner';
 import SpaceSidebar from '@/components/space/SpaceSidebar';
 import SpaceTabBar, { SpaceTopBar } from '@/components/space/SpaceTabBar';
 import { upcomingTabs } from '@/components/space/spaceTabs';
+import ThemeChoice from '@/components/common/ThemeChoice';
 import { LEGAL_LINKS } from '@/config/site';
 import { useSession } from '@/hooks/useSession';
 
@@ -65,12 +66,15 @@ export default function SiteShell() {
         </main>
         {!member && <SignupNudge />}
         <footer className="border-t border-line-soft px-4 py-2 text-xs text-t4 sm:px-8 sm:py-4 sm:text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
             <span>© {new Date().getFullYear()} LesCracks</span>
             {upcomingTabs.map((tab) => <Link key={tab.to} to={tab.to} className={`${FOOTER_LINK} lg:hidden`}>{tab.label}</Link>)}
             <Link to="/a-propos" className={FOOTER_LINK}>À propos</Link>
             {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.label}</Link>)}
           </p>
+          <ThemeChoice />
+          </div>
         </footer>
       </div>
       <SpaceTabBar member={member} />

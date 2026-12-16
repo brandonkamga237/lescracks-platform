@@ -3,6 +3,7 @@ import { useReducedMotion } from 'framer-motion';
 import { ArrowUp, ArrowUpRight, BadgeCheck } from '@/components/icons';
 
 import LesCracksLogo from '@/components/common/LesCracksLogo';
+import ThemeChoice from '@/components/common/ThemeChoice';
 import NewsletterSignup from '@/components/newsletter/NewsletterSignup';
 import CertificateLookup from '@/components/recognition/CertificateLookup';
 import { Badge } from '@/components/ui/badge';
@@ -87,6 +88,7 @@ export default function SiteFooter() {
             <PulseDot className="h-2 w-2" />
             Depuis Yaoundé · <time className="tabular-nums text-t1">{time}</time> <span className="text-t4">GMT+1</span>
           </p>
+          <ThemeChoice className="self-start sm:self-auto" />
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })} className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-t2 transition-colors hover:text-t1 sm:self-auto">
             Haut de page<ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>

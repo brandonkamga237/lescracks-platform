@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Award, Lock, ShieldCheck } from '@/components
 import AvatarPicker from '@/components/account/AvatarPicker';
 import ProfileDetails from '@/components/account/ProfileDetails';
 import NewsletterCard from '@/components/common/NewsletterCard';
+import ThemeChoice from '@/components/common/ThemeChoice';
 import InstallAppCard from '@/components/install/InstallAppCard';
 import SEO from '@/components/common/SEO';
 import MyEventRow from '@/components/member/MyEventRow';
@@ -131,7 +132,14 @@ export default function Profile() {
             </section>
           )}
 
-          <div className="space-y-3"><InstallAppCard /><NewsletterCard /></div>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+              <h2 className="text-base font-semibold tracking-tight">Thème</h2>
+              <ThemeChoice />
+            </div>
+            <InstallAppCard />
+            <NewsletterCard />
+          </div>
         </div>
       </Container>
     </>
