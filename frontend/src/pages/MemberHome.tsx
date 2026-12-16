@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Target } from '@/components/icons';
 
-import ArticleCard from '@/components/blog/ArticleCard';
+import ArticleRow from '@/components/blog/ArticleRow';
 import SEO from '@/components/common/SEO';
 import InterestShelf from '@/components/dashboard/InterestShelf';
 import DashboardTools from '@/components/member/DashboardTools';
 import DashSection from '@/components/member/DashSection';
 import MyAgenda from '@/components/member/MyAgenda';
-import { CardRail } from '@/components/ui/card-rail';
 import { Container } from '@/components/ui/container';
+import { RowsLoading } from '@/components/ui/skeleton';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { withoutHackathons } from '@/lib/events';
@@ -17,6 +17,7 @@ import { splitMyEvents } from '@/lib/myEvents';
 import { api } from '@/services/api';
 
 const SHELVES = 2;
+const STARTERS = 3;
 const todayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /**
@@ -37,7 +38,9 @@ export default function MemberHome() {
   const open = withoutHackathons(upcoming.data?.content ?? []).filter((event) => !registered.has(event.id));
   const read = new Set(reading.data?.map((article) => article.id));
   // Nothing read yet: the newest articles stand in, so the first visit already offers something to open.
-  const starters = (recent.data?.content ?? []).slice(0, 4);
+  const starters = (recent.data?.content ?? []).slice(0, STARTERS);
+  const resumed = reading.data ?? [];
+  const toRead = resumed.length ? resumed : reading.loading ? [] : starters;
   const shelves = (themes.data ?? []).filter((theme) => user?.interestIds.includes(theme.id)).slice(0, SHELVES);
 
   return (
@@ -59,15 +62,11 @@ export default function MemberHome() {
           </div>
 
           <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-            {reading.data?.length ? (
-              <DashSection id="reading-title" title="Reprendre ta lecture" Icon={BookOpen} more={{ to: '/blog', label: 'Blog' }}>
-                <CardRail label="Articles ouverts récemment">{reading.data.map((article) => <ArticleCard key={article.id} article={article} />)}</CardRail>
-              </DashSection>
-            ) : !!starters.length && (
-              <DashSection id="reading-title" title="À lire en premier" Icon={BookOpen} more={{ to: '/blog', label: 'Blog' }}>
-                <CardRail label="Derniers articles">{starters.map((article) => <ArticleCard key={article.id} article={article} />)}</CardRail>
-              </DashSection>
-            )}
+            <DashSection id="reading-title" title={resumed.length ? 'Reprendre ta lecture' : 'À lire'} Icon={BookOpen} more={{ to: '/blog', label: 'Blog' }}>
+              {toRead.length > 0
+                ? <ul className="border-t border-line">{toRead.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}</ul>
+                : (reading.loading || recent.loading) && <RowsLoading rows={STARTERS} label="Chargement des articles…" />}
+            </DashSection>
           </div>
 
           <div className="min-w-0 space-y-10 xl:col-start-1 xl:row-start-2">
