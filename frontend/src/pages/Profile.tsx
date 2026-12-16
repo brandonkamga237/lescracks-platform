@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Award, CalendarCheck, CalendarPlus, Lock, Med
 import AvatarPicker from '@/components/account/AvatarPicker';
 import ProfileDetails from '@/components/account/ProfileDetails';
 import NewsletterCard from '@/components/common/NewsletterCard';
+import MyEventRow from '@/components/member/MyEventRow';
 import InstallAppCard from '@/components/install/InstallAppCard';
 import SEO from '@/components/common/SEO';
 import BadgeList from '@/components/recognition/BadgeList';
@@ -13,6 +14,7 @@ import { Container } from '@/components/ui/container';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { FIELD_LABEL } from '@/lib/memberProfile';
+import { splitMyEvents } from '@/lib/myEvents';
 import { fillClass } from '@/lib/progress';
 import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
@@ -23,6 +25,7 @@ const SECTION_OF: Partial<Record<ProfileField, string>> = {
   PHONE: 'contact', SITUATION: 'a-propos', INTERESTS: 'a-propos', GOAL: 'a-propos', CITY: 'a-propos', BIO: 'a-propos',
 };
 
+const PAST_SHOWN = 5;
 const CARD = 'rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-6';
 const sinceFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
@@ -57,6 +60,7 @@ export default function Profile() {
   const fullName = user ? `${user.firstName} ${user.lastName}`.trim() : name || 'Ton compte';
   const issued = certificates.data?.filter((certificate) => !certificate.revoked);
   const attended = mine.data?.filter((event) => event.status === 'ATTENDED').length;
+  const past = mine.data ? splitMyEvents(mine.data).past.slice(0, PAST_SHOWN) : [];
 
   return (
     <>
@@ -126,6 +130,15 @@ export default function Profile() {
               ) : <p className="mt-2 text-sm text-t3">Chaque rendez-vous suivi te vaut une attestation vérifiable.</p>}
             </section>
           </div>
+        )}
+
+        {past.length > 0 && (
+          <section aria-labelledby="past-title">
+            <h2 id="past-title" className="mb-3 text-lg font-semibold tracking-tight">Tes rendez-vous passés</h2>
+            <ul className="border-t border-line">
+              {past.map((event) => <li key={event.id}><MyEventRow event={event} tense="past" /></li>)}
+            </ul>
+          </section>
         )}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

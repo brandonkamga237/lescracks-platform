@@ -8,8 +8,6 @@ import { RowsLoading } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
 import type { MyAgenda as Agenda } from '@/lib/myEvents';
 
-const PAST_SHOWN = 3;
-
 interface MyAgendaProps {
   agenda: Agenda | null;
   loading: boolean;
@@ -17,10 +15,9 @@ interface MyAgendaProps {
   onRetry: () => void;
 }
 
-/** The rendez-vous the member signed up for: what is on now and next, then the last ones they had. */
+/** The rendez-vous the member signed up for: what is on now and next. Past ones are on the profile. */
 export default function MyAgenda({ agenda, loading, failed, onRetry }: MyAgendaProps) {
   const ahead = agenda ? [...agenda.live.map((event) => ({ event, tense: 'live' as const })), ...agenda.coming.map((event) => ({ event, tense: 'coming' as const }))] : [];
-  const past = agenda?.past.slice(0, PAST_SHOWN) ?? [];
 
   return (
     <DashSection id="my-events-title" title="Mes rendez-vous" Icon={CalendarCheck} more={{ to: '/rendez-vous', label: 'Agenda' }}>
@@ -36,14 +33,6 @@ export default function MyAgenda({ agenda, loading, failed, onRetry }: MyAgendaP
         <ul className="border-t border-white/10">
           {ahead.map(({ event, tense }) => <li key={event.id}><MyEventRow event={event} tense={tense} /></li>)}
         </ul>
-      )}
-      {past.length > 0 && (
-        <>
-          <h3 className="mb-1 mt-6 text-xs font-medium text-t4">Déjà passés</h3>
-          <ul className="border-t border-white/10">
-            {past.map((event) => <li key={event.id}><MyEventRow event={event} tense="past" /></li>)}
-          </ul>
-        </>
       )}
     </DashSection>
   );
