@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { X } from '@/components/icons';
 
 import CatalogFilterSheet from '@/components/catalog/CatalogFilterSheet';
@@ -54,6 +54,8 @@ export default function Tutorials() {
   const tutorials = catalog.data?.content ?? [];
   const total = catalog.data?.totalElements ?? 0;
   const filtered = Boolean(search || theme || tagId);
+  // No tutorial at all yet: a search and filters would have nothing to choose from.
+  const nothingYet = !filtered && !catalog.loading && !catalog.error && total === 0;
 
   function update(changes: Record<string, string | undefined>) {
     const next = new URLSearchParams(params);
@@ -80,10 +82,10 @@ export default function Tutorials() {
   return (
     <>
       <SEO title="Tutoriels" description="Les tutoriels vidéo LesCracks, classés par catégorie et par tag, pour apprendre la tech en pratiquant." url="/tutoriels" />
-      <SpaceHeader title="Tutoriels" meta={!catalog.loading && !catalog.error ? `${total} tutoriel${total > 1 ? 's' : ''}${filtered ? ' trouvé' + (total > 1 ? 's' : '') : ''}` : undefined} action={FOLLOW} />
+      <SpaceHeader title="Tutoriels" meta={!catalog.loading && !catalog.error && !nothingYet ? `${total} tutoriel${total > 1 ? 's' : ''}${filtered ? ' trouvé' + (total > 1 ? 's' : '') : ''}` : undefined} action={FOLLOW} />
 
       <Container className="grid gap-x-10 gap-y-5 pb-20 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-        <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-white/10 bg-black/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
+        {!nothingYet && <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-black/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
           <div className="flex min-w-0 gap-2 lg:col-start-2">
             <SearchField value={typed} onChange={setTyped} label="Rechercher un tutoriel" className="min-w-0 flex-1" />
             <CatalogFilterSheet noun="tutoriel" themes={filterThemes} tags={tags.data ?? []} theme={theme?.slug} tag={tagId}
@@ -95,15 +97,15 @@ export default function Tutorials() {
           <aside aria-label="Filtres" className="hidden min-w-0 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:self-start">
             <CatalogFilters themes={filterThemes} tags={tags.data ?? []} theme={theme?.slug} tag={tagId} onTheme={chooseTheme} onTag={chooseTag} />
           </aside>
-        </div>
+        </div>}
 
-        <div className="min-w-0 lg:col-start-2">
+        <div className={cn('min-w-0', nothingYet ? 'lg:col-span-2' : 'lg:col-start-2')}>
           {filtered && (
             <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-              {search && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">« {search} »</span>}
-              {theme && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">{theme.name}</span>}
-              {tag && <span className="rounded-full bg-white/[0.06] px-3 py-1 text-t2">#{tag.name}</span>}
-              <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 px-2 text-t4 transition-colors hover:text-white"><X className="h-3.5 w-3.5" aria-hidden="true" />Tout effacer</button>
+              {search && <span className="rounded-full bg-card px-3 py-1 text-t2">« {search} »</span>}
+              {theme && <span className="rounded-full bg-card px-3 py-1 text-t2">{theme.name}</span>}
+              {tag && <span className="rounded-full bg-card px-3 py-1 text-t2">#{tag.name}</span>}
+              <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 px-2 text-t4 transition-colors hover:text-t1"><X className="h-3.5 w-3.5" aria-hidden="true" />Tout effacer</button>
             </div>
           )}
 
@@ -118,7 +120,9 @@ export default function Tutorials() {
               <EmptyState
                 title={filtered ? 'Aucun tutoriel ne correspond.' : 'Les premiers tutoriels arrivent.'}
                 description={filtered ? 'Essaie d’autres mots, une autre catégorie ou un autre tag.' : 'Ils apparaîtront ici dès leur publication.'}
-                action={filtered && <Button type="button" variant="secondary" onClick={clearAll}>Voir tous les tutoriels</Button>}
+                action={filtered
+                  ? <Button type="button" variant="secondary" onClick={clearAll}>Voir tous les tutoriels</Button>
+                  : <Button asChild variant="secondary"><Link to="/blog">Lire le blog en attendant</Link></Button>}
               />
             )}
             {tutorials.length > 0 && !catalog.error && (

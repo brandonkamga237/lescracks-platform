@@ -1,4 +1,5 @@
 import { Eye } from '@/components/icons';
+import { VIEWS_SHOWN_FROM } from '@/lib/socialProof';
 
 interface ViewCountProps {
   count: number;
@@ -7,11 +8,11 @@ interface ViewCountProps {
   className?: string;
 }
 
-/** How many different people opened the event. Nothing at zero: an empty figure tells nobody anything. */
+/** How many different people opened the event, once there are enough to be worth saying. */
 export default function ViewCount({ count, spelledOut = false, className = '' }: ViewCountProps) {
-  if (count < 1) return null;
+  if (count < VIEWS_SHOWN_FROM) return null;
   const figure = count.toLocaleString('fr-FR');
-  const sentence = `${figure} ${count > 1 ? 'personnes ont' : 'personne a'} consulté ce rendez-vous`;
+  const sentence = `${figure} personnes ont consulté ce rendez-vous`;
   return (
     <span className={`inline-flex items-center gap-1.5 tabular-nums ${className}`} title={sentence}>
       <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden />
