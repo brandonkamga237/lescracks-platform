@@ -28,7 +28,8 @@ export default function EventRow({ event, dense = false, past = false, registere
       leading={(
         <time dateTime={event.startDate} className="pl-2 leading-none">
           <span className={cn('block font-semibold tracking-tight', past ? 'text-t3' : 'text-gold-ink', dense ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl')}>{eventDay(event.startDate)}</span>
-          <span className="mt-1.5 block text-xs text-t3">{eventMonth(event.startDate)} · {eventHour(event.startDate)}</span>
+          <span className="mt-1.5 block whitespace-nowrap text-xs text-t3">{eventMonth(event.startDate)}</span>
+          <span className="mt-1 block whitespace-nowrap text-xs text-t4">{eventHour(event.startDate)}</span>
         </time>
       )}
       title={event.title}
