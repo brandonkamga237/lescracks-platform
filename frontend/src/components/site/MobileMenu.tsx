@@ -53,7 +53,6 @@ export default function MobileMenu({ id, origin, items, isSignedIn, nextEvent, o
   return (
     <motion.div
       id={id}
-      data-lenis-prevent
       initial={{ clipPath: `circle(0px at ${origin.at})` }}
       animate={{ clipPath: `circle(${origin.radius}px at ${origin.at})` }}
       exit={{ clipPath: `circle(0px at ${origin.at})`, transition: { duration: 0.55, ease: CURTAIN } }}

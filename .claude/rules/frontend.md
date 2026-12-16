@@ -39,11 +39,11 @@ paths:
 
 - Compose pages from shared layers, never from page-local copies:
   - `components/ui/`: design primitives without domain knowledge, variants with `cva`
-    (`Button`, `Badge`, `ArrowCircle`, `ListRow`, `Band`, `SectionHeading`, `SpaceHeader`,
+    (`Button`, `Badge`, `ArrowCircle`, `ListRow`, `SectionHeading`, `SpaceHeader`,
     `TextField`, `SearchField`, `PillTabs`, `Pager`, `CategoryChip`, `EmptyState`,
     `ErrorState`, `Loading`, `Skeleton`…)
-  - `components/motion/`: motion behaviours (`Reveal`, `SplitText`, `Stagger`, `Parallax`,
-    `ScaleInSection`, `Marquee`, `Magnetic`); each honours reduced motion itself
+  - `components/motion/`: `Stagger`, which honours reduced motion itself. The landing has one
+    gesture (the gold line over the article of the moment); add no decorative motion
   - `components/site/`: the frames (`SiteShell`, `AuthShell`) and the landing chrome
   - `components/space/`: the platform's sidebar, phone bars and tabs
   - domain pieces in their area (`events/EventRow`, `blog/ArticleRow`, `member/`,
@@ -67,5 +67,5 @@ paths:
   community URL or a space's route in a component
 - Behaviour shared by several components is a hook (`useNewsletter`, `useScrolledPast`,
   `useActiveSection`, `useScrollLock`, `useClock`); formatting and rules are `lib/` helpers
-- Colours and sizes come from the theme (`ivory`, `noir-*`, `text-display`, `ease-out`), not
-  from arbitrary values
+- Colours come from the theme (`gold-*`, `noir-*`, `line`, `t1`–`t4`, `ease-out`), not from
+  arbitrary values
