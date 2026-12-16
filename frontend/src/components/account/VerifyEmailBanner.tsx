@@ -48,7 +48,7 @@ export default function VerifyEmailBanner() {
     <div role="status" className="border-b border-gold-400/20 bg-gold-400/[0.06] px-4 py-2 text-sm text-t2 sm:px-8">
       <div className="flex items-center gap-3">
         <MailCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-ink" />
-        <p className="min-w-0 flex-1 truncate">
+        <p className="min-w-0 flex-1 sm:truncate">
           {state === 'sent'
             ? <>Lien envoyé. <span className="hidden sm:inline">Pense à regarder dans les indésirables.</span></>
             : <>Confirme ton email<span className="hidden sm:inline"> <span className="font-medium text-t1">{user.email}</span> pour recevoir nos emails</span>.</>}
