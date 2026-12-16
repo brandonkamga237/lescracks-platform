@@ -22,6 +22,3 @@ export function splitMyEvents(events: MyEvent[]): MyAgenda {
   agenda.coming.reverse();
   return agenda;
 }
-
-/** The registration that matters most right now: one happening, else the next one. */
-export const nextOfMine = (agenda: MyAgenda): MyEvent | undefined => agenda.live[0] ?? agenda.coming[0];

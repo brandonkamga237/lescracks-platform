@@ -1,5 +1,3 @@
-import { Smartphone } from '@/components/icons';
-
 import { Button } from '@/components/ui/button';
 import { useInstallApp } from '@/hooks/useInstallApp';
 
@@ -9,10 +7,9 @@ export default function InstallAppCard() {
   if (!canInstall) return null;
 
   return (
-    <section aria-labelledby="install-card-title" className="flex items-center gap-4 rounded-3xl border border-gold-400/20 bg-gold-400/[0.05] p-5">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400"><Smartphone className="h-5 w-5" aria-hidden="true" /></span>
+    <section aria-labelledby="install-card-title" className="flex items-center justify-between gap-4 border-b border-line pb-4">
       <div className="min-w-0 flex-1">
-        <h2 id="install-card-title" className="font-semibold">L’appli LesCracks</h2>
+        <h2 id="install-card-title" className="text-base font-semibold tracking-tight">L’appli LesCracks</h2>
         <p className="mt-0.5 text-sm text-t3">Sur ton écran d’accueil, en plein écran.</p>
       </div>
       <Button type="button" size="sm" className="shrink-0 font-semibold" onClick={() => void install()}>Installer</Button>
