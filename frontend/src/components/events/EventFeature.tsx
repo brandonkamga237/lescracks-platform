@@ -7,6 +7,7 @@ import { PulseDot } from '@/components/ui/pulse-dot';
 import { attendanceLabel, eventPlace, isLive } from '@/lib/events';
 import { eventDay, eventHour, eventMonth } from '@/lib/eventMoment';
 import { eventPath } from '@/lib/slugs';
+import { cn } from '@/lib/utils';
 import type { EventSummary } from '@/services/types';
 
 /** The next rendez-vous, given the room of a headline above the rest of the agenda. */
@@ -14,10 +15,13 @@ export default function EventFeature({ event }: { event: EventSummary }) {
   const live = isLive(event);
   const count = attendanceLabel(event.registrationCount);
   return (
-    <Link to={eventPath(event)} className="group relative isolate grid overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-colors hover:border-gold-400/40 md:grid-cols-[16rem_minmax(0,1fr)]">
-      <div className="relative aspect-[21/9] overflow-hidden bg-gradient-to-br from-gold-400/20 to-white/[0.02] md:aspect-auto">
-        {event.coverImage && <img src={event.coverImage} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
-      </div>
+    <Link to={eventPath(event)} className={cn('group relative isolate grid overflow-hidden rounded-card border border-line-soft bg-card transition-colors hover:border-gold-400/40', event.coverImage && 'md:grid-cols-[16rem_minmax(0,1fr)]')}>
+      {/* No cover, no block: an empty tint would push the date and the action down. */}
+      {event.coverImage && (
+        <div className="relative aspect-[21/9] overflow-hidden md:aspect-auto">
+          <img src={event.coverImage} alt="" className="h-full w-full object-cover" />
+        </div>
+      )}
       <div className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-end sm:p-6">
         <div>
           <p className="flex items-center gap-2 text-sm font-medium text-gold-400">{live && <PulseDot />}{live ? 'En direct' : 'Prochain rendez-vous'}</p>
@@ -29,7 +33,7 @@ export default function EventFeature({ event }: { event: EventSummary }) {
             <span className="block text-4xl font-semibold tracking-tight text-gold-400">{eventDay(event.startDate)}</span>
             <span className="mt-1.5 block text-xs text-t3">{eventMonth(event.startDate)} · {eventHour(event.startDate)}</span>
           </time>
-          <Button asChild className="font-semibold"><span>{live ? 'Rejoindre' : 'Voir et s’inscrire'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></Button>
+          <Button asChild><span>{live ? 'Rejoindre' : 'Voir et s’inscrire'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></Button>
         </div>
       </div>
     </Link>

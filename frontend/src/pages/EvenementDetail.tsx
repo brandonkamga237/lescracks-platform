@@ -122,11 +122,9 @@ export default function EvenementDetail() {
             </div>
 
             <aside aria-label="Informations pratiques" className="overflow-hidden rounded-card border border-line-soft bg-card lg:sticky lg:top-6">
-              <div className="relative aspect-[16/9] bg-gradient-to-br from-gold-400/20 to-white/[0.02]">
-                {loaded.coverImage && failedImage !== loaded.coverImage
-                  ? <img src={loaded.coverImage} alt="" onError={() => setFailedImage(loaded.coverImage)} className="h-full w-full object-cover" />
-                  : <span aria-hidden="true" className="absolute bottom-3 left-4 text-3xl font-semibold tracking-tight text-white/15">{TYPE_LABEL[loaded.type]}</span>}
-              </div>
+              {loaded.coverImage && failedImage !== loaded.coverImage && (
+                <img src={loaded.coverImage} alt="" onError={() => setFailedImage(loaded.coverImage)} className="aspect-[16/9] w-full object-cover" />
+              )}
               <div className="p-5">
                 <dl className="space-y-4">
                   <Fact Icon={CalendarDays} label="Début"><time dateTime={loaded.startDate}>{dateFormat.format(new Date(loaded.startDate))}</time></Fact>
