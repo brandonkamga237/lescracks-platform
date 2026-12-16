@@ -40,7 +40,7 @@ paths:
 - Compose pages from shared layers, never from page-local copies:
   - `components/ui/`: design primitives without domain knowledge, variants with `cva`
     (`Button`, `Badge`, `ArrowCircle`, `ListRow`, `Band`, `SectionHeading`, `SpaceHeader`,
-    `TextField`, `SearchField`, `PillTabs`, `Pager`, `CardRail`, `CategoryChip`, `EmptyState`,
+    `TextField`, `SearchField`, `PillTabs`, `Pager`, `CategoryChip`, `EmptyState`,
     `ErrorState`, `Loading`, `Skeleton`…)
   - `components/motion/`: motion behaviours (`Reveal`, `SplitText`, `Stagger`, `Parallax`,
     `ScaleInSection`, `Marquee`, `Magnetic`); each honours reduced motion itself
