@@ -20,6 +20,7 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
+import { useTheme } from '@/hooks/useThemePreference';
 import { PALETTES, TEXT_SIZES } from '@/lib/readingSettings';
 import { articlePath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
@@ -54,7 +55,8 @@ export default function BlogPost() {
   const [mine, setMine] = useState<{ liked: boolean; count: number } | null>(null);
   const [views, setViews] = useState<{ id: number; count: number } | null>(null);
   const [commentCount, setCommentCount] = useState(0);
-  const [palette, setPalette] = useStoredChoice('reading:palette', PALETTES, 'night');
+  // Until the reader picks a sheet, the article follows the theme of the site.
+  const [palette, setPalette] = useStoredChoice('reading:palette', PALETTES, useTheme() === 'light' ? 'paper' : 'night');
   const [textSize, setTextSize] = useStoredChoice('reading:size', TEXT_SIZES, 'medium');
   // Once per article and page: the development double effect would otherwise post twice.
   const counted = useRef<number | null>(null);

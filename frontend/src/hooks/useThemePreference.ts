@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { THEME_KEY, THEME_PREFERENCES, type ThemePreference } from '@/lib/theme';
+import { LIGHT_QUERY, THEME_KEY, THEME_PREFERENCES, type Theme, type ThemePreference } from '@/lib/theme';
 
 const listeners = new Set<() => void>();
 // Kept here too, so the choice holds for the visit where storage is blocked.
@@ -34,4 +34,18 @@ const subscribe = (listener: () => void) => {
 /** The reader's theme choice, the same wherever it is shown. */
 export function useThemePreference(): [ThemePreference, (preference: ThemePreference) => void] {
   return [useSyncExternalStore(subscribe, read), choose];
+}
+
+const subscribeToDevice = (listener: () => void) => {
+  const device = window.matchMedia(LIGHT_QUERY);
+  device.addEventListener('change', listener);
+  return () => device.removeEventListener('change', listener);
+};
+
+/** The theme the reader sees on the public pages, their choice and their device taken together. */
+export function useTheme(): Theme {
+  const [preference] = useThemePreference();
+  const deviceIsLight = useSyncExternalStore(subscribeToDevice, () => window.matchMedia(LIGHT_QUERY).matches);
+  if (preference === 'system') return deviceIsLight ? 'light' : 'dark';
+  return preference;
 }
