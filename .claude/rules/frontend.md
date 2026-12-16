@@ -39,11 +39,11 @@ paths:
 
 - Compose pages from shared layers, never from page-local copies:
   - `components/ui/`: design primitives without domain knowledge, variants with `cva`
-    (`Button`, `Badge`, `ArrowCircle`, `ListRow`, `Band`, `SectionHeading`, `SpaceHeader`,
+    (`Button`, `Badge`, `ArrowCircle`, `ListRow`, `SectionHeading`, `SpaceHeader`,
     `TextField`, `SearchField`, `PillTabs`, `Pager`, `CategoryChip`, `EmptyState`,
     `ErrorState`, `Loading`, `Skeleton`…)
-  - `components/motion/`: motion behaviours (`Reveal`, `SplitText`, `Stagger`, `Parallax`,
-    `ScaleInSection`, `Marquee`, `Magnetic`); each honours reduced motion itself
+  - `components/motion/`: `Stagger`, which honours reduced motion itself. The landing has one
+    gesture (the gold line over the article of the moment); add no decorative motion
   - `components/site/`: the frames (`SiteShell`, `AuthShell`) and the landing chrome
   - `components/space/`: the platform's sidebar, phone bars and tabs
   - domain pieces in their area (`events/EventRow`, `blog/ArticleRow`, `member/`,
