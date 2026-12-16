@@ -7,10 +7,11 @@ import { Notice } from '@/components/ui/field';
 interface EditableSectionProps {
   id: string;
   title: string;
+  /** Said above the fields: what they are used for, who sees them. */
   description?: string;
-  /** What the section shows when it is not being edited. */
-  view: ReactNode;
-  /** The fields, shown in place of the view while editing. */
+  /** What is saved, in one line. */
+  summary: ReactNode;
+  /** The fields, shown under the title while editing. */
   children: ReactNode;
   /** Saves the section; the message of an error it throws is shown to the member. */
   onSave: () => Promise<void>;
@@ -19,10 +20,10 @@ interface EditableSectionProps {
 }
 
 /**
- * One part of the profile, edited on its own: change a city without scrolling through twelve
- * fields, and see right there that it was saved.
+ * One part of the profile, as a line that opens into its fields: change a city without scrolling
+ * through twelve of them, and see right there that it was saved.
  */
-export default function EditableSection({ id, title, description, view, children, onSave, onCancel }: EditableSectionProps) {
+export default function EditableSection({ id, title, description, summary, children, onSave, onCancel }: EditableSectionProps) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -51,19 +52,21 @@ export default function EditableSection({ id, title, description, view, children
   }
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-[2rem] border border-white/10 bg-white/[0.03] p-5 sm:p-8">
-      <div className="flex items-start justify-between gap-4">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-b border-line py-4">
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight">{title}</h2>
-          {description && <p className="mt-1 text-sm text-t4">{description}</p>}
+          <h2 id={`${id}-title`} className="text-base font-semibold tracking-tight">{title}</h2>
+          {editing
+            ? description && <p className="mt-0.5 text-sm text-t4">{description}</p>
+            : <p className="mt-0.5 truncate text-sm text-t3">{summary}</p>}
         </div>
         {!editing && (
-          <Button type="button" size="sm" variant="secondary" onClick={() => { setEditing(true); setSaved(false); }} className="shrink-0">Modifier</Button>
+          <Button type="button" size="sm" variant="quiet" aria-label={`Modifier : ${title}`} onClick={() => { setEditing(true); setSaved(false); }} className="shrink-0">Modifier</Button>
         )}
       </div>
-      {saved && !editing && <p role="status" className="mt-4 text-sm text-gold-400">Enregistré.</p>}
+      {saved && !editing && <p role="status" className="mt-2 text-sm text-gold-ink">Enregistré.</p>}
       {editing ? (
-        <form onSubmit={submit} className="mt-5" aria-busy={busy}>
+        <form onSubmit={submit} className="mt-5 pb-2" aria-busy={busy}>
           <fieldset disabled={busy} className="space-y-5">
             <legend className="sr-only">{title}</legend>
             {children}
@@ -77,7 +80,7 @@ export default function EditableSection({ id, title, description, view, children
             </div>
           </fieldset>
         </form>
-      ) : <div className="mt-4">{view}</div>}
+      ) : null}
     </section>
   );
 }
