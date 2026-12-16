@@ -12,7 +12,26 @@
   /* ========== MODE INK — the default ========== */
   :root,
   .dark {
+    color-scheme: dark;
     --radius: 0.6875rem;
+
+    /* RGB triplets, so a utility can take an opacity: the page, and the wash laid over it. */
+    --page: 21 23 28;
+    --tint: 255 255 255;
+
+    --popover: #22252c;
+    --muted: #272a32;
+
+    /* Accent and status colours as text, each readable on the page. */
+    --success-ink: #4ade80;
+    --error-ink: #f87171;
+    --warning-ink: #fcd34d;
+
+    /* One colour per content type. */
+    --sky: 125 184 247;
+    --lavender: 195 166 247;
+    --mint: 111 211 168;
+
     --background: #15171c;
     --foreground: #eceef0;
 

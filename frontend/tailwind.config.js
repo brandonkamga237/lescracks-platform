@@ -55,6 +55,10 @@ export default {
     // The edge of inputs and other controls.
     control: 'var(--control-border)',
 
+    // The page itself, and the translucent wash that lifts a block or a hovered row off it.
+    page: 'rgb(var(--page) / <alpha-value>)',
+    tint: 'rgb(var(--tint) / <alpha-value>)',
+
     // ── BORDER RAMP — decorative only, never used for text.
     line: {
       soft: 'var(--line-soft)',
@@ -101,9 +105,9 @@ export default {
     // Cover grounds: the content type's hue, very dark, under a dot grid.
     cover: { amber: '#2a2416', sky: '#18222f', lavender: '#231d2e' },
     // One colour per content type, each also named by a text label.
-    sky: '#7db8f7',
-    lavender: '#c3a6f7',
-    mint: '#6fd3a8',
+    sky: 'rgb(var(--sky) / <alpha-value>)',
+    lavender: 'rgb(var(--lavender) / <alpha-value>)',
+    mint: 'rgb(var(--mint) / <alpha-value>)',
     // The light band of the redesigned pages: warm, never pure white.
     ivory: '#fafaf7',
     // Noir pur pour fond
@@ -134,17 +138,17 @@ export default {
     success: {
       DEFAULT: '#22c55e',
       foreground: '#ffffff',
-      ink: '#4ade80',
+      ink: 'var(--success-ink)',
     },
     error: {
       DEFAULT: '#ef4444',
       foreground: '#ffffff',
-      ink: '#f87171',
+      ink: 'var(--error-ink)',
     },
     warning: {
       DEFAULT: '#f59e0b',
       foreground: '#000000',
-      ink: '#fcd34d',
+      ink: 'var(--warning-ink)',
     },
     // Legacy - garder pour compatibilite
     primary: {
@@ -153,23 +157,23 @@ export default {
       blue: '#0a0f1e',
       yellow: '#d4af37',
     },
-    background: '#15171c',
-    foreground: '#eceef0',
+    background: 'var(--background)',
+    foreground: 'var(--foreground)',
     card: {
       DEFAULT: 'var(--card)',
       foreground: 'var(--text-1)',
     },
     popover: {
-      DEFAULT: '#22252c',
-      foreground: '#eceef0',
+      DEFAULT: 'var(--popover)',
+      foreground: 'var(--text-1)',
     },
     secondary: {
-      DEFAULT: '#272a32',
-      foreground: '#eceef0',
+      DEFAULT: 'var(--muted)',
+      foreground: 'var(--text-1)',
     },
     muted: {
-      DEFAULT: '#272a32',
-      foreground: '#a3a9b5',
+      DEFAULT: 'var(--muted)',
+      foreground: 'var(--text-3)',
     },
     accent: {
       DEFAULT: '#d4af37',
