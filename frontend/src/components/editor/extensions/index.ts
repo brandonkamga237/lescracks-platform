@@ -11,6 +11,8 @@ import { ColorHighlight } from './highlight';
 import { RichMarkdown } from './markdown';
 
 const lowlight = createLowlight(common);
+// A diagram's description is not code: without this its arrows are coloured by guesswork.
+lowlight.registerAlias({ plaintext: ['mermaid'] });
 
 export interface RichOptions {
   placeholder?: string;

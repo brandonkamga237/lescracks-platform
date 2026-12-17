@@ -493,6 +493,9 @@ main:has([data-action-bar]) ~ footer {
 .rich-text .ProseMirror-selectednode { @apply outline outline-2 outline-gold-400; }
 .rich-text p.is-editor-empty:first-child::before { content: attr(data-placeholder); @apply pointer-events-none float-left h-0 text-t4; }
 
+/* Mermaid names its own nodes « label », which is also a class of ours. */
+.diagram .label { font-family: inherit; font-size: inherit; letter-spacing: normal; text-transform: none; }
+
 .hljs-comment, .hljs-quote { @apply italic text-t4; }
 .hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in, .hljs-type { @apply text-tone-example; }
 .hljs-string, .hljs-regexp, .hljs-addition { @apply text-tone-tip; }
