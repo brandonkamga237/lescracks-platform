@@ -67,7 +67,7 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 sm:mt-14 sm:pt-10 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 min-[360px]:grid-cols-2 border-t border-line pt-8 sm:mt-14 sm:pt-10 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
           {COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title} className={column.onPage ? 'hidden sm:block' : undefined}>
               <p className="text-sm font-medium text-t1">{column.title}</p>
