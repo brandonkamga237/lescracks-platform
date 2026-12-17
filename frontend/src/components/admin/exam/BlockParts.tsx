@@ -1,16 +1,16 @@
-import { BLOCK_KINDS, CODE_LANGUAGES, moved, withLines, withoutOption } from '@/lib/exam';
+import { CODE_LANGUAGES, moved, withLines, withoutOption } from '@/lib/exam';
 import type { ExamBlock, ExamCodeFile } from '@/services/types';
 
 const field = 'input mt-2';
 const small = 'btn-secondary min-h-9 px-3 py-1 text-xs';
 const check = 'h-4 w-4 shrink-0 accent-gold-400';
 
-interface PartProps {
+export interface PartProps {
   block: ExamBlock;
   onChange: (block: ExamBlock) => void;
 }
 
-function Choices({ block, onChange }: PartProps) {
+export function Choices({ block, onChange }: PartProps) {
   const toggle = (index: number) => onChange({
     ...block,
     correct: block.correct.includes(index) ? block.correct.filter((position) => position !== index) : [...block.correct, index].sort((a, b) => a - b),
@@ -30,7 +30,7 @@ function Choices({ block, onChange }: PartProps) {
   );
 }
 
-function Stages({ block, onChange }: PartProps) {
+export function Stages({ block, onChange }: PartProps) {
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm text-t2">Étapes, dans le bon ordre (le candidat les reçoit mélangées)</legend>
@@ -47,7 +47,7 @@ function Stages({ block, onChange }: PartProps) {
   );
 }
 
-function Inspection({ block, onChange }: PartProps) {
+export function Inspection({ block, onChange }: PartProps) {
   const toggle = (index: number) => onChange({
     ...block,
     correct: block.correct.includes(index) ? block.correct.filter((position) => position !== index) : [...block.correct, index].sort((a, b) => a - b),
@@ -73,7 +73,7 @@ function Inspection({ block, onChange }: PartProps) {
   );
 }
 
-function StarterFiles({ block, onChange }: PartProps) {
+export function StarterFiles({ block, onChange }: PartProps) {
   const patch = (index: number, change: Partial<ExamCodeFile>) => onChange({ ...block, files: block.files.map((file, position) => (position === index ? { ...file, ...change } : file)) });
   return (
     <div className="space-y-3">
@@ -95,55 +95,6 @@ function StarterFiles({ block, onChange }: PartProps) {
         ))}
         <button type="button" className={small} disabled={block.files.length >= 10} onClick={() => onChange({ ...block, files: [...block.files, { name: '', content: '' }] })}>Ajouter un fichier</button>
       </fieldset>
-    </div>
-  );
-}
-
-interface BlockSettingsProps extends PartProps {
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-  onMove: (offset: number) => void;
-  onRemove: () => void;
-}
-
-/** Everything about the selected block, shown according to what it asks of the candidate. */
-export default function BlockSettings({ block, onChange, canMoveUp, canMoveDown, onMove, onRemove }: BlockSettingsProps) {
-  const kind = BLOCK_KINDS[block.type];
-  return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="font-display text-lg font-semibold text-t1">{kind.label}</h2>
-        <p className="mt-1 text-xs leading-relaxed text-t4">{kind.grading}</p>
-      </div>
-      <label className="block text-sm text-t2">Énoncé
-        <textarea rows={5} maxLength={10000} value={block.prompt} className={field} onChange={(event) => onChange({ ...block, prompt: event.target.value })} />
-      </label>
-      {kind.scored && (
-        <label className="block text-sm text-t2">Points
-          <input type="number" min={0} max={1000} value={block.points} className={`${field} block w-28`} onChange={(event) => onChange({ ...block, points: Math.max(0, Math.floor(Number(event.target.value) || 0)) })} />
-        </label>
-      )}
-      {block.type === 'QUIZ' && <Choices block={block} onChange={onChange} />}
-      {block.type === 'ORDER' && <Stages block={block} onChange={onChange} />}
-      {block.type === 'SPOT' && <Inspection block={block} onChange={onChange} />}
-      {block.type === 'CODE' && <StarterFiles block={block} onChange={onChange} />}
-      {block.type === 'SHORT' && (
-        <label className="block text-sm text-t2">Clé de la réponse attendue
-          <input maxLength={100} placeholder="ip_erreurs_500" value={block.answerKey} className={`${field} font-mono text-xs`} onChange={(event) => onChange({ ...block, answerKey: event.target.value })} />
-          <span className="mt-1 block text-xs leading-relaxed text-t4">La réponse change avec chaque variante : elle sera lue sous ce nom dans son fichier de réponses.</span>
-        </label>
-      )}
-      {(block.type === 'WRITTEN' || block.type === 'CODE' || block.type === 'SHORT') && (
-        <label className="flex min-h-9 items-center gap-3 text-sm text-t2">
-          <input type="checkbox" className={check} checked={block.pasteBlocked} onChange={(event) => onChange({ ...block, pasteBlocked: event.target.checked })} />
-          Interdire le collage
-        </label>
-      )}
-      <div className="flex flex-wrap gap-2 border-t border-line-soft pt-4">
-        <button type="button" className={small} disabled={!canMoveUp} onClick={() => onMove(-1)}>Monter</button>
-        <button type="button" className={small} disabled={!canMoveDown} onClick={() => onMove(1)}>Descendre</button>
-        <button type="button" className={`${small} text-error-ink`} onClick={onRemove}>Retirer le bloc</button>
-      </div>
     </div>
   );
 }

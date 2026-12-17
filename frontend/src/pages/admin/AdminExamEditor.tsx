@@ -2,20 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { AdminConfirm } from '@/components/admin/AdminTable';
-import BlockSettings from '@/components/admin/exam/BlockSettings';
+import ExamDocument from '@/components/admin/exam/ExamDocument';
 import PresentationFields from '@/components/admin/exam/PresentationFields';
 import RulesFields from '@/components/admin/exam/RulesFields';
-import StepList from '@/components/admin/exam/StepList';
 import { ArrowLeft } from '@/components/icons';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
-import { moved, totalPoints } from '@/lib/exam';
+import { totalPoints } from '@/lib/exam';
+import { examImageSrc } from '@/lib/examImages';
 import { afterSaves, trackSave } from '@/lib/pendingSave';
 import { cn } from '@/lib/utils';
 import { adminApi } from '@/services/adminApi';
 import type { ExamRequest } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
-import type { Exam, ExamBlock, ExamStep } from '@/services/types';
+import type { Exam } from '@/services/types';
 
 type Tab = 'content' | 'presentation' | 'rules';
 type SaveState = 'saved' | 'pending' | 'saving' | 'failed';
@@ -23,6 +23,8 @@ type SaveState = 'saved' | 'pending' | 'saving' | 'failed';
 const TABS: Array<[Tab, string]> = [['content', 'Contenu'], ['presentation', 'Présentation'], ['rules', 'Réglages']];
 
 const toRequest = ({ title, presentation, rules, steps }: Exam): ExamRequest => ({ title, presentation, rules, steps });
+
+const uploadImage = async (file: File) => examImageSrc((await adminApi.uploadExamImage(file)).key);
 
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
 
@@ -34,7 +36,6 @@ function Editor({ exam }: EditorProps) {
   const [form, setForm] = useState<ExamRequest>(() => toRequest(exam));
   const [meta, setMeta] = useState(exam);
   const [tab, setTab] = useState<Tab>('content');
-  const [selected, setSelected] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -107,13 +108,6 @@ function Editor({ exam }: EditorProps) {
     setConfirming(false);
   }
 
-  const stepIndex = form.steps.findIndex((step) => step.blocks.some((block) => block.id === selected));
-  const step = stepIndex < 0 ? null : form.steps[stepIndex];
-  const blockIndex = step ? step.blocks.findIndex((block) => block.id === selected) : -1;
-  const block = step && blockIndex >= 0 ? step.blocks[blockIndex] : null;
-
-  const replaceBlocks = (blocks: ExamBlock[]) => update({ steps: form.steps.map((other, position): ExamStep => (position === stepIndex ? { ...other, blocks } : other)) });
-
   const saveLabel = { saved: 'Enregistré', pending: 'Modifications à enregistrer…', saving: 'Enregistrement…', failed: 'Non enregistré' }[saveState];
   const published = meta.status === 'PUBLISHED' && saveState === 'saved';
 
@@ -148,25 +142,8 @@ function Editor({ exam }: EditorProps) {
         ))}
       </div>
 
-      {tab === 'content' && (
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-          <StepList steps={form.steps} selected={selected} onSelect={setSelected} onChange={(steps) => update({ steps })} />
-          <aside aria-label="Réglages du bloc" className="rounded-lg border border-line-soft bg-card p-5 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto">
-            {block && step ? (
-              <BlockSettings
-                key={block.id}
-                block={block}
-                canMoveUp={blockIndex > 0}
-                canMoveDown={blockIndex < step.blocks.length - 1}
-                onChange={(next) => replaceBlocks(step.blocks.map((other) => (other.id === next.id ? next : other)))}
-                onMove={(offset) => replaceBlocks(moved(step.blocks, blockIndex, offset))}
-                onRemove={() => { replaceBlocks(step.blocks.filter((other) => other.id !== block.id)); setSelected(null); }}
-              />
-            ) : <p className="text-sm text-t3">{form.steps.length ? 'Choisis un bloc pour le régler.' : 'Commence par ajouter une étape.'}</p>}
-          </aside>
-        </div>
-      )}
-      {tab === 'presentation' && <PresentationFields value={form.presentation} onChange={(presentation) => update({ presentation })} />}
+      {tab === 'content' && <ExamDocument steps={form.steps} onChange={(steps) => update({ steps })} uploadImage={uploadImage} />}
+      {tab === 'presentation' && <PresentationFields value={form.presentation} onChange={(presentation) => update({ presentation })} uploadImage={uploadImage} />}
       {tab === 'rules' && <RulesFields value={form.rules} onChange={(rules) => update({ rules })} />}
 
       <AdminConfirm
