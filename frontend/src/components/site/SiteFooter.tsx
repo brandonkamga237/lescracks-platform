@@ -26,7 +26,8 @@ const COLUMNS: Array<{ title: string; links: FooterLink[]; onPage?: boolean }> =
   { title: 'Légal', links: LEGAL_LINKS },
 ];
 
-const LINK = 'underline-offset-4 transition-colors hover:text-t1 hover:underline';
+// 44px under a finger, and no less than 32px under a mouse.
+const LINK = 'inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-t1 hover:underline [@media(pointer:fine)]:min-h-8';
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
   return (
@@ -66,16 +67,16 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 sm:mt-14 sm:pt-10 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 min-[360px]:grid-cols-2 border-t border-line pt-8 sm:mt-14 sm:pt-10 md:grid-cols-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
           {COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title} className={column.onPage ? 'hidden sm:block' : undefined}>
               <p className="text-sm font-medium text-t1">{column.title}</p>
-              <ul className="mt-5 space-y-3.5 text-[15px] text-t3">
+              <ul className="mt-2 text-[15px] text-t3">
                 {column.links.map((link) => <FooterLinkItem key={link.label} link={link} />)}
               </ul>
             </nav>
           ))}
-          <div className="col-span-2 md:col-span-1">
+          <div className="min-[360px]:col-span-2 md:col-span-1">
             <p className="flex items-center gap-2 text-sm font-medium text-t1"><BadgeCheck className="h-4 w-4 text-gold-ink" aria-hidden="true" />Vérifier une attestation</p>
             <p className="mb-4 mt-2 text-[13px] leading-relaxed text-t4">Chaque attestation LesCracks porte un code unique. Saisis-le pour la consulter.</p>
             <CertificateLookup id="footer-certificate" />

@@ -30,7 +30,7 @@ export function ListRow({ to, title, leading, subtitle, meta, columns, dense = f
       <span aria-hidden="true" className="absolute inset-0 -z-10 origin-left scale-x-0 bg-tint/[0.03] transition-transform duration-500 ease-out group-hover:scale-x-100" />
       {leading}
       <span className="min-w-0">
-        <span className={cn('block font-medium tracking-tight transition-[color,transform] duration-500 ease-out group-hover:translate-x-2 group-hover:text-gold-ink', dense ? 'text-base' : 'text-lg sm:text-2xl')}>{title}</span>
+        <span className={cn('line-clamp-3 font-medium tracking-tight [overflow-wrap:anywhere] transition-[color,transform] duration-500 ease-out group-hover:translate-x-2 group-hover:text-gold-ink', dense ? 'text-base' : 'text-lg sm:text-2xl')}>{title}</span>
         {subtitle && <span className={cn('mt-1 block text-sm text-t3', !dense && 'sm:hidden')}>{subtitle}</span>}
       </span>
       {meta && !dense && <span className="hidden text-sm leading-relaxed text-t3 sm:block">{meta}</span>}

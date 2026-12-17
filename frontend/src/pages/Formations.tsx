@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Loader2 } from '@/components/icons';
+import { Loader2 } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
-import { Stagger, StaggerItem } from '@/components/motion/Stagger';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Notice, TextField } from '@/components/ui/field';
@@ -13,12 +12,6 @@ import { useSession } from '@/hooks/useSession';
 import { track } from '@/lib/analytics';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
-
-const PROMISES = [
-  { title: 'Des parcours complets', text: 'Du premier pas jusqu’au projet.' },
-  { title: 'Des chapitres courts', text: 'Des exercices, à ton rythme.' },
-  { title: 'Ta progression suivie', text: 'Tu reprends là où tu t’es arrêté.' },
-] as const;
 
 /**
  * Courses are not built yet. The page states what is coming and collects the people who want
@@ -50,42 +43,27 @@ export default function Formations() {
   return (
     <>
       <SEO title="Cours" description="Les cours LesCracks arrivent : des parcours complets, étape par étape, pour passer à la pratique en tech." url="/cours" />
-      <SpaceHeader title="Cours" meta={<TypeTag kind="course">Bientôt</TypeTag>} lead="Des parcours complets, leçon après leçon." />
+      <SpaceHeader title="Cours" meta={<TypeTag kind="course">Bientôt</TypeTag>} lead="Les cours sont en préparation : des parcours complets, leçon après leçon." />
 
       <Container className="pb-24">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-16">
-          <Stagger className="border-t border-line">
-            {PROMISES.map((promise) => (
-              <StaggerItem key={promise.title} className="flex gap-4 border-b border-line py-5">
-                <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-ink"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
-                <span>
-                  <span className="block text-base font-medium sm:text-lg">{promise.title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-t3">{promise.text}</span>
-                </span>
-              </StaggerItem>
-            ))}
-          </Stagger>
-
-          <div className="rounded-3xl border border-line bg-tint/[0.03] p-6">
-            <p className="label !text-gold-ink">À l’ouverture</p>
-            <h2 className="mt-2 text-lg font-semibold tracking-tight">Sois prévenu en premier.</h2>
-            {state === 'done' && <Notice tone="info" className="mt-5">{isSignedIn ? 'C’est noté : tu recevras l’annonce par email.' : 'Presque fini : confirme ton adresse avec le lien reçu par email.'}</Notice>}
-            {state !== 'done' && isAdmin && <p className="mt-4 text-sm text-t3">L’annonce partira par la newsletter.</p>}
-            {state !== 'done' && !isAdmin && isSignedIn && (
-              <>
-                <p className="mt-3 text-sm leading-relaxed text-t3">L’annonce partira par la newsletter. Un clic pour la recevoir.</p>
-                <Button type="button" size="lg" onClick={() => void notifyMe()} disabled={state === 'busy'} className="mt-6 w-full font-semibold">{busy}Me prévenir</Button>
-              </>
-            )}
-            {state !== 'done' && !isSignedIn && (
-              <form onSubmit={(event) => void notifyMe(event)} className="mt-6 space-y-4">
-                <TextField id="courses-email" label="Ton adresse email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-                <Button type="submit" size="lg" disabled={state === 'busy'} className="w-full font-semibold">{busy}Me prévenir</Button>
-              </form>
-            )}
-            {error && <Notice tone="error" className="mt-4">{error}</Notice>}
-            <p className="mt-6 border-t border-line pt-5 text-sm text-t3">En attendant, <Link to="/blog" className="text-gold-ink underline-offset-4 hover:underline">lis le blog</Link> ou <Link to="/tutoriels" className="text-gold-ink underline-offset-4 hover:underline">regarde un tutoriel</Link>.</p>
-          </div>
+        <div className="max-w-md border-t border-line pt-6">
+          <h2 className="text-lg font-semibold tracking-tight">Sois prévenu à leur ouverture.</h2>
+          {state === 'done' && <Notice tone="info" className="mt-5">{isSignedIn ? 'C’est noté : tu recevras l’annonce par email.' : 'Presque fini : confirme ton adresse avec le lien reçu par email.'}</Notice>}
+          {state !== 'done' && isAdmin && <p className="mt-4 text-sm text-t3">L’annonce partira par la newsletter.</p>}
+          {state !== 'done' && !isAdmin && isSignedIn && (
+            <>
+              <p className="mt-3 text-sm leading-relaxed text-t3">L’annonce partira par la newsletter. Un clic pour la recevoir.</p>
+              <Button type="button" size="lg" onClick={() => void notifyMe()} disabled={state === 'busy'} className="mt-6 w-full font-semibold">{busy}Me prévenir</Button>
+            </>
+          )}
+          {state !== 'done' && !isSignedIn && (
+            <form onSubmit={(event) => void notifyMe(event)} className="mt-6 space-y-4">
+              <TextField id="courses-email" label="Ton adresse email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+              <Button type="submit" size="lg" disabled={state === 'busy'} className="w-full font-semibold">{busy}Me prévenir</Button>
+            </form>
+          )}
+          {error && <Notice tone="error" className="mt-4">{error}</Notice>}
+          <p className="mt-6 text-sm text-t3">En attendant, <Link to="/blog" className="text-gold-ink underline underline-offset-4">lis le blog</Link>.</p>
         </div>
       </Container>
     </>
