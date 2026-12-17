@@ -97,7 +97,7 @@ export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded 
   const panel = 'flex flex-wrap items-center gap-0.5 border-t border-line-soft px-2 py-1.5';
 
   return (
-    <div role="toolbar" aria-label="Mise en forme" className="sticky top-0 z-20 rounded-t-[inherit] border-b border-line-soft bg-noir-800">
+    <div role="toolbar" aria-label="Mise en forme" className="sticky top-[var(--editor-top,0px)] z-20 rounded-t-[inherit] border-b border-line-soft bg-noir-800">
       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1">
         {button(`Annuler (${MOD}+Z)`, Undo2, () => chain().undo().run(), undefined, !active.undo)}
         {button(`Rétablir (${MOD}+Maj+Z)`, Redo2, () => chain().redo().run(), undefined, !active.redo)}

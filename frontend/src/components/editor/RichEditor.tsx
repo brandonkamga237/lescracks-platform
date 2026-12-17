@@ -19,9 +19,11 @@ export interface RichEditorProps {
   resolveImage?: (src: string) => string;
   /** Short answers and notes: the toolbar shows only while writing. */
   compact?: boolean;
+  /** The longest text the server keeps, counted as stored. */
+  maxLength?: number;
 }
 
-export default function RichEditor({ value, onChange, label, placeholder = 'Écrivez, ou tapez / pour insérer…', uploadImage, resolveImage, compact = false }: RichEditorProps) {
+export default function RichEditor({ value, onChange, label, placeholder = 'Écrivez, ou tapez / pour insérer…', uploadImage, resolveImage, compact = false, maxLength }: RichEditorProps) {
   const [focused, setFocused] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [slash, setSlash] = useState<SlashState>(null);
@@ -99,11 +101,16 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
     <div
       onFocus={() => setFocused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
-      className={expanded ? 'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page' : 'rounded-lg border border-line bg-noir-900 focus-within:border-gold-400'}
+      className={expanded ? 'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page [--editor-top:0px]' : 'rounded-lg border border-line bg-noir-900 focus-within:border-gold-400'}
     >
       {toolbar && <Toolbar editor={editor} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
       <EditorContent editor={editor} className={expanded ? 'mx-auto w-full max-w-[46rem] flex-1 px-5 py-8 [&>.rich-text]:min-h-full' : `px-4 py-3 ${compact ? '[&>.rich-text]:min-h-12' : '[&>.rich-text]:min-h-32'}`} />
       <SlashMenu state={slash} bridge={bridge} />
+      {maxLength && value.length > maxLength * 0.8 && (
+        <p role="status" className={`px-4 pb-2 text-right text-xs tabular-nums ${value.length > maxLength ? 'text-error-ink' : 'text-t4'}`}>
+          {value.length.toLocaleString('fr-FR')} / {maxLength.toLocaleString('fr-FR')} caractères{value.length > maxLength ? ' : trop long, l’enregistrement sera refusé' : ''}
+        </p>
+      )}
       {uploading && <p role="status" className="flex items-center gap-2 px-4 pb-2 text-xs text-t3"><Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden />Envoi de l’image…</p>}
       {error && <p role="alert" className="px-4 pb-2 text-sm text-error-ink">{error}</p>}
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr-only" tabIndex={-1} aria-hidden
