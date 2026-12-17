@@ -76,7 +76,7 @@ export default function SiteFooter() {
               </ul>
             </nav>
           ))}
-          <div className="col-span-2 md:col-span-1">
+          <div className="min-[360px]:col-span-2 md:col-span-1">
             <p className="flex items-center gap-2 text-sm font-medium text-t1"><BadgeCheck className="h-4 w-4 text-gold-ink" aria-hidden="true" />Vérifier une attestation</p>
             <p className="mb-4 mt-2 text-[13px] leading-relaxed text-t4">Chaque attestation LesCracks porte un code unique. Saisis-le pour la consulter.</p>
             <CertificateLookup id="footer-certificate" />
