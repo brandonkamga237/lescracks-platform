@@ -34,7 +34,7 @@ export default function StepList({ steps, selected, onSelect, onChange }: StepLi
               <input maxLength={200} placeholder="Titre de l’étape" value={step.title} className="input mt-1" onChange={(event) => patch(index, { title: event.target.value })} />
             </label>
             <label className="text-xs text-t4">Minimum pour réussir
-              <input type="number" min={0} value={step.minimumPoints} className="input mt-1 w-28" onChange={(event) => patch(index, { minimumPoints: Math.max(0, Math.floor(Number(event.target.value) || 0)) })} />
+              <input type="number" min={0} value={step.minimumPoints} className="input mt-1 block w-28" onChange={(event) => patch(index, { minimumPoints: Math.max(0, Math.floor(Number(event.target.value) || 0)) })} />
             </label>
           </div>
           <ol className="space-y-1.5">

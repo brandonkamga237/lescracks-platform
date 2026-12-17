@@ -120,7 +120,7 @@ export default function BlockSettings({ block, onChange, canMoveUp, canMoveDown,
       </label>
       {kind.scored && (
         <label className="block text-sm text-t2">Points
-          <input type="number" min={0} max={1000} value={block.points} className={`${field} w-28`} onChange={(event) => onChange({ ...block, points: Math.max(0, Math.floor(Number(event.target.value) || 0)) })} />
+          <input type="number" min={0} max={1000} value={block.points} className={`${field} block w-28`} onChange={(event) => onChange({ ...block, points: Math.max(0, Math.floor(Number(event.target.value) || 0)) })} />
         </label>
       )}
       {block.type === 'QUIZ' && <Choices block={block} onChange={onChange} />}
