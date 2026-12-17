@@ -12,7 +12,7 @@ interface AnswerFieldProps {
   onChange: (answer: Answer) => void;
 }
 
-const field = 'w-full rounded-lg border border-line bg-noir-900 px-3.5 py-2.5 text-t1 placeholder:text-t4 focus:border-gold-400 focus:outline-none';
+const field = 'w-full rounded-lg border border-control bg-page px-3.5 py-2.5 text-t1 placeholder:text-t4 focus:border-gold-400 focus:outline-none';
 const small = 'flex h-9 w-9 shrink-0 items-center justify-center rounded text-t3 hover:bg-noir-700 hover:text-t1 disabled:opacity-30';
 
 function Quiz({ block, answer, onChange }: AnswerFieldProps) {
@@ -20,10 +20,10 @@ function Quiz({ block, answer, onChange }: AnswerFieldProps) {
   const single = block.correct.length === 1;
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-2 text-sm text-t3">{single ? 'Une seule réponse' : 'Une ou plusieurs réponses'}</legend>
+      <legend className="mb-2 text-sm text-t3">{single ? 'Une seule bonne réponse.' : 'Plusieurs réponses possibles : coche tout ce qui te semble juste.'}</legend>
       {block.options.map((option, index) => (
-        <label key={index} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-3 transition-colors ${chosen.includes(index) ? 'border-gold-400 bg-gold-400/10' : 'border-line hover:border-line-strong'}`}>
-          <input type={single ? 'radio' : 'checkbox'} name={block.id} checked={chosen.includes(index)} className="mt-1 h-4 w-4 shrink-0 accent-gold-400"
+        <label key={index} className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 transition-colors ${chosen.includes(index) ? 'border-gold-400 bg-gold-400/10' : 'border-line-strong hover:border-control'}`}>
+          <input type={single ? 'radio' : 'checkbox'} name={block.id} checked={chosen.includes(index)} className="h-4 w-4 shrink-0 accent-gold-400"
             onChange={() => onChange(single ? [index] : chosen.includes(index) ? chosen.filter((other) => other !== index) : [...chosen, index])} />
           <span className="min-w-0 text-t1 [overflow-wrap:anywhere]">{option}</span>
         </label>
@@ -36,13 +36,13 @@ function Spot({ block, answer, onChange }: AnswerFieldProps) {
   const chosen = Array.isArray(answer) ? answer : [];
   return (
     <div role="group" aria-label="Lignes à signaler" className="space-y-2">
-      <p className="text-sm text-t3">Clique sur les lignes fautives.</p>
+      <p className="text-sm text-t3">Clique sur la ligne qui te semble fautive. Il peut y en avoir plusieurs.</p>
       <div className="overflow-x-auto rounded-lg border border-line bg-noir-900 py-1">
         {block.options.map((line, index) => (
           <button key={index} type="button" aria-pressed={chosen.includes(index)}
             onClick={() => onChange(chosen.includes(index) ? chosen.filter((other) => other !== index) : [...chosen, index])}
             className={`flex min-h-7 w-max min-w-full items-center gap-4 px-3 text-left font-mono text-[0.85rem] ${chosen.includes(index) ? 'bg-tone-warning/20 text-t1' : 'text-t2 hover:bg-noir-700'}`}>
-            <span aria-hidden className="w-6 shrink-0 text-right text-t4">{index + 1}</span>
+            <span aria-hidden className={`w-6 shrink-0 text-right ${chosen.includes(index) ? 'text-t1' : 'text-t4'}`}>{index + 1}</span>
             <span className="whitespace-pre">{line}</span>
           </button>
         ))}
@@ -56,7 +56,7 @@ function Order({ block, answer, onChange }: AnswerFieldProps) {
   const order = Array.isArray(answer) && answer.length === block.options.length ? answer : shuffled(block.options.length, block.id);
   return (
     <div className="space-y-2">
-      <p className="text-sm text-t3">Remets les étapes dans l’ordre.</p>
+      <p className="text-sm text-t3">Range les étapes avec les flèches, de la première à la dernière.</p>
       <ol className="space-y-2">
         {order.map((position, index) => (
           <li key={position} className="flex items-center gap-3 rounded-lg border border-line px-3.5 py-2">
@@ -68,7 +68,7 @@ function Order({ block, answer, onChange }: AnswerFieldProps) {
         ))}
       </ol>
       {/* The first order shown is an answer only once the candidate says so. */}
-      {!Array.isArray(answer) && <button type="button" className="text-sm text-gold-ink underline underline-offset-4" onClick={() => onChange(order)}>Garder cet ordre</button>}
+      {!Array.isArray(answer) && <button type="button" className="text-sm text-gold-ink underline underline-offset-4" onClick={() => onChange(order)}>Cet ordre me convient</button>}
     </div>
   );
 }
@@ -89,7 +89,7 @@ function Code({ block, answer, onChange, onPasteRefused }: AnswerFieldProps & { 
       </div>
       <CodeInput key={file.name} label={file.name ? `Fichier ${file.name}` : 'Ton code'} pasteBlocked={block.pasteBlocked} onPasteRefused={onPasteRefused}
         value={written[file.name] ?? file.content} onChange={(content) => onChange({ ...written, [file.name]: content })} />
-      <p className="text-xs text-t4">Ton code n’est pas exécuté : il est lu par un correcteur. Échap puis Tab pour quitter le champ.</p>
+      <p className="text-xs text-t4">Personne n’exécute ton code : quelqu’un le lit. Un commentaire pour expliquer tes choix est toujours bienvenu. (Échap puis Tab pour sortir du champ.)</p>
     </div>
   );
 }
@@ -112,15 +112,15 @@ export default function AnswerField({ block, answer, onChange }: AnswerFieldProp
         <input aria-label="Ta réponse" placeholder="Ta réponse" maxLength={500} value={text} className={`${field} font-mono`} onPaste={refuse} onDrop={refuse} onChange={(event) => type(event.target.value)} />
       )}
       {block.type === 'WRITTEN' && (
-        <RichEditor answer compact label="Ta réponse" placeholder="Ta réponse…" pasteBlocked={block.pasteBlocked} value={text} onChange={type} maxLength={20000} />
+        <RichEditor answer compact label="Ta réponse" placeholder="Explique comme à un collègue…" pasteBlocked={block.pasteBlocked} value={text} onChange={type} maxLength={20000} />
       )}
       {block.type === 'LINK' && (
         <input type="url" aria-label="Adresse en ligne" placeholder="https://…" maxLength={1000} value={text} className={field} onChange={(event) => type(event.target.value)} />
       )}
       {block.type === 'DEPOSIT' && (
-        <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-t3">Ici, le candidat dépose son fichier. Le dépôt ne fonctionne pas encore dans l’aperçu.</p>
+        <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-t3">Ici, tu déposeras ton fichier. Le dépôt n’est pas encore actif dans l’aperçu.</p>
       )}
-      {refused && <p role="alert" className="text-sm text-error-ink">Le collage est désactivé pour cette réponse : saisis-la.</p>}
+      {refused && <p role="alert" className="text-sm text-error-ink">Ici le collage ne marche pas : écris ta réponse toi-même, avec tes mots.</p>}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export default function CodeInput({ value, onChange, label, pasteBlocked, onPast
   }
 
   return (
-    <div className="flex overflow-hidden rounded-lg border border-line bg-noir-900 focus-within:border-gold-400">
+    <div className="flex overflow-hidden rounded-lg border border-control bg-page focus-within:border-gold-400">
       <pre ref={gutter} aria-hidden className={`${LINE} max-h-96 select-none overflow-hidden border-r border-line-soft px-3 text-right text-t4`}>
         {Array.from({ length: Math.max(lines, 8) }, (_, index) => index + 1).join('\n')}
       </pre>
