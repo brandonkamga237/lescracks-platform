@@ -65,6 +65,17 @@ class AdminExamControllerTest {
     }
 
     @Test
+    @DisplayName("a cover must be a picture uploaded to the platform")
+    void foreignCover() throws Exception {
+        String body = BODY.replace("\"setupCheck\":\"\"", "\"setupCheck\":\"\",\"cover\":\"https://example.com/a.png\"");
+
+        mockMvc.perform(put("/api/exams/admin/4").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(exams);
+    }
+
+    @Test
     @DisplayName("saving hands the whole editor to the use case")
     void save() throws Exception {
         when(exams.save(eq(4L), org.mockito.ArgumentMatchers.any())).thenReturn(detail());

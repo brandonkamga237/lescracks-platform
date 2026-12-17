@@ -363,6 +363,9 @@ const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(function Blo
             <span className="h-px flex-1 bg-line" aria-hidden />
           </div>
         ), false);
+      case 'table':
+        // Tables come from the article studio; the newsletter does not send them.
+        return blockShell(index, <p className="text-sm text-t3">Tableau : il n’est pas envoyé par e-mail.</p>, false);
       default:
         return blockShell(index, textArea(index, block, 'text-lg leading-relaxed', 'Raconte quelque chose…'));
     }

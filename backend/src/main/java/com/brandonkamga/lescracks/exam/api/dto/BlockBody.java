@@ -15,7 +15,7 @@ import java.util.List;
 public record BlockBody(
         @NotBlank(message = "Un bloc n’a pas d’identifiant.") @Size(max = 40) String id,
         @NotNull(message = "Un bloc n’a pas de type.") BlockType type,
-        @Size(max = 10000, message = "Un énoncé tient en 10 000 caractères.") String prompt,
+        @Size(max = 20000, message = "Un énoncé tient en 20 000 caractères.") String prompt,
         @Min(value = 0, message = "Les points ne peuvent pas être négatifs.")
         @Max(value = 1000, message = "Un bloc vaut 1 000 points au plus.") int points,
         @Size(max = 100, message = "Un bloc compte 100 propositions au plus.")

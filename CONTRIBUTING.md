@@ -160,6 +160,6 @@ CI runs the same checks on every pull request (`Backend tests`, `Frontend checks
 of both Docker images), plus `Commit messages`. Run them locally first:
 
 ```bash
-cd frontend && pnpm typecheck && pnpm lint && pnpm build
+cd frontend && pnpm typecheck && pnpm lint && pnpm test && pnpm build
 cd backend  && ./mvnw test        # ./mvnw verify when persistence changed (needs Docker)
 ```

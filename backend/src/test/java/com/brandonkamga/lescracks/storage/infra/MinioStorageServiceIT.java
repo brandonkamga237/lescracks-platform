@@ -65,4 +65,16 @@ class MinioStorageServiceIT {
     void reachable() {
         assertThat(storage.reachable()).isTrue();
     }
+
+    @Test
+    @DisplayName("what is kept privately cannot be read through the public store")
+    void privateStaysPrivate() {
+        var hidden = new MinioPrivateStorage(MINIO.getS3URL(), MINIO.getUserName(), MINIO.getPassword(), "lescracks-test");
+        hidden.ensureBucket();
+
+        String key = hidden.store("sujet.png", new byte[]{1}, "image/png");
+
+        assertThat(hidden.read(key)).isPresent();
+        assertThat(storage.read(key)).isEmpty();
+    }
 }

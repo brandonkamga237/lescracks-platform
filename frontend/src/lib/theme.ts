@@ -11,9 +11,12 @@ export const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
 const PAGE_COLOUR: Record<Theme, string> = { dark: '#15171c', light: '#fafaf8' };
 
+/** Screens a candidate sees, previewed from the back office: they follow the reader like the public pages. */
+const CANDIDATE_SCREEN = /^\/admin\/examens\/\d+\/apercu\/?$/;
+
 /** The back office is designed for the dark page only. */
 export function resolveTheme(preference: ThemePreference, deviceIsLight: boolean, pathname: string): Theme {
-  if (pathname.startsWith('/admin')) return 'dark';
+  if (pathname.startsWith('/admin') && !CANDIDATE_SCREEN.test(pathname)) return 'dark';
   if (preference === 'system') return deviceIsLight ? 'light' : 'dark';
   return preference;
 }

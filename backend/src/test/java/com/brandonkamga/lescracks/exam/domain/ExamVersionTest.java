@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ExamVersionTest {
 
     private static final Instant NOW = Instant.parse("2026-12-17T10:00:00Z");
-    private static final Presentation PRESENTATION = new Presentation("Résumé", List.of("Retrouver des fichiers"), "", "", "", "");
+    private static final Presentation PRESENTATION = new Presentation("Résumé", List.of("Retrouver des fichiers"), "", "", "", "", "");
 
     private static Block written(String id, int points) {
         return new Block(id, BlockType.WRITTEN, "Explique.", points, List.of(), List.of(), "", "", List.of(), true);

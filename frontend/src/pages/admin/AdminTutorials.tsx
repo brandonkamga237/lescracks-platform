@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { ImagePlus, Loader2, Pencil, Play, Plus, Trash2, X } from '@/components/icons';
+import { Pencil, Play, Plus, Trash2 } from '@/components/icons';
 
 import { AdminAction, AdminConfirm, AdminModal, AdminPagination, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
+import CoverField from '@/components/admin/CoverField';
 import TagPicker from '@/components/admin/TagPicker';
 import { useApi } from '@/hooks/useApi';
 import { adminApi } from '@/services/adminApi';
 import type { TutorialRequest } from '@/services/adminApi';
 import { api } from '@/services/api';
-import { fitCoverImage } from '@/lib/image';
 import { youtubeThumbnail } from '@/lib/youtube';
 import { ApiError } from '@/services/http';
 import type { Category, Tag, Tutorial, TutorialStatus } from '@/services/types';
@@ -65,58 +65,6 @@ function toRequest(form: FormState): TutorialRequest {
 
 const complete = (form: FormState) => Boolean(form.title.trim() && form.youtubeUrl.trim() && form.description.trim() && form.categoryId);
 
-interface CoverFieldProps {
-  value: string;
-  youtubeUrl: string;
-  disabled: boolean;
-  onChange: (url: string) => void;
-}
-
-/** The tutorial's cover: an uploaded image, or the YouTube thumbnail when none is chosen. */
-function CoverField({ value, youtubeUrl, disabled, onChange }: CoverFieldProps) {
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
-  const fallback = youtubeThumbnail(youtubeUrl);
-  const shown = value || fallback;
-
-  async function upload(file: File) {
-    setUploading(true);
-    setError('');
-    try {
-      const { url } = await adminApi.uploadImage(await fitCoverImage(file));
-      onChange(url);
-    } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : 'L’envoi de l’image a échoué. Réessaie.');
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  return (
-    <div className="sm:col-span-2">
-      <p className="text-sm text-t2">Couverture</p>
-      <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded border border-line bg-noir-800 sm:w-56">
-          {shown ? <img src={shown} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-xs text-t4">Aucune image</span>}
-          {!value && fallback && <span className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] text-t2">Miniature YouTube</span>}
-        </div>
-        <div className="space-y-2">
-          <div className="flex flex-wrap gap-2">
-            <label className={`btn-secondary cursor-pointer ${disabled || uploading ? 'pointer-events-none opacity-50' : ''}`}>
-              {uploading ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />}
-              {uploading ? 'Envoi…' : value ? 'Changer l’image' : 'Choisir une image'}
-              <input type="file" accept="image/*" className="sr-only" disabled={disabled || uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ''; }} />
-            </label>
-            {value && <button type="button" disabled={disabled} onClick={() => onChange('')} className="btn-secondary text-t3"><X className="h-4 w-4" aria-hidden />Retirer</button>}
-          </div>
-          <p className="text-xs leading-relaxed text-t4">Format 16:9, idéalement 1600 × 900. Elle remplace la miniature YouTube sur le site et dans les partages.</p>
-          {error && <p role="alert" className="text-xs text-error-ink">{error}</p>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 interface TutorialFieldsProps {
   form: FormState;
   categories: Category[];
@@ -145,7 +93,9 @@ function TutorialFields({ form, categories, tags, disabled, onChange, onTagCreat
         </select>
       </label>
       <TagPicker tags={tags} selected={form.tagIds} onChange={(tagIds) => onChange({ tagIds })} onCreated={onTagCreated} />
-      <CoverField value={form.coverImage} youtubeUrl={form.youtubeUrl} disabled={disabled} onChange={(coverImage) => onChange({ coverImage })} />
+      <CoverField value={form.coverImage} disabled={disabled} onChange={(coverImage) => onChange({ coverImage })}
+        fallback={youtubeThumbnail(form.youtubeUrl)} fallbackLabel="Miniature YouTube"
+        hint="Format 16:9, idéalement 1600 × 900. Elle remplace la miniature YouTube sur le site et dans les partages." />
       <label className="block text-sm text-t2">Durée en minutes (optionnel)
         <input type="number" min={1} max={600} disabled={disabled} value={form.durationMinutes} onChange={(event) => onChange({ durationMinutes: event.target.value })} placeholder="Ex. 18" className={field} />
       </label>

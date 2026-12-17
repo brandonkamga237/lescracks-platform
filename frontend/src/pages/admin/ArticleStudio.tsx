@@ -10,12 +10,14 @@ import ScheduleDialog from '@/components/admin/ScheduleDialog';
 import ArticlePreview from '@/components/admin/studio/ArticlePreview';
 import TagPicker from '@/components/admin/TagPicker';
 import MarkdownEditor from '@/components/admin/studio/MarkdownEditor';
+import RichEditor from '@/components/editor/RichEditor';
 import SEO from '@/components/common/SEO';
 import { useApi } from '@/hooks/useApi';
 import { useStoredFlag } from '@/hooks/useStoredFlag';
 import { checkArticle } from '@/lib/articleChecks';
 import { fitCoverImage } from '@/lib/image';
 import { articleStats, blocksToMarkdown, headingId, markdownToBlocks } from '@/lib/articleMarkdown';
+import { outlineText } from '@/lib/outlineText';
 import { formatScheduleLong, formatScheduleShort } from '@/lib/schedule';
 import { articlePath } from '@/lib/slugs';
 import { adminApi, type ArticleRequest } from '@/services/adminApi';
@@ -81,6 +83,8 @@ function grow(area: HTMLTextAreaElement | null) {
   area.style.height = `${area.scrollHeight}px`;
 }
 
+const uploadImage = async (file: File) => (await adminApi.uploadImage(file)).url;
+
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -122,7 +126,10 @@ export default function ArticleStudio() {
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [tagsMatched, setTagsMatched] = useState(false);
 
+  // The visual editor by default; the Markdown source stays one click away.
+  const [visual, setVisual] = useStoredFlag('studio:visual', true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const visualRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const key = draftKey(articleId);
 
@@ -276,6 +283,10 @@ export default function ArticleStudio() {
       area.setSelectionRange(offset, offset);
       area.scrollTop = Math.max(0, caretTop(area, offset) - 80);
     }
+    if (visual && mode !== 'preview') {
+      const headings = [...(visualRef.current?.querySelectorAll<HTMLElement>('h2, h3') ?? [])].filter((heading) => heading.textContent === outlineText(entry.text));
+      headings[nth]?.scrollIntoView({ block: 'start' });
+    }
     const preview = previewRef.current;
     const target = preview?.querySelectorAll<HTMLElement>(`[id="${headingId(entry.text)}"]`)[nth];
     if (preview && target) preview.scrollTop = Math.max(0, target.offsetTop - 24);
@@ -327,11 +338,24 @@ export default function ArticleStudio() {
     </button>
   );
 
+  function followScroll(ratio: number) {
+    const preview = previewRef.current;
+    if (effectiveMode !== 'split' || !preview) return;
+    const start = headOpen ? 0 : previewBodyTop();
+    preview.scrollTop = start + ratio * Math.max(0, preview.scrollHeight - preview.clientHeight - start);
+  }
+
   const editor = (
     <section aria-label="Écriture" className={`flex min-h-0 min-w-0 flex-col ${effectiveMode === 'split' ? 'lg:flex-1 lg:border-r lg:border-line-soft' : 'mx-auto w-full max-w-[56rem]'} ${effectiveMode === 'preview' ? 'hidden' : 'flex-1'}`}>
       <div className={headOpen ? 'px-5 pt-5 sm:px-10' : 'border-b border-line-soft px-3 py-1.5 sm:px-6'}>
-        <div className={headOpen ? 'flex justify-end' : 'flex items-center gap-2'}>
+        <div className={headOpen ? 'flex justify-end gap-2' : 'flex items-center gap-2'}>
           {!headOpen && <p className="min-w-0 flex-1 truncate text-sm text-t2">{draft.title || 'Titre et chapô'}</p>}
+          <div role="group" aria-label="Façon d’écrire" className="flex rounded border border-line p-0.5">
+            {([['Visuel', true], ['Markdown', false]] as const).map(([label, value]) => (
+              <button key={label} type="button" aria-pressed={visual === value} onClick={() => setVisual(value)}
+                className={`h-7 rounded px-2.5 text-xs font-medium ${visual === value ? 'bg-noir-700 text-t1' : 'text-t3 hover:text-t1'}`}>{label}</button>
+            ))}
+          </div>
           <button type="button" onClick={toggleHead} aria-expanded={headOpen} aria-controls="studio-head"
             className="inline-flex h-8 items-center gap-1.5 rounded px-2 text-xs text-t3 transition-colors hover:bg-noir-800 hover:text-t1">
             {headOpen ? <ChevronUp className="h-3.5 w-3.5" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden />}
@@ -349,18 +373,27 @@ export default function ArticleStudio() {
           className="mt-3 w-full resize-none bg-transparent text-lg leading-relaxed text-t2 placeholder:text-t4 focus:outline-none" />
         </div>
       </div>
-      <MarkdownEditor
-        value={draft.markdown}
-        onChange={(markdown) => update({ markdown })}
-        onSave={() => void save(status)}
-        textareaRef={textareaRef}
-        onScrollRatio={(ratio) => {
-          const preview = previewRef.current;
-          if (effectiveMode !== 'split' || !preview) return;
-          const start = headOpen ? 0 : previewBodyTop();
-          preview.scrollTop = start + ratio * Math.max(0, preview.scrollHeight - preview.clientHeight - start);
-        }}
-      />
+      {visual ? (
+        <div ref={visualRef} className="min-h-0 flex-1 overflow-y-auto [--editor-top:0px]"
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            const range = el.scrollHeight - el.clientHeight;
+            followScroll(range > 0 ? el.scrollTop / range : 0);
+          }}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') { event.preventDefault(); void save(status); }
+          }}>
+          <RichEditor bare tasks={false} label="Corps de l’article" value={draft.markdown} uploadImage={uploadImage} onChange={(markdown) => update({ markdown })} />
+        </div>
+      ) : (
+        <MarkdownEditor
+          value={draft.markdown}
+          onChange={(markdown) => update({ markdown })}
+          onSave={() => void save(status)}
+          textareaRef={textareaRef}
+          onScrollRatio={followScroll}
+        />
+      )}
     </section>
   );
 
@@ -456,7 +489,7 @@ export default function ArticleStudio() {
                   <li key={entry.index}>
                     <button type="button" onClick={() => jumpTo(entry)}
                       className={`w-full truncate rounded px-2 py-1.5 text-left text-sm transition-colors hover:bg-noir-800 hover:text-t1 ${entry.level === 3 ? 'pl-5 text-t4' : 'text-t2'}`}>
-                      {entry.text.replace(/[*`]/g, '')}
+                      {outlineText(entry.text)}
                     </button>
                   </li>
                 ))}

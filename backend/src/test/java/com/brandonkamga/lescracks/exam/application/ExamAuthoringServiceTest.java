@@ -30,7 +30,7 @@ class ExamAuthoringServiceTest {
 
     private static ExamDraft complete(String title, String prompt) {
         Block block = new Block("a", BlockType.WRITTEN, prompt, 10, List.of(), List.of(), "", "", List.of(), true);
-        return new ExamDraft(title, new Presentation("Résumé", List.of("Trier"), "", "", "", ""),
+        return new ExamDraft(title, new Presentation("Résumé", List.of("Trier"), "", "", "", "", ""),
                 ExamRules.defaults(), new ExamContent(List.of(new Step("Explorer", 0, List.of(block)))));
     }
 

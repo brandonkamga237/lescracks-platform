@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type LineArtMotif = 'network' | 'code' | 'calendar';
+export type LineArtMotif = 'network' | 'code' | 'calendar' | 'certificate';
 
 interface LineArtProps {
   motif: LineArtMotif;
@@ -22,6 +22,16 @@ const MOTIFS: Record<LineArtMotif, ReactNode> = {
     <>
       <path d="M90 50C70 50 70 60 70 80v25c0 10-8 15-18 15 10 0 18 5 18 15v25c0 20 0 30 20 30M150 50c20 0 20 10 20 30v25c0 10 8 15 18 15-10 0-18 5-18 15v25c0 20 0 30-20 30" />
       <rect x="114" y="100" width="12" height="40" fill="currentColor" stroke="none" />
+    </>
+  ),
+  certificate: (
+    <>
+      <path d="M36 44h168v124h-46M36 44v124h62" />
+      <path d="M70 76h100M70 98h100M88 120h24" opacity="0.45" />
+      <circle cx="128" cy="158" r="30" />
+      <circle cx="128" cy="158" r="19" opacity="0.45" />
+      <path d="m110 182-10 30 17-8 11 16 9-33M146 182l10 30-17-8-11 16" />
+      <path d="m119 158 7 7 12-13" />
     </>
   ),
   calendar: (

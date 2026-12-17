@@ -28,6 +28,9 @@ export const CODE_LANGUAGES = ['Commandes shell', 'Python', 'Java', 'JavaScript'
 
 const randomId = () => `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
+/** The same block again, under its own identifier. */
+export const copyBlock = (block: ExamBlock): ExamBlock => ({ ...structuredClone(block), id: randomId() });
+
 export function newBlock(type: ExamBlockType): ExamBlock {
   return {
     id: randomId(),

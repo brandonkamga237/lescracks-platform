@@ -1,8 +1,12 @@
-import { useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, FlaskConical, Lightbulb } from '@/components/icons';
+import { lazy, Suspense, useState } from 'react';
+import { ArrowUpRight, Check, Copy } from '@/components/icons';
 
 import { headingId } from '@/lib/articleMarkdown';
-import type { ArticleBlock, ArticleSummary, CalloutTone } from '@/services/types';
+import { CALLOUTS } from '@/lib/callouts';
+import type { ArticleBlock, ArticleSummary } from '@/services/types';
+
+// Only an article that draws a diagram pays for the drawing library.
+const Diagram = lazy(() => import('@/components/editor/views/Diagram'));
 
 type ArticleBody = { html?: string } | unknown[];
 
@@ -15,48 +19,44 @@ function hasHtml(body: unknown): body is { html: string } {
 }
 
 // A bare address ends before the punctuation that closes its sentence: « voir https://x.com. » links x.com.
-const BARE_URL = /^https?:\/\/\S+$/;
-const INLINE = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|https?:\/\/[^\s<]*[^\s<.,;:!?)»"'])/g;
+const INLINE = /(\\[!-/:-@[-`{-~]|\*\*(?:\\.|[^*\\])+\*\*|\*(?:\\.|[^*\\])+\*|`[^`]+`|~~(?:\\.|[^~\\])+~~|==(?:\{(?:red|green|blue)\})?(?!\s)(?:(?!==).)+?(?<!\s)==|\[(?:\\.|[^\]\\])+\]\([^)\s]+\)|https?:\/\/[^\s<]*[^\s<.,;:!?)»"'])/g;
+const HIGHLIGHT = /^==(?:\{(red|green|blue)\})?(.+)==$/;
 
 const LINK = 'text-tone-note underline decoration-tone-note/40 underline-offset-4 transition-colors hover:decoration-tone-note';
+const MARKED: Record<string, string> = { red: 'bg-tone-warning/25', green: 'bg-tone-tip/25', blue: 'bg-tone-note/25' };
 
-/** Renders **bold**, *italic*, `code`, [label](url) marks and bare https:// addresses inside a block's text. */
+/**
+ * Renders the marks inside a block's text: **bold**, *italic*, ~~struck~~, `code`, ==highlight==,
+ * [label](url), bare https:// addresses, and the `\*` that keeps a character literal.
+ */
 function InlineText({ text }: { text: string }) {
   return (
     <>
       {text.split(INLINE).map((part, i) => {
-        if (part.startsWith('**') && part.endsWith('**')) {
-          return <strong key={i} className="font-semibold text-t1">{part.slice(2, -2)}</strong>;
-        }
-        if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-          return <em key={i}>{part.slice(1, -1)}</em>;
-        }
-        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        // Splitting on a capturing pattern puts what matched at the odd places.
+        if (i % 2 === 0) return part;
+        if (part.startsWith('\\')) return part.slice(1);
+        if (part.startsWith('**')) return <strong key={i} className="font-semibold text-t1"><InlineText text={part.slice(2, -2)} /></strong>;
+        if (part.startsWith('*')) return <em key={i}><InlineText text={part.slice(1, -1)} /></em>;
+        if (part.startsWith('~~')) return <del key={i} className="text-t3"><InlineText text={part.slice(2, -2)} /></del>;
+        if (part.startsWith('`')) {
           return <code key={i} className="rounded bg-noir-700 px-1.5 py-0.5 font-mono text-[0.85em] text-t1 [overflow-wrap:anywhere]">{part.slice(1, -1)}</code>;
         }
-        const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+        const marked = part.match(HIGHLIGHT);
+        if (marked) return <mark key={i} className={`rounded-sm px-0.5 text-t1 ${marked[1] ? MARKED[marked[1]] : 'bg-gold-400/25'}`}><InlineText text={marked[2]} /></mark>;
+        const link = part.match(/^\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)$/);
         if (link) {
           return (
             <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer" className={LINK}>
-              {link[1]}
+              <InlineText text={link[1]} />
             </a>
           );
         }
-        if (BARE_URL.test(part)) {
-          return <a key={i} href={part} target="_blank" rel="noopener noreferrer" className={`${LINK} break-all`}>{part.replace(/^https?:\/\//, '')}</a>;
-        }
-        return part;
+        return <a key={i} href={part} target="_blank" rel="noopener noreferrer" className={`${LINK} break-all`}>{part.replace(/^https?:\/\//, '')}</a>;
       })}
     </>
   );
 }
-
-const CALLOUT: Record<CalloutTone, { label: string; icon: typeof Lightbulb; frame: string; ink: string }> = {
-  tip: { label: 'Astuce', icon: Lightbulb, frame: 'border-tone-tip bg-tone-tip/[0.08]', ink: 'text-tone-tip' },
-  note: { label: 'À retenir', icon: Bookmark, frame: 'border-tone-note bg-tone-note/[0.08]', ink: 'text-tone-note' },
-  warning: { label: 'Attention', icon: AlertTriangle, frame: 'border-tone-warning bg-tone-warning/[0.08]', ink: 'text-tone-warning' },
-  example: { label: 'Exemple concret', icon: FlaskConical, frame: 'border-tone-example bg-tone-example/[0.08]', ink: 'text-tone-example' },
-};
 
 function CodeBlock({ text, language }: { text: string; language?: string }) {
   const [copied, setCopied] = useState(false);
@@ -108,12 +108,27 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
                 <InlineText text={block.text} />
               </blockquote>
             );
+          case 'table':
+            return (
+              <div key={index} className="mt-8 overflow-x-auto">
+                <table className="w-full border-collapse text-[0.94em]">
+                  <thead>
+                    <tr>{block.rows[0]?.cells.map((cell, at) => <th key={at} scope="col" className="border border-line bg-noir-800 px-3 py-2 text-left font-semibold text-t1"><InlineText text={cell.text} /></th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {block.rows.slice(1).map((row, line) => (
+                      <tr key={line}>{row.cells.map((cell, at) => <td key={at} className="border border-line px-3 py-2 align-top"><InlineText text={cell.text} /></td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
           case 'callout': {
-            const { label, icon: Icon, frame, ink } = CALLOUT[block.tone] ?? CALLOUT.note;
+            const { label, icon: Icon, frame, ink } = CALLOUTS[block.tone] ?? CALLOUTS.note;
             return (
               <aside key={index} className={`mt-8 rounded-r-lg border-l-[3px] p-4 sm:p-5 ${frame}`}>
                 <p className={`label flex items-center gap-2 ${ink}`}><Icon className="h-4 w-4" aria-hidden />{label}</p>
-                <p className="mt-2 text-[0.94em] leading-relaxed text-t2"><InlineText text={block.text} /></p>
+                <p className="mt-2 whitespace-pre-line text-[0.94em] leading-relaxed text-t2"><InlineText text={block.text} /></p>
               </aside>
             );
           }
@@ -126,6 +141,13 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
             );
           }
           case 'code':
+            if (block.language === 'mermaid') {
+              return (
+                <div key={index} className="mt-8 rounded-lg border border-line-soft">
+                  <Suspense fallback={<p role="status" className="px-4 py-3 text-sm text-t3">Dessin du schéma…</p>}><Diagram source={block.text} /></Suspense>
+                </div>
+              );
+            }
             return <CodeBlock key={index} text={block.text} language={block.language} />;
           case 'image':
             return (

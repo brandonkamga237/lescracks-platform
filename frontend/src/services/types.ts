@@ -378,7 +378,7 @@ export interface WatchSignal {
 }
 
 // Inline marks inside a text field: **bold**, *italic*, `code`, [label](url).
-export type CalloutTone = 'tip' | 'note' | 'warning' | 'example';
+export type CalloutTone = 'tip' | 'note' | 'warning' | 'example' | 'context' | 'reminder' | 'deliverable';
 
 export type ArticleBlock =
   | { type: 'paragraph'; text: string }
@@ -387,6 +387,7 @@ export type ArticleBlock =
   | { type: 'list'; items: { text: string }[]; ordered?: boolean }
   | { type: 'code'; text: string; language?: string }
   | { type: 'callout'; tone: CalloutTone; text: string }
+  | { type: 'table'; rows: { cells: { text: string }[] }[] }
   | { type: 'image'; url: string; alt?: string; caption?: string }
   | { type: 'link'; url: string; text: string }
   | { type: 'divider' };
@@ -676,6 +677,8 @@ export interface ExamPresentation {
   references: string;
   environment: string;
   setupCheck: string;
+  /** Public address of the announcing picture; empty for the drawn one. */
+  cover: string;
 }
 
 export interface ExamRules {

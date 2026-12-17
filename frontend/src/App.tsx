@@ -59,6 +59,7 @@ const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
 const AdminTutorials = lazy(() => import('@/pages/admin/AdminTutorials'));
 const AdminExams = lazy(() => import('@/pages/admin/AdminExams'));
+const AdminExamPreview = lazy(() => import('@/pages/admin/AdminExamPreview'));
 const AdminExamEditor = lazy(() => import('@/pages/admin/AdminExamEditor'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const ArticleStudio = lazy(() => import('@/pages/admin/ArticleStudio'));
@@ -198,6 +199,9 @@ function AppRoutes() {
       <Route path="/admin/articles" element={<AdminRoute bare />}>
         <Route path="nouveau" element={<ArticleStudio />} />
         <Route path=":id" element={<ArticleStudio />} />
+      </Route>
+      <Route path="/admin/examens/:id/apercu" element={<AdminRoute bare />}>
+        <Route index element={<AdminExamPreview />} />
       </Route>
       <Route path="/admin" element={<AdminRoute />}>
         <Route index element={<AdminDashboard />} />
