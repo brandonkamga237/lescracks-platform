@@ -677,6 +677,8 @@ export interface ExamPresentation {
   references: string;
   environment: string;
   setupCheck: string;
+  /** Public address of the announcing picture; empty for the drawn one. */
+  cover: string;
 }
 
 export interface ExamRules {
