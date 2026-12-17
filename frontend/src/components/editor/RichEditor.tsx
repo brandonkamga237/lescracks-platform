@@ -19,11 +19,15 @@ export interface RichEditorProps {
   resolveImage?: (src: string) => string;
   /** Short answers and notes: the toolbar shows only while writing. */
   compact?: boolean;
+  /** A candidate's answer: plain formatting and code only, no frames, pictures or insert menu. */
+  answer?: boolean;
+  /** The text must be typed: pasting and dropping are refused. */
+  pasteBlocked?: boolean;
   /** The longest text the server keeps, counted as stored. */
   maxLength?: number;
 }
 
-export default function RichEditor({ value, onChange, label, placeholder = 'Écrivez, ou tapez / pour insérer…', uploadImage, resolveImage, compact = false, maxLength }: RichEditorProps) {
+export default function RichEditor({ value, onChange, label, placeholder = 'Écrivez, ou tapez / pour insérer…', uploadImage, resolveImage, compact = false, maxLength, answer = false, pasteBlocked = false }: RichEditorProps) {
   const [focused, setFocused] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [slash, setSlash] = useState<SlashState>(null);
@@ -33,8 +37,8 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
   const [bridge] = useState(() => new EditorBridge());
   // The last text exchanged with the parent, to tell its own changes from ours.
   const exchanged = useRef(value);
-  const latest = useRef({ onChange, uploadImage });
-  useEffect(() => { latest.current = { onChange, uploadImage }; });
+  const latest = useRef({ onChange, uploadImage, pasteBlocked });
+  useEffect(() => { latest.current = { onChange, uploadImage, pasteBlocked }; });
   useEffect(() => bridge.handleImages(() => {
     if (latest.current.uploadImage) fileRef.current?.click();
     else setError('Les images ne sont pas disponibles dans ce champ.');
@@ -43,21 +47,29 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
   const editor = useEditor({
     extensions: [
       ...screenExtensions(placeholder, resolveImage),
-      SlashMenuExtension.configure({ onState: setSlash, onKey: bridge.onKey, pickImage: bridge.pickImage }),
+      ...(answer ? [] : [SlashMenuExtension.configure({ onState: setSlash, onKey: bridge.onKey, pickImage: bridge.pickImage })]),
     ],
     content: value,
     contentType: 'markdown',
     editorProps: {
       attributes: { class: 'rich-text focus:outline-none', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, lang: 'fr' },
-      handlePaste: (_view, event) => takeImage(event.clipboardData?.files),
-      handleDrop: (_view, event) => takeImage((event as DragEvent).dataTransfer?.files),
+      handlePaste: (_view, event) => refused() || takeImage(event.clipboardData?.files),
+      // Moving text inside the field is writing; anything coming from outside is pasting.
+      handleDrop: (_view, event, _slice, moved) => (!moved && refused()) || takeImage((event as DragEvent).dataTransfer?.files),
     },
     onUpdate: ({ editor: current }) => {
+      setError('');
       const markdown = current.getMarkdown().trim();
       exchanged.current = markdown;
       latest.current.onChange(markdown);
     },
   });
+
+  function refused(): boolean {
+    if (!latest.current.pasteBlocked) return false;
+    setError('Le collage est désactivé pour cette réponse : saisissez-la.');
+    return true;
+  }
 
   function takeImage(files: FileList | undefined | null): boolean {
     const file = Array.from(files ?? []).find((item) => item.type.startsWith('image/'));
@@ -103,7 +115,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
       className={expanded ? 'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page [--editor-top:0px]' : 'rounded-lg border border-line bg-noir-900 focus-within:border-gold-400'}
     >
-      {toolbar && <Toolbar editor={editor} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
+      {toolbar && <Toolbar editor={editor} answer={answer} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
       <EditorContent editor={editor} className={expanded ? 'mx-auto w-full max-w-[46rem] flex-1 px-5 py-8 [&>.rich-text]:min-h-full' : `px-4 py-3 ${compact ? '[&>.rich-text]:min-h-12' : '[&>.rich-text]:min-h-32'}`} />
       <SlashMenu state={slash} bridge={bridge} />
       {maxLength && value.length > maxLength * 0.8 && (

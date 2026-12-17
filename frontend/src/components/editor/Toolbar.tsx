@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useEditorState } from '@tiptap/react';
 import type { Editor } from '@tiptap/core';
 import {
-  Bold, ChevronDown, Code, Heading2, Heading3, Highlighter, Italic, Link2, List, ListOrdered, ListTodo, Maximize2,
+  Bold, ChevronDown, Code, FileCode2, Heading2, Heading3, Highlighter, Italic, Link2, List, ListOrdered, ListTodo, Maximize2,
   Minimize2, Plus, Quote, Redo2, Strikethrough, Undo2, X, type IconType,
 } from '@/components/icons';
 import { HIGHLIGHTS } from './extensions/highlight';
@@ -13,6 +13,7 @@ interface ToolbarProps {
   pickImage: () => void;
   expanded: boolean;
   onToggleExpanded: () => void;
+  answer?: boolean;
 }
 
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
@@ -23,7 +24,7 @@ const keepSelection = (event: React.MouseEvent) => event.preventDefault();
 
 type Menu = 'highlight' | 'callout' | 'insert' | 'link' | null;
 
-export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded }: ToolbarProps) {
+export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded, answer = false }: ToolbarProps) {
   const [menu, setMenu] = useState<Menu>(null);
   const [url, setUrl] = useState('');
   const active = useEditorState({
@@ -117,8 +118,12 @@ export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded 
         {button('Liste à cocher', ListTodo, () => chain().toggleTaskList().run(), active.tasks)}
         {button('Citation', Quote, () => chain().toggleBlockquote().run(), active.quote)}
         {separator}
-        {opener('callout', 'Encadré', CALLOUT_INSERTS[1].icon, false, 'Encadré')}
-        {opener('insert', 'Insérer', Plus, false, 'Insérer')}
+        {answer ? button('Bloc de code', FileCode2, () => chain().toggleCodeBlock().run()) : (
+          <>
+            {opener('callout', 'Encadré', CALLOUT_INSERTS[1].icon, false, 'Encadré')}
+            {opener('insert', 'Insérer', Plus, false, 'Insérer')}
+          </>
+        )}
         <span className="ml-auto" />
         {button(expanded ? 'Quitter le plein écran (Échap)' : 'Plein écran', expanded ? Minimize2 : Maximize2, onToggleExpanded)}
       </div>
