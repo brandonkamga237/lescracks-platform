@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { AdminAction, AdminConfirm, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
 import { Pencil, Plus, Trash2 } from '@/components/icons';
 import { useApi } from '@/hooks/useApi';
+import { afterSaves } from '@/lib/pendingSave';
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
 import type { ExamSummary } from '@/services/types';
@@ -13,7 +14,7 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
 
 export default function AdminExams() {
-  const exams = useApi((signal) => adminApi.exams(signal), []);
+  const exams = useApi((signal) => afterSaves(() => adminApi.exams(signal)), []);
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [pending, setPending] = useState<ExamSummary | null>(null);

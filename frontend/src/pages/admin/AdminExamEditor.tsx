@@ -10,6 +10,7 @@ import { ArrowLeft } from '@/components/icons';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { moved, totalPoints } from '@/lib/exam';
+import { afterSaves, trackSave } from '@/lib/pendingSave';
 import { cn } from '@/lib/utils';
 import { adminApi } from '@/services/adminApi';
 import type { ExamRequest } from '@/services/adminApi';
@@ -71,6 +72,7 @@ function Editor({ exam }: EditorProps) {
         setSaveState('failed');
       }
     });
+    trackSave(queue.current);
     return queue.current;
   }, [exam.id]);
 
@@ -183,7 +185,7 @@ function Editor({ exam }: EditorProps) {
 
 export default function AdminExamEditor() {
   const id = Number(useParams().id);
-  const exam = useApi((signal) => adminApi.exam(id, signal), [id]);
+  const exam = useApi((signal) => afterSaves(() => adminApi.exam(id, signal)), [id]);
 
   if (exam.error) return <ErrorState title={exam.error.message} onRetry={exam.reload} />;
   if (!exam.data || exam.data.id !== id) return <p role="status" className="rounded-lg border border-line-soft bg-card px-5 py-10 text-center text-sm text-t3">Chargement…</p>;
