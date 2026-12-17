@@ -63,6 +63,10 @@ paths:
   `InstallAppCard`): **one tap installs, or nothing is shown**, never a set of instructions, so iOS
   and in-app browsers get no offer. `lib/installPrompt.ts` keeps Chrome's prompt, `useInstallNudge`
   decides when (second page of a visit, once per visit, two weeks after "Plus tard")
+- Rich text has one editor, `components/editor/` (`RichEditor` to write, `RichText` to read), used
+  by the article studio and the exams. Text is Markdown: a new kind of block needs its round trip in
+  `extensions/markdown.test.ts`, and, for articles, `lib/articleMarkdown.ts`, `ArticleRenderer` and
+  `seo/api/SnapshotBody.java`. A picture in an exam is private: the text keeps `exam-image:{key}`
 - Links, social accounts and the platform spaces live in `config/site.ts`; never hardcode the
   community URL or a space's route in a component
 - Behaviour shared by several components is a hook (`useNewsletter`, `useScrolledPast`,
