@@ -378,7 +378,7 @@ export interface WatchSignal {
 }
 
 // Inline marks inside a text field: **bold**, *italic*, `code`, [label](url).
-export type CalloutTone = 'tip' | 'note' | 'warning' | 'example';
+export type CalloutTone = 'tip' | 'note' | 'warning' | 'example' | 'context' | 'reminder' | 'deliverable';
 
 export type ArticleBlock =
   | { type: 'paragraph'; text: string }

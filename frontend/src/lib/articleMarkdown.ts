@@ -1,18 +1,11 @@
-import type { ArticleBlock, CalloutTone } from '@/services/types';
+import { CALLOUTS, MARK_TO_TONE } from '@/lib/callouts';
+import type { ArticleBlock } from '@/services/types';
 
 /**
  * Markdown is how the studio is written; blocks are how articles are stored and rendered.
  * Inline marks (**bold**, *italic*, `code`, [label](url)) are already Markdown inside a
  * block's text, so only the block structure is converted here.
  */
-
-const TONE_TO_MARK: Record<CalloutTone, string> = { tip: 'TIP', note: 'NOTE', warning: 'WARNING', example: 'EXAMPLE' };
-const MARK_TO_TONE: Record<string, CalloutTone> = {
-  TIP: 'tip', ASTUCE: 'tip',
-  NOTE: 'note', IMPORTANT: 'note', RETENIR: 'note',
-  WARNING: 'warning', CAUTION: 'warning', ATTENTION: 'warning',
-  EXAMPLE: 'example', EXEMPLE: 'example',
-};
 
 const FENCE = /^```\s*([\w+#.-]*)\s*$/;
 const HEADING = /^(#{1,3})\s+(.+)$/;
@@ -109,7 +102,7 @@ export function blocksToMarkdown(blocks: ArticleBlock[]): string {
     switch (block.type) {
       case 'heading': return `${'#'.repeat(block.level)} ${block.text}`;
       case 'quote': return `> ${block.text}`;
-      case 'callout': return `> [!${TONE_TO_MARK[block.tone]}]\n> ${block.text}`;
+      case 'callout': return `> [!${CALLOUTS[block.tone].mark}]\n> ${block.text}`;
       case 'list': return block.items.map((item, index) => `${block.ordered ? `${index + 1}.` : '-'} ${item.text}`).join('\n');
       case 'code': return `\`\`\`${block.language ?? ''}\n${block.text}\n\`\`\``;
       case 'image': return `![${block.alt ?? ''}](${block.url}${block.caption ? ` "${block.caption.replace(/"/g, '’')}"` : ''})`;

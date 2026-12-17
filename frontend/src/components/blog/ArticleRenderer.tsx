@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Bookmark, Check, Copy, FlaskConical, Lightbulb } from '@/components/icons';
+import { ArrowUpRight, Check, Copy } from '@/components/icons';
 
 import { headingId } from '@/lib/articleMarkdown';
-import type { ArticleBlock, ArticleSummary, CalloutTone } from '@/services/types';
+import { CALLOUTS } from '@/lib/callouts';
+import type { ArticleBlock, ArticleSummary } from '@/services/types';
 
 type ArticleBody = { html?: string } | unknown[];
 
@@ -50,13 +51,6 @@ function InlineText({ text }: { text: string }) {
     </>
   );
 }
-
-const CALLOUT: Record<CalloutTone, { label: string; icon: typeof Lightbulb; frame: string; ink: string }> = {
-  tip: { label: 'Astuce', icon: Lightbulb, frame: 'border-tone-tip bg-tone-tip/[0.08]', ink: 'text-tone-tip' },
-  note: { label: 'À retenir', icon: Bookmark, frame: 'border-tone-note bg-tone-note/[0.08]', ink: 'text-tone-note' },
-  warning: { label: 'Attention', icon: AlertTriangle, frame: 'border-tone-warning bg-tone-warning/[0.08]', ink: 'text-tone-warning' },
-  example: { label: 'Exemple concret', icon: FlaskConical, frame: 'border-tone-example bg-tone-example/[0.08]', ink: 'text-tone-example' },
-};
 
 function CodeBlock({ text, language }: { text: string; language?: string }) {
   const [copied, setCopied] = useState(false);
@@ -109,7 +103,7 @@ export function ArticleBlocks({ blocks }: { blocks: ArticleBlock[] }) {
               </blockquote>
             );
           case 'callout': {
-            const { label, icon: Icon, frame, ink } = CALLOUT[block.tone] ?? CALLOUT.note;
+            const { label, icon: Icon, frame, ink } = CALLOUTS[block.tone] ?? CALLOUTS.note;
             return (
               <aside key={index} className={`mt-8 rounded-r-lg border-l-[3px] p-4 sm:p-5 ${frame}`}>
                 <p className={`label flex items-center gap-2 ${ink}`}><Icon className="h-4 w-4" aria-hidden />{label}</p>
