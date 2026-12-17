@@ -43,7 +43,7 @@ export default function BlockCard({ block, number, canMoveUp, canMoveDown, onCha
         </div>
       </header>
 
-      <RichEditor compact label={`Énoncé du bloc ${number}`} maxLength={20000} value={block.prompt} uploadImage={uploadImage} resolveImage={adminExamImage}
+      <RichEditor compact label={`Énoncé du bloc ${number}`} maxLength={20000} value={block.prompt} placeholder="Explique comme à la personne en face de toi : la situation, ce que tu attends d’elle, ce qu’elle rend." uploadImage={uploadImage} resolveImage={adminExamImage}
         onChange={(prompt) => onChange({ ...block, prompt })} />
 
       {block.type === 'QUIZ' && <Choices block={block} onChange={onChange} />}
