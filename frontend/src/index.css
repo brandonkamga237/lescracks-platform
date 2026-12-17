@@ -453,3 +453,49 @@ main:has([data-action-bar]) ~ footer {
     aspect-ratio: auto;
   }
 }
+
+/* ========== RICH TEXT — the editor and its reading view ==========
+   Outside the layers: ProseMirror and highlight.js add their classes at run time,
+   where Tailwind cannot see them and would drop the rules. */
+.rich-text { @apply text-t2 [overflow-wrap:anywhere]; font-size: inherit; line-height: 1.7; }
+.rich-text > * { @apply mt-4; }
+.rich-text > :first-child,
+.rich-text .callout [data-node-view-content-react] > :first-child,
+.rich-text li > p,
+.rich-text td > p,
+.rich-text th > p { @apply mt-0; }
+.rich-text :where(p) { font-size: inherit; line-height: inherit; }
+.rich-text .callout [data-node-view-content-react] > * { @apply mt-3; }
+.rich-text h2 { @apply mt-9 font-display text-[1.45em] font-bold leading-tight tracking-tight text-t1; }
+.rich-text h3 { @apply mt-7 font-display text-[1.18em] font-semibold leading-snug text-t1; }
+.rich-text strong { @apply font-semibold text-t1; }
+.rich-text a { @apply text-tone-note underline decoration-tone-note/40 underline-offset-4; }
+.rich-text ul:not([data-type='taskList']) { @apply list-disc pl-6; }
+.rich-text ol { @apply list-decimal pl-6; }
+.rich-text li { @apply mt-1.5 marker:text-t4; }
+.rich-text ul[data-type='taskList'] li { @apply flex items-start gap-2.5; }
+.rich-text ul[data-type='taskList'] li > label { @apply mt-[0.3em] shrink-0 select-none; }
+.rich-text ul[data-type='taskList'] li > div { @apply min-w-0 flex-1; }
+.rich-text ul[data-type='taskList'] input { @apply h-4 w-4 rounded border-line bg-transparent accent-gold-400; }
+.rich-text blockquote { @apply border-l-2 border-line-strong pl-4 text-t1; }
+.rich-text hr { @apply my-7 border-line; }
+.rich-text :not(pre) > code { @apply rounded bg-noir-700 px-1.5 py-0.5 font-mono text-[0.85em] text-t1; }
+.rich-text .tableWrapper { @apply overflow-x-auto; }
+.rich-text table { @apply w-full border-collapse text-[0.94em]; }
+.rich-text th,
+.rich-text td { @apply relative min-w-24 border border-line px-3 py-2 text-left align-top; }
+.rich-text th { @apply bg-noir-800 font-semibold text-t1; }
+.rich-text .selectedCell { @apply bg-gold-400/10; }
+.rich-text mark { @apply rounded-sm bg-gold-400/25 px-0.5 text-t1; }
+.rich-text mark[data-color='red'] { @apply bg-tone-warning/25; }
+.rich-text mark[data-color='green'] { @apply bg-tone-tip/25; }
+.rich-text mark[data-color='blue'] { @apply bg-tone-note/25; }
+.rich-text .ProseMirror-selectednode { @apply outline outline-2 outline-gold-400; }
+.rich-text p.is-editor-empty:first-child::before { content: attr(data-placeholder); @apply pointer-events-none float-left h-0 text-t4; }
+
+.hljs-comment, .hljs-quote { @apply italic text-t4; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in, .hljs-type { @apply text-tone-example; }
+.hljs-string, .hljs-regexp, .hljs-addition { @apply text-tone-tip; }
+.hljs-number, .hljs-variable, .hljs-template-variable, .hljs-attr, .hljs-attribute { @apply text-gold-ink; }
+.hljs-title, .hljs-section, .hljs-name, .hljs-function { @apply text-tone-note; }
+.hljs-deletion, .hljs-meta { @apply text-tone-warning; }
