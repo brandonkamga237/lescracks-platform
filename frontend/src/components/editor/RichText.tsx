@@ -11,7 +11,7 @@ interface RichTextProps {
 
 /** A rich text as its reader gets it: the editor itself with writing turned off, so nothing differs. */
 export default function RichText({ value, resolveImage, className = '' }: RichTextProps) {
-  const extensions = useMemo(() => screenExtensions(undefined, resolveImage), [resolveImage]);
+  const extensions = useMemo(() => screenExtensions(undefined, resolveImage, true), [resolveImage]);
   const editor = useEditor({
     extensions,
     content: value,

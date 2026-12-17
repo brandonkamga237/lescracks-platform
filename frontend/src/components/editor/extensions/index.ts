@@ -16,6 +16,8 @@ lowlight.registerAlias({ plaintext: ['mermaid'] });
 
 export interface RichOptions {
   placeholder?: string;
+  /** A text being read gets none of the writing aids. */
+  reading?: boolean;
   /** The screens pass versions that draw with React; tests use the bare ones. */
   codeBlock?: typeof CodeBlockLowlight;
   image?: typeof Image;
@@ -23,13 +25,15 @@ export interface RichOptions {
 }
 
 /** Everything a rich text can hold. The editor and the reading view share this one list. */
-export function richExtensions({ placeholder, codeBlock = CodeBlockLowlight, image = Image, callout = Callout }: RichOptions = {}): Extensions {
+export function richExtensions({ placeholder, reading = false, codeBlock = CodeBlockLowlight, image = Image, callout = Callout }: RichOptions = {}): Extensions {
   return [
     StarterKit.configure({
       heading: { levels: [2, 3] },
       // Markdown has no underline, and it reads as a link on screen.
       underline: false,
       codeBlock: false,
+      // The empty line kept after a list so one can write on would show as a gap to a reader.
+      ...(reading ? { trailingNode: false as const } : {}),
       link: { openOnClick: false, HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' } },
     }),
     codeBlock.configure({ lowlight }),

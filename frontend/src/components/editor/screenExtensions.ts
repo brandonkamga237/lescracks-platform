@@ -17,9 +17,10 @@ const image = Image.extend<{ resolve: (src: string) => string } & Record<string,
 });
 
 /** The shared extensions, drawn with their React views. `resolveImage` turns a stored address into one to load. */
-export function screenExtensions(placeholder?: string, resolveImage?: (src: string) => string) {
+export function screenExtensions(placeholder?: string, resolveImage?: (src: string) => string, reading = false) {
   return richExtensions({
     placeholder,
+    reading,
     codeBlock,
     callout,
     image: (resolveImage ? image.configure({ resolve: resolveImage }) : image) as unknown as typeof Image,
