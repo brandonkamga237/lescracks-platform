@@ -26,7 +26,7 @@ Vite, TypeScript, Tailwind).
 | `backend/` | `./mvnw test` | unit tests and `@WebMvcTest` slices, no Docker |
 | `backend/` | `./mvnw verify` | also the `*IT` suite on PostgreSQL via Testcontainers (Docker) |
 | `frontend/` | `pnpm install`, `pnpm dev` | SPA on :5173, proxies `/api` to :8080 |
-| `frontend/` | `pnpm typecheck`, `pnpm lint`, `pnpm build` | the checks CI runs |
+| `frontend/` | `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` | the checks CI runs |
 
 Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched must pass:
 `./mvnw test` for the backend, `pnpm typecheck && pnpm lint` for the frontend.
