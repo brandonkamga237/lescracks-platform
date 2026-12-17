@@ -14,7 +14,9 @@ import java.util.regex.Pattern;
 final class SnapshotBody {
 
     private static final Pattern INLINE = Pattern.compile(
-            "\\*\\*([^*]+)\\*\\*|\\*([^*]+)\\*|`([^`]+)`|\\[([^\\]]+)]\\(([^)\\s]+)\\)|(https?://[^\\s<]*[^\\s<.,;:!?)»\"'])");
+            "\\*\\*([^*]+)\\*\\*|\\*([^*]+)\\*|`([^`]+)`|\\[([^\\]]+)]\\(([^)\\s]+)\\)|(https?://[^\\s<]*[^\\s<.,;:!?)»\"'])"
+                    // Highlights and the backslash that keeps a character literal.
+                    + "|==(?:\\{(?:red|green|blue)})?(?!\\s)((?:(?!==).)+?)(?<!\\s)==|\\\\(\\p{Punct})");
     private static final Pattern SAFE_URL = Pattern.compile("(?i)(https?://|/|#|mailto:).*");
 
     private SnapshotBody() {
@@ -41,6 +43,7 @@ final class SnapshotBody {
             case "quote" -> element(out, "blockquote", inline(text));
             case "code" -> element(out, "pre", "<code>" + SeoHtml.escape(text) + "</code>");
             case "list" -> list(out, block);
+            case "table" -> table(out, block);
             case "image" -> image(out, block);
             case "link" -> element(out, "p", link(block.path("url").asText(""), text));
             case "divider" -> out.append("<hr>");
@@ -59,6 +62,20 @@ final class SnapshotBody {
         StringBuilder items = new StringBuilder();
         block.path("items").forEach(item -> element(items, "li", inline(item.path("text").asText(""))));
         element(out, block.path("ordered").asBoolean() ? "ol" : "ul", items.toString());
+    }
+
+    /** The first row is the header. */
+    private static void table(StringBuilder out, JsonNode block) {
+        StringBuilder rows = new StringBuilder();
+        JsonNode lines = block.path("rows");
+        for (int i = 0; i < lines.size(); i++) {
+            String tag = i == 0 ? "th" : "td";
+            StringBuilder cells = new StringBuilder();
+            lines.get(i).path("cells").forEach(cell -> cells.append('<').append(tag).append('>')
+                    .append(inline(cell.path("text").asText(""))).append("</").append(tag).append('>'));
+            element(rows, "tr", cells.toString());
+        }
+        element(out, "table", rows.toString());
     }
 
     private static void image(StringBuilder out, JsonNode block) {
@@ -89,8 +106,12 @@ final class SnapshotBody {
                 element(out, "code", SeoHtml.escape(mark.group(3)));
             } else if (mark.group(4) != null) {
                 out.append(link(mark.group(5), mark.group(4)));
-            } else {
+            } else if (mark.group(6) != null) {
                 out.append(link(mark.group(6), mark.group(6)));
+            } else if (mark.group(7) != null) {
+                element(out, "mark", SeoHtml.escape(mark.group(7)));
+            } else {
+                out.append(SeoHtml.escape(mark.group(8)));
             }
             done = mark.end();
         }

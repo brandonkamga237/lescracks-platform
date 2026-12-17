@@ -19,6 +19,7 @@ import com.brandonkamga.lescracks.member.application.ProfileService;
 import com.brandonkamga.lescracks.mail.domain.Mailer;
 import com.brandonkamga.lescracks.newsletter.application.NewsletterService;
 import com.brandonkamga.lescracks.stats.domain.StatsService;
+import com.brandonkamga.lescracks.storage.domain.PrivateStorage;
 import com.brandonkamga.lescracks.storage.domain.StorageService;
 import com.brandonkamga.lescracks.support.PostgresIT;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
@@ -60,7 +61,7 @@ class LesCracksApplicationIT extends PostgresIT {
     void everyDomainServiceIsWired() {
         Stream.of(ArticleCatalog.class, ArticleAdminService.class, TutorialService.class, TaxonomyService.class, EventCatalog.class, EventDirectory.class, EventAdminService.class,
                         RegistrationService.class, SubmissionService.class,
-                        NewsletterService.class, StatsService.class, StorageService.class,
+                        NewsletterService.class, StatsService.class, StorageService.class, PrivateStorage.class,
                         Mailer.class, SignInService.class, SignUpService.class,
                         EmailVerificationService.class, PasswordResetService.class, AccountDirectory.class,
                         AdminAuthService.class, MemberDirectory.class, ProfileService.class)

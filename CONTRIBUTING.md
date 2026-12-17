@@ -58,7 +58,7 @@ type(scope): description
   (tooling, housekeeping), `style` (formatting only), `revert`.
 - **scope** (optional, lowercase): the domain or area touched. Backend domains: `account`, `member`,
   `resource`, `taxonomy`, `event`, `newsletter`, `stats`, `storage`, `mail`, `seo`,
-  `community`, `recognition`, `tutorial`. Cross-cutting: `ui`, `admin`, `auth`, `ci`, `docker`, `deps`, `keycloak`,
+  `community`, `recognition`, `tutorial`, `exam`. Cross-cutting: `ui`, `admin`, `auth`, `ci`, `docker`, `deps`, `keycloak`,
   `tooling`.
 - **description**: English, imperative or a plain statement of the result, 100 characters
   max for the whole header.
@@ -160,6 +160,6 @@ CI runs the same checks on every pull request (`Backend tests`, `Frontend checks
 of both Docker images), plus `Commit messages`. Run them locally first:
 
 ```bash
-cd frontend && pnpm typecheck && pnpm lint && pnpm build
+cd frontend && pnpm typecheck && pnpm lint && pnpm test && pnpm build
 cd backend  && ./mvnw test        # ./mvnw verify when persistence changed (needs Docker)
 ```

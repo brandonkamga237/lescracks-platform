@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -39,6 +39,14 @@ export interface TutorialRequest {
   publishedAt?: string;
   status: TutorialStatus;
   coverImage?: string;
+}
+
+/** Everything the exam editor holds, saved in one go. */
+export interface ExamRequest {
+  title: string;
+  presentation: ExamPresentation;
+  rules: ExamRules;
+  steps: ExamStep[];
 }
 
 export interface AdminArticleFilters extends Query {
@@ -143,6 +151,18 @@ export const adminApi = {
   createTutorial: (body: TutorialRequest) => http.post<Tutorial>('/tutorials/admin', body),
   updateTutorial: (id: number, body: TutorialRequest) => http.put<Tutorial>(`/tutorials/admin/${id}`, body),
   deleteTutorial: (id: number) => http.delete<void>(`/tutorials/admin/${id}`),
+
+  exams: (signal?: AbortSignal) => http.get<ExamSummary[]>('/exams/admin', undefined, signal),
+  exam: (id: number, signal?: AbortSignal) => http.get<Exam>(`/exams/admin/${id}`, undefined, signal),
+  createExam: (title: string) => http.post<Exam>('/exams/admin', { title }),
+  saveExam: (id: number, body: ExamRequest) => http.put<Exam>(`/exams/admin/${id}`, body),
+  publishExam: (id: number) => http.post<Exam>(`/exams/admin/${id}/publish`),
+  deleteExam: (id: number) => http.delete<void>(`/exams/admin/${id}`),
+  uploadExamImage: async (image: File) => {
+    const form = new FormData();
+    form.append('image', await prepareImage(image));
+    return http.postForm<{ key: string }>('/exams/admin/images', form);
+  },
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),
   deleteCategory: (id: number) => http.delete<void>(`/admin/categories/${id}`),

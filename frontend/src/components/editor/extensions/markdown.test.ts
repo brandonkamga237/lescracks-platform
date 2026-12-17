@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+import { Editor, type JSONContent } from '@tiptap/core';
+import { describe, expect, it } from 'vitest';
+import { richExtensions } from '.';
+
+function open(markdown: string) {
+  return new Editor({ extensions: richExtensions(), content: markdown, contentType: 'markdown' });
+}
+
+/** What is stored after opening a text and saving it untouched. */
+const roundTrip = (markdown: string) => open(markdown).getMarkdown().trim();
+
+function written(text: string) {
+  const doc: JSONContent = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] };
+  return new Editor({ extensions: richExtensions(), content: doc }).getMarkdown().trim();
+}
+
+describe('rich text kept as Markdown', () => {
+  it.each([
+    '## Une section',
+    'Du **gras**, de l’*italique*, du ~~barré~~ et du `code`.',
+    '==important== puis =={red}interdit== puis =={green}attendu== et =={blue}info==',
+    '[la documentation](https://example.org/page)',
+    '- un\n- deux',
+    '1. un\n2. deux',
+    '- [ ] à faire\n- [x] fait',
+    '> Une citation',
+    '```bash\nls -la | grep "a*b" && echo $HOME\n```',
+    '```mermaid\ngraph LR\n  A --> B\n```',
+    '![Un schéma](exam-image:abc.png "La légende")',
+    '> [!WARNING]\n> Ne supprimez rien.',
+    '> [!REMINDER]\n> Premier paragraphe.\n>\n> - puis une liste',
+    '> [!CONTEXT]\n> Avec du ==surlignage==.\n\nEt la suite.',
+  ])('gives back %j unchanged', (markdown) => {
+    expect(roundTrip(markdown)).toBe(markdown);
+  });
+
+  it('keeps a table, cells and header', () => {
+    const stored = roundTrip('| Droit | Valeur |\n| --- | --- |\n| lecture | 4 |');
+    expect(stored).toContain('| Droit');
+    expect(stored).toContain('| lecture');
+    expect(roundTrip(stored)).toBe(stored);
+  });
+
+  it.each([
+    'La balise <div> sert à grouper.',
+    'Une List<String> et <script>alert(1)</script> restent écrits.',
+    '<!-- ceci aussi -->',
+  ])('keeps the tags written in %j as text', (markdown) => {
+    expect(open(markdown).getText()).toBe(markdown);
+    expect(open(roundTrip(markdown)).getText()).toBe(markdown);
+  });
+
+  it('reads a frame into a callout node with its tone', () => {
+    const [node] = open('> [!ATTENTION]\n> Piège').getJSON().content!;
+    expect(node.type).toBe('callout');
+    expect(node.attrs?.tone).toBe('warning');
+  });
+
+  it.each([
+    'Le fichier mon_script_final.sh',
+    'Cherchez dans ~/projet',
+    'Si x == 1 alors rien',
+    'Un tableau a[0] et a < b && c > d',
+    'R&D, à 100 %',
+  ])('adds no escape to %j', (text) => {
+    expect(written(text)).toBe(text);
+  });
+
+  it.each([
+    'des *.log et des *.tmp',
+    'un _mot_ entre tirets bas',
+    '~/a puis ~/b',
+    'x==1 puis y==2',
+    'la balise <div> & l’entité &amp;',
+    '# pas un titre',
+    '1. pas une liste',
+    'pas [un lien](ici)',
+  ])('keeps %j as typed after saving and reopening', (text) => {
+    expect(open(written(text)).getText()).toBe(text);
+  });
+});

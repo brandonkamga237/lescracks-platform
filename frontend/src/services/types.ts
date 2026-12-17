@@ -378,7 +378,7 @@ export interface WatchSignal {
 }
 
 // Inline marks inside a text field: **bold**, *italic*, `code`, [label](url).
-export type CalloutTone = 'tip' | 'note' | 'warning' | 'example';
+export type CalloutTone = 'tip' | 'note' | 'warning' | 'example' | 'context' | 'reminder' | 'deliverable';
 
 export type ArticleBlock =
   | { type: 'paragraph'; text: string }
@@ -387,6 +387,7 @@ export type ArticleBlock =
   | { type: 'list'; items: { text: string }[]; ordered?: boolean }
   | { type: 'code'; text: string; language?: string }
   | { type: 'callout'; tone: CalloutTone; text: string }
+  | { type: 'table'; rows: { cells: { text: string }[] }[] }
   | { type: 'image'; url: string; alt?: string; caption?: string }
   | { type: 'link'; url: string; text: string }
   | { type: 'divider' };
@@ -640,4 +641,72 @@ export interface Dashboard {
   unconfirmedAccounts: number;
   staleDrafts: number;
   writeNext: ThemeGap[];
+}
+
+export type ExamBlockType = 'TEXT' | 'RECALL' | 'FILE' | 'QUIZ' | 'SHORT' | 'WRITTEN' | 'CODE' | 'SPOT' | 'ORDER' | 'LINK' | 'DEPOSIT';
+
+export interface ExamCodeFile {
+  name: string;
+  content: string;
+}
+
+/** `options` are a quiz's choices, the lines to inspect, or the stages in their right order. */
+export interface ExamBlock {
+  id: string;
+  type: ExamBlockType;
+  prompt: string;
+  points: number;
+  options: string[];
+  correct: number[];
+  answerKey: string;
+  language: string;
+  files: ExamCodeFile[];
+  pasteBlocked: boolean;
+}
+
+export interface ExamStep {
+  title: string;
+  minimumPoints: number;
+  blocks: ExamBlock[];
+}
+
+export interface ExamPresentation {
+  summary: string;
+  skills: string[];
+  prerequisites: string;
+  references: string;
+  environment: string;
+  setupCheck: string;
+  /** Public address of the announcing picture; empty for the drawn one. */
+  cover: string;
+}
+
+export interface ExamRules {
+  durationMinutes: number;
+  passPercent: number;
+  distinctionPercent: number;
+  resultDelayDays: number;
+}
+
+export interface ExamSummary {
+  id: number;
+  slug: string;
+  title: string;
+  /** Absent while nothing was published. */
+  publishedNumber: number | null;
+  hasDraft: boolean;
+  updatedAt: string;
+}
+
+export interface Exam {
+  id: number;
+  slug: string;
+  title: string;
+  versionNumber: number;
+  status: 'DRAFT' | 'PUBLISHED';
+  publishedNumber: number | null;
+  presentation: ExamPresentation;
+  rules: ExamRules;
+  steps: ExamStep[];
+  updatedAt: string;
 }
