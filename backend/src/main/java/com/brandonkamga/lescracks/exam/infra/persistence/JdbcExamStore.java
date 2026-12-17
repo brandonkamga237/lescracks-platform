@@ -1,0 +1,179 @@
+package com.brandonkamga.lescracks.exam.infra.persistence;
+
+import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
+import com.brandonkamga.lescracks.exam.domain.model.ExamRules;
+import com.brandonkamga.lescracks.exam.domain.model.ExamSummary;
+import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
+import com.brandonkamga.lescracks.exam.domain.model.Presentation;
+import com.brandonkamga.lescracks.exam.domain.model.VersionStatus;
+import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Optional;
+
+import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
+import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
+import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.instant;
+
+@Component
+class JdbcExamStore implements ExamStore {
+
+    private static final String VERSION_COLUMNS = """
+            id, exam_id, number, status, presentation, content, duration_minutes, pass_percent,
+            distinction_percent, result_delay_days, published_at, updated_at""";
+
+    private static final RowMapper<Exam> EXAM = (row, number) -> Exam.builder()
+            .id(row.getLong("id"))
+            .slug(row.getString("slug"))
+            .title(row.getString("title"))
+            .createdAt(instant(row, "created_at"))
+            .updatedAt(instant(row, "updated_at"))
+            .build();
+
+    private final JdbcClient jdbc;
+    private final ObjectMapper json;
+    private final RowMapper<ExamVersion> version;
+
+    JdbcExamStore(JdbcClient jdbc, ObjectMapper json) {
+        this.jdbc = jdbc;
+        this.json = json;
+        this.version = (row, number) -> ExamVersion.builder()
+                .id(row.getLong("id"))
+                .examId(row.getLong("exam_id"))
+                .number(row.getInt("number"))
+                .status(enumOf(row, "status", VersionStatus.class))
+                .presentation(read(row.getString("presentation"), Presentation.class))
+                .content(read(row.getString("content"), ExamContent.class))
+                .rules(new ExamRules(row.getInt("duration_minutes"), row.getInt("pass_percent"),
+                        row.getInt("distinction_percent"), row.getInt("result_delay_days")))
+                .publishedAt(instant(row, "published_at"))
+                .updatedAt(instant(row, "updated_at"))
+                .build();
+    }
+
+    @Override
+    public List<ExamSummary> list() {
+        return jdbc.sql("""
+                        SELECT e.id, e.slug, e.title, e.updated_at,
+                               max(v.number) FILTER (WHERE v.status = 'PUBLISHED') AS published_number,
+                               coalesce(bool_or(v.status = 'DRAFT'), false) AS has_draft
+                          FROM exams e
+                          LEFT JOIN exam_versions v ON v.exam_id = e.id
+                         GROUP BY e.id
+                         ORDER BY e.updated_at DESC, e.id DESC""")
+                .query((row, number) -> new ExamSummary(row.getLong("id"), row.getString("slug"), row.getString("title"),
+                        row.getObject("published_number", Integer.class), row.getBoolean("has_draft"),
+                        instant(row, "updated_at")))
+                .list();
+    }
+
+    @Override
+    public Optional<Exam> findById(Long id) {
+        return jdbc.sql("SELECT id, slug, title, created_at, updated_at FROM exams WHERE id = :id")
+                .param("id", id).query(EXAM).optional();
+    }
+
+    @Override
+    public boolean slugTaken(String slug) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM exams WHERE slug = :slug)")
+                .param("slug", slug).query(Boolean.class).single();
+    }
+
+    @Override
+    public Exam save(Exam exam) {
+        if (exam.getId() == null) {
+            Long id = jdbc.sql("""
+                            INSERT INTO exams (slug, title, created_at, updated_at)
+                            VALUES (:slug, :title, :createdAt, :updatedAt)
+                            RETURNING id""")
+                    .param("slug", exam.getSlug())
+                    .param("title", exam.getTitle())
+                    .param("createdAt", at(exam.getCreatedAt()))
+                    .param("updatedAt", at(exam.getUpdatedAt()))
+                    .query(Long.class).single();
+            return exam.toBuilder().id(id).build();
+        }
+        jdbc.sql("UPDATE exams SET title = :title, updated_at = :updatedAt WHERE id = :id")
+                .param("title", exam.getTitle())
+                .param("updatedAt", at(exam.getUpdatedAt()))
+                .param("id", exam.getId())
+                .update();
+        return exam.toBuilder().build();
+    }
+
+    @Override
+    public void delete(Long id) {
+        jdbc.sql("DELETE FROM exams WHERE id = :id").param("id", id).update();
+    }
+
+    @Override
+    public Optional<ExamVersion> findDraft(Long examId) {
+        return jdbc.sql("SELECT " + VERSION_COLUMNS + " FROM exam_versions WHERE exam_id = :examId AND status = 'DRAFT'")
+                .param("examId", examId).query(version).optional();
+    }
+
+    @Override
+    public Optional<ExamVersion> findLatestPublished(Long examId) {
+        return jdbc.sql("SELECT " + VERSION_COLUMNS + """
+                         FROM exam_versions
+                        WHERE exam_id = :examId AND status = 'PUBLISHED'
+                        ORDER BY number DESC
+                        LIMIT 1""")
+                .param("examId", examId).query(version).optional();
+    }
+
+    @Override
+    public ExamVersion saveVersion(ExamVersion saved) {
+        boolean isNew = saved.getId() == null;
+        var statement = jdbc.sql(isNew ? """
+                        INSERT INTO exam_versions (exam_id, number, status, presentation, content, duration_minutes,
+                            pass_percent, distinction_percent, result_delay_days, published_at, updated_at)
+                        VALUES (:examId, :number, :status, CAST(:presentation AS jsonb), CAST(:content AS jsonb),
+                            :duration, :pass, :distinction, :delay, :publishedAt, :updatedAt)
+                        RETURNING id""" : """
+                        UPDATE exam_versions
+                           SET status = :status, presentation = CAST(:presentation AS jsonb),
+                               content = CAST(:content AS jsonb), duration_minutes = :duration, pass_percent = :pass,
+                               distinction_percent = :distinction, result_delay_days = :delay,
+                               published_at = :publishedAt, updated_at = :updatedAt
+                         WHERE id = :id
+                        RETURNING id""")
+                .param("status", saved.getStatus().name())
+                .param("presentation", write(saved.getPresentation()))
+                .param("content", write(saved.getContent()))
+                .param("duration", saved.getRules().durationMinutes())
+                .param("pass", saved.getRules().passPercent())
+                .param("distinction", saved.getRules().distinctionPercent())
+                .param("delay", saved.getRules().resultDelayDays())
+                .param("publishedAt", at(saved.getPublishedAt()))
+                .param("updatedAt", at(saved.getUpdatedAt()));
+        statement = isNew
+                ? statement.param("examId", saved.getExamId()).param("number", saved.getNumber())
+                : statement.param("id", saved.getId());
+        return saved.toBuilder().id(statement.query(Long.class).single()).build();
+    }
+
+    private <T> T read(String stored, Class<T> type) {
+        try {
+            return json.readValue(stored, type);
+        } catch (JsonProcessingException unreadable) {
+            throw new IllegalStateException("A stored exam version cannot be read", unreadable);
+        }
+    }
+
+    private String write(Object value) {
+        try {
+            return json.writeValueAsString(value);
+        } catch (JsonProcessingException unwritable) {
+            throw new IllegalStateException("An exam version cannot be written", unwritable);
+        }
+    }
+}

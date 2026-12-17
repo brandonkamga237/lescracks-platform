@@ -9,7 +9,7 @@ Vite, TypeScript, Tailwind).
 
 - `backend/src/main/java/com/brandonkamga/lescracks/<module>/`: one package per business
   capability (`account`, `member`, `newsletter`, `taxonomy`, `content`, `event`, `engagement`,
-  `recognition`, plus `community`, `stats`, `mail`, `seo`, `storage` not yet on the module
+  `recognition`, `exam`, plus `community`, `stats`, `mail`, `seo`, `storage` not yet on the module
   skeleton). `shared/` holds cross-cutting code only
 - `backend/src/main/resources/db/migration/`: Flyway migrations `V{n}__description.sql`
 - `frontend/src/`: `pages/` (public), `pages/admin/` (back office), `components/`, `services/`
@@ -84,6 +84,9 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 - **Registration**: a member signed up for an event; **submission**: a hackathon team project
 - **Certificate**: proof of participation in an event, checkable by anyone at
   `/attestations/{code}`; **badge**: a distinction awarded to a member
+- **Exam**: a timed test leading to a certificate (`exams`). It is built in the back office as
+  versions of steps and blocks; a published version never changes, and the platform never runs a
+  candidate's code
 - **Cours**: the courses tab (`/cours`), "coming soon": there is no course model yet. Screens
   never say "formation"
 - **SEO snapshot**: server-rendered HTML that nginx serves to crawlers instead of the SPA
