@@ -158,6 +158,11 @@ export const adminApi = {
   saveExam: (id: number, body: ExamRequest) => http.put<Exam>(`/exams/admin/${id}`, body),
   publishExam: (id: number) => http.post<Exam>(`/exams/admin/${id}/publish`),
   deleteExam: (id: number) => http.delete<void>(`/exams/admin/${id}`),
+  uploadExamImage: async (image: File) => {
+    const form = new FormData();
+    form.append('image', await prepareImage(image));
+    return http.postForm<{ key: string }>('/exams/admin/images', form);
+  },
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),
   deleteCategory: (id: number) => http.delete<void>(`/admin/categories/${id}`),
