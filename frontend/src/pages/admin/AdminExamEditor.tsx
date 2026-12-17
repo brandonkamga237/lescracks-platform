@@ -118,6 +118,7 @@ function Editor({ exam }: EditorProps) {
         <label className="min-w-64 flex-1 text-xs text-t4">Titre de l’examen
           <input maxLength={200} value={form.title} className="input mt-1 text-base font-semibold" onChange={(event) => update({ title: event.target.value })} />
         </label>
+        <Link to={`/admin/examens/${exam.id}/apercu`} className="btn-secondary">Aperçu candidat</Link>
         <button type="button" className="btn-primary" disabled={published || publishing || !form.title.trim()} onClick={() => setConfirming(true)}>Publier la version</button>
       </div>
       <p role="status" className="text-xs text-t4">
