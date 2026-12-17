@@ -42,7 +42,7 @@ class ExamContentTest {
 
         assertThat(new ExamContent(List.of(new Step("Lire", 0, List.of(spot)))).totalPoints()).isEqualTo(5);
         ExamVersion version = ExamVersion.draft(1L, 1, Instant.EPOCH);
-        version.write(new Presentation("Résumé", List.of("Lire"), "", "", "", ""), ExamRules.defaults(),
+        version.write(new Presentation("Résumé", List.of("Lire"), "", "", "", "", ""), ExamRules.defaults(),
                 new ExamContent(List.of(new Step("Lire", 0, List.of(spot, quiz)))), Instant.EPOCH);
         assertThatThrownBy(() -> version.publish(Instant.EPOCH))
                 .hasMessage("Étape 1, bloc 2 : une proposition est vide.");

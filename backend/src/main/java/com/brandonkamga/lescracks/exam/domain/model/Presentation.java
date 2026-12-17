@@ -6,14 +6,16 @@ import java.util.List;
 /**
  * What is read before deciding to sit the exam. {@code skills} are the sentences the certificate
  * will carry; {@code environment} and {@code setupCheck} say where the work is done and how to
- * make sure the machine is ready.
+ * make sure the machine is ready. {@code cover} is the public address of the picture that announces
+ * it; empty means a drawn one.
  */
 public record Presentation(String summary,
                            List<String> skills,
                            String prerequisites,
                            String references,
                            String environment,
-                           String setupCheck) {
+                           String setupCheck,
+                           String cover) {
 
     public Presentation {
         summary = text(summary);
@@ -22,10 +24,11 @@ public record Presentation(String summary,
         references = text(references);
         environment = text(environment);
         setupCheck = text(setupCheck);
+        cover = text(cover);
     }
 
     public static Presentation empty() {
-        return new Presentation("", List.of(), "", "", "", "");
+        return new Presentation("", List.of(), "", "", "", "", "");
     }
 
     List<String> problems() {

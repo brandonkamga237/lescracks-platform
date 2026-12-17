@@ -48,7 +48,7 @@ class JdbcExamStoreIT extends PostgresIT {
     void roundTrip() {
         Exam exam = saved("linux", NOW);
         ExamVersion draft = ExamVersion.draft(exam.getId(), 1, NOW);
-        Presentation presentation = new Presentation("Résumé", List.of("Trier"), "Shell", "", "Linux", "ls");
+        Presentation presentation = new Presentation("Résumé", List.of("Trier"), "Shell", "", "Linux", "ls", "/api/files/cover.jpg");
         draft.write(presentation, new ExamRules(120, 60, 90, 5), content(), NOW);
 
         exams.saveVersion(draft);
@@ -67,7 +67,7 @@ class JdbcExamStoreIT extends PostgresIT {
     void publishedVersion() {
         Exam exam = saved("linux", NOW);
         ExamVersion draft = ExamVersion.draft(exam.getId(), 1, NOW);
-        draft.write(new Presentation("Résumé", List.of("Trier"), "", "", "", ""), ExamRules.defaults(), content(), NOW);
+        draft.write(new Presentation("Résumé", List.of("Trier"), "", "", "", "", ""), ExamRules.defaults(), content(), NOW);
         ExamVersion stored = exams.saveVersion(draft);
 
         stored.publish(NOW);
@@ -82,7 +82,7 @@ class JdbcExamStoreIT extends PostgresIT {
     void list() {
         Exam published = saved("publie", NOW);
         ExamVersion first = ExamVersion.draft(published.getId(), 1, NOW);
-        first.write(new Presentation("Résumé", List.of("Trier"), "", "", "", ""), ExamRules.defaults(), content(), NOW);
+        first.write(new Presentation("Résumé", List.of("Trier"), "", "", "", "", ""), ExamRules.defaults(), content(), NOW);
         first.publish(NOW);
         exams.saveVersion(first);
         exams.saveVersion(ExamVersion.draft(published.getId(), 2, NOW));
