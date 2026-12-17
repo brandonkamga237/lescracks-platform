@@ -641,3 +641,69 @@ export interface Dashboard {
   staleDrafts: number;
   writeNext: ThemeGap[];
 }
+
+export type ExamBlockType = 'TEXT' | 'RECALL' | 'FILE' | 'QUIZ' | 'SHORT' | 'WRITTEN' | 'CODE' | 'SPOT' | 'ORDER' | 'LINK' | 'DEPOSIT';
+
+export interface ExamCodeFile {
+  name: string;
+  content: string;
+}
+
+/** `options` are a quiz's choices, the lines to inspect, or the stages in their right order. */
+export interface ExamBlock {
+  id: string;
+  type: ExamBlockType;
+  prompt: string;
+  points: number;
+  options: string[];
+  correct: number[];
+  answerKey: string;
+  language: string;
+  files: ExamCodeFile[];
+  pasteBlocked: boolean;
+}
+
+export interface ExamStep {
+  title: string;
+  minimumPoints: number;
+  blocks: ExamBlock[];
+}
+
+export interface ExamPresentation {
+  summary: string;
+  skills: string[];
+  prerequisites: string;
+  references: string;
+  environment: string;
+  setupCheck: string;
+}
+
+export interface ExamRules {
+  durationMinutes: number;
+  passPercent: number;
+  distinctionPercent: number;
+  resultDelayDays: number;
+}
+
+export interface ExamSummary {
+  id: number;
+  slug: string;
+  title: string;
+  /** Absent while nothing was published. */
+  publishedNumber: number | null;
+  hasDraft: boolean;
+  updatedAt: string;
+}
+
+export interface Exam {
+  id: number;
+  slug: string;
+  title: string;
+  versionNumber: number;
+  status: 'DRAFT' | 'PUBLISHED';
+  publishedNumber: number | null;
+  presentation: ExamPresentation;
+  rules: ExamRules;
+  steps: ExamStep[];
+  updatedAt: string;
+}
