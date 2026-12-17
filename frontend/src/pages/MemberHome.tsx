@@ -50,7 +50,7 @@ export default function MemberHome() {
       <Container className="flex items-center justify-between gap-4 pb-6 pt-8 sm:pt-10">
         <div className="min-w-0">
           <p className="label">{todayFormat.format(now)}</p>
-          <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight sm:text-3xl">{user?.firstName ? `Bonjour ${user.firstName}` : 'Bonjour'}<span className="text-gold-ink">.</span></h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">{user?.firstName ? `Bonjour ${user.firstName}` : 'Bonjour'}<span className="text-gold-ink">.</span></h1>
         </div>
         <DashboardTools />
       </Container>

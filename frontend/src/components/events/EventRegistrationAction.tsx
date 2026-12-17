@@ -30,7 +30,7 @@ function scrollToProject() {
 export default function EventRegistrationAction({ event, state, variant }: EventRegistrationActionProps) {
   const { pathname } = useLocation();
   const bar = variant === 'bar';
-  const primary = cn(buttonVariants({ size: bar ? 'md' : 'lg' }), 'font-semibold', bar ? 'shrink-0' : 'min-w-0 flex-1 shadow-[0_0_0_6px_rgba(212,175,55,0.15)] sm:flex-none');
+  const primary = cn(buttonVariants({ size: bar ? 'md' : 'lg' }), 'font-semibold', bar ? 'shrink-0 max-[359px]:flex-1' : 'min-w-0 flex-1 shadow-[0_0_0_6px_rgba(212,175,55,0.15)] sm:flex-none');
   const deadline = event.acceptsSubmissions && event.submissionsCloseAt ? `Projets jusqu’au ${dayFormat.format(new Date(event.submissionsCloseAt))}` : null;
   const people = state.count > 0 ? `${state.count.toLocaleString('fr-FR')} ${state.count > 1 ? 'inscrits' : 'inscrit'}` : null;
 
@@ -41,7 +41,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
     action = event.acceptsSubmissions ? (
       <button type="button" onClick={scrollToProject} className={primary}><Send className="h-4 w-4" aria-hidden />Soumettre mon projet</button>
     ) : (
-      <span className={cn('inline-flex h-11 items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/10 px-5 text-sm font-semibold text-gold-ink', bar && 'shrink-0')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
+      <span className={cn('inline-flex h-11 items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/10 px-5 text-sm font-semibold text-gold-ink', bar && 'shrink-0 max-[359px]:flex-1 max-[359px]:justify-center')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
     );
   } else if (state.member) {
     action = (
@@ -56,7 +56,8 @@ export default function EventRegistrationAction({ event, state, variant }: Event
   if (bar) {
     return (
       <>
-        <div className="min-w-0 flex-1">
+        {/* Under 360px the title would be two letters: the action takes the whole bar. */}
+        <div className="min-w-0 flex-1 max-[359px]:hidden">
           <p className="truncate text-sm font-semibold text-t1">{event.title}</p>
           <p className="truncate text-xs text-t3">{[state.member && state.registered ? 'Tu participes' : people, deadline].filter(Boolean).join(' · ') || 'Inscription en un clic'}</p>
         </div>

@@ -127,6 +127,8 @@ export default function Tutorials() {
             )}
             {tutorials.length > 0 && !catalog.error && (
               <div className={cn('transition-opacity', catalog.loading && 'opacity-60')}>
+                {/* The cards are h3: this is the h2 a screen reader expects between them and the page title. */}
+                <h2 className="sr-only">Liste des tutoriels</h2>
                 <Stagger key={`${search}:${theme?.id}:${tagId}:${page}`} className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
                   {tutorials.map((tutorial) => <StaggerItem key={tutorial.id}><TutorialCard tutorial={tutorial} /></StaggerItem>)}
                 </Stagger>

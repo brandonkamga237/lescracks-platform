@@ -417,6 +417,17 @@
   /* ========== STAT TILE — charcoal lift, never a shadow ========== */
 }
 
+/* A floating action bar sits over the end of the page: the footer keeps room under its links. */
+main:has([data-action-bar]) ~ footer {
+  padding-bottom: 6rem;
+}
+
+@media (min-width: 1024px) {
+  main:has([data-action-bar='phone']) ~ footer {
+    padding-bottom: 1rem;
+  }
+}
+
 /* Printing an attestation (« Télécharger en PDF ») keeps the document alone, full page, A4 landscape. */
 @media print {
   @page {
