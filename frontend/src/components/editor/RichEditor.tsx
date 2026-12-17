@@ -120,7 +120,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
       className={expanded ? 'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page [--editor-top:0px]' : bare ? '' : 'rounded-lg border border-line bg-noir-900 focus-within:border-gold-400'}
     >
       {toolbar && <Toolbar editor={editor} answer={answer} tasks={tasks} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
-      <EditorContent editor={editor} className={expanded ? 'mx-auto w-full max-w-[46rem] flex-1 px-5 py-8 [&>.rich-text]:min-h-full' : `px-4 py-3 ${compact ? '[&>.rich-text]:min-h-12' : '[&>.rich-text]:min-h-32'}`} />
+      <EditorContent editor={editor} className={expanded ? 'mx-auto w-full max-w-[46rem] flex-1 px-5 py-8 [&>.rich-text]:min-h-full' : `px-4 py-3 ${answer ? '[&>.rich-text]:min-h-28' : compact ? '[&>.rich-text]:min-h-12' : '[&>.rich-text]:min-h-32'}`} />
       <SlashMenu state={slash} bridge={bridge} />
       {maxLength && value.length > maxLength * 0.8 && (
         <p role="status" className={`px-4 pb-2 text-right text-xs tabular-nums ${value.length > maxLength ? 'text-error-ink' : 'text-t4'}`}>
