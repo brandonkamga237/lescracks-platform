@@ -64,7 +64,7 @@ export default function NewsletterSignup({ id = 'newsletter-email' }: { id?: str
                 aria-invalid={invalid || undefined}
                 className="min-w-0 flex-1 bg-transparent px-2 text-base min-[360px]:px-4 text-t1 placeholder:text-t4 focus:outline-none"
               />
-              <Button type="submit" size="md" disabled={busy} className="text-sm font-semibold">
+              <Button type="submit" size="md" disabled={busy} className="text-sm font-semibold max-[359px]:px-3">
                 {busy ? 'Envoi…' : 'S’inscrire'}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 max-[359px]:hidden" aria-hidden="true" />
               </Button>
