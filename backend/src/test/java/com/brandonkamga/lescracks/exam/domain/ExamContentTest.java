@@ -3,14 +3,19 @@ package com.brandonkamga.lescracks.exam.domain;
 import com.brandonkamga.lescracks.exam.domain.model.Block;
 import com.brandonkamga.lescracks.exam.domain.model.BlockType;
 import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
+import com.brandonkamga.lescracks.exam.domain.model.ExamRules;
+import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
+import com.brandonkamga.lescracks.exam.domain.model.Presentation;
 import com.brandonkamga.lescracks.exam.domain.model.Step;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ExamContentTest {
 
@@ -26,6 +31,21 @@ class ExamContentTest {
 
         assertThat(first.points()).isEqualTo(15);
         assertThat(new ExamContent(List.of(first, second)).totalPoints()).isEqualTo(35);
+    }
+
+    @Test
+    @DisplayName("a code to inspect keeps its blank lines, a quiz cannot offer a blank choice")
+    void blankLines() {
+        List<String> lines = List.of("FROM python:latest", "", "COPY . .");
+        Block spot = new Block("a", BlockType.SPOT, "Cherche.", 5, lines, List.of(0), "", "", List.of(), false);
+        Block quiz = new Block("b", BlockType.QUIZ, "Choisis.", 5, lines, List.of(0), "", "", List.of(), false);
+
+        assertThat(new ExamContent(List.of(new Step("Lire", 0, List.of(spot)))).totalPoints()).isEqualTo(5);
+        ExamVersion version = ExamVersion.draft(1L, 1, Instant.EPOCH);
+        version.write(new Presentation("Résumé", List.of("Lire"), "", "", "", ""), ExamRules.defaults(),
+                new ExamContent(List.of(new Step("Lire", 0, List.of(spot, quiz)))), Instant.EPOCH);
+        assertThatThrownBy(() -> version.publish(Instant.EPOCH))
+                .hasMessage("Étape 1, bloc 2 : une proposition est vide.");
     }
 
     @Test

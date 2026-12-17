@@ -53,7 +53,8 @@ public record Block(String id,
                 // Nothing more to check: the prompt says what is asked.
             }
         }
-        if (options.stream().anyMatch(String::isBlank)) problems.add(where + " : une proposition est vide.");
+        // A code to inspect has blank lines; a choice or a stage cannot be blank.
+        if (type != BlockType.SPOT && options.stream().anyMatch(String::isBlank)) problems.add(where + " : une proposition est vide.");
         return problems;
     }
 }
