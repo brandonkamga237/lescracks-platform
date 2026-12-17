@@ -9,6 +9,8 @@ interface SlashOptions {
   /** Returns true when the menu used the key. */
   onKey: (event: KeyboardEvent) => boolean;
   pickImage: () => void;
+  /** Inserts this text cannot hold. */
+  exclude: string[];
 }
 
 /** Typing « / » at the start of a line opens the list of what can be inserted there. */
@@ -16,17 +18,17 @@ export const SlashMenuExtension = Extension.create<SlashOptions>({
   name: 'slashMenu',
 
   addOptions() {
-    return { onState: () => {}, onKey: () => false, pickImage: () => {} };
+    return { onState: () => {}, onKey: () => false, pickImage: () => {}, exclude: [] };
   },
 
   addProseMirrorPlugins() {
-    const { onState, onKey, pickImage } = this.options;
+    const { onState, onKey, pickImage, exclude } = this.options;
     return [
       Suggestion<Insert, Insert>({
         editor: this.editor,
         char: '/',
         startOfLine: true,
-        items: ({ query }) => findInserts(query),
+        items: ({ query }) => findInserts(query).filter((insert) => !exclude.includes(insert.id)),
         allow: ({ editor }) => !editor.isActive('codeBlock'),
         command: ({ editor, range, props }) => {
           editor.chain().focus().deleteRange(range).run();

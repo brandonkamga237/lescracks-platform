@@ -14,6 +14,7 @@ interface ToolbarProps {
   expanded: boolean;
   onToggleExpanded: () => void;
   answer?: boolean;
+  tasks: boolean;
 }
 
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
@@ -24,7 +25,7 @@ const keepSelection = (event: React.MouseEvent) => event.preventDefault();
 
 type Menu = 'highlight' | 'callout' | 'insert' | 'link' | null;
 
-export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded, answer = false }: ToolbarProps) {
+export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded, answer = false, tasks }: ToolbarProps) {
   const [menu, setMenu] = useState<Menu>(null);
   const [url, setUrl] = useState('');
   const active = useEditorState({
@@ -115,7 +116,7 @@ export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded,
         {separator}
         {button('Liste à puces', List, () => chain().toggleBulletList().run(), active.bullets)}
         {button('Liste numérotée', ListOrdered, () => chain().toggleOrderedList().run(), active.numbers)}
-        {button('Liste à cocher', ListTodo, () => chain().toggleTaskList().run(), active.tasks)}
+        {tasks && button('Liste à cocher', ListTodo, () => chain().toggleTaskList().run(), active.tasks)}
         {button('Citation', Quote, () => chain().toggleBlockquote().run(), active.quote)}
         {separator}
         {answer ? button('Bloc de code', FileCode2, () => chain().toggleCodeBlock().run()) : (

@@ -23,11 +23,15 @@ export interface RichEditorProps {
   answer?: boolean;
   /** The text must be typed: pasting and dropping are refused. */
   pasteBlocked?: boolean;
+  /** Whether the text can hold checkbox lists; articles cannot. */
+  tasks?: boolean;
+  /** No frame of its own: the page around is the sheet. */
+  bare?: boolean;
   /** The longest text the server keeps, counted as stored. */
   maxLength?: number;
 }
 
-export default function RichEditor({ value, onChange, label, placeholder = 'Écris, ou tape / pour insérer…', uploadImage, resolveImage, compact = false, maxLength, answer = false, pasteBlocked = false }: RichEditorProps) {
+export default function RichEditor({ value, onChange, label, placeholder = 'Écris, ou tape / pour insérer…', uploadImage, resolveImage, compact = false, maxLength, answer = false, pasteBlocked = false, tasks = true, bare = false }: RichEditorProps) {
   const [focused, setFocused] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [slash, setSlash] = useState<SlashState>(null);
@@ -47,7 +51,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
   const editor = useEditor({
     extensions: [
       ...screenExtensions(placeholder, resolveImage),
-      ...(answer ? [] : [SlashMenuExtension.configure({ onState: setSlash, onKey: bridge.onKey, pickImage: bridge.pickImage })]),
+      ...(answer ? [] : [SlashMenuExtension.configure({ onState: setSlash, onKey: bridge.onKey, pickImage: bridge.pickImage, exclude: tasks ? [] : ['tasks'] })]),
     ],
     content: value,
     contentType: 'markdown',
@@ -113,9 +117,9 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
     <div
       onFocus={() => setFocused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
-      className={expanded ? 'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page [--editor-top:0px]' : 'rounded-lg border border-line bg-noir-900 focus-within:border-gold-400'}
+      className={expanded ? 'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page [--editor-top:0px]' : bare ? '' : 'rounded-lg border border-line bg-noir-900 focus-within:border-gold-400'}
     >
-      {toolbar && <Toolbar editor={editor} answer={answer} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
+      {toolbar && <Toolbar editor={editor} answer={answer} tasks={tasks} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
       <EditorContent editor={editor} className={expanded ? 'mx-auto w-full max-w-[46rem] flex-1 px-5 py-8 [&>.rich-text]:min-h-full' : `px-4 py-3 ${compact ? '[&>.rich-text]:min-h-12' : '[&>.rich-text]:min-h-32'}`} />
       <SlashMenu state={slash} bridge={bridge} />
       {maxLength && value.length > maxLength * 0.8 && (
