@@ -27,7 +27,7 @@ export interface RichEditorProps {
   maxLength?: number;
 }
 
-export default function RichEditor({ value, onChange, label, placeholder = 'Écrivez, ou tapez / pour insérer…', uploadImage, resolveImage, compact = false, maxLength, answer = false, pasteBlocked = false }: RichEditorProps) {
+export default function RichEditor({ value, onChange, label, placeholder = 'Écris, ou tape / pour insérer…', uploadImage, resolveImage, compact = false, maxLength, answer = false, pasteBlocked = false }: RichEditorProps) {
   const [focused, setFocused] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [slash, setSlash] = useState<SlashState>(null);
@@ -67,7 +67,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
 
   function refused(): boolean {
     if (!latest.current.pasteBlocked) return false;
-    setError('Le collage est désactivé pour cette réponse : saisissez-la.');
+    setError('Le collage est désactivé pour cette réponse : saisis-la.');
     return true;
   }
 
@@ -87,7 +87,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
       const src = await send(file);
       editor?.chain().focus().setImage({ src }).run();
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : 'L’envoi de l’image a échoué. Réessayez.');
+      setError(failure instanceof ApiError ? failure.message : 'L’envoi de l’image a échoué. Réessaie.');
     } finally {
       setUploading(false);
     }

@@ -101,7 +101,7 @@ export default function ExamDocument({ steps, onChange, uploadImage }: ExamDocum
                 <button type="button" className={action} disabled={index === 0} onClick={() => onChange(moved(steps, index, -1))} title="Monter l’étape" aria-label="Monter l’étape"><ChevronUp className="h-4 w-4" aria-hidden /></button>
                 <button type="button" className={action} disabled={index === steps.length - 1} onClick={() => onChange(moved(steps, index, 1))} title="Descendre l’étape" aria-label="Descendre l’étape"><ChevronDown className="h-4 w-4" aria-hidden /></button>
                 {/* A step with blocks is emptied first: one click must not throw away an hour of writing. */}
-                <button type="button" className={action} disabled={step.blocks.length > 0} title={step.blocks.length > 0 ? 'Retirez d’abord ses blocs' : 'Retirer l’étape'} aria-label="Retirer l’étape" onClick={() => onChange(steps.filter((_, position) => position !== index))}><Trash2 className="h-4 w-4" aria-hidden /></button>
+                <button type="button" className={action} disabled={step.blocks.length > 0} title={step.blocks.length > 0 ? 'Retire d’abord ses blocs' : 'Retirer l’étape'} aria-label="Retirer l’étape" onClick={() => onChange(steps.filter((_, position) => position !== index))}><Trash2 className="h-4 w-4" aria-hidden /></button>
               </div>
             </div>
             {slot(index, 0)}

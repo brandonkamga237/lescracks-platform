@@ -33,7 +33,7 @@ export default function Diagram({ source }: DiagramProps) {
     return () => { current = false; window.clearTimeout(timer); };
   }, [source, id]);
 
-  if (failed === source) return <p role="status" className="px-4 py-3 text-sm text-error-ink">Ce schéma ne peut pas être dessiné : vérifiez sa description.</p>;
+  if (failed === source) return <p role="status" className="px-4 py-3 text-sm text-error-ink">Ce schéma ne peut pas être dessiné : vérifie sa description.</p>;
   if (!drawing) return <p role="status" className="px-4 py-3 text-sm text-t3">Dessin du schéma…</p>;
   // Mermaid sanitises what it produces in strict mode.
   return <div role="img" aria-label="Schéma" className="diagram flex justify-center overflow-x-auto p-4 [&_svg]:h-auto [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: drawing.svg }} />;
