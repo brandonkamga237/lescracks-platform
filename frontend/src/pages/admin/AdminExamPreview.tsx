@@ -27,7 +27,7 @@ export default function AdminExamPreview() {
   const { title, presentation, rules, steps } = exam.data;
 
   if (started) {
-    return <ExamSheet title={title} steps={steps} durationMinutes={rules.durationMinutes} resolveImage={adminExamImage} onFinish={() => navigate(back)} />;
+    return <ExamSheet title={title} cover={presentation.cover} steps={steps} durationMinutes={rules.durationMinutes} resolveImage={adminExamImage} onFinish={() => navigate(back)} />;
   }
   return (
     <main data-text-size={textSize} className="mx-auto min-h-[100dvh] max-w-6xl px-4 pb-16 pt-4 text-t2">
