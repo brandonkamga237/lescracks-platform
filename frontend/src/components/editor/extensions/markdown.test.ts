@@ -42,6 +42,15 @@ describe('rich text kept as Markdown', () => {
     expect(roundTrip(stored)).toBe(stored);
   });
 
+  it.each([
+    'La balise <div> sert à grouper.',
+    'Une List<String> et <script>alert(1)</script> restent écrits.',
+    '<!-- ceci aussi -->',
+  ])('keeps the tags written in %j as text', (markdown) => {
+    expect(open(markdown).getText()).toBe(markdown);
+    expect(open(roundTrip(markdown)).getText()).toBe(markdown);
+  });
+
   it('reads a frame into a callout node with its tone', () => {
     const [node] = open('> [!ATTENTION]\n> Piège').getJSON().content!;
     expect(node.type).toBe('callout');

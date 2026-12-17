@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
 import { Markdown } from '@tiptap/markdown';
+import { Marked, type marked } from 'marked';
 
 /**
  * Escapes only what would really be read back as formatting. The stored text is also read as it
@@ -26,9 +27,20 @@ interface TextEncoder {
   encodeTextForMarkdown: (text: string, node: JSONContent, parent?: JSONContent) => string;
 }
 
+/**
+ * A reader of Markdown that knows no HTML: « <div> » in a sentence is text someone wrote, and
+ * reading it as a tag would silently drop it. One per editor, so rules never pile up.
+ */
+function textOnlyParser(): typeof marked {
+  const parser = new Marked();
+  parser.use({ tokenizer: { html: () => undefined, tag: () => undefined } });
+  return parser as unknown as typeof marked;
+}
+
 /** The library's Markdown bridge, with our escaping. The version is pinned and the tests cover it. */
 export const RichMarkdown = Markdown.extend({
   onBeforeCreate(event) {
+    this.options.marked = textOnlyParser();
     this.parent?.(event);
     const manager = this.editor.markdown as unknown as TextEncoder;
     manager.encodeTextForMarkdown = (text, node, parent) => {
