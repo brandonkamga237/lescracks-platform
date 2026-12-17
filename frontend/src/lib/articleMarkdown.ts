@@ -15,11 +15,26 @@ const LINK_ONLY = /^\[([^\]]+)\]\((\S+?)\)$/;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
 const CALLOUT = /^\[!([A-Za-zÀ-ÿ]+)\]\s*(.*)$/;
+const TABLE_ROW = /^\|.*\|$/;
+const TABLE_RULE = /^\|[\s:|-]+\|$/;
+
+/** The cells of a table line; a pipe written `\|` belongs to its cell. */
+const cells = (line: string) => line.trim().slice(1, -1).split(/(?<!\\)\|/).map((cell) => ({ text: cell.trim().replace(/\\\|/g, '|') }));
+
+/** A frame keeps its paragraphs and its list lines; a line merely wrapped is joined back. */
+function frameText(lines: string[]): string {
+  return lines.reduce((text, raw) => {
+    const line = raw.trim();
+    if (!line) return text && !text.endsWith('\n\n') ? `${text}\n\n` : text;
+    if (!text || text.endsWith('\n')) return `${text}${line}`;
+    return `${text}${BULLET.test(line) || NUMBERED.test(line) ? '\n' : ' '}${line}`;
+  }, '').trim();
+}
 
 function startsBlock(line: string): boolean {
   const trimmed = line.trim();
   return FENCE.test(trimmed) || HEADING.test(trimmed) || RULE.test(trimmed) || IMAGE.test(trimmed)
-    || trimmed.startsWith('>') || BULLET.test(line) || NUMBERED.test(line);
+    || trimmed.startsWith('>') || TABLE_ROW.test(trimmed) || BULLET.test(line) || NUMBERED.test(line);
 }
 
 const joinLines = (lines: string[]) => lines.map((line) => line.trim()).filter(Boolean).join(' ');
@@ -69,8 +84,17 @@ export function markdownToBlocks(markdown: string): ArticleBlock[] {
       while (i < lines.length && lines[i].trim().startsWith('>')) { body.push(lines[i].trim().replace(/^>\s?/, '')); i += 1; }
       const callout = body[0]?.match(CALLOUT);
       const tone = callout ? MARK_TO_TONE[callout[1].toUpperCase()] : undefined;
-      if (callout && tone) blocks.push({ type: 'callout', tone, text: joinLines([callout[2], ...body.slice(1)]) });
+      if (callout && tone) blocks.push({ type: 'callout', tone, text: frameText([callout[2], ...body.slice(1)].filter((part, at) => at > 0 || part)) });
       else blocks.push({ type: 'quote', text: joinLines(body) });
+      continue;
+    }
+
+    // A table needs its rule line under the header: a lone « |…| » stays text.
+    if (TABLE_ROW.test(trimmed) && TABLE_RULE.test(lines[i + 1]?.trim() ?? '')) {
+      const rows = [{ cells: cells(trimmed) }];
+      i += 2;
+      while (i < lines.length && TABLE_ROW.test(lines[i].trim())) { rows.push({ cells: cells(lines[i]) }); i += 1; }
+      blocks.push({ type: 'table', rows });
       continue;
     }
 
@@ -90,6 +114,7 @@ export function markdownToBlocks(markdown: string): ArticleBlock[] {
     }
 
     const body: string[] = [];
+    // A « | » line that opened no table is prose like any other.
     while (i < lines.length && lines[i].trim() && (body.length === 0 || !startsBlock(lines[i]))) { body.push(lines[i]); i += 1; }
     blocks.push({ type: 'paragraph', text: joinLines(body) });
   }
@@ -102,7 +127,11 @@ export function blocksToMarkdown(blocks: ArticleBlock[]): string {
     switch (block.type) {
       case 'heading': return `${'#'.repeat(block.level)} ${block.text}`;
       case 'quote': return `> ${block.text}`;
-      case 'callout': return `> [!${CALLOUTS[block.tone].mark}]\n> ${block.text}`;
+      case 'callout': return `> [!${CALLOUTS[block.tone].mark}]\n${block.text.split('\n').map((line) => (line ? `> ${line}` : '>')).join('\n')}`;
+      case 'table': return block.rows.map((row, index) => {
+        const line = `| ${row.cells.map((cell) => cell.text.replace(/\|/g, '\\|')).join(' | ')} |`;
+        return index === 0 ? `${line}\n|${row.cells.map(() => ' --- ').join('|')}|` : line;
+      }).join('\n');
       case 'list': return block.items.map((item, index) => `${block.ordered ? `${index + 1}.` : '-'} ${item.text}`).join('\n');
       case 'code': return `\`\`\`${block.language ?? ''}\n${block.text}\n\`\`\``;
       case 'image': return `![${block.alt ?? ''}](${block.url}${block.caption ? ` "${block.caption.replace(/"/g, '’')}"` : ''})`;
@@ -116,7 +145,7 @@ export function blocksToMarkdown(blocks: ArticleBlock[]): string {
 /** Anchor for a heading, shared by the outline and the rendered article. */
 export function headingId(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[*`[\]()]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+    .replace(/==\{\w+\}|[*`[\]()=~\\]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
 }
 
 /** The same count the backend derives on save (text, caption and alt, 200 words a minute). */
@@ -125,6 +154,7 @@ export function articleStats(blocks: ArticleBlock[]) {
   blocks.forEach((block) => {
     if ('text' in block && block.text) prose.push(block.text);
     if (block.type === 'list') block.items.forEach((item) => prose.push(item.text));
+    if (block.type === 'table') block.rows.forEach((row) => row.cells.forEach((cell) => prose.push(cell.text)));
     if (block.type === 'image') prose.push(block.alt ?? '', block.caption ?? '');
   });
   const words = prose.join(' ').trim().split(/\s+/).filter(Boolean).length;
