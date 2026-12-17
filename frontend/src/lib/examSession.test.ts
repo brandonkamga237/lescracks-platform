@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ExamBlock } from '@/services/types';
-import { formatRemaining, isAnswered, reminderPassed, shuffled } from './examSession';
+import { durationLabel, formatRemaining, isAnswered, reminderPassed, shuffled } from './examSession';
 
 const code: ExamBlock = {
   id: 'c', type: 'CODE', prompt: '', points: 1, options: [], correct: [], answerKey: '', language: 'Python',
@@ -53,5 +53,13 @@ describe('shuffled', () => {
         expect(order.some((value, index) => value !== index)).toBe(true);
       }
     }
+  });
+});
+
+describe('durationLabel', () => {
+  it('reads as a person would say it', () => {
+    expect(durationLabel(45)).toBe('45 minutes');
+    expect(durationLabel(180)).toBe('3 h');
+    expect(durationLabel(65)).toBe('1 h 05');
   });
 });

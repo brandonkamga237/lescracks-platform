@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import BeforeStart from '@/components/exam/BeforeStart';
+import DisplaySettings from '@/components/exam/DisplaySettings';
 import ExamSheet from '@/components/exam/ExamSheet';
 import { ArrowLeft } from '@/components/icons';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
+import { useStoredChoice } from '@/hooks/useStoredChoice';
 import { adminExamImage } from '@/lib/examImages';
 import { afterSaves } from '@/lib/pendingSave';
+import { TEXT_SIZES } from '@/lib/readingSettings';
 import { adminApi } from '@/services/adminApi';
 
 /** The draft, sat as a candidate would sit it. Nothing is sent and nothing is kept. */
@@ -16,6 +19,7 @@ export default function AdminExamPreview() {
   const navigate = useNavigate();
   const exam = useApi((signal) => afterSaves(() => adminApi.exam(id, signal)), [id]);
   const [started, setStarted] = useState(false);
+  const [textSize, setTextSize] = useStoredChoice('reading:size', TEXT_SIZES, 'medium');
   const back = `/admin/examens/${id}`;
 
   if (exam.error) return <ErrorState title={exam.error.message} onRetry={exam.reload} />;
@@ -26,9 +30,13 @@ export default function AdminExamPreview() {
     return <ExamSheet title={title} steps={steps} durationMinutes={rules.durationMinutes} resolveImage={adminExamImage} onFinish={() => navigate(back)} />;
   }
   return (
-    <main className="mx-auto min-h-[100dvh] max-w-[46rem] px-4 py-8">
-      <Link to={back} className="mb-6 inline-flex min-h-9 items-center gap-2 text-sm text-t3 hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden />Retour à l’éditeur</Link>
-      <BeforeStart title={title} presentation={presentation} rules={rules} steps={steps} resolveImage={adminExamImage} onStart={() => { window.scrollTo(0, 0); setStarted(true); }} />
+    <main data-text-size={textSize} className="mx-auto min-h-[100dvh] max-w-6xl px-4 pb-16 pt-4 text-t2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <Link to={back} className="inline-flex min-h-11 items-center gap-2 text-sm text-t3 hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden />Retour à l’éditeur</Link>
+        <DisplaySettings size={textSize} onSizeChange={setTextSize} />
+      </div>
+      <BeforeStart title={title} presentation={presentation} rules={rules} steps={steps} resolveImage={adminExamImage}
+        startLabel="Commencer l’aperçu" onStart={() => { window.scrollTo(0, 0); setStarted(true); }} />
     </main>
   );
 }

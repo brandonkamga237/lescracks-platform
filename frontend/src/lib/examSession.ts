@@ -50,3 +50,11 @@ export function shuffled(count: number, seed: string): number[] {
   if (count > 1 && order.every((value, index) => value === index)) order.push(order.shift()!);
   return order;
 }
+
+/** « 3 h », « 1 h 30 », « 45 minutes ». */
+export function durationLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} minutes`;
+  return `${hours} h${rest ? ` ${String(rest).padStart(2, '0')}` : ''}`;
+}
