@@ -20,7 +20,7 @@ export default function HowItGoes({ rules, steps }: { rules: ExamRules; steps: E
     { Icon: Target, title: 'Ce qu’il faut pour réussir', text: `${rules.passPercent}\u00a0% des points. À partir de ${rules.distinctionPercent}\u00a0%, ton certificat porte la mention « avec distinction ».${minimums}` },
     { Icon: Mail, title: 'Le résultat vient après', text: `Rien n’est corrigé pendant que tu travailles. Un correcteur lit ce que tu as rendu, puis tu reçois ton résultat par e-mail sous ${rules.resultDelayDays} jours.` },
     { Icon: RotateCcw, title: 'Raté ? Ce n’est pas fini', text: 'Une deuxième tentative s’ouvre deux semaines après le résultat, avec un autre sujet.' },
-    { Icon: Sparkles, title: 'L’IA n’est pas interdite', text: 'Dis-nous simplement si tu t’en es servi, et comment. Certaines questions portent sur tes propres choix : on y répond avec ce qu’on a compris.' },
+    { Icon: Sparkles, title: 'L’IA n’est pas interdite', text: 'Sers-t’en si elle t’aide, mais dis-le : où, et comment. Certaines questions portent sur ce que tu as rendu, et là, seul ce que tu as compris compte.' },
     ...(typed ? [{ Icon: Pencil, title: 'Certaines réponses se tapent', text: 'Sur certaines questions, le collage est désactivé : écris ta réponse avec tes mots.' }] : []),
   ];
   return (

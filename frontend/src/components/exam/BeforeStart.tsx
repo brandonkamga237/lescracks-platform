@@ -123,6 +123,10 @@ export default function BeforeStart({ title, presentation, rules, steps, resolve
             <HowItGoes rules={rules} steps={steps} />
           </Section>
 
+          <Section title="Un examen parmi d’autres">
+            <p className="text-t2">Chaque examen vise un objectif précis, et il y en a dans plusieurs domaines. Choisis-en un dans la catégorie qui t’intéresse.</p>
+          </Section>
+
           <div className="flex flex-col items-start gap-3 rounded-card border border-gold-400/40 bg-gold-400/10 p-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-display text-lg font-semibold text-t1">Tu es prêt ? Respire, lis bien, et vas-y.</p>
             {start('secondary')}
@@ -140,7 +144,7 @@ export default function BeforeStart({ title, presentation, rules, steps, resolve
             <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-gold-ink">Réussi</p>
           </div>
           <ul className="mt-4 space-y-2 text-sm text-t2">
-            {['Tout le monde peut le vérifier avec son code.', `Mention « avec distinction » à partir de ${rules.distinctionPercent}\u00a0%.`, 'Tu peux le partager et il s’ajoute à ton profil.'].map((line) => (
+            {['Il a son lien et son code. Un recruteur, un proche ou un ami l’ouvre et voit qu’il est authentique.', 'Sa page montre aussi les preuves : ce que tu as trouvé, ce que tu as raté, les remarques du correcteur.', `Mention « avec distinction » à partir de ${rules.distinctionPercent}\u00a0%.`, 'Tu peux le partager, et il s’ajoute à ton profil.'].map((line) => (
               <li key={line} className="flex gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-gold-ink" aria-hidden />{line}</li>
             ))}
           </ul>
