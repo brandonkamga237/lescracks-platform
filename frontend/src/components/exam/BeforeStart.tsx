@@ -144,7 +144,7 @@ export default function BeforeStart({ title, presentation, rules, steps, resolve
             <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-gold-ink">Réussi</p>
           </div>
           <ul className="mt-4 space-y-2 text-sm text-t2">
-            {['Il a son lien et son code. Un recruteur, un proche ou un ami l’ouvre et voit qu’il est authentique.', 'Il montre aussi comment tu as travaillé : ce que tu as trouvé, ce que tu as raté, les remarques du correcteur.', `Mention « avec distinction » à partir de ${rules.distinctionPercent}\u00a0%.`, 'Tu peux le partager, et il s’ajoute à ton profil.'].map((line) => (
+            {['Il a son lien et son code. Un recruteur, un proche ou un ami l’ouvre et voit qu’il est authentique.', 'Sa page montre aussi les preuves : ce que tu as trouvé, ce que tu as raté, les remarques du correcteur.', `Mention « avec distinction » à partir de ${rules.distinctionPercent}\u00a0%.`, 'Tu peux le partager, et il s’ajoute à ton profil.'].map((line) => (
               <li key={line} className="flex gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-gold-ink" aria-hidden />{line}</li>
             ))}
           </ul>
