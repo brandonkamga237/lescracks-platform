@@ -37,6 +37,11 @@ class ExamImageServiceTest {
             return Optional.ofNullable(stored.get(key))
                     .map(type -> new StorageService.StoredObject(new ByteArrayInputStream(PNG), type, PNG.length));
         }
+
+        @Override
+        public void delete(String key) {
+            stored.remove(key);
+        }
     });
 
     @Test
