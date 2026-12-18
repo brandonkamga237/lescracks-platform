@@ -5,6 +5,7 @@ import { AdminConfirm } from '@/components/admin/AdminTable';
 import ExamDocument from '@/components/admin/exam/ExamDocument';
 import PresentationFields from '@/components/admin/exam/PresentationFields';
 import RulesFields from '@/components/admin/exam/RulesFields';
+import VariantsPanel from '@/components/admin/exam/VariantsPanel';
 import { ArrowLeft } from '@/components/icons';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
@@ -17,10 +18,10 @@ import type { ExamRequest } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
 import type { Exam } from '@/services/types';
 
-type Tab = 'content' | 'presentation' | 'rules';
+type Tab = 'content' | 'presentation' | 'rules' | 'variants';
 type SaveState = 'saved' | 'pending' | 'saving' | 'failed';
 
-const TABS: Array<[Tab, string]> = [['content', 'Contenu'], ['presentation', 'Présentation'], ['rules', 'Réglages']];
+const TABS: Array<[Tab, string]> = [['content', 'Contenu'], ['presentation', 'Présentation'], ['rules', 'Réglages'], ['variants', 'Variantes']];
 
 const toRequest = ({ title, presentation, rules, steps }: Exam): ExamRequest => ({ title, presentation, rules, steps });
 
@@ -146,6 +147,7 @@ function Editor({ exam }: EditorProps) {
       {tab === 'content' && <ExamDocument steps={form.steps} onChange={(steps) => update({ steps })} uploadImage={uploadImage} />}
       {tab === 'presentation' && <PresentationFields value={form.presentation} onChange={(presentation) => update({ presentation })} uploadImage={uploadImage} />}
       {tab === 'rules' && <RulesFields value={form.rules} onChange={(rules) => update({ rules })} />}
+      {tab === 'variants' && <VariantsPanel examId={meta.id} />}
 
       <AdminConfirm
         open={confirming}
