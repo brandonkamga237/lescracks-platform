@@ -34,6 +34,21 @@ class ExamContentTest {
     }
 
     @Test
+    @DisplayName("the answer keys are those of the short answers, each once and in order, and a file block asks for a file")
+    void variantNeeds() {
+        Block bug = new Block("a", BlockType.SHORT, "Quel commit ?", 5, List.of(), List.of(), "commit_bug", "", List.of(), false);
+        Block again = new Block("b", BlockType.SHORT, "Et pourquoi ?", 5, List.of(), List.of(), "commit_bug", "", List.of(), false);
+        Block tree = new Block("c", BlockType.SHORT, "Quel arbre ?", 5, List.of(), List.of(), "arbre_final", "", List.of(), false);
+        ExamContent withFile = new ExamContent(List.of(new Step("Réparer", 0, List.of(block("f", BlockType.FILE, 0), bug, again, tree))));
+        ExamContent withoutFile = new ExamContent(List.of(new Step("Écrire", 0, List.of(block("w", BlockType.WRITTEN, 5)))));
+
+        assertThat(withFile.answerKeys()).containsExactly("arbre_final", "commit_bug");
+        assertThat(withFile.needsFile()).isTrue();
+        assertThat(withoutFile.answerKeys()).isEmpty();
+        assertThat(withoutFile.needsFile()).isFalse();
+    }
+
+    @Test
     @DisplayName("a code to inspect keeps its blank lines, a quiz cannot offer a blank choice")
     void blankLines() {
         List<String> lines = List.of("FROM python:latest", "", "COPY . .");
