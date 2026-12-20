@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 /** What a candidate works through, in order. */
 public record ExamContent(List<Step> steps) {
@@ -14,6 +15,20 @@ public record ExamContent(List<Step> steps) {
 
     public static ExamContent empty() {
         return new ExamContent(List.of());
+    }
+
+    /** The keys under which a variant must give the expected answer, one per short answer. */
+    public Set<String> answerKeys() {
+        Set<String> keys = new TreeSet<>();
+        steps.stream().flatMap(step -> step.blocks().stream())
+                .filter(block -> block.type() == BlockType.SHORT && !block.answerKey().isEmpty())
+                .forEach(block -> keys.add(block.answerKey()));
+        return keys;
+    }
+
+    /** Whether each candidate is handed a file of their own. */
+    public boolean needsFile() {
+        return steps.stream().flatMap(step -> step.blocks().stream()).anyMatch(block -> block.type() == BlockType.FILE);
     }
 
     public int totalPoints() {

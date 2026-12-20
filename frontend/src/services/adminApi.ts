@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -163,6 +163,16 @@ export const adminApi = {
     form.append('image', await prepareImage(image));
     return http.postForm<{ key: string }>('/exams/admin/images', form);
   },
+  examVariants: (id: number, signal?: AbortSignal) => http.get<ExamVariants>(`/exams/admin/${id}/variants`, undefined, signal),
+  addExamVariant: (id: number, variant: { label: string; answers: Record<string, string>; file: File | null }) => {
+    const form = new FormData();
+    form.append('label', variant.label);
+    form.append('answers', JSON.stringify(variant.answers));
+    if (variant.file) form.append('file', variant.file);
+    return http.postForm<ExamVariant>(`/exams/admin/${id}/variants`, form);
+  },
+  removeExamVariant: (id: number, variantId: number) => http.delete<void>(`/exams/admin/${id}/variants/${variantId}`),
+  downloadExamVariantFile: (id: number, variantId: number, name: string) => downloadCsv(`/exams/admin/${id}/variants/${variantId}/file`, name),
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),
   deleteCategory: (id: number) => http.delete<void>(`/admin/categories/${id}`),

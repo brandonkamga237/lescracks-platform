@@ -18,6 +18,7 @@ export default function AdminExamPreview() {
   const id = Number(useParams().id);
   const navigate = useNavigate();
   const exam = useApi((signal) => afterSaves(() => adminApi.exam(id, signal)), [id]);
+  const variants = useApi((signal) => adminApi.examVariants(id, signal), [id]);
   const [started, setStarted] = useState(false);
   const [textSize, setTextSize] = useStoredChoice('reading:size', TEXT_SIZES, 'medium');
   const back = `/admin/examens/${id}`;
@@ -27,7 +28,10 @@ export default function AdminExamPreview() {
   const { title, presentation, rules, steps } = exam.data;
 
   if (started) {
-    return <ExamSheet title={title} cover={presentation.cover} steps={steps} durationMinutes={rules.durationMinutes} resolveImage={adminExamImage} onFinish={() => navigate(back)} />;
+    // The preview hands out the first variant that has a file, to show what a candidate would be given.
+    const sample = variants.data?.variants.find((variant) => variant.fileName);
+    const workFile = sample ? { name: sample.fileName as string, onDownload: () => void adminApi.downloadExamVariantFile(id, sample.id, sample.fileName as string) } : null;
+    return <ExamSheet title={title} cover={presentation.cover} steps={steps} durationMinutes={rules.durationMinutes} resolveImage={adminExamImage} workFile={workFile} onFinish={() => navigate(back)} />;
   }
   return (
     <main data-text-size={textSize} className="mx-auto min-h-[100dvh] max-w-6xl px-4 pb-16 pt-4 text-t2">

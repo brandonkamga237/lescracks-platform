@@ -698,6 +698,22 @@ export interface ExamSummary {
   updatedAt: string;
 }
 
+export interface ExamVariant {
+  id: number;
+  label: string;
+  fileName: string | null;
+  fileSize: number | null;
+  answers: Record<string, string>;
+  missingKeys: string[];
+  createdAt: string;
+}
+
+export interface ExamVariants {
+  expectedKeys: string[];
+  needsFile: boolean;
+  variants: ExamVariant[];
+}
+
 export interface Exam {
   id: number;
   slug: string;
