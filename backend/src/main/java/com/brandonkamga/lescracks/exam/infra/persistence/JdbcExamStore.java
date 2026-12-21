@@ -158,6 +158,12 @@ class JdbcExamStore implements ExamStore {
     }
 
     @Override
+    public Optional<ExamVersion> findVersion(Long versionId) {
+        return jdbc.sql("SELECT " + VERSION_COLUMNS + " FROM exam_versions WHERE id = :id")
+                .param("id", versionId).query(version).optional();
+    }
+
+    @Override
     public ExamVersion saveVersion(ExamVersion saved) {
         boolean isNew = saved.getId() == null;
         var statement = jdbc.sql(isNew ? """

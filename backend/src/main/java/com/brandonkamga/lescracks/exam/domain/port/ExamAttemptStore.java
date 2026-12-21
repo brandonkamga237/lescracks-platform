@@ -10,6 +10,8 @@ import java.util.Optional;
 
 public interface ExamAttemptStore {
 
+    Optional<ExamAttempt> find(Long id);
+
     /** The latest attempt of a registration. */
     Optional<ExamAttempt> findByRegistration(Long registrationId);
 

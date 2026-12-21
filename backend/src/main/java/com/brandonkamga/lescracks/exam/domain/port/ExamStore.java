@@ -33,6 +33,9 @@ public interface ExamStore {
 
     Optional<ExamVersion> findLatestPublished(Long examId);
 
+    /** A version by id, whatever its status: an attempt keeps reading the one it started with. */
+    Optional<ExamVersion> findVersion(Long versionId);
+
     ExamVersion saveVersion(ExamVersion version);
 
     /** The exams that have a published version, the latest one, the most recently opened first. */
