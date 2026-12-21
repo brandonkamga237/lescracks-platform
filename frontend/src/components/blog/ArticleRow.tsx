@@ -23,7 +23,7 @@ export default function ArticleRow({ article, dense = false }: { article: Articl
       </span>
       {article.coverImage && !broken && (
         <img src={article.coverImage} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)}
-          className={cn('shrink-0 rounded-card border border-line-soft object-cover', dense ? 'h-16 w-16' : 'h-20 w-20 sm:w-32')} />
+          className={cn('shrink-0 rounded-card border border-line-soft bg-noir-900 object-contain', dense ? 'h-16 w-16' : 'h-20 w-20 sm:w-32')} />
       )}
     </Link>
   );

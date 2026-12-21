@@ -1,6 +1,6 @@
 import { Clock, Flag, Mail, Pencil, RotateCcw, Sparkles, Target, type IconType } from '@/components/icons';
 import { durationLabel } from '@/lib/examSession';
-import type { ExamRules, ExamStep } from '@/services/types';
+import type { ExamOutline, ExamRules } from '@/services/types';
 
 interface Point {
   Icon: IconType;
@@ -9,11 +9,11 @@ interface Point {
 }
 
 /** The rules, told the way someone would tell them before the start. */
-export default function HowItGoes({ rules, steps }: { rules: ExamRules; steps: ExamStep[] }) {
+export default function HowItGoes({ rules, steps }: { rules: ExamRules; steps: ExamOutline[] }) {
   const minimums = steps.filter((step) => step.minimumPoints > 0)
     .map((step) => ` Sur l’étape « ${step.title} », il te faut aussi au moins ${step.minimumPoints} points, quel que soit ton total.`)
     .join('');
-  const typed = steps.some((step) => step.blocks.some((block) => block.pasteBlocked));
+  const typed = steps.some((step) => step.typed);
   const points: Point[] = [
     { Icon: Clock, title: 'Installe-toi au calme', text: `Tu as ${durationLabel(rules.durationMinutes)}. Le chrono part quand tu commences et ne s’arrête plus : choisis un moment où personne ne viendra te déranger.` },
     { Icon: Flag, title: 'Avance dans l’ordre que tu veux', text: 'Une question te résiste ? Marque-la « à revoir », passe à la suite et reviens-y plus tard.' },

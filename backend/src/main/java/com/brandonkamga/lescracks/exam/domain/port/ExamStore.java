@@ -1,10 +1,15 @@
 package com.brandonkamga.lescracks.exam.domain.port;
 
 import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.model.ExamSearch;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSummary;
 import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
+import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
+import com.brandonkamga.lescracks.shared.paging.PageQuery;
+import com.brandonkamga.lescracks.shared.paging.Paged;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface ExamStore {
@@ -25,4 +30,14 @@ public interface ExamStore {
     Optional<ExamVersion> findLatestPublished(Long examId);
 
     ExamVersion saveVersion(ExamVersion version);
+
+    /** The exams that have a published version, the latest one, the most recently opened first. */
+    Paged<PublishedExam> searchPublished(ExamSearch search, PageQuery page);
+
+    Optional<PublishedExam> findPublishedBySlug(String slug);
+
+    /** How many published exams each theme holds; themes with none are absent. */
+    Map<Long, Long> countPublishedByCategory();
+
+    Map<Long, Long> countPublishedByTag();
 }

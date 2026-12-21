@@ -132,7 +132,7 @@ export default function BlogPost() {
               </header>
               <div ref={cover} className="relative aspect-[16/9] overflow-hidden rounded-card bg-noir-900">
                 {loaded.coverImage && failedImage !== loaded.coverImage
-                  ? <img src={loaded.coverImage} alt={`Illustration de ${loaded.title}`} onError={() => setFailedImage(loaded.coverImage)} className="h-full w-full object-cover" />
+                  ? <img src={loaded.coverImage} alt={`Illustration de ${loaded.title}`} onError={() => setFailedImage(loaded.coverImage)} className="h-full w-full object-contain" />
                   : <ArticleCover size="spotlight" />}
               </div>
               <p className="mt-8 whitespace-pre-line break-words text-lg font-medium leading-relaxed text-t1">{loaded.description}</p>

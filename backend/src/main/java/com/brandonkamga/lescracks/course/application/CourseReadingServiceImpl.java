@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountSummary;
 import com.brandonkamga.lescracks.course.application.CourseListing.Facet;
 import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.CourseCompleted;
 import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
@@ -11,6 +12,7 @@ import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
+import com.brandonkamga.lescracks.course.domain.port.CourseEvents;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
@@ -47,10 +49,11 @@ public class CourseReadingServiceImpl implements CourseReadingService {
     private final ReviewStore review;
     private final TaxonomyService taxonomy;
     private final AccountDirectory accounts;
+    private final CourseEvents events;
     private final Clock clock;
 
     public CourseReadingServiceImpl(CourseStore courses, LessonStore lessons, QuestionStore questions, ProgressStore progress, ReviewStore review,
-                                    TaxonomyService taxonomy, AccountDirectory accounts, Clock clock) {
+                                    TaxonomyService taxonomy, AccountDirectory accounts, CourseEvents events, Clock clock) {
         this.courses = courses;
         this.lessons = lessons;
         this.questions = questions;
@@ -58,6 +61,7 @@ public class CourseReadingServiceImpl implements CourseReadingService {
         this.review = review;
         this.taxonomy = taxonomy;
         this.accounts = accounts;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -125,6 +129,7 @@ public class CourseReadingServiceImpl implements CourseReadingService {
             boolean correct = checked.result().correct();
             progress.recordAttempt(new QuestionAttempt(account, questionId, checked.ticked().stream().sorted().toList(), correct, clock.instant()));
             review.noteLessonAnswer(account, questionId, correct, clock.instant());
+            if (correct) lessons.findPublished(List.of(question.lessonId())).stream().findFirst().ifPresent(lesson -> announceIfComplete(account, lesson.courseId()));
         }
         return checked.result();
     }
@@ -136,7 +141,15 @@ public class CourseReadingServiceImpl implements CourseReadingService {
         if (account == null) throw new BadRequestException("Connecte-toi avec ton compte pour suivre ta progression.");
         if (!reading.questions().isEmpty()) throw new BadRequestException("Cette leçon se termine par ses questions : réponds-y d’abord.");
         progress.complete(account, reading.lesson().id(), clock.instant());
+        announceIfComplete(account, reading.course().getId());
         return requireLesson(courseSlug, lessonSlug, email);
+    }
+
+    /** Said every time the course stands complete, so the listeners must tolerate a repeat. */
+    private void announceIfComplete(Long account, Long courseId) {
+        List<LessonProgress> held = progress.lessonProgress(account, List.of(courseId));
+        if (held.isEmpty() || !held.stream().allMatch(LessonProgress::done)) return;
+        courses.findById(courseId).filter(Course::isPublished).ifPresent(course -> events.completed(new CourseCompleted(account, courseId, course.getTitle())));
     }
 
     private Course requirePublished(String slug) {

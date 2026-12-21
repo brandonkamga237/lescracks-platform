@@ -109,4 +109,25 @@ class AdminExamControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Une étape est vide.\nAucune compétence."));
     }
+
+    @Test
+    @DisplayName("filing an exam answers 200 with its theme and tags")
+    void classify() throws Exception {
+        Instant now = Instant.parse("2026-12-17T10:00:00Z");
+        Exam exam = Exam.builder().id(4L).slug("linux").title("Linux").categoryId(7L).tagIds(new java.util.HashSet<>(java.util.Set.of(3L, 4L))).updatedAt(now).build();
+        when(exams.classify(4L, 7L, java.util.List.of(3L, 4L))).thenReturn(new ExamDetail(exam, ExamVersion.draft(4L, 1, now), null));
+
+        mockMvc.perform(put("/api/exams/admin/4/classification").contentType(MediaType.APPLICATION_JSON).content("{\"categoryId\":7,\"tagIds\":[3,4]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId").value(7))
+                .andExpect(jsonPath("$.tagIds[1]").value(4));
+    }
+
+    @Test
+    @DisplayName("filing an exam without a list of tags answers 400")
+    void classifyNeedsTags() throws Exception {
+        mockMvc.perform(put("/api/exams/admin/4/classification").contentType(MediaType.APPLICATION_JSON).content("{\"categoryId\":7}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(exams);
+    }
 }

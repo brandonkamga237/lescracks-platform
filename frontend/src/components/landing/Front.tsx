@@ -31,7 +31,7 @@ function FeaturedArticle({ article }: { article: ArticleSummary }) {
       <Link to={articlePath(article)} className="group mt-4 block">
         <p className="text-sm text-gold-ink">À la une</p>
         {article.coverImage && !broken && (
-          <img src={article.coverImage} alt="" decoding="async" onError={() => setBroken(true)} className="mt-3 aspect-video w-full rounded-card border border-line-soft object-cover" />
+          <img src={article.coverImage} alt="" decoding="async" onError={() => setBroken(true)} className="mt-3 aspect-video w-full rounded-card border border-line-soft bg-noir-900 object-contain" />
         )}
         <h2 className="mt-4 text-balance text-xl font-semibold leading-snug tracking-tight group-hover:text-gold-ink sm:text-2xl">{article.title}</h2>
         <p className="mt-2 text-sm text-t4">

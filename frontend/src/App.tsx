@@ -33,6 +33,8 @@ const Courses = lazy(() => import('@/pages/Courses'));
 const CourseReview = lazy(() => import('@/pages/CourseReview'));
 const CourseDetail = lazy(() => import('@/pages/CourseDetail'));
 const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
+const Exams = lazy(() => import('@/pages/Exams'));
+const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
 const Tutorials = lazy(() => import('@/pages/Tutorials'));
 const TutorialDetail = lazy(() => import('@/pages/TutorialDetail'));
 
@@ -190,6 +192,8 @@ function AppRoutes() {
         <Route path="/cours/revision" element={<CourseReview />} />
         <Route path="/cours/:slug" element={<CourseDetail />} />
         <Route path="/cours/:slug/:lessonSlug" element={<CourseLesson />} />
+        <Route path="/examens" element={<Exams />} />
+        <Route path="/examens/:slug" element={<ExamDetail />} />
         <Route path="/rendez-vous" element={<Evenements />} />
         <Route path="/rendez-vous/:id" element={<EvenementDetail />} />
         {/* Verifying a code is done by a recruiter who has no account and wants none. */}

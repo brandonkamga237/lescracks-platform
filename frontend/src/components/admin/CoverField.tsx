@@ -39,7 +39,7 @@ export default function CoverField({ value, onChange, disabled = false, fallback
       <p className="text-sm text-t2">Couverture</p>
       <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded border border-line bg-noir-800 sm:w-56">
-          {shown ? <img src={shown} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-xs text-t4">Aucune image</span>}
+          {shown ? <img src={shown} alt="" className="h-full w-full object-contain" /> : <span className="flex h-full items-center justify-center text-xs text-t4">Aucune image</span>}
           {!value && fallback && fallbackLabel && <span className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] text-t2">{fallbackLabel}</span>}
         </div>
         <div className="space-y-2">

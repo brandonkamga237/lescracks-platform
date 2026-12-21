@@ -7,18 +7,25 @@ import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.shared.exception.ConflictException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.util.Slugs;
+import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ExamAuthoringServiceImpl implements ExamAuthoringService {
 
     private final ExamStore exams;
+    private final TaxonomyService taxonomy;
     private final Clock clock;
 
-    public ExamAuthoringServiceImpl(ExamStore exams, Clock clock) {
+    public ExamAuthoringServiceImpl(ExamStore exams, TaxonomyService taxonomy, Clock clock) {
         this.exams = exams;
+        this.taxonomy = taxonomy;
         this.clock = clock;
     }
 
@@ -71,6 +78,17 @@ public class ExamAuthoringServiceImpl implements ExamAuthoringService {
         draft.publish(clock.instant());
         ExamVersion published = exams.saveVersion(draft);
         return new ExamDetail(exam, published, published.getNumber());
+    }
+
+    @Override
+    public ExamDetail classify(Long id, Long categoryId, Collection<Long> tagIds) {
+        Exam exam = exam(id);
+        Long theme = categoryId == null ? null : taxonomy.requireCategory(categoryId).getId();
+        Set<Long> tags = taxonomy.requireTags(tagIds == null ? List.of() : tagIds).stream().map(Tag::getId).collect(Collectors.toSet());
+        exam.classify(theme, tags, clock.instant());
+        Exam saved = exams.save(exam);
+        ExamVersion published = exams.findLatestPublished(id).orElse(null);
+        return new ExamDetail(saved, exams.findDraft(id).orElse(published), published == null ? null : published.getNumber());
     }
 
     @Override

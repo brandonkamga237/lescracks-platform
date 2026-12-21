@@ -14,6 +14,8 @@ import com.brandonkamga.lescracks.storage.domain.PrivateStorage;
 import com.brandonkamga.lescracks.storage.domain.StorageService;
 import com.brandonkamga.lescracks.storage.domain.Upload;
 
+import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.mockito.Mockito.mock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -62,7 +65,7 @@ class ExamVariantServiceTest {
 
     @BeforeEach
     void anExamWithTwoShortAnswersAndAFile() {
-        ExamAuthoringService authoring = new ExamAuthoringServiceImpl(exams, CLOCK);
+        ExamAuthoringService authoring = new ExamAuthoringServiceImpl(exams, mock(TaxonomyService.class), CLOCK);
         examId = authoring.create("Git").exam().getId();
         List<Block> blocks = List.of(
                 new Block("f", BlockType.FILE, "Télécharge ton dépôt.", 0, List.of(), List.of(), "", "", List.of(), false),

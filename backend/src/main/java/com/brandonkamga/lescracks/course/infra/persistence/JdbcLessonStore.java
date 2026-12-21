@@ -30,7 +30,7 @@ class JdbcLessonStore implements LessonStore {
             row.getInt("position"), row.getString("title"), instant(row, "created_at"), instant(row, "updated_at"));
 
     private static final RowMapper<PublishedLesson> PUBLISHED = (row, number) -> new PublishedLesson(row.getLong("id"), row.getString("title"), row.getString("slug"),
-            row.getString("course_slug"), instant(row, "updated_at"));
+            row.getString("course_slug"), instant(row, "updated_at"), row.getLong("course_id"));
 
     private final JdbcClient jdbc;
 
@@ -60,7 +60,7 @@ class JdbcLessonStore implements LessonStore {
     public List<PublishedLesson> findPublished(Collection<Long> ids) {
         if (ids.isEmpty()) return List.of();
         return jdbc.sql("""
-                        SELECT l.id, l.title, l.slug, c.slug AS course_slug, l.updated_at
+                        SELECT l.id, l.title, l.slug, c.slug AS course_slug, l.updated_at, l.course_id
                         FROM course_lessons l JOIN courses c ON c.id = l.course_id
                         WHERE l.id IN (:ids) AND c.status = 'PUBLISHED'""")
                 .param("ids", ids)
@@ -70,7 +70,7 @@ class JdbcLessonStore implements LessonStore {
     @Override
     public List<PublishedLesson> listPublished() {
         return jdbc.sql("""
-                        SELECT l.id, l.title, l.slug, c.slug AS course_slug, l.updated_at
+                        SELECT l.id, l.title, l.slug, c.slug AS course_slug, l.updated_at, l.course_id
                         FROM course_lessons l JOIN courses c ON c.id = l.course_id
                         WHERE c.status = 'PUBLISHED'
                         ORDER BY c.published_at DESC, c.id, l.position, l.id""").query(PUBLISHED).list();

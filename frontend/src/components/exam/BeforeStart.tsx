@@ -6,18 +6,17 @@ import ExamPath from '@/components/exam/ExamPath';
 import HowItGoes from '@/components/exam/HowItGoes';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, BadgeCheck, Check, Clock, Copy, ListTodo, Medal, Target, type IconType } from '@/components/icons';
-import { totalPoints } from '@/lib/exam';
-import { asksAnswer, durationLabel } from '@/lib/examSession';
-import type { ExamPresentation, ExamRules, ExamStep } from '@/services/types';
+import { durationLabel } from '@/lib/examSession';
+import type { ExamOutline, ExamPresentation, ExamRules } from '@/services/types';
 
 interface BeforeStartProps {
   title: string;
   presentation: ExamPresentation;
   rules: ExamRules;
-  steps: ExamStep[];
+  steps: ExamOutline[];
   resolveImage: (src: string) => string;
-  startLabel: string;
-  onStart: () => void;
+  /** What the action says; without an action the page only informs. */
+  action?: { label: string; onClick: () => void };
 }
 
 const HEADING = 'font-display text-xl font-bold tracking-tight text-t1 sm:text-2xl';
@@ -51,20 +50,20 @@ function SetupCommand({ command }: { command: string }) {
 }
 
 /** What announces an exam, and everything a candidate must know before the clock starts. */
-export default function BeforeStart({ title, presentation, rules, steps, resolveImage, startLabel, onStart }: BeforeStartProps) {
+export default function BeforeStart({ title, presentation, rules, steps, resolveImage, action }: BeforeStartProps) {
   const skills = presentation.skills.filter((skill) => skill.trim());
-  const questions = steps.reduce((sum, step) => sum + step.blocks.filter(asksAnswer).length, 0);
+  const questions = steps.reduce((sum, step) => sum + step.questions, 0);
   const facts: Array<[IconType, string]> = [
     [Clock, durationLabel(rules.durationMinutes)],
     [ListTodo, `${questions} question${questions > 1 ? 's' : ''}`],
-    [Target, `${totalPoints(steps)} points`],
+    [Target, `${steps.reduce((sum, step) => sum + step.points, 0)} points`],
     [Medal, 'Certificat valable 3 ans'],
   ];
   const text = (value: string) => <RichText value={value} resolveImage={resolveImage} />;
   // Twice on a long page: the second one stays quiet, so only one reads as the action.
-  const start = (variant: 'primary' | 'secondary') => (
-    <Button variant={variant} size="lg" className="max-sm:w-full" onClick={onStart}>
-      {startLabel}<ArrowRight className="h-4 w-4" aria-hidden />
+  const start = (variant: 'primary' | 'secondary') => action && (
+    <Button variant={variant} size="lg" className="max-sm:w-full" onClick={action.onClick}>
+      {action.label}<ArrowRight className="h-4 w-4" aria-hidden />
     </Button>
   );
 
@@ -127,10 +126,12 @@ export default function BeforeStart({ title, presentation, rules, steps, resolve
             <p className="text-t2">Chaque examen vise un objectif précis, et il y en a dans plusieurs domaines. Choisis-en un dans la catégorie qui t’intéresse.</p>
           </Section>
 
-          <div className="flex flex-col items-start gap-3 rounded-card border border-gold-400/40 bg-gold-400/10 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-display text-lg font-semibold text-t1">Tu es prêt ? Respire, lis bien, et vas-y.</p>
-            {start('secondary')}
-          </div>
+          {action && (
+            <div className="flex flex-col items-start gap-3 rounded-card border border-gold-400/40 bg-gold-400/10 p-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-display text-lg font-semibold text-t1">Tu es prêt ? Respire, lis bien, et vas-y.</p>
+              {start('secondary')}
+            </div>
+          )}
         </div>
 
         <aside aria-label="Ce que tu obtiens" className="rounded-card border border-line-soft bg-card p-5 lg:sticky lg:top-6">

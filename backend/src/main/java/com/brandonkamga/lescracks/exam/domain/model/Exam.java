@@ -8,6 +8,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 /** An exam as it is known from one version to the next: its address and its name. */
 @Data
@@ -18,11 +20,21 @@ public class Exam {
     private Long id;
     private String slug;
     private String title;
+    private Long categoryId;
+    @Builder.Default
+    private Set<Long> tagIds = new HashSet<>();
     private Instant createdAt;
     private Instant updatedAt;
 
     public void rename(String title, Instant now) {
         this.title = requireTitle(title);
+        this.updatedAt = now;
+    }
+
+    /** The theme and tags are the exam's own, not a version's: filing it never starts a new version. */
+    public void classify(Long categoryId, Set<Long> tagIds, Instant now) {
+        this.categoryId = categoryId;
+        this.tagIds = tagIds == null ? new HashSet<>() : new HashSet<>(tagIds);
         this.updatedAt = now;
     }
 

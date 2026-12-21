@@ -20,6 +20,8 @@ public class Badge {
     public static final String HACKATHON_PARTICIPANT = "HACKATHON_PARTICIPANT";
     public static final String HACKATHON_PODIUM = "HACKATHON_PODIUM";
     public static final String HACKATHON_WINNER = "HACKATHON_WINNER";
+    public static final String FIRST_COURSE = "FIRST_COURSE";
+    public static final String FIRST_EXAM = "FIRST_EXAM";
 
     /** The icons the site knows how to draw; anything else would show as a blank circle. */
     public static final Set<String> ICONS = Set.of("award", "trophy", "medal", "code", "calendar-check", "sparkles", "star",
