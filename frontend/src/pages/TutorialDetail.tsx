@@ -4,6 +4,7 @@ import { ArrowLeft } from '@/components/icons';
 import SEO from '@/components/common/SEO';
 import ShareButton from '@/components/common/ShareButton';
 import VideoPlayer from '@/components/media/VideoPlayer';
+import RelatedCourses from '@/components/course/RelatedCourses';
 import RelatedTutorials from '@/components/tutorials/RelatedTutorials';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
@@ -64,6 +65,7 @@ export default function TutorialDetail() {
             )}
             <ShareButton title={tutorial.title} path={tutorialPath(tutorial)} label="Partager le tutoriel" className="mt-8 w-full sm:w-auto" />
             <RelatedTutorials tutorial={tutorial} />
+            <RelatedCourses categoryId={tutorial.categoryId} />
           </div>
         )}
       </Container>

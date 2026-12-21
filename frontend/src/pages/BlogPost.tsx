@@ -7,6 +7,7 @@ import ArticleOutline from '@/components/blog/ArticleOutline';
 import ArticleRenderer from '@/components/blog/ArticleRenderer';
 import ReadingProgress from '@/components/blog/ReadingProgress';
 import ReadingSettings from '@/components/blog/ReadingSettings';
+import RelatedCourses from '@/components/course/RelatedCourses';
 import RelatedArticles from '@/components/blog/RelatedArticles';
 import ArticleComments from '@/components/community/ArticleComments';
 import ReadMarker from '@/components/common/ReadMarker';
@@ -164,6 +165,7 @@ export default function BlogPost() {
           <ArticleComments resourceId={loaded.id} returnPath={articlePath(loaded)} articleSlug={loaded.slug ?? String(loaded.id)} onCountChange={setCommentCount} />
 
           <RelatedArticles article={loaded} />
+          <RelatedCourses categoryId={loaded.categoryId} />
 
           {/* On a phone the reactions sit after the article: the bar keeps them in reach while reading. */}
           <StickyActionBar anchor={actions} startAfter={cover} label="Réagir à l’article" phoneOnly yieldsWhileReading>
