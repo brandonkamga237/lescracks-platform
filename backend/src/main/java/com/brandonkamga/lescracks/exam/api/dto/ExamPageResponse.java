@@ -1,0 +1,24 @@
+package com.brandonkamga.lescracks.exam.api.dto;
+
+import com.brandonkamga.lescracks.exam.application.ExamPage;
+
+import java.util.List;
+
+/**
+ * What anyone may read about an exam before signing up. The steps show their name and their points,
+ * never the blocks: the questions and the expected answers stay on the server.
+ */
+public record ExamPageResponse(String slug, String title, String theme, List<String> tags, PresentationBody presentation,
+                               RulesBody rules, List<StepOutline> steps) {
+
+    public record StepOutline(String title, int points, int minimumPoints) {
+    }
+
+    public static ExamPageResponse of(ExamPage page) {
+        var exam = page.exam().exam();
+        var version = page.exam().version();
+        return new ExamPageResponse(exam.getSlug(), exam.getTitle(), page.theme(), page.tags(), PresentationBody.of(version.getPresentation()),
+                RulesBody.of(version.getRules()),
+                version.getContent().steps().stream().map(step -> new StepOutline(step.title(), step.points(), step.minimumPoints())).toList());
+    }
+}
