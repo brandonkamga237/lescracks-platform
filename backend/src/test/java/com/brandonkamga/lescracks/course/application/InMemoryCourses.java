@@ -126,6 +126,13 @@ final class InMemoryCourses {
         }
 
         @Override
+        public Map<Long, LessonContent> findContents(Collection<Long> lessonIds) {
+            Map<Long, LessonContent> found = new HashMap<>();
+            lessonIds.forEach(id -> findContent(id).ifPresent(content -> found.put(id, content)));
+            return found;
+        }
+
+        @Override
         public void saveContent(LessonContent content, Instant now) {
             contents.put(content.lessonId(), content);
         }

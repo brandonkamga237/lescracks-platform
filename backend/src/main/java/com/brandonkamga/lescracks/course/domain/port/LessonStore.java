@@ -29,6 +29,9 @@ public interface LessonStore {
     /** What the lesson's page holds. Kept apart from the lesson so a list never carries the texts. */
     Optional<LessonContent> findContent(Long lessonId);
 
+    /** The pages of several lessons in one query; a lesson that does not exist is absent. */
+    Map<Long, LessonContent> findContents(Collection<Long> lessonIds);
+
     void saveContent(LessonContent content, Instant now);
 
     void delete(Long id);

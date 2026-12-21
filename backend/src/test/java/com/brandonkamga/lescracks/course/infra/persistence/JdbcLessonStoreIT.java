@@ -147,4 +147,18 @@ class JdbcLessonStoreIT extends PostgresIT {
         lessons.saveContent(LessonContent.of(saved.id(), "", "", ""), NOW.plusSeconds(60));
         assertThat(lessons.findContent(saved.id()).orElseThrow().videoUrl()).isNull();
     }
+
+    @Test
+    @DisplayName("the pages of several lessons come back in one read, keyed by lesson")
+    void contents() {
+        Long git = course("git");
+        Lesson first = lesson(git, "stash", 0);
+        Lesson second = lesson(git, "revert", 1);
+        lessons.saveContent(LessonContent.of(first.id(), null, "", "Un"), NOW);
+        lessons.saveContent(LessonContent.of(second.id(), null, "", "Deux"), NOW);
+
+        assertThat(lessons.findContents(List.of(first.id(), second.id(), 999_999L))).containsOnlyKeys(first.id(), second.id())
+                .extractingByKey(second.id()).extracting(LessonContent::body).isEqualTo("Deux");
+        assertThat(lessons.findContents(List.of())).isEmpty();
+    }
 }
