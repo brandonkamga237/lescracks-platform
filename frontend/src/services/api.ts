@@ -2,7 +2,7 @@ import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
   NewsletterStatus, ResourceLikeStatus, Tag, Tutorial, TutorialTheme, UserIdentity, UserProfile,
-  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, LessonReading, QuestionAnswer, ReviewSession,
+  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, LessonReading, QuestionAnswer, ReviewSession,
 } from '@/services/types';
 
 
@@ -59,6 +59,9 @@ export const api = {
   tutorialThemes: (signal?: AbortSignal) => http.get<TutorialTheme[]>('/tutorials/themes', undefined, signal),
   courses: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
     http.get<CourseListing>('/courses', filters, signal),
+  exams: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
+    http.get<ExamListing>('/exams', filters, signal),
+  examPage: (slug: string, signal?: AbortSignal) => http.get<ExamPage>(`/exams/${encodeURIComponent(slug)}`, undefined, signal),
   course: (slug: string, signal?: AbortSignal) => http.get<CourseOverview>(`/courses/${encodeURIComponent(slug)}`, undefined, signal),
   reportQuestion: (id: number, reason?: string) => http.post<void>(`/courses/questions/${id}/report`, reason ? { reason } : undefined),
   courseLesson: (slug: string, lessonSlug: string, signal?: AbortSignal) =>
