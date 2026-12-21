@@ -54,4 +54,20 @@ class LessonQuestionTest {
         assertThatThrownBy(() -> written(QuestionForm.SINGLE, "?", two, "x")).hasMessageContaining("unique");
         assertThat(written(QuestionForm.MULTIPLE, "?", two, "x").options()).hasSize(2);
     }
+
+    @Test
+    @DisplayName("the right options are known by position, and a tick that cannot answer the question is refused")
+    void choices() {
+        LessonQuestion single = LessonQuestion.written("a", 0, QuestionForm.SINGLE, "Q ?", List.of(new QuestionOption("x", false), new QuestionOption("y", true)), "Parce que.");
+        LessonQuestion multiple = LessonQuestion.written("b", 1, QuestionForm.MULTIPLE, "Q ?",
+                List.of(new QuestionOption("x", true), new QuestionOption("y", false), new QuestionOption("z", true)), "Parce que.");
+
+        assertThat(single.rightChoices()).containsExactly(1);
+        assertThat(multiple.rightChoices()).containsExactlyInAnyOrder(0, 2);
+        assertThat(multiple.requireChoices(List.of(2, 0, 2))).containsExactlyInAnyOrder(0, 2);
+        assertThatThrownBy(() -> single.requireChoices(List.of())).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> single.requireChoices(null)).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> single.requireChoices(List.of(5))).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> single.requireChoices(List.of(0, 1))).isInstanceOf(BadRequestException.class);
+    }
 }
