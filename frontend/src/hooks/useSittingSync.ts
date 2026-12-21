@@ -16,6 +16,8 @@ export function useSittingSync(slug: string) {
   const [state, setState] = useState<SaveState>('saved');
   const pending = useRef(new Map<string, Answer>());
   const timer = useRef<number | undefined>(undefined);
+  // A flush schedules the next one, which cannot name itself while it is being defined.
+  const again = useRef<() => void>(() => undefined);
 
   const flush = useCallback(async () => {
     window.clearTimeout(timer.current);
@@ -35,13 +37,15 @@ export function useSittingSync(slug: string) {
     }));
     if (failed) {
       setState('failed');
-      timer.current = window.setTimeout(() => void flush(), RETRY);
+      timer.current = window.setTimeout(() => again.current(), RETRY);
     } else if (pending.current.size > 0) {
-      timer.current = window.setTimeout(() => void flush(), DELAY);
+      timer.current = window.setTimeout(() => again.current(), DELAY);
     } else {
       setState('saved');
     }
   }, [slug]);
+
+  useEffect(() => { again.current = () => void flush(); }, [flush]);
 
   const save = useCallback((blockId: string, answer: Answer) => {
     pending.current.set(blockId, answer);
