@@ -1,5 +1,6 @@
 package com.brandonkamga.lescracks.exam.infra.event;
 
+import com.brandonkamga.lescracks.exam.domain.model.ExamResultPublished;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSubmitted;
 import com.brandonkamga.lescracks.exam.domain.port.ExamEvents;
 
@@ -18,6 +19,11 @@ public class SpringExamEvents implements ExamEvents {
 
     @Override
     public void submitted(ExamSubmitted event) {
+        publisher.publishEvent(event);
+    }
+
+    @Override
+    public void resultPublished(ExamResultPublished event) {
         publisher.publishEvent(event);
     }
 }
