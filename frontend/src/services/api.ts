@@ -2,7 +2,7 @@ import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
   NewsletterStatus, ResourceLikeStatus, Tag, Tutorial, TutorialTheme, UserIdentity, UserProfile,
-  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, LessonReading, QuestionAnswer, ReviewSession,
+  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, ExamSitting, LessonReading, QuestionAnswer, ReviewSession,
 } from '@/services/types';
 
 
@@ -66,6 +66,21 @@ export const api = {
   examRegistration: (slug: string, signal?: AbortSignal) => http.get<ExamRegistration | undefined>(`/exams/${encodeURIComponent(slug)}/registration`, undefined, signal),
   registerForExam: (slug: string) => http.post<ExamRegistration>(`/exams/${encodeURIComponent(slug)}/registration`, {}),
   withdrawFromExam: (slug: string) => http.delete<ExamRegistration>(`/exams/${encodeURIComponent(slug)}/registration`),
+  /** Undefined while the member has not started the exam (the server answers 204). */
+  examSitting: (slug: string, signal?: AbortSignal) => http.get<ExamSitting | undefined>(`/exams/${encodeURIComponent(slug)}/sitting`, undefined, signal),
+  startExamSitting: (slug: string) => http.post<ExamSitting>(`/exams/${encodeURIComponent(slug)}/sitting`, {}),
+  /** A null answer clears the question. */
+  saveExamAnswer: (slug: string, blockId: string, answer: unknown) =>
+    http.put<void>(`/exams/${encodeURIComponent(slug)}/sitting/answers/${encodeURIComponent(blockId)}`, { answer }),
+  depositExamFile: (slug: string, blockId: string, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return http.postForm<void>(`/exams/${encodeURIComponent(slug)}/sitting/deposits/${encodeURIComponent(blockId)}`, form);
+  },
+  signalExam: (slug: string, kind: 'TAB_LEFT' | 'PASTE_REFUSED') => http.post<void>(`/exams/${encodeURIComponent(slug)}/sitting/signals`, { kind }),
+  submitExam: (slug: string, declaration: { aiUsed: boolean; aiNote: string }) =>
+    http.post<ExamSitting>(`/exams/${encodeURIComponent(slug)}/sitting/submission`, declaration),
+  downloadExamWorkFile: (slug: string, name: string) => http.download(`/exams/${encodeURIComponent(slug)}/sitting/file`, name),
   myExamRegistrations: (signal?: AbortSignal) => http.get<ExamRegistration[]>('/exams/me/registrations', undefined, signal),
   course: (slug: string, signal?: AbortSignal) => http.get<CourseOverview>(`/courses/${encodeURIComponent(slug)}`, undefined, signal),
   reportQuestion: (id: number, reason?: string) => http.post<void>(`/courses/questions/${id}/report`, reason ? { reason } : undefined),
