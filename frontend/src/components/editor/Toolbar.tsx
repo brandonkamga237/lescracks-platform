@@ -6,7 +6,7 @@ import {
   Minimize2, Plus, Quote, Redo2, Strikethrough, Undo2, X, type IconType,
 } from '@/components/icons';
 import { HIGHLIGHTS } from './extensions/highlight';
-import { BLOCK_INSERTS, CALLOUT_INSERTS, type Insert } from './inserts';
+import { BLOCK_INSERTS, CALLOUT_INSERTS, LESSON_INSERTS, type Insert } from './inserts';
 
 interface ToolbarProps {
   editor: Editor;
@@ -15,6 +15,8 @@ interface ToolbarProps {
   onToggleExpanded: () => void;
   answer?: boolean;
   tasks: boolean;
+  /** Offers the blocks only a lesson holds. */
+  lesson?: boolean;
 }
 
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
@@ -25,7 +27,7 @@ const keepSelection = (event: React.MouseEvent) => event.preventDefault();
 
 type Menu = 'highlight' | 'callout' | 'insert' | 'link' | null;
 
-export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded, answer = false, tasks }: ToolbarProps) {
+export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded, answer = false, tasks, lesson = false }: ToolbarProps) {
   const [menu, setMenu] = useState<Menu>(null);
   const [url, setUrl] = useState('');
   const active = useEditorState({
@@ -143,7 +145,7 @@ export default function Toolbar({ editor, pickImage, expanded, onToggleExpanded,
         </div>
       )}
       {menu === 'callout' && <div className={panel}>{list(CALLOUT_INSERTS)}</div>}
-      {menu === 'insert' && <div className={panel}>{list(BLOCK_INSERTS)}</div>}
+      {menu === 'insert' && <div className={panel}>{list(lesson ? [...BLOCK_INSERTS, ...LESSON_INSERTS] : BLOCK_INSERTS)}</div>}
       {menu === 'link' && (
         <div className={panel}>
           <input autoFocus value={url} onChange={(event) => setUrl(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') applyLink(event); }}

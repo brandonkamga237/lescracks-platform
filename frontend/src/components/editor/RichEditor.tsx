@@ -3,6 +3,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { Loader2 } from '@/components/icons';
 import { ApiError } from '@/services/http';
 import { EditorBridge } from './bridge';
+import { LESSON_INSERTS } from './inserts';
 import { SlashMenuExtension, type SlashState } from './extensions/slash';
 import { screenExtensions } from './screenExtensions';
 import SlashMenu from './SlashMenu';
@@ -25,13 +26,15 @@ export interface RichEditorProps {
   pasteBlocked?: boolean;
   /** Whether the text can hold checkbox lists; articles cannot. */
   tasks?: boolean;
+  /** A lesson's body: it can also hold videos. */
+  lesson?: boolean;
   /** No frame of its own: the page around is the sheet. */
   bare?: boolean;
   /** The longest text the server keeps, counted as stored. */
   maxLength?: number;
 }
 
-export default function RichEditor({ value, onChange, label, placeholder = 'Écris, ou tape / pour insérer…', uploadImage, resolveImage, compact = false, maxLength, answer = false, pasteBlocked = false, tasks = true, bare = false }: RichEditorProps) {
+export default function RichEditor({ value, onChange, label, placeholder = 'Écris, ou tape / pour insérer…', uploadImage, resolveImage, compact = false, maxLength, answer = false, pasteBlocked = false, tasks = true, bare = false, lesson = false }: RichEditorProps) {
   const [focused, setFocused] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [slash, setSlash] = useState<SlashState>(null);
@@ -51,7 +54,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
   const editor = useEditor({
     extensions: [
       ...screenExtensions(placeholder, resolveImage),
-      ...(answer ? [] : [SlashMenuExtension.configure({ onState: setSlash, onKey: bridge.onKey, pickImage: bridge.pickImage, exclude: tasks ? [] : ['tasks'] })]),
+      ...(answer ? [] : [SlashMenuExtension.configure({ onState: setSlash, onKey: bridge.onKey, pickImage: bridge.pickImage, exclude: [...(tasks ? [] : ['tasks']), ...(lesson ? [] : LESSON_INSERTS.map((insert) => insert.id))] })]),
     ],
     content: value,
     contentType: 'markdown',
@@ -119,7 +122,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
       className={expanded ? 'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page [--editor-top:0px]' : bare ? '' : 'rounded-lg border border-line bg-noir-900 focus-within:border-gold-400'}
     >
-      {toolbar && <Toolbar editor={editor} answer={answer} tasks={tasks} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
+      {toolbar && <Toolbar editor={editor} answer={answer} tasks={tasks} lesson={lesson} pickImage={bridge.pickImage} expanded={expanded} onToggleExpanded={() => setExpanded((open) => !open)} />}
       <EditorContent editor={editor} className={expanded ? 'mx-auto w-full max-w-[46rem] flex-1 px-5 py-8 [&>.rich-text]:min-h-full' : `px-4 py-3 ${answer ? '[&>.rich-text]:min-h-28' : compact ? '[&>.rich-text]:min-h-12' : '[&>.rich-text]:min-h-32'}`} />
       <SlashMenu state={slash} bridge={bridge} />
       {maxLength && value.length > maxLength * 0.8 && (

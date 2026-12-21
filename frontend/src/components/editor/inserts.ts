@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import {
-  Code, FileCode2, Heading2, Heading3, ImagePlus, List, ListOrdered, ListTodo, Minus, Network, Quote, Table, Terminal,
+  Code, FileCode2, Heading2, Heading3, ImagePlus, List, ListOrdered, ListTodo, Minus, Network, Quote, Table, Terminal, Video,
   type IconType,
 } from '@/components/icons';
 import { CALLOUTS, CALLOUT_TONES } from '@/lib/callouts';
@@ -41,6 +41,11 @@ export const BLOCK_INSERTS: Insert[] = [
   { id: 'divider', label: 'Séparateur', hint: 'Une ligne', icon: Minus, words: 'trait ligne', run: (editor) => { editor.chain().focus().setHorizontalRule().run(); } },
 ];
 
+/** Blocks only a lesson can hold. */
+export const LESSON_INSERTS: Insert[] = [
+  { id: 'video', label: 'Vidéo', hint: 'Lue dans la page', icon: Video, words: 'youtube film lecteur', run: (editor) => { editor.chain().focus().insertVideo().run(); } },
+];
+
 /** What the « / » menu offers on an empty line. */
 export const SLASH_INSERTS: Insert[] = [
   { id: 'h2', label: 'Titre', hint: 'Une section', icon: Heading2, words: 'intertitre section', run: (editor) => { editor.chain().focus().setHeading({ level: 2 }).run(); } },
@@ -50,6 +55,7 @@ export const SLASH_INSERTS: Insert[] = [
   { id: 'tasks', label: 'Liste à cocher', hint: 'Des choses à faire', icon: ListTodo, words: 'tâches cases', run: (editor) => { editor.chain().focus().toggleTaskList().run(); } },
   { id: 'quote', label: 'Citation', hint: 'Un passage mis en avant', icon: Quote, words: 'citer', run: (editor) => { editor.chain().focus().toggleBlockquote().run(); } },
   ...BLOCK_INSERTS,
+  ...LESSON_INSERTS,
   ...CALLOUT_INSERTS,
   { id: 'inline-code', label: 'Code dans la phrase', hint: 'Un nom de fichier, une commande', icon: Code, words: 'mot', run: (editor) => { editor.chain().focus().toggleCode().run(); } },
 ];
