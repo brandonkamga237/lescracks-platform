@@ -3,12 +3,15 @@ import Image from '@tiptap/extension-image';
 import { ReactNodeViewRenderer } from '@tiptap/react';
 import { richExtensions } from './extensions';
 import { Callout } from './extensions/callout';
+import { Video } from './extensions/video';
 import CalloutView from './views/CalloutView';
 import CodeBlockView from './views/CodeBlockView';
 import ImageView from './views/ImageView';
+import VideoView from './views/VideoView';
 
 const codeBlock = CodeBlockLowlight.extend({ addNodeView: () => ReactNodeViewRenderer(CodeBlockView) });
 const callout = Callout.extend({ addNodeView: () => ReactNodeViewRenderer(CalloutView) });
+const video = Video.extend({ addNodeView: () => ReactNodeViewRenderer(VideoView) });
 const image = Image.extend<{ resolve: (src: string) => string } & Record<string, unknown>>({
   addOptions() {
     return { ...this.parent?.(), resolve: (src: string) => src };
@@ -23,6 +26,7 @@ export function screenExtensions(placeholder?: string, resolveImage?: (src: stri
     reading,
     codeBlock,
     callout,
+    video,
     image: (resolveImage ? image.configure({ resolve: resolveImage }) : image) as unknown as typeof Image,
   });
 }
