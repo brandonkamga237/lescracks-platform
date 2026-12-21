@@ -129,7 +129,7 @@ public final class QuestionBlocks {
         }
     }
 
-    private static String render(LessonQuestion question) {
+    public static String render(LessonQuestion question) {
         List<String> out = new ArrayList<>();
         out.add(":::question " + question.key());
         out.add(question.stem());
