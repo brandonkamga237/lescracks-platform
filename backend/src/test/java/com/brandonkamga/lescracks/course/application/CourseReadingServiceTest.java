@@ -2,6 +2,8 @@ package com.brandonkamga.lescracks.course.application;
 
 import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountSummary;
+import com.brandonkamga.lescracks.course.domain.model.CourseCompleted;
+import com.brandonkamga.lescracks.course.domain.port.CourseEvents;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
@@ -25,6 +27,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 class CourseReadingServiceTest {
@@ -58,9 +63,10 @@ class CourseReadingServiceTest {
     private final InMemoryCourses.Review review = new InMemoryCourses.Review(lessons, questions);
     private final InMemoryTaxonomy taxonomy = new InMemoryTaxonomy();
     private final AccountDirectory accounts = mock(AccountDirectory.class);
+    private final CourseEvents events = mock(CourseEvents.class);
     private final CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, mock(EngagementCounts.class), CLOCK);
     private final LessonPageService pages = new LessonPageServiceImpl(lessons, questions, CLOCK);
-    private final CourseReadingService service = new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy.service, accounts, CLOCK);
+    private final CourseReadingService service = new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy.service, accounts, events, CLOCK);
     private Category tools;
     private Tag git;
     private Long course;
@@ -230,5 +236,33 @@ class CourseReadingServiceTest {
         assertThat(review.countDue(7L, CLOCK.instant())).isZero();
         assertThat(review.countDue(7L, CLOCK.instant().plusSeconds(86_400))).isEqualTo(1);
         assertThat(review.boxOf(7L, asked().get(0).id())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("the course is announced complete once its last lesson is done, by finishing or by answering, and not before")
+    void announcesACompletedCourse() {
+        publish();
+        lessons.publishedCourses.put(course, "git");
+        service.finish("git", "introduction", AWA);
+        verify(events, never()).completed(any());
+
+        service.answer(asked().get(0).id(), List.of(1), 1, AWA);
+        verify(events, never()).completed(any());
+
+        service.answer(asked().get(1).id(), List.of(0, 1), 1, AWA);
+        verify(events).completed(new CourseCompleted(7L, course, "Git"));
+    }
+
+    @Test
+    @DisplayName("a visitor, a wrong answer or an unfinished lesson announce nothing")
+    void announcesNothingElse() {
+        publish();
+        lessons.publishedCourses.put(course, "git");
+
+        service.answer(asked().get(0).id(), List.of(1), 1, null);
+        service.answer(asked().get(0).id(), List.of(0), 1, AWA);
+        service.finish("git", "introduction", AWA);
+
+        verify(events, never()).completed(any());
     }
 }

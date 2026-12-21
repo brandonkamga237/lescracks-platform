@@ -143,7 +143,7 @@ final class InMemoryCourses {
         @Override
         public List<PublishedLesson> findPublished(Collection<Long> ids) {
             return rows.values().stream().filter(lesson -> ids.contains(lesson.id()) && publishedCourses.containsKey(lesson.courseId()))
-                    .map(lesson -> new PublishedLesson(lesson.id(), lesson.title(), lesson.slug(), publishedCourses.get(lesson.courseId()), lesson.updatedAt())).toList();
+                    .map(lesson -> new PublishedLesson(lesson.id(), lesson.title(), lesson.slug(), publishedCourses.get(lesson.courseId()), lesson.updatedAt(), lesson.courseId())).toList();
         }
 
         @Override
