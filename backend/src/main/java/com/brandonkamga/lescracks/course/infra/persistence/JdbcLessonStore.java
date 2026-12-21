@@ -1,6 +1,7 @@
 package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 
@@ -8,6 +9,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,6 +88,20 @@ class JdbcLessonStore implements LessonStore {
                 FROM (SELECT id, ordinality - 1 AS position FROM unnest(:ids) WITH ORDINALITY AS t(id, ordinality)) AS ordering
                 WHERE course_lessons.id = ordering.id AND course_lessons.course_id = :course""")
                 .param("ids", ids).param("course", courseId).update();
+    }
+
+    @Override
+    public Optional<LessonContent> findContent(Long lessonId) {
+        return jdbc.sql("SELECT id, video_url, objective, body FROM course_lessons WHERE id = :id").param("id", lessonId)
+                .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("video_url"), row.getString("objective"), row.getString("body")))
+                .optional();
+    }
+
+    @Override
+    public void saveContent(LessonContent content, Instant now) {
+        jdbc.sql("UPDATE course_lessons SET video_url = :video, objective = :objective, body = :body, updated_at = :now WHERE id = :id")
+                .param("id", content.lessonId()).param("video", content.videoUrl()).param("objective", content.objective())
+                .param("body", content.body()).param("now", at(now)).update();
     }
 
     @Override

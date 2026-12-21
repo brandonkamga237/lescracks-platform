@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind, LessonPage } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -194,6 +194,8 @@ export const adminApi = {
   addCourseLesson: (id: number, lesson: { title: string; kind: LessonKind }) => http.post<CourseLesson>(`/courses/admin/${id}/lessons`, lesson),
   updateCourseLesson: (id: number, lessonId: number, lesson: { title: string; kind: LessonKind }) => http.put<CourseLesson>(`/courses/admin/${id}/lessons/${lessonId}`, lesson),
   reorderCourseLessons: (id: number, ids: number[]) => http.put<CourseLesson[]>(`/courses/admin/${id}/lessons/order`, { ids }),
+  courseLessonPage: (id: number, lessonId: number, signal?: AbortSignal) => http.get<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, undefined, signal),
+  saveCourseLessonPage: (id: number, lessonId: number, page: { videoUrl: string; objective: string; body: string }) => http.put<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, page),
   removeCourseLesson: (id: number, lessonId: number) => http.delete<void>(`/courses/admin/${id}/lessons/${lessonId}`),
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),
