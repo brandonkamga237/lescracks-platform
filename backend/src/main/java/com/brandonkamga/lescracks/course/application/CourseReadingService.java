@@ -22,6 +22,9 @@ public interface CourseReadingService {
      */
     AnswerResult answer(Long questionId, List<Integer> choices, int attempt, String email);
 
+    /** Every published course and lesson, for the sitemap: courses first, then their lessons. */
+    List<SitemapPage> listSitemap();
+
     /** Finishes a lesson that has no questions. */
     LessonReading finish(String courseSlug, String lessonSlug, String email);
 }

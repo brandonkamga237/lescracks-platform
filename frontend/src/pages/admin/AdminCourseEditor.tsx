@@ -84,6 +84,7 @@ function Editor({ course }: EditorProps) {
         <Link to="/admin/cours" className="inline-flex min-h-11 items-center gap-2 text-sm text-t3 hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden />Tous les cours</Link>
         <StatusBadge status={meta.status} />
         <div className="ml-auto flex flex-wrap gap-3">
+          <Link to={`/admin/cours/${course.id}/statistiques`} className="btn-secondary">Statistiques</Link>
           <button type="button" className="btn-secondary" disabled={busy || !dirty || !form.title.trim()} onClick={() => void save()}>Enregistrer</button>
           {published
             ? <button type="button" className="btn-secondary" disabled={busy} onClick={() => void unpublish()}>Repasser en brouillon</button>

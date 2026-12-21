@@ -1,7 +1,9 @@
 import { useId, useState } from 'react';
 
+import ReportQuestion from '@/components/course/ReportQuestion';
 import RichText from '@/components/editor/RichText';
 import { Button } from '@/components/ui/button';
+import { useSession } from '@/hooks/useSession';
 import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
@@ -32,6 +34,7 @@ interface QuestionCardProps {
  */
 export default function QuestionCard({ question, onCorrect, onSettled, check: send = api.answerQuestion }: QuestionCardProps) {
   const name = useId();
+  const { isSignedIn, isAdmin } = useSession();
   const [order, setOrder] = useState(() => shuffled(question.options.length));
   const [chosen, setChosen] = useState<number[]>([]);
   const [attempts, setAttempts] = useState(0);
@@ -110,6 +113,7 @@ export default function QuestionCard({ question, onCorrect, onSettled, check: se
         {!closed && <Button type="button" variant="secondary" disabled={busy || chosen.length === 0} onClick={() => void check()}>{busy ? 'Vérification…' : 'Vérifier'}</Button>}
         {closed && <Button type="button" variant="quiet" onClick={again}>Refaire cette question</Button>}
       </div>
+      {closed && isSignedIn && !isAdmin && <ReportQuestion questionId={question.id} />}
     </section>
   );
 }

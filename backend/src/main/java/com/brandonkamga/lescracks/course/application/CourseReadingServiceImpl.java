@@ -24,6 +24,7 @@ import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
 
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -35,6 +36,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class CourseReadingServiceImpl implements CourseReadingService {
+
+    private static final int MAX_SITEMAP_COURSES = 500;
 
     private final CourseStore courses;
     private final LessonStore lessons;
@@ -99,6 +102,15 @@ public class CourseReadingServiceImpl implements CourseReadingService {
         LessonProgress mine = progressOf(account, course.getId()).get(lesson.id());
         return new LessonReading(course, lesson, content, questions.list(lesson.id()), solved, mine != null && mine.done(),
                 at > 0 ? held.get(at - 1) : null, at + 1 < held.size() ? held.get(at + 1) : null);
+    }
+
+    @Override
+    public List<SitemapPage> listSitemap() {
+        List<SitemapPage> pages = new ArrayList<>();
+        courses.searchPublished(new CourseSearch(null, null), new PageQuery(0, MAX_SITEMAP_COURSES)).items()
+                .forEach(course -> pages.add(new SitemapPage(course.path(), course.getUpdatedAt())));
+        lessons.listPublished().forEach(lesson -> pages.add(new SitemapPage(lesson.path(), lesson.updatedAt())));
+        return pages;
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
+import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.support.PostgresIT;
@@ -126,6 +127,8 @@ class JdbcLessonStoreIT extends PostgresIT {
             assertThat(found.path()).isEqualTo("/cours/git/stash");
         });
         assertThat(lessons.findPublished(List.of())).isEmpty();
+        assertThat(lessons.listPublished()).extracting(PublishedLesson::id).contains(shown.id()).doesNotContain(draft.id());
+        assertThat(lessons.findPublished(List.of(shown.id())).get(0).updatedAt()).isEqualTo(NOW);
     }
 
     @Test
