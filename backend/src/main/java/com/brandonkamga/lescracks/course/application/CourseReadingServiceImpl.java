@@ -14,6 +14,7 @@ import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
+import com.brandonkamga.lescracks.course.domain.port.ReviewStore;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -35,23 +36,22 @@ import java.util.stream.Collectors;
 
 public class CourseReadingServiceImpl implements CourseReadingService {
 
-    /** From this try on, a reader who still misses is shown the right answer. */
-    static final int REVEAL_AT = 2;
-
     private final CourseStore courses;
     private final LessonStore lessons;
     private final QuestionStore questions;
     private final ProgressStore progress;
+    private final ReviewStore review;
     private final TaxonomyService taxonomy;
     private final AccountDirectory accounts;
     private final Clock clock;
 
-    public CourseReadingServiceImpl(CourseStore courses, LessonStore lessons, QuestionStore questions, ProgressStore progress,
+    public CourseReadingServiceImpl(CourseStore courses, LessonStore lessons, QuestionStore questions, ProgressStore progress, ReviewStore review,
                                     TaxonomyService taxonomy, AccountDirectory accounts, Clock clock) {
         this.courses = courses;
         this.lessons = lessons;
         this.questions = questions;
         this.progress = progress;
+        this.review = review;
         this.taxonomy = taxonomy;
         this.accounts = accounts;
         this.clock = clock;
@@ -104,13 +104,14 @@ public class CourseReadingServiceImpl implements CourseReadingService {
     @Override
     public AnswerResult answer(Long questionId, List<Integer> choices, int attempt, String email) {
         LessonQuestion question = questions.findPublished(questionId).orElseThrow(() -> new NotFoundException("Question", "id", questionId));
-        Set<Integer> ticked = question.requireChoices(choices);
-        Set<Integer> right = question.rightChoices();
-        boolean correct = ticked.equals(right);
+        QuestionChecking.Checked checked = QuestionChecking.check(question, choices, attempt);
         Long account = accountId(email);
-        if (account != null) progress.recordAttempt(new QuestionAttempt(account, questionId, ticked.stream().sorted().toList(), correct, clock.instant()));
-        boolean revealed = correct || attempt >= REVEAL_AT;
-        return new AnswerResult(correct, revealed, revealed ? right : null, revealed ? question.explanation() : null);
+        if (account != null) {
+            boolean correct = checked.result().correct();
+            progress.recordAttempt(new QuestionAttempt(account, questionId, checked.ticked().stream().sorted().toList(), correct, clock.instant()));
+            review.noteLessonAnswer(account, questionId, correct, clock.instant());
+        }
+        return checked.result();
     }
 
     @Override

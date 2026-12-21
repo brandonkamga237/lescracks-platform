@@ -13,6 +13,7 @@ import com.brandonkamga.lescracks.course.application.LessonPageServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
+import com.brandonkamga.lescracks.course.domain.port.ReviewStore;
 import com.brandonkamga.lescracks.shared.config.TransactionalServices;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 
@@ -41,7 +42,7 @@ public class CourseServices {
 
     @Bean
     CourseReadingService courseReadingService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, QuestionStore questions,
-                                              ProgressStore progress, TaxonomyService taxonomy, AccountDirectory accounts) {
-        return transactional.wrap(CourseReadingService.class, new CourseReadingServiceImpl(courses, lessons, questions, progress, taxonomy, accounts, Clock.systemUTC()));
+                                              ProgressStore progress, ReviewStore review, TaxonomyService taxonomy, AccountDirectory accounts) {
+        return transactional.wrap(CourseReadingService.class, new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy, accounts, Clock.systemUTC()));
     }
 }
