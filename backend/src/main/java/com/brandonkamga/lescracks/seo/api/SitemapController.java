@@ -1,5 +1,6 @@
 package com.brandonkamga.lescracks.seo.api;
 
+import com.brandonkamga.lescracks.course.application.CourseReadingService;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.TutorialService;
@@ -21,12 +22,14 @@ public class SitemapController {
     private final ArticleCatalog articles;
     private final EventCatalog events;
     private final TutorialService tutorials;
+    private final CourseReadingService courses;
     private static final DateTimeFormatter W3C = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public SitemapController(ArticleCatalog articles, TutorialService tutorials, EventCatalog events) {
+    public SitemapController(ArticleCatalog articles, TutorialService tutorials, EventCatalog events, CourseReadingService courses) {
         this.articles = articles;
         this.tutorials = tutorials;
         this.events = events;
+        this.courses = courses;
     }
 
     @GetMapping(produces = MediaType.APPLICATION_XML_VALUE)
@@ -70,6 +73,15 @@ public class SitemapController {
             xml.append("  <url>\n");
             xml.append("    <loc>").append(escape(base + event.path())).append("</loc>\n");
             xml.append("    <lastmod>").append(escape(lastmod)).append("</lastmod>\n");
+            xml.append("    <priority>0.7</priority>\n");
+            xml.append("    <changefreq>weekly</changefreq>\n");
+            xml.append("  </url>\n");
+        });
+
+        courses.listSitemap().forEach(page -> {
+            xml.append("  <url>\n");
+            xml.append("    <loc>").append(escape(base + page.path())).append("</loc>\n");
+            xml.append("    <lastmod>").append(escape(W3C.format(page.updatedAt().atOffset(ZoneOffset.UTC)))).append("</lastmod>\n");
             xml.append("    <priority>0.7</priority>\n");
             xml.append("    <changefreq>weekly</changefreq>\n");
             xml.append("  </url>\n");

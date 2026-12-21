@@ -804,6 +804,7 @@ export interface CourseOverview {
   summary: string;
   prerequisites: string;
   coverImage: string | null;
+  categoryId: number | null;
   theme: string | null;
   tags: string[];
   publishedAt: string | null;
@@ -823,8 +824,10 @@ export interface ReaderQuestion {
 }
 
 export interface LessonReading {
+  id: number;
   courseSlug: string;
   courseTitle: string;
+  categoryId: number | null;
   slug: string;
   title: string;
   kind: LessonKind;
@@ -859,4 +862,13 @@ export interface ReviewQuestion {
 export interface ReviewSession {
   due: number;
   questions: ReviewQuestion[];
+}
+
+export interface CourseStatistics {
+  lessons: Array<{ id: number; slug: string; title: string; kind: LessonKind; started: number; finished: number; dropped: number }>;
+  questions: Array<{
+    id: number; key: string; lessonId: number; lessonTitle: string; stem: string; members: number;
+    /** Null while too few members tried for a rate to mean anything. */
+    successPercent: number | null; ambiguous: boolean; wrongOption: string | null; reports: number;
+  }>;
 }

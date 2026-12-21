@@ -4,6 +4,8 @@ import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
+import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
+import com.brandonkamga.lescracks.engagement.domain.model.Target;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -22,13 +24,16 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class CourseAuthoringServiceTest {
 
     private final InMemoryCourses.Courses courses = new InMemoryCourses.Courses();
     private final InMemoryCourses.Lessons lessons = new InMemoryCourses.Lessons();
     private final InMemoryTaxonomy taxonomy = new InMemoryTaxonomy();
-    private final CourseAuthoringService service = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service,
+    private final EngagementCounts engagement = mock(EngagementCounts.class);
+    private final CourseAuthoringService service = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, engagement,
             Clock.fixed(Instant.parse("2026-12-21T10:00:00Z"), ZoneOffset.UTC));
     private Category tools;
     private Tag git;
@@ -192,6 +197,7 @@ class CourseAuthoringServiceTest {
         assertThat(lessons.list(id)).extracting(Lesson::position).containsExactly(0, 1);
         assertThat(lessons.find(id, a)).isPresent();
         assertThat(service.addLesson(id, "D", LessonKind.READING).position()).isEqualTo(2);
+        verify(engagement).forget(Target.lesson(b));
     }
 
     @Test
@@ -220,5 +226,18 @@ class CourseAuthoringServiceTest {
         assertThat(courses.findById(id)).isEmpty();
         assertThatThrownBy(() -> service.delete(id)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.requireCourse(id)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("deleting a course drops what readers said about each of its lessons")
+    void deleteForgetsLessons() {
+        Long id = service.create("Git").course().getId();
+        Long a = service.addLesson(id, "A", LessonKind.READING).id();
+        Long b = service.addLesson(id, "B", LessonKind.READING).id();
+
+        service.delete(id);
+
+        verify(engagement).forget(Target.lesson(a));
+        verify(engagement).forget(Target.lesson(b));
     }
 }

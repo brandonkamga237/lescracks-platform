@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.course.domain.port;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 
 import java.time.Instant;
 import java.util.Collection;
@@ -20,6 +21,12 @@ public interface LessonStore {
 
     /** How many lessons each course holds, in one query; a course without any is absent. */
     Map<Long, Integer> countByCourse(Collection<Long> courseIds);
+
+    /** The lessons among these ids that belong to a published course, in one query. */
+    List<PublishedLesson> findPublished(Collection<Long> ids);
+
+    /** Every lesson of every published course, in one query, for the sitemap. */
+    List<PublishedLesson> listPublished();
 
     Lesson save(Lesson lesson);
 

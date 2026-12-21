@@ -3,6 +3,7 @@ package com.brandonkamga.lescracks.course.infra.persistence;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
+import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 
 import org.springframework.jdbc.core.RowMapper;
@@ -29,6 +30,9 @@ class JdbcLessonStore implements LessonStore {
     private static final RowMapper<Lesson> ROW = (row, number) -> new Lesson(row.getLong("id"), row.getLong("course_id"), row.getString("slug"),
             row.getInt("position"), enumOf(row, "kind", LessonKind.class), row.getString("title"), instant(row, "created_at"), instant(row, "updated_at"));
 
+    private static final RowMapper<PublishedLesson> PUBLISHED = (row, number) -> new PublishedLesson(row.getLong("id"), row.getString("title"), row.getString("slug"),
+            row.getString("course_slug"), instant(row, "updated_at"));
+
     private final JdbcClient jdbc;
 
     JdbcLessonStore(JdbcClient jdbc) {
@@ -51,6 +55,26 @@ class JdbcLessonStore implements LessonStore {
     public boolean slugTaken(Long courseId, String slug) {
         return jdbc.sql("SELECT EXISTS (SELECT 1 FROM course_lessons WHERE course_id = :course AND slug = :slug)")
                 .param("course", courseId).param("slug", slug).query(Boolean.class).single();
+    }
+
+    @Override
+    public List<PublishedLesson> findPublished(Collection<Long> ids) {
+        if (ids.isEmpty()) return List.of();
+        return jdbc.sql("""
+                        SELECT l.id, l.title, l.slug, c.slug AS course_slug, l.updated_at
+                        FROM course_lessons l JOIN courses c ON c.id = l.course_id
+                        WHERE l.id IN (:ids) AND c.status = 'PUBLISHED'""")
+                .param("ids", ids)
+                .query(PUBLISHED).list();
+    }
+
+    @Override
+    public List<PublishedLesson> listPublished() {
+        return jdbc.sql("""
+                        SELECT l.id, l.title, l.slug, c.slug AS course_slug, l.updated_at
+                        FROM course_lessons l JOIN courses c ON c.id = l.course_id
+                        WHERE c.status = 'PUBLISHED'
+                        ORDER BY c.published_at DESC, c.id, l.position, l.id""").query(PUBLISHED).list();
     }
 
     @Override

@@ -1,9 +1,11 @@
 package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
+import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.support.PostgresIT;
@@ -110,6 +112,23 @@ class JdbcLessonStoreIT extends PostgresIT {
 
         assertThat(lessons.countByCourse(List.of(git, linux, empty))).isEqualTo(Map.of(git, 2, linux, 1));
         assertThat(lessons.countByCourse(List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("only the lessons of a published course are found, with the address of their page")
+    void findPublished() {
+        Long open = courses.save(Course.builder().slug("git").title("git").status(CourseStatus.PUBLISHED).publishedAt(NOW).createdAt(NOW).updatedAt(NOW).build()).getId();
+        Long hidden = course("brouillon");
+        Lesson shown = lesson(open, "stash", 0);
+        Lesson draft = lesson(hidden, "secret", 0);
+
+        assertThat(lessons.findPublished(List.of(shown.id(), draft.id()))).singleElement().satisfies(found -> {
+            assertThat(found.id()).isEqualTo(shown.id());
+            assertThat(found.path()).isEqualTo("/cours/git/stash");
+        });
+        assertThat(lessons.findPublished(List.of())).isEmpty();
+        assertThat(lessons.listPublished()).extracting(PublishedLesson::id).contains(shown.id()).doesNotContain(draft.id());
+        assertThat(lessons.findPublished(List.of(shown.id())).get(0).updatedAt()).isEqualTo(NOW);
     }
 
     @Test

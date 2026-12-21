@@ -5,6 +5,7 @@ import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
@@ -118,6 +119,8 @@ final class InMemoryCourses {
     static final class Lessons implements LessonStore {
         final Map<Long, Lesson> rows = new LinkedHashMap<>();
         private final Map<Long, LessonContent> contents = new HashMap<>();
+        /** Slugs of the courses a test published, by course id. */
+        final Map<Long, String> publishedCourses = new HashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
 
         @Override
@@ -134,6 +137,17 @@ final class InMemoryCourses {
         @Override
         public boolean slugTaken(Long courseId, String slug) {
             return list(courseId).stream().anyMatch(lesson -> lesson.slug().equals(slug));
+        }
+
+        @Override
+        public List<PublishedLesson> findPublished(Collection<Long> ids) {
+            return rows.values().stream().filter(lesson -> ids.contains(lesson.id()) && publishedCourses.containsKey(lesson.courseId()))
+                    .map(lesson -> new PublishedLesson(lesson.id(), lesson.title(), lesson.slug(), publishedCourses.get(lesson.courseId()), lesson.updatedAt())).toList();
+        }
+
+        @Override
+        public List<PublishedLesson> listPublished() {
+            return findPublished(rows.keySet());
         }
 
         @Override

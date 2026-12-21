@@ -87,12 +87,12 @@ final class SnapshotBody {
         out.append("</figure>");
     }
 
-    private static String link(String url, String label) {
+    static String link(String url, String label) {
         String shown = SeoHtml.escape(label.isBlank() ? url : label);
         return SAFE_URL.matcher(url).matches() ? "<a href=\"" + SeoHtml.escape(url) + "\">" + shown + "</a>" : shown;
     }
 
-    private static String inline(String text) {
+    static String inline(String text) {
         Matcher mark = INLINE.matcher(text);
         StringBuilder out = new StringBuilder();
         int done = 0;

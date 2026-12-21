@@ -5,6 +5,10 @@ import com.brandonkamga.lescracks.course.application.CourseAuthoringService;
 import com.brandonkamga.lescracks.course.application.CourseAuthoringServiceImpl;
 import com.brandonkamga.lescracks.course.application.CourseReadingService;
 import com.brandonkamga.lescracks.course.application.CourseReviewService;
+import com.brandonkamga.lescracks.course.application.CourseStatisticsService;
+import com.brandonkamga.lescracks.course.application.CourseStatisticsServiceImpl;
+import com.brandonkamga.lescracks.course.application.QuestionReportingService;
+import com.brandonkamga.lescracks.course.application.QuestionReportingServiceImpl;
 import com.brandonkamga.lescracks.course.application.CourseReviewServiceImpl;
 import com.brandonkamga.lescracks.course.application.CourseReadingServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
@@ -15,8 +19,11 @@ import com.brandonkamga.lescracks.course.application.LessonPageServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
+import com.brandonkamga.lescracks.course.domain.port.QuestionReports;
+import com.brandonkamga.lescracks.course.domain.port.QuestionStatistics;
 import com.brandonkamga.lescracks.course.domain.port.ReviewStore;
 import com.brandonkamga.lescracks.shared.config.TransactionalServices;
+import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 
 import org.springframework.context.annotation.Bean;
@@ -28,8 +35,9 @@ import java.time.Clock;
 public class CourseServices {
 
     @Bean
-    CourseAuthoringService courseAuthoringService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, TaxonomyService taxonomy) {
-        return transactional.wrap(CourseAuthoringService.class, new CourseAuthoringServiceImpl(courses, lessons, taxonomy, Clock.systemUTC()));
+    CourseAuthoringService courseAuthoringService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, TaxonomyService taxonomy,
+                                                 EngagementCounts engagement) {
+        return transactional.wrap(CourseAuthoringService.class, new CourseAuthoringServiceImpl(courses, lessons, taxonomy, engagement, Clock.systemUTC()));
     }
 
     @Bean
@@ -51,5 +59,16 @@ public class CourseServices {
     @Bean
     CourseReviewService courseReviewService(TransactionalServices transactional, ReviewStore review, QuestionStore questions, ProgressStore progress, AccountDirectory accounts) {
         return transactional.wrap(CourseReviewService.class, new CourseReviewServiceImpl(review, questions, progress, accounts, Clock.systemUTC()));
+    }
+
+    @Bean
+    QuestionReportingService questionReportingService(TransactionalServices transactional, QuestionStore questions, QuestionReports reports, AccountDirectory accounts) {
+        return transactional.wrap(QuestionReportingService.class, new QuestionReportingServiceImpl(questions, reports, accounts, Clock.systemUTC()));
+    }
+
+    @Bean
+    CourseStatisticsService courseStatisticsService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, QuestionStore questions,
+                                                    QuestionStatistics statistics) {
+        return transactional.wrap(CourseStatisticsService.class, new CourseStatisticsServiceImpl(courses, lessons, questions, statistics));
     }
 }

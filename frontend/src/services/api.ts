@@ -60,6 +60,7 @@ export const api = {
   courses: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
     http.get<CourseListing>('/courses', filters, signal),
   course: (slug: string, signal?: AbortSignal) => http.get<CourseOverview>(`/courses/${encodeURIComponent(slug)}`, undefined, signal),
+  reportQuestion: (id: number, reason?: string) => http.post<void>(`/courses/questions/${id}/report`, reason ? { reason } : undefined),
   courseLesson: (slug: string, lessonSlug: string, signal?: AbortSignal) =>
     http.get<LessonReading>(`/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}`, undefined, signal),
   finishCourseLesson: (slug: string, lessonSlug: string) =>
@@ -103,6 +104,8 @@ export const api = {
     http.post<{ viewCount: number }>(`/resources/${id}/views`, { visitorId }),
   comments: (resourceId: number, signal?: AbortSignal) => http.get<CommentThread[]>(`/resources/${resourceId}/comments`, undefined, signal),
   postComment: (resourceId: number, body: string, parentId?: number) => http.post<ArticleComment>(`/resources/${resourceId}/comments`, { body, parentId }),
+  lessonComments: (lessonId: number, signal?: AbortSignal) => http.get<CommentThread[]>(`/lessons/${lessonId}/comments`, undefined, signal),
+  postLessonComment: (lessonId: number, body: string, parentId?: number) => http.post<ArticleComment>(`/lessons/${lessonId}/comments`, { body, parentId }),
   editComment: (id: number, body: string) => http.put<ArticleComment>(`/comments/${id}`, { body }),
   deleteComment: (id: number) => http.delete<void>(`/comments/${id}`),
   reportComment: (id: number, reason?: string) => http.post<void>(`/comments/${id}/reports`, { reason }),

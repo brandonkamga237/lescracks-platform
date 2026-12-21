@@ -5,6 +5,7 @@ import com.brandonkamga.lescracks.account.application.AccountSummary;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
+import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -58,7 +59,7 @@ class CourseReadingServiceTest {
     private final InMemoryCourses.Review review = new InMemoryCourses.Review(lessons, questions);
     private final InMemoryTaxonomy taxonomy = new InMemoryTaxonomy();
     private final AccountDirectory accounts = mock(AccountDirectory.class);
-    private final CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, CLOCK);
+    private final CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, mock(EngagementCounts.class), CLOCK);
     private final LessonPageService pages = new LessonPageServiceImpl(lessons, questions, CLOCK);
     private final CourseReadingService service = new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy.service, accounts, CLOCK);
     private Category tools;
@@ -95,6 +96,17 @@ class CourseReadingServiceTest {
         assertThatThrownBy(() -> service.requireCourse("git", null)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.requireLesson("git", "mettre-de-cote", null)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.answer(asked().get(0).id(), List.of(1), 1, null)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("the sitemap holds each published course then its lessons, and nothing of a draft")
+    void sitemap() {
+        assertThat(service.listSitemap()).isEmpty();
+
+        publish();
+        lessons.publishedCourses.put(course, "git");
+
+        assertThat(service.listSitemap()).extracting(SitemapPage::path).containsExactly("/cours/git", "/cours/git/introduction", "/cours/git/mettre-de-cote");
     }
 
     @Test
