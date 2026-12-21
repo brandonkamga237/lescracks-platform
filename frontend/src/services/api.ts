@@ -2,7 +2,7 @@ import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
   NewsletterStatus, ResourceLikeStatus, Tag, Tutorial, TutorialTheme, UserIdentity, UserProfile,
-  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, LessonReading, QuestionAnswer,
+  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, LessonReading, QuestionAnswer, ReviewSession,
 } from '@/services/types';
 
 
@@ -65,6 +65,8 @@ export const api = {
   finishCourseLesson: (slug: string, lessonSlug: string) =>
     http.post<LessonReading>(`/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}/finish`, {}),
   answerQuestion: (id: number, choices: number[], attempt: number) => http.post<QuestionAnswer>(`/courses/questions/${id}/answer`, { choices, attempt }),
+  review: (signal?: AbortSignal) => http.get<ReviewSession>('/me/review', undefined, signal),
+  answerReview: (id: number, choices: number[], attempt: number) => http.post<QuestionAnswer>(`/me/review/questions/${id}/answer`, { choices, attempt }),
   categories: (signal?: AbortSignal) => http.get<Category[]>('/categories', undefined, signal),
   themes: (signal?: AbortSignal) => http.get<BlogTheme[]>('/resources/themes', undefined, signal),
   tags: (signal?: AbortSignal) => http.get<Tag[]>('/tags', undefined, signal),

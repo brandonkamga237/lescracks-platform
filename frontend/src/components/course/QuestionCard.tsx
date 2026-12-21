@@ -20,13 +20,17 @@ interface QuestionCardProps {
   question: ReaderQuestion;
   /** Called when the reader got it right, so the page can refresh what the member has done. */
   onCorrect?: () => void;
+  /** Called once the answer is shown, with the number of tries it took. */
+  onSettled?: (answer: QuestionAnswer, tries: number) => void;
+  /** How a try is sent: the lessons and the review keep different things. */
+  check?: (id: number, choices: number[], attempt: number) => Promise<QuestionAnswer>;
 }
 
 /**
  * A multiple-choice question of a lesson. The right answer comes from the server after a try, never
  * before: a wrong try can be redone, the second shows it with the explanation.
  */
-export default function QuestionCard({ question, onCorrect }: QuestionCardProps) {
+export default function QuestionCard({ question, onCorrect, onSettled, check: send = api.answerQuestion }: QuestionCardProps) {
   const name = useId();
   const [order, setOrder] = useState(() => shuffled(question.options.length));
   const [chosen, setChosen] = useState<number[]>([]);
@@ -48,10 +52,11 @@ export default function QuestionCard({ question, onCorrect }: QuestionCardProps)
     setBusy(true);
     setFailure('');
     try {
-      const result = await api.answerQuestion(question.id, [...chosen].sort((a, b) => a - b), attempts + 1);
+      const result = await send(question.id, [...chosen].sort((a, b) => a - b), attempts + 1);
       setAttempts((count) => count + 1);
       setAnswer(result);
       if (result.correct) onCorrect?.();
+      if (result.revealed) onSettled?.(result, attempts + 1);
     } catch (error) {
       setFailure(error instanceof ApiError ? error.message : 'La vérification a échoué. Réessaie.');
     } finally {

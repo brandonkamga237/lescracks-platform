@@ -837,3 +837,20 @@ export interface QuestionAnswer {
   rightChoices: number[] | null;
   explanation: string | null;
 }
+
+export interface ReviewQuestion {
+  id: number;
+  form: 'SINGLE' | 'MULTIPLE';
+  stem: string;
+  options: string[];
+  courseSlug: string;
+  courseTitle: string;
+  lessonSlug: string;
+  lessonTitle: string;
+  box: number;
+}
+
+export interface ReviewSession {
+  due: number;
+  questions: ReviewQuestion[];
+}
