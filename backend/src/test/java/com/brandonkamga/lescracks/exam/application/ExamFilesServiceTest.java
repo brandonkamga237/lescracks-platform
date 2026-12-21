@@ -145,4 +145,19 @@ class ExamFilesServiceTest {
         String stranger = storage.store("autre.png", "x".getBytes(), "image/png");
         assertThatThrownBy(() -> service.image("linux", EMAIL, stranger)).isInstanceOf(NotFoundException.class);
     }
+
+    @Test
+    @DisplayName("the team downloads what was handed in, under its name, from the right exam only")
+    void teamDownload() {
+        service.deposit("linux", EMAIL, "d1", new Upload("rendu \"final\".zip", "application/zip", "contenu".getBytes()));
+        Long attempt = attempts.findByRegistration(registrations.find(exams.findPublishedBySlug("linux").orElseThrow().exam().getId(), 7L).orElseThrow().getId()).orElseThrow().getId();
+        Long exam = attempts.find(attempt).orElseThrow().getExamId();
+
+        ExamFilesService.WorkFile file = service.deposit(exam, attempt, "d1");
+
+        assertThat(file.name()).isEqualTo("rendu \"final\".zip");
+        assertThat(file.content().size()).isEqualTo(7);
+        assertThatThrownBy(() -> service.deposit(exam + 1, attempt, "d1")).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.deposit(exam, attempt, "w1")).isInstanceOf(NotFoundException.class);
+    }
 }

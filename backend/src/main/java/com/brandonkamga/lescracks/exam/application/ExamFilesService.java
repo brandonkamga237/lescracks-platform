@@ -12,6 +12,9 @@ public interface ExamFilesService {
     /** The candidate's own working file. */
     WorkFile workFile(String slug, String email);
 
+    /** What a candidate handed in for a deposit question, for the team. */
+    WorkFile deposit(Long examId, Long attemptId, String blockId);
+
     /** A picture of the subject, only if the exam this candidate sits shows it. */
     StorageService.StoredObject image(String slug, String email, String key);
 

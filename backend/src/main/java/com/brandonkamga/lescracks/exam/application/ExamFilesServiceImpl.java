@@ -15,13 +15,20 @@ import com.brandonkamga.lescracks.storage.domain.PrivateStorage;
 import com.brandonkamga.lescracks.storage.domain.StorageService;
 import com.brandonkamga.lescracks.storage.domain.Upload;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.time.Clock;
+import java.util.Map;
 import java.util.Optional;
 
 /** Each store call stands alone: the file goes to object storage in the middle, so no transaction wraps it. */
 public class ExamFilesServiceImpl implements ExamFilesService {
 
     static final int MAX_DEPOSIT_BYTES = 50 * 1024 * 1024;
+
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final ExamStore exams;
     private final ExamVariantStore variants;
@@ -53,7 +60,7 @@ public class ExamFilesServiceImpl implements ExamFilesService {
         String name = fileName(file.originalName());
         String key = storage.store(name, file.content(), "application/octet-stream");
         Optional<String> before = Optional.ofNullable(attempts.answers(attempt.getId()).get(blockId));
-        attempts.saveAnswer(attempt.getId(), blockId, "{\"key\":\"" + key + "\",\"name\":\"" + escape(name) + "\",\"size\":" + file.content().length + "}", clock.instant());
+        attempts.saveAnswer(attempt.getId(), blockId, write(Map.of("key", key, "name", name, "size", file.content().length)), clock.instant());
         before.map(ExamFilesServiceImpl::keyOf).ifPresent(storage::delete);
     }
 
@@ -63,6 +70,16 @@ public class ExamFilesServiceImpl implements ExamFilesService {
         ExamVariant variant = Optional.ofNullable(attempt.getVariantId()).flatMap(id -> variants.find(attempt.getExamId(), id))
                 .filter(ExamVariant::hasFile).orElseThrow(() -> new NotFoundException("Fichier", "examen", slug));
         return new WorkFile(variant.fileName(), storage.read(variant.fileKey()).orElseThrow(() -> new NotFoundException("Fichier", "examen", slug)));
+    }
+
+    @Override
+    public WorkFile deposit(Long examId, Long attemptId, String blockId) {
+        ExamAttempt attempt = attempts.find(attemptId).filter(found -> found.getExamId().equals(examId))
+                .orElseThrow(() -> new NotFoundException("Tentative", "id", attemptId));
+        String answer = Optional.ofNullable(attempts.answers(attempt.getId()).get(blockId)).orElseThrow(() -> new NotFoundException("Dépôt", "id", blockId));
+        String key = keyOf(answer);
+        if (key.isEmpty()) throw new NotFoundException("Dépôt", "id", blockId);
+        return new WorkFile(nameOf(answer), storage.read(key).orElseThrow(() -> new NotFoundException("Dépôt", "id", blockId)));
     }
 
     @Override
@@ -84,22 +101,35 @@ public class ExamFilesServiceImpl implements ExamFilesService {
         if (!found) throw new NotFoundException("Dépôt", "id", blockId);
     }
 
-    /** What was stored under the answer: the key is the only part this code wrote itself. */
-    private static String keyOf(String answerJson) {
-        int start = answerJson.indexOf("\"key\":\"") + 7;
-        int end = answerJson.indexOf('"', start);
-        return start >= 7 && end > start ? answerJson.substring(start, end) : "";
+    private static String write(Map<String, Object> deposit) {
+        try {
+            return JSON.writeValueAsString(deposit);
+        } catch (JsonProcessingException unwritable) {
+            throw new IllegalStateException("A deposit answer cannot be written", unwritable);
+        }
     }
 
-    private static String escape(String name) {
-        return name.replace("\\", "\\\\").replace("\"", "\\\"");
+    /** A deposit answer is {"key", "name", "size"}; only the key tells where the file is kept. */
+    private static JsonNode read(String answerJson) {
+        try {
+            return JSON.readTree(answerJson);
+        } catch (JsonProcessingException unreadable) {
+            return JSON.nullNode();
+        }
+    }
+
+    private static String keyOf(String answerJson) {
+        return read(answerJson).path("key").asText("");
+    }
+
+    private static String nameOf(String answerJson) {
+        return read(answerJson).path("name").asText("depot");
     }
 
     /** Only a name: whatever path the sender's system put in front of it is dropped. */
     private static String fileName(String original) {
         String name = original == null ? "" : original.replace('\\', '/');
-        // Control characters would break the JSON the answer is kept in.
-        name = name.substring(name.lastIndexOf('/') + 1).replaceAll("\\p{Cntrl}", "").strip();
+        name = name.substring(name.lastIndexOf('/') + 1).strip();
         if (name.isEmpty()) return "depot";
         return name.length() > 200 ? name.substring(name.length() - 200) : name;
     }
