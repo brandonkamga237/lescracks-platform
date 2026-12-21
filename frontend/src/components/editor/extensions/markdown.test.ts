@@ -31,6 +31,9 @@ describe('rich text kept as Markdown', () => {
     '> [!WARNING]\n> Ne supprimez rien.',
     '> [!REMINDER]\n> Premier paragraphe.\n>\n> - puis une liste',
     '> [!CONTEXT]\n> Avec du ==surlignage==.\n\nEt la suite.',
+    ':::question q1\nQue fait `git stash` ?\n\n( ) Supprime\n(x) Met de côté\n> Le travail reste.\n:::',
+    ':::question q2\nLesquelles ?\n\n[x] a\n[ ] b\n[x] c\n> Parce que.\n>\n> Et aussi.\n:::\n\nAprès.',
+    ':::question q3\n```bash\n:::\ngit stash\n```\n\n- une liste\n\n( ) a\n(x) b\n> Oui.\n:::',
     '::video[Installer Git](https://youtu.be/dQw4w9WgXcQ)',
     'Avant.\n\n::video[](https://www.youtube.com/watch?v=dQw4w9WgXcQ)\n\nAprès.',
   ])('gives back %j unchanged', (markdown) => {
@@ -64,6 +67,20 @@ describe('rich text kept as Markdown', () => {
     '::video[x](ftp://example.org/a.mp4)',
   ])('does not turn %j into a video', (markdown) => {
     expect(open(markdown).getJSON().content!.some((node) => node.type === 'video' && node.attrs?.url)).toBe(false);
+  });
+
+  it('reads a question into a node with its key, form, answers and explanation', () => {
+    const [node] = open(':::question q2\nLesquelles ?\n\n[x] a\n[ ] b\n> Parce que.\n:::').getJSON().content!;
+    expect(node.type).toBe('question');
+    expect(node.attrs).toMatchObject({ key: 'q2', form: 'MULTIPLE', explanation: 'Parce que.' });
+    expect(node.attrs?.options).toEqual([{ text: 'a', correct: true }, { text: 'b', correct: false }]);
+    expect((node.content as JSONContent[])[0].content?.[0].text).toBe('Lesquelles ?');
+  });
+
+  it('keeps a code fence of the statement whole, even one that shows the closing line', () => {
+    const [node] = open(':::question q3\n```bash\n:::\ngit stash\n```\n\n( ) a\n(x) b\n> Oui.\n:::').getJSON().content!;
+    expect((node.content as JSONContent[])[0].type).toBe('codeBlock');
+    expect(node.attrs?.options).toHaveLength(2);
   });
 
   it('reads a frame into a callout node with its tone', () => {

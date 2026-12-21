@@ -9,6 +9,7 @@ import { common, createLowlight } from 'lowlight';
 import { Callout } from './callout';
 import { ColorHighlight } from './highlight';
 import { RichMarkdown } from './markdown';
+import { Question } from './question';
 import { Video } from './video';
 
 const lowlight = createLowlight(common);
@@ -24,10 +25,11 @@ export interface RichOptions {
   image?: typeof Image;
   callout?: typeof Callout;
   video?: typeof Video;
+  question?: typeof Question;
 }
 
 /** Everything a rich text can hold. The editor and the reading view share this one list. */
-export function richExtensions({ placeholder, reading = false, codeBlock = CodeBlockLowlight, image = Image, callout = Callout, video = Video }: RichOptions = {}): Extensions {
+export function richExtensions({ placeholder, reading = false, codeBlock = CodeBlockLowlight, image = Image, callout = Callout, video = Video, question = Question }: RichOptions = {}): Extensions {
   return [
     StarterKit.configure({
       heading: { levels: [2, 3] },
@@ -42,6 +44,7 @@ export function richExtensions({ placeholder, reading = false, codeBlock = CodeB
     ColorHighlight,
     callout,
     video,
+    question,
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),
