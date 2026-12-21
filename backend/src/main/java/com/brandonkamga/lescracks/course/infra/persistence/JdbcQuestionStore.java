@@ -13,7 +13,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
@@ -36,11 +41,44 @@ class JdbcQuestionStore implements QuestionStore {
     }
 
     @Override
+    public Optional<LessonQuestion> findPublished(Long id) {
+        return jdbc.sql("""
+                SELECT q.id, q.lesson_id, q.question_key, q.position, q.form, q.stem, q.options, q.explanation
+                FROM course_questions q JOIN course_lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
+                WHERE q.id = :id AND c.status = 'PUBLISHED'""")
+                .param("id", id).query(row).optional();
+    }
+
+    @Override
+    public Map<Long, LessonQuestion> findPublishedByIds(Collection<Long> ids) {
+        if (ids.isEmpty()) return Map.of();
+        Map<Long, LessonQuestion> found = new LinkedHashMap<>();
+        jdbc.sql("""
+                SELECT q.id, q.lesson_id, q.question_key, q.position, q.form, q.stem, q.options, q.explanation
+                FROM course_questions q JOIN course_lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
+                WHERE q.id = ANY(:ids) AND c.status = 'PUBLISHED'""")
+                .param("ids", ids.toArray(Long[]::new)).query(row).list().forEach(question -> found.put(question.id(), question));
+        return found;
+    }
+
+    @Override
     public List<LessonQuestion> list(Long lessonId) {
         return jdbc.sql("""
                 SELECT id, lesson_id, question_key, position, form, stem, options, explanation
                 FROM course_questions WHERE lesson_id = :lesson ORDER BY position, id""")
                 .param("lesson", lessonId).query(row).list();
+    }
+
+    @Override
+    public Map<Long, List<LessonQuestion>> listByLessons(Collection<Long> lessonIds) {
+        if (lessonIds.isEmpty()) return Map.of();
+        Map<Long, List<LessonQuestion>> byLesson = new LinkedHashMap<>();
+        jdbc.sql("""
+                SELECT id, lesson_id, question_key, position, form, stem, options, explanation
+                FROM course_questions WHERE lesson_id = ANY(:lessons) ORDER BY lesson_id, position, id""")
+                .param("lessons", lessonIds.toArray(Long[]::new)).query(row).list()
+                .forEach(question -> byLesson.computeIfAbsent(question.lessonId(), id -> new ArrayList<>()).add(question));
+        return byLesson;
     }
 
     @Override

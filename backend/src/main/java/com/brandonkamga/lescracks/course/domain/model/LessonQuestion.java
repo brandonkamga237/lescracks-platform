@@ -2,7 +2,11 @@ package com.brandonkamga.lescracks.course.domain.model;
 
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 
+import java.util.HashSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -21,6 +25,10 @@ public record LessonQuestion(Long id, Long lessonId, String key, int position, Q
 
     public LessonQuestion {
         options = List.copyOf(options);
+    }
+
+    public LessonQuestion at(int newPosition) {
+        return new LessonQuestion(id, lessonId, key, newPosition, form, stem, options, explanation);
     }
 
     /** A question as the editor writes it, checked against every rule; the store gives it its id. */
@@ -45,5 +53,21 @@ public record LessonQuestion(Long id, Long lessonId, String key, int position, Q
         if (cleanExplanation.isEmpty()) throw new BadRequestException("Explique la bonne réponse : c’est ce qui fait apprendre.");
         if (cleanExplanation.length() > MAX_EXPLANATION) throw new BadRequestException("L’explication dépasse " + MAX_EXPLANATION + " caractères.");
         return new LessonQuestion(null, null, key, position, form, cleanStem, cleaned, cleanExplanation);
+    }
+
+    /** The positions of the right options. */
+    public Set<Integer> rightChoices() {
+        Set<Integer> right = new HashSet<>();
+        for (int at = 0; at < options.size(); at++) if (options.get(at).correct()) right.add(at);
+        return right;
+    }
+
+    /** What a reader ticked, refused when it cannot be an answer to this question. */
+    public Set<Integer> requireChoices(List<Integer> chosen) {
+        Set<Integer> ticked = new HashSet<>(chosen == null ? List.of() : chosen);
+        if (ticked.isEmpty()) throw new BadRequestException("Choisis une réponse.");
+        if (ticked.stream().anyMatch(at -> at == null || at < 0 || at >= options.size())) throw new BadRequestException("Cette réponse n’existe pas.");
+        if (form == QuestionForm.SINGLE && ticked.size() > 1) throw new BadRequestException("Une seule réponse est attendue.");
+        return ticked;
     }
 }

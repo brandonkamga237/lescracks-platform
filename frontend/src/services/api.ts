@@ -2,7 +2,7 @@ import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
   NewsletterStatus, ResourceLikeStatus, Tag, Tutorial, TutorialTheme, UserIdentity, UserProfile,
-  UserProfileUpdate, OnboardingAnswers, SignupContext,
+  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, LessonReading, QuestionAnswer, ReviewSession,
 } from '@/services/types';
 
 
@@ -57,6 +57,16 @@ export const api = {
     http.get<PageResponse<Tutorial>>('/tutorials', filters, signal),
   tutorial: (slug: string, signal?: AbortSignal) => http.get<Tutorial>(`/tutorials/${encodeURIComponent(slug)}`, undefined, signal),
   tutorialThemes: (signal?: AbortSignal) => http.get<TutorialTheme[]>('/tutorials/themes', undefined, signal),
+  courses: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
+    http.get<CourseListing>('/courses', filters, signal),
+  course: (slug: string, signal?: AbortSignal) => http.get<CourseOverview>(`/courses/${encodeURIComponent(slug)}`, undefined, signal),
+  courseLesson: (slug: string, lessonSlug: string, signal?: AbortSignal) =>
+    http.get<LessonReading>(`/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}`, undefined, signal),
+  finishCourseLesson: (slug: string, lessonSlug: string) =>
+    http.post<LessonReading>(`/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}/finish`, {}),
+  answerQuestion: (id: number, choices: number[], attempt: number) => http.post<QuestionAnswer>(`/courses/questions/${id}/answer`, { choices, attempt }),
+  review: (signal?: AbortSignal) => http.get<ReviewSession>('/me/review', undefined, signal),
+  answerReview: (id: number, choices: number[], attempt: number) => http.post<QuestionAnswer>(`/me/review/questions/${id}/answer`, { choices, attempt }),
   categories: (signal?: AbortSignal) => http.get<Category[]>('/categories', undefined, signal),
   themes: (signal?: AbortSignal) => http.get<BlogTheme[]>('/resources/themes', undefined, signal),
   tags: (signal?: AbortSignal) => http.get<Tag[]>('/tags', undefined, signal),

@@ -25,6 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -80,6 +81,21 @@ class AdminLessonPageControllerTest {
                 .andExpect(status().isBadRequest());
         mockMvc.perform(put("/api/courses/admin/3/lessons/5/page").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"body\":\"" + "x".repeat(LessonContent.MAX_BODY + 1) + "\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("pasted questions go to the service and the page comes back as kept; an empty paste is refused")
+    void addsQuestions() throws Exception {
+        when(pages.addToPage(any(), any(), any())).thenReturn(page());
+
+        mockMvc.perform(post("/api/courses/admin/3/lessons/5/page/questions").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"? Q ?\\n- a\\n+ b\\n> c\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.body").value("Du texte"));
+        verify(pages).addToPage(3L, 5L, "? Q ?\n- a\n+ b\n> c");
+
+        mockMvc.perform(post("/api/courses/admin/3/lessons/5/page/questions").contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"  \"}"))
                 .andExpect(status().isBadRequest());
     }
 }

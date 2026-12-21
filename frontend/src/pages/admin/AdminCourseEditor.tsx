@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { AdminConfirm, StatusBadge } from '@/components/admin/AdminTable';
+import CourseFile from '@/components/admin/course/CourseFile';
 import CourseSettings from '@/components/admin/course/CourseSettings';
 import LessonList from '@/components/admin/course/LessonList';
 import { ArrowLeft } from '@/components/icons';
@@ -100,6 +101,8 @@ function Editor({ course }: EditorProps) {
         onChange={(patch) => { setForm((current) => ({ ...current, ...patch })); setNotice(''); }} onTagCreated={tags.reload} />
 
       <LessonList courseId={course.id} lessons={lessons} onChange={setLessons} />
+
+      <CourseFile courseId={course.id} slug={meta.slug} onImported={async () => setLessons((await adminApi.course(course.id)).lessons)} />
 
       <div className="border-t border-line-soft pt-6">
         <button type="button" className="btn-secondary" disabled={busy} onClick={() => { setFailure(null); setConfirming('delete'); }}>Supprimer ce cours</button>

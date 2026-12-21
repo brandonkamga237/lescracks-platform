@@ -36,6 +36,8 @@ describe('rich text kept as Markdown', () => {
     ':::question q3\n```bash\n:::\ngit stash\n```\n\n- une liste\n\n( ) a\n(x) b\n> Oui.\n:::',
     '::video[Installer Git](https://youtu.be/dQw4w9WgXcQ)',
     'Avant.\n\n::video[](https://www.youtube.com/watch?v=dQw4w9WgXcQ)\n\nAprès.',
+    '::question[stash1]',
+    'Avant.\n\n::question[stash1]\n\n::question[revert-2]\n\nAprès.',
   ])('gives back %j unchanged', (markdown) => {
     expect(roundTrip(markdown)).toBe(markdown);
   });
@@ -67,6 +69,13 @@ describe('rich text kept as Markdown', () => {
     '::video[x](ftp://example.org/a.mp4)',
   ])('does not turn %j into a video', (markdown) => {
     expect(open(markdown).getJSON().content!.some((node) => node.type === 'video' && node.attrs?.url)).toBe(false);
+  });
+
+  it('reads a question reference into a node with its key, and not a block of the editor', () => {
+    const [node] = open('::question[stash1]').getJSON().content!;
+    expect(node.type).toBe('questionRef');
+    expect(node.attrs).toMatchObject({ key: 'stash1' });
+    expect(open(':::question q1\nQ ?\n\n( ) a\n(x) b\n> Parce que.\n:::').getJSON().content![0].type).toBe('question');
   });
 
   it('reads a question into a node with its key, form, answers and explanation', () => {

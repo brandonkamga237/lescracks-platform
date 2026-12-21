@@ -10,4 +10,11 @@ public interface LessonPageService {
      * updated in place, so what members did on it stays.
      */
     LessonPage savePage(Long courseId, Long lessonId, LessonPageDraft draft);
+
+    /**
+     * Adds pasted text to the end of the page; question lists (`? - + >`) become questions. A question
+     * whose statement the lesson already holds is rewritten in place, so its key and what members did
+     * on it stay.
+     */
+    LessonPage addToPage(Long courseId, Long lessonId, String text);
 }

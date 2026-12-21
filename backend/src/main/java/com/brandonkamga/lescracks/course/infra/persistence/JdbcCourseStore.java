@@ -1,6 +1,7 @@
 package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -62,6 +63,49 @@ class JdbcCourseStore implements CourseStore {
         long total = !totals.isEmpty() ? totals.get(0) : page.page() == 0 ? 0
                 : jdbc.sql("SELECT count(*) FROM courses").query(Long.class).single();
         return new Paged<>(withTags(found), page.page(), page.size(), total);
+    }
+
+    @Override
+    public Paged<Course> searchPublished(CourseSearch search, PageQuery page) {
+        List<Long> totals = new java.util.ArrayList<>();
+        List<Course> found = jdbc.sql("SELECT " + COLUMNS + """
+                , count(*) OVER () AS total FROM courses c
+                WHERE c.status = 'PUBLISHED'
+                  AND (CAST(:category AS BIGINT) IS NULL OR c.category_id = :category)
+                  AND (CAST(:tag AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM course_tags t WHERE t.course_id = c.id AND t.tag_id = :tag))
+                ORDER BY c.published_at DESC, c.id DESC LIMIT :limit OFFSET :offset""")
+                .param("category", search.categoryId()).param("tag", search.tagId())
+                .param("limit", page.size()).param("offset", (long) page.page() * page.size())
+                .query((row, number) -> {
+                    if (number == 0) totals.add(row.getLong("total"));
+                    return ROW.mapRow(row, number);
+                }).list();
+        long total = !totals.isEmpty() ? totals.get(0) : 0;
+        return new Paged<>(withTags(found), page.page(), page.size(), total);
+    }
+
+    @Override
+    public Optional<Course> findPublishedBySlug(String slug) {
+        return withTags(jdbc.sql("SELECT " + COLUMNS + " FROM courses WHERE slug = :slug AND status = 'PUBLISHED'").param("slug", slug).query(ROW).list())
+                .stream().findFirst();
+    }
+
+    @Override
+    public Map<Long, Long> countPublishedByCategory() {
+        Map<Long, Long> counts = new HashMap<>();
+        jdbc.sql("SELECT category_id, count(*) AS total FROM courses WHERE status = 'PUBLISHED' AND category_id IS NOT NULL GROUP BY category_id")
+                .query(row -> { counts.put(row.getLong("category_id"), row.getLong("total")); });
+        return counts;
+    }
+
+    @Override
+    public Map<Long, Long> countPublishedByTag() {
+        Map<Long, Long> counts = new HashMap<>();
+        jdbc.sql("""
+                SELECT t.tag_id, count(*) AS total FROM course_tags t JOIN courses c ON c.id = t.course_id
+                WHERE c.status = 'PUBLISHED' GROUP BY t.tag_id""")
+                .query(row -> { counts.put(row.getLong("tag_id"), row.getLong("total")); });
+        return counts;
     }
 
     @Override
