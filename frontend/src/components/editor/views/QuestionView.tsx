@@ -4,15 +4,20 @@ import { MAX_OPTIONS, type QuestionForm, type QuestionOption } from '../extensio
 
 const FIELD = 'w-full rounded border border-line bg-transparent px-2.5 py-1.5 text-sm text-t1 placeholder:text-t4 focus:border-gold-400 focus:outline-none';
 
-export default function QuestionView({ node, updateAttributes, editor, deleteNode }: NodeViewProps) {
+export default function QuestionView({ node, updateAttributes, editor, getPos, deleteNode }: NodeViewProps) {
   const form = node.attrs.form as QuestionForm;
   const options = node.attrs.options as QuestionOption[];
   const explanation = node.attrs.explanation as string;
   const single = form === 'SINGLE';
 
+  // Two edits can land before the screen redraws: each starts from what the document holds now.
+  const held = (): QuestionOption[] => {
+    const at = getPos();
+    return (at === undefined ? undefined : (editor.state.doc.nodeAt(at)?.attrs.options as QuestionOption[] | undefined)) ?? options;
+  };
   const setOptions = (next: QuestionOption[]) => updateAttributes({ options: next });
-  const change = (index: number, patch: Partial<QuestionOption>) => setOptions(options.map((option, at) => (at === index ? { ...option, ...patch } : option)));
-  const mark = (index: number) => setOptions(options.map((option, at) => (single ? { ...option, correct: at === index } : at === index ? { ...option, correct: !option.correct } : option)));
+  const change = (index: number, patch: Partial<QuestionOption>) => setOptions(held().map((option, at) => (at === index ? { ...option, ...patch } : option)));
+  const mark = (index: number) => setOptions(held().map((option, at) => (single ? { ...option, correct: at === index } : at === index ? { ...option, correct: !option.correct } : option)));
   const switchForm = (next: QuestionForm) => {
     if (next === form) return;
     // One right answer at most: keep the first marked one.
@@ -49,21 +54,21 @@ export default function QuestionView({ node, updateAttributes, editor, deleteNod
           <X className="h-3.5 w-3.5" aria-hidden />
         </button>
       </div>
-      <p contentEditable={false} className="mb-1 select-none text-xs text-t3">Énoncé : la question doit se comprendre seule, elle revient en révision.</p>
+      <div contentEditable={false} className="mb-1 select-none text-xs text-t3">Énoncé : la question doit se comprendre seule, elle revient en révision.</div>
       <NodeViewContent className="rounded border border-line px-3 py-2" />
       <ul contentEditable={false} className="mt-3 grid gap-2">
         {options.map((option, index) => (
           <li key={index} className="flex items-center gap-2">
             <input type={single ? 'radio' : 'checkbox'} checked={option.correct} onChange={() => mark(index)} aria-label={`Réponse ${index + 1} : bonne réponse`} className="h-4 w-4 shrink-0 accent-gold-400" />
             <input value={option.text} onChange={(event) => change(index, { text: event.target.value.replace(/\s*\n\s*/g, ' ') })} placeholder={`Réponse ${index + 1}`} aria-label={`Texte de la réponse ${index + 1}`} className={FIELD} />
-            <button type="button" disabled={options.length <= 2} onClick={() => setOptions(options.filter((_, at) => at !== index))} aria-label={`Retirer la réponse ${index + 1}`} className="rounded p-1 text-t3 hover:text-t1 disabled:opacity-30">
+            <button type="button" disabled={options.length <= 2} onClick={() => setOptions(held().filter((_, at) => at !== index))} aria-label={`Retirer la réponse ${index + 1}`} className="rounded p-1 text-t3 hover:text-t1 disabled:opacity-30">
               <X className="h-3.5 w-3.5" aria-hidden />
             </button>
           </li>
         ))}
       </ul>
       {options.length < MAX_OPTIONS && (
-        <button type="button" contentEditable={false} onClick={() => setOptions([...options, { text: '', correct: false }])} className="mt-2 inline-flex items-center gap-1.5 text-sm text-t3 hover:text-t1">
+        <button type="button" contentEditable={false} onClick={() => setOptions([...held(), { text: '', correct: false }])} className="mt-2 inline-flex items-center gap-1.5 text-sm text-t3 hover:text-t1">
           <Plus className="h-3.5 w-3.5" aria-hidden />Ajouter une réponse
         </button>
       )}
