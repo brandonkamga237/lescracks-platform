@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import ArticleComments from '@/components/community/ArticleComments';
+import SameTheme from '@/components/course/SameTheme';
 import QuestionCard from '@/components/course/QuestionCard';
 import { QuestionRefContext } from '@/components/editor/questionRefContext';
 import RichText from '@/components/editor/RichText';
@@ -86,6 +87,8 @@ export default function CourseLesson() {
                   ? <Button asChild variant={lesson.done || lesson.questions.length === 0 ? 'primary' : 'secondary'}><Link to={coursePath(slug, lesson.next.slug)}>Leçon suivante<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
                   : <Button asChild variant="secondary"><Link to={coursePath(slug)}>Retour au cours</Link></Button>}
             </nav>
+
+            <SameTheme categoryId={lesson.categoryId} />
 
             <ArticleComments kind="lesson" resourceId={lesson.id} returnPath={coursePath(slug, lessonSlug)} articleSlug={`${slug}/${lesson.slug}`} />
           </div>
