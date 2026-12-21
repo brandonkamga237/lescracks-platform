@@ -12,9 +12,11 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
@@ -88,6 +90,18 @@ class JdbcExamAttemptStore implements ExamAttemptStore {
                 .param("onTime", attempt.getSubmittedOnTime()).param("aiUsed", attempt.getAiUsed()).param("aiNote", attempt.getAiNote())
                 .param("id", attempt.getId()).update();
         return attempt.toBuilder().build();
+    }
+
+    @Override
+    public List<ExamAttempt> listByExam(Long examId) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM exam_attempts WHERE exam_id = :exam ORDER BY started_at, id")
+                .param("exam", examId).query(ROW).list();
+    }
+
+    @Override
+    public Set<Long> usedVariants(Long examId, Long accountId) {
+        return new HashSet<>(jdbc.sql("SELECT variant_id FROM exam_attempts WHERE exam_id = :exam AND account_id = :account AND variant_id IS NOT NULL")
+                .param("exam", examId).param("account", accountId).query(Long.class).list());
     }
 
     @Override
