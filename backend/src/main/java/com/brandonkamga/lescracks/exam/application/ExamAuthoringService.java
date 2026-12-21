@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.exam.application;
 
 import com.brandonkamga.lescracks.exam.domain.model.ExamSummary;
 
+import java.util.Collection;
 import java.util.List;
 
 /** What the team does to build an exam. */
@@ -17,6 +18,9 @@ public interface ExamAuthoringService {
     ExamDetail save(Long id, ExamDraft draft);
 
     ExamDetail publish(Long id);
+
+    /** Files the exam under a theme and tags; this changes the exam, not a version, so it works on a published one. */
+    ExamDetail classify(Long id, Long categoryId, Collection<Long> tagIds);
 
     /** Only an exam that was never published: someone may have sat a published one. */
     void delete(Long id);

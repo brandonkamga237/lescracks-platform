@@ -718,6 +718,9 @@ export interface Exam {
   id: number;
   slug: string;
   title: string;
+  /** The theme and tags are the exam's own: filing it never starts a version. */
+  categoryId: number | null;
+  tagIds: number[];
   versionNumber: number;
   status: 'DRAFT' | 'PUBLISHED';
   publishedNumber: number | null;
@@ -725,6 +728,47 @@ export interface Exam {
   rules: ExamRules;
   steps: ExamStep[];
   updatedAt: string;
+}
+
+/** A line of the list of exams: what helps choose one, nothing of its content. */
+export interface ExamCardItem {
+  slug: string;
+  title: string;
+  summary: string;
+  cover: string;
+  theme: string | null;
+  tags: string[];
+  skills: string[];
+  durationMinutes: number;
+  passPercent: number;
+}
+
+export interface ExamFacet { id: number; name: string; slug: string | null; exams: number; }
+
+export interface ExamListing {
+  exams: PageResponse<ExamCardItem>;
+  themes: ExamFacet[];
+  tags: ExamFacet[];
+}
+
+/** A step as anyone may read it: its name and its weight, never its questions. */
+export interface ExamOutline {
+  title: string;
+  points: number;
+  minimumPoints: number;
+  questions: number;
+  /** Pasting is blocked on some answer. */
+  typed: boolean;
+}
+
+export interface ExamPage {
+  slug: string;
+  title: string;
+  theme: string | null;
+  tags: string[];
+  presentation: ExamPresentation;
+  rules: ExamRules;
+  steps: ExamOutline[];
 }
 
 export interface CourseLesson {

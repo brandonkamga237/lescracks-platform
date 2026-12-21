@@ -70,6 +70,14 @@ export const SPACES: Space[] = [
     description: 'Des leçons à lire, à regarder et à pratiquer, avec des questions pour vérifier ce que tu retiens.',
     action: 'Voir les cours',
   },
+  {
+    label: 'Examens',
+    to: '/examens',
+    illustration: 'memo',
+    summary: 'Prouve ce que tu sais faire',
+    description: 'Un travail réel, en temps limité. Si tu réussis, tu reçois un certificat que n’importe qui peut vérifier.',
+    action: 'Voir les examens',
+  },
 ];
 
 export const LEGAL_LINKS = [

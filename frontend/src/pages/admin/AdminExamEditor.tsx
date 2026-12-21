@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { AdminConfirm } from '@/components/admin/AdminTable';
+import ClassificationFields from '@/components/admin/exam/ClassificationFields';
 import ExamDocument from '@/components/admin/exam/ExamDocument';
 import PresentationFields from '@/components/admin/exam/PresentationFields';
 import RulesFields from '@/components/admin/exam/RulesFields';
@@ -145,7 +146,13 @@ function Editor({ exam }: EditorProps) {
       </div>
 
       {tab === 'content' && <ExamDocument steps={form.steps} onChange={(steps) => update({ steps })} uploadImage={uploadImage} />}
-      {tab === 'presentation' && <PresentationFields value={form.presentation} onChange={(presentation) => update({ presentation })} uploadImage={uploadImage} />}
+      {tab === 'presentation' && (
+        <div className="max-w-3xl space-y-5">
+          <ClassificationFields examId={meta.id} categoryId={meta.categoryId} tagIds={meta.tagIds}
+            onSaved={(filed) => setMeta((current) => ({ ...current, categoryId: filed.categoryId, tagIds: filed.tagIds }))} />
+          <PresentationFields value={form.presentation} onChange={(presentation) => update({ presentation })} uploadImage={uploadImage} />
+        </div>
+      )}
       {tab === 'rules' && <RulesFields value={form.rules} onChange={(rules) => update({ rules })} />}
       {tab === 'variants' && <VariantsPanel examId={meta.id} />}
 

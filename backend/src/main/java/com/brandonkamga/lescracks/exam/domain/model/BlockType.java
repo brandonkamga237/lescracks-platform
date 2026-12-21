@@ -32,4 +32,9 @@ public enum BlockType {
     public boolean mustScore() {
         return canScore() && this != TEXT;
     }
+
+    /** The kinds that expect something to be typed, ticked, ordered or sent. */
+    public boolean asksAnswer() {
+        return this != TEXT && this != RECALL && this != FILE;
+    }
 }
