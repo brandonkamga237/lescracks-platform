@@ -11,6 +11,7 @@ import com.brandonkamga.lescracks.course.application.QuestionReportingService;
 import com.brandonkamga.lescracks.course.application.QuestionReportingServiceImpl;
 import com.brandonkamga.lescracks.course.application.CourseReviewServiceImpl;
 import com.brandonkamga.lescracks.course.application.CourseReadingServiceImpl;
+import com.brandonkamga.lescracks.course.domain.port.CourseEvents;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.application.CourseMarkdownService;
 import com.brandonkamga.lescracks.course.application.CourseMarkdownServiceImpl;
@@ -52,8 +53,8 @@ public class CourseServices {
 
     @Bean
     CourseReadingService courseReadingService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, QuestionStore questions,
-                                              ProgressStore progress, ReviewStore review, TaxonomyService taxonomy, AccountDirectory accounts) {
-        return transactional.wrap(CourseReadingService.class, new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy, accounts, Clock.systemUTC()));
+                                              ProgressStore progress, ReviewStore review, TaxonomyService taxonomy, AccountDirectory accounts, CourseEvents events) {
+        return transactional.wrap(CourseReadingService.class, new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy, accounts, events, Clock.systemUTC()));
     }
 
     @Bean
