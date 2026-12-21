@@ -12,6 +12,10 @@ import com.brandonkamga.lescracks.exam.domain.model.Presentation;
 import com.brandonkamga.lescracks.exam.domain.model.Step;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.support.PostgresIT;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
+import com.brandonkamga.lescracks.taxonomy.domain.port.CategoryStore;
+import com.brandonkamga.lescracks.taxonomy.domain.port.TagStore;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -31,6 +36,10 @@ class JdbcExamStoreIT extends PostgresIT {
 
     @Autowired
     private ExamStore exams;
+    @Autowired
+    private CategoryStore categories;
+    @Autowired
+    private TagStore tags;
 
     private Exam saved(String slug, Instant updatedAt) {
         return exams.save(Exam.builder().slug(slug).title("Titre " + slug).createdAt(NOW).updatedAt(updatedAt).build());
@@ -95,5 +104,32 @@ class JdbcExamStoreIT extends PostgresIT {
 
         exams.delete(empty.getId());
         assertThat(exams.findById(empty.getId())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("an exam keeps its theme and tags, and drops the tags that left")
+    void classification() {
+        Category theme = categories.save(Category.builder().name("IT Examens").slug("it-examens").build());
+        Tag linux = tags.save(Tag.builder().name("IT Linux").build());
+        Tag shell = tags.save(Tag.builder().name("IT Shell").build());
+        Exam exam = saved("classe", NOW);
+        assertThat(exams.findById(exam.getId()).orElseThrow().getCategoryId()).isNull();
+
+        Exam filed = exams.findById(exam.getId()).orElseThrow();
+        filed.classify(theme.getId(), Set.of(linux.getId(), shell.getId()), NOW);
+        exams.save(filed);
+        Exam read = exams.findById(exam.getId()).orElseThrow();
+        assertThat(read.getCategoryId()).isEqualTo(theme.getId());
+        assertThat(read.getTagIds()).containsExactlyInAnyOrder(linux.getId(), shell.getId());
+
+        read.classify(theme.getId(), Set.of(shell.getId()), NOW);
+        exams.save(read);
+        assertThat(exams.findById(exam.getId()).orElseThrow().getTagIds()).containsExactly(shell.getId());
+
+        read.classify(null, Set.of(), NOW);
+        exams.save(read);
+        Exam cleared = exams.findById(exam.getId()).orElseThrow();
+        assertThat(cleared.getCategoryId()).isNull();
+        assertThat(cleared.getTagIds()).isEmpty();
     }
 }

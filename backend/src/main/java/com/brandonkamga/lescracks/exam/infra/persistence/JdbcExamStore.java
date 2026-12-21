@@ -16,12 +16,15 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.instant;
+import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.longOrNull;
 
 @Component
 class JdbcExamStore implements ExamStore {
@@ -34,6 +37,8 @@ class JdbcExamStore implements ExamStore {
             .id(row.getLong("id"))
             .slug(row.getString("slug"))
             .title(row.getString("title"))
+            .categoryId(longOrNull(row, "category_id"))
+            .tagIds(new HashSet<>())
             .createdAt(instant(row, "created_at"))
             .updatedAt(instant(row, "updated_at"))
             .build();
@@ -77,8 +82,8 @@ class JdbcExamStore implements ExamStore {
 
     @Override
     public Optional<Exam> findById(Long id) {
-        return jdbc.sql("SELECT id, slug, title, created_at, updated_at FROM exams WHERE id = :id")
-                .param("id", id).query(EXAM).optional();
+        return jdbc.sql("SELECT id, slug, title, category_id, created_at, updated_at FROM exams WHERE id = :id")
+                .param("id", id).query(EXAM).optional().map(this::withTags);
     }
 
     @Override
@@ -91,22 +96,26 @@ class JdbcExamStore implements ExamStore {
     public Exam save(Exam exam) {
         if (exam.getId() == null) {
             Long id = jdbc.sql("""
-                            INSERT INTO exams (slug, title, created_at, updated_at)
-                            VALUES (:slug, :title, :createdAt, :updatedAt)
+                            INSERT INTO exams (slug, title, category_id, created_at, updated_at)
+                            VALUES (:slug, :title, :category, :createdAt, :updatedAt)
                             RETURNING id""")
                     .param("slug", exam.getSlug())
                     .param("title", exam.getTitle())
+                    .param("category", exam.getCategoryId())
                     .param("createdAt", at(exam.getCreatedAt()))
                     .param("updatedAt", at(exam.getUpdatedAt()))
                     .query(Long.class).single();
-            return exam.toBuilder().id(id).build();
+            saveTags(id, exam.getTagIds());
+            return exam.toBuilder().id(id).tagIds(new HashSet<>(exam.getTagIds())).build();
         }
-        jdbc.sql("UPDATE exams SET title = :title, updated_at = :updatedAt WHERE id = :id")
+        jdbc.sql("UPDATE exams SET title = :title, category_id = :category, updated_at = :updatedAt WHERE id = :id")
                 .param("title", exam.getTitle())
+                .param("category", exam.getCategoryId())
                 .param("updatedAt", at(exam.getUpdatedAt()))
                 .param("id", exam.getId())
                 .update();
-        return exam.toBuilder().build();
+        saveTags(exam.getId(), exam.getTagIds());
+        return exam.toBuilder().tagIds(new HashSet<>(exam.getTagIds())).build();
     }
 
     @Override
@@ -159,6 +168,22 @@ class JdbcExamStore implements ExamStore {
                 ? statement.param("examId", saved.getExamId()).param("number", saved.getNumber())
                 : statement.param("id", saved.getId());
         return saved.toBuilder().id(statement.query(Long.class).single()).build();
+    }
+
+    /** Two statements whatever the number of tags: drop what left, add what came. */
+    private void saveTags(Long examId, Set<Long> tagIds) {
+        Long[] ids = tagIds.toArray(Long[]::new);
+        jdbc.sql("DELETE FROM exam_tags WHERE exam_id = :exam AND NOT (tag_id = ANY(:ids))")
+                .param("exam", examId).param("ids", ids).update();
+        if (ids.length == 0) return;
+        jdbc.sql("INSERT INTO exam_tags (exam_id, tag_id) SELECT :exam, unnest(:ids) ON CONFLICT DO NOTHING")
+                .param("exam", examId).param("ids", ids).update();
+    }
+
+    private Exam withTags(Exam exam) {
+        jdbc.sql("SELECT tag_id FROM exam_tags WHERE exam_id = :exam").param("exam", exam.getId())
+                .query(row -> { exam.getTagIds().add(row.getLong("tag_id")); });
+        return exam;
     }
 
     private <T> T read(String stored, Class<T> type) {

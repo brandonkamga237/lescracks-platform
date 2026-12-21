@@ -8,6 +8,7 @@ import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,7 @@ class InMemoryExamStore implements ExamStore {
 
     @Override
     public Optional<Exam> findById(Long id) {
-        return Optional.ofNullable(exams.get(id)).map(exam -> exam.toBuilder().build());
+        return Optional.ofNullable(exams.get(id)).map(InMemoryExamStore::copy);
     }
 
     @Override
@@ -41,9 +42,9 @@ class InMemoryExamStore implements ExamStore {
 
     @Override
     public Exam save(Exam exam) {
-        Exam stored = exam.toBuilder().id(exam.getId() == null ? nextId++ : exam.getId()).build();
+        Exam stored = exam.toBuilder().id(exam.getId() == null ? nextId++ : exam.getId()).tagIds(new HashSet<>(exam.getTagIds())).build();
         exams.put(stored.getId(), stored);
-        return stored.toBuilder().build();
+        return copy(stored);
     }
 
     @Override
@@ -67,6 +68,10 @@ class InMemoryExamStore implements ExamStore {
         ExamVersion stored = version.toBuilder().id(version.getId() == null ? nextId++ : version.getId()).build();
         versions.put(stored.getId(), stored);
         return stored.toBuilder().build();
+    }
+
+    private static Exam copy(Exam exam) {
+        return exam.toBuilder().tagIds(new HashSet<>(exam.getTagIds())).build();
     }
 
     private List<ExamVersion> of(Long examId, VersionStatus status) {
