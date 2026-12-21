@@ -44,10 +44,12 @@ class ExamSittingServiceTest {
     private final InMemoryExamVariantStore variants = new InMemoryExamVariantStore();
     private final InMemoryExamRegistrationStore registrations = new InMemoryExamRegistrationStore();
     private final InMemoryExamAttemptStore attempts = new InMemoryExamAttemptStore();
+    private final InMemoryExamGradeStore grades = new InMemoryExamGradeStore();
+    private final InMemoryExamResultStore results = new InMemoryExamResultStore();
     private final AccountDirectory accounts = mock(AccountDirectory.class);
     private final ExamEvents events = mock(ExamEvents.class);
     private final ExamAuthoringService authoring = new ExamAuthoringServiceImpl(exams, mock(TaxonomyService.class), clock);
-    private final ExamSittingService service = new ExamSittingServiceImpl(exams, variants, registrations, attempts, accounts, events, clock);
+    private final ExamSittingService service = new ExamSittingServiceImpl(exams, variants, registrations, attempts, grades, results, accounts, events, clock);
     private Long exam;
     private Long registration;
 
@@ -190,5 +192,66 @@ class ExamSittingServiceTest {
         service.closeOverdue(attempt);
 
         verify(events, org.mockito.Mockito.times(1)).submitted(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @DisplayName("sending grades the picks at once and leaves what was written to the team")
+    void gradedOnSending() {
+        Long attempt = service.start("linux", EMAIL).attempt().getId();
+        service.answer("linux", EMAIL, "q1", "[1]");
+        service.answer("linux", EMAIL, "w1", "\"mon explication\"");
+
+        service.submit("linux", EMAIL, false, null);
+
+        assertThat(grades.grades(attempt)).containsOnlyKeys("q1");
+        assertThat(grades.grades(attempt).get("q1").points()).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("an attempt closed by the server is graded like one that was sent")
+    void gradedWhenClosed() {
+        Long attempt = service.start("linux", EMAIL).attempt().getId();
+        service.answer("linux", EMAIL, "q1", "[0]");
+        clock.advance(Duration.ofMinutes(70));
+
+        service.closeOverdue(attempt);
+
+        assertThat(grades.grades(attempt).get("q1").points()).isZero();
+    }
+
+    @Test
+    @DisplayName("a review is asked once the result is published, and only once")
+    void review() {
+        Long attempt = service.start("linux", EMAIL).attempt().getId();
+        service.submit("linux", EMAIL, false, null);
+        assertThatThrownBy(() -> service.requestReview("linux", EMAIL)).isInstanceOf(ConflictException.class);
+
+        results.save(new com.brandonkamga.lescracks.exam.domain.model.ExamResult(attempt, 5, 20, 25, false, false, List.of(), NOW, null));
+        Sitting asked = service.requestReview("linux", EMAIL);
+
+        assertThat(asked.result().reviewRequestedAt()).isEqualTo(NOW);
+        assertThatThrownBy(() -> service.requestReview("linux", EMAIL)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    @DisplayName("the next attempt after a failure is the second one and starts only once its day has come")
+    void secondAttempt() {
+        Long first = service.start("linux", EMAIL).attempt().getId();
+        service.submit("linux", EMAIL, false, null);
+        ExamRegistration reopened = registrations.findInExam(exam, registration).orElseThrow();
+        reopened.reopen(null, NOW.plus(Duration.ofDays(14)), NOW);
+        registrations.save(reopened);
+        results.save(new com.brandonkamga.lescracks.exam.domain.model.ExamResult(first, 5, 20, 25, false, false, List.of(), NOW, null));
+
+        Sitting last = service.findSitting("linux", EMAIL).orElseThrow();
+        assertThat(last.nextAttemptAt()).isEqualTo(NOW.plus(Duration.ofDays(14)));
+        assertThatThrownBy(() -> service.start("linux", EMAIL)).isInstanceOf(ConflictException.class);
+
+        clock.advance(Duration.ofDays(15));
+        Sitting second = service.start("linux", EMAIL);
+
+        assertThat(second.attempt().getNumber()).isEqualTo(2);
+        assertThat(second.answers()).isEmpty();
+        assertThat(second.result()).isNull();
     }
 }

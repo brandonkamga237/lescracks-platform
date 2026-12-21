@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 
+import ExamResultCard from '@/components/exam/ExamResultCard';
 import ExamSheet from '@/components/exam/ExamSheet';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
@@ -26,7 +27,7 @@ export default function ExamSitting() {
   const sitting = sent ?? loaded.data;
   return sitting.status === 'IN_PROGRESS'
     ? <Live key={sitting.startedAt} sitting={sitting} onSent={setSent} />
-    : <Sent sitting={sitting} />;
+    : <Sent sitting={sitting} onChange={setSent} />;
 }
 
 function Live({ sitting, onSent }: { sitting: Sitting; onSent: (sitting: Sitting) => void }) {
@@ -67,12 +68,19 @@ function Live({ sitting, onSent }: { sitting: Sitting; onSent: (sitting: Sitting
   );
 }
 
-function Sent({ sitting }: { sitting: Sitting }) {
+function Sent({ sitting, onChange }: { sitting: Sitting; onChange: (sitting: Sitting) => void }) {
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-xl flex-col items-start justify-center gap-4 px-5 py-16 text-t2">
       <p className="label text-gold-ink">{sitting.examTitle}</p>
-      <h1 className="font-display text-3xl font-bold tracking-tight text-t1">Ton examen est envoyé.</h1>
-      <p>Tout ce que tu as enregistré est entre les mains de l’équipe. Elle le corrige, puis publie ton résultat : tu recevras un e-mail à ce moment-là.</p>
+      {sitting.result
+        ? <h1 className="font-display text-3xl font-bold tracking-tight text-t1">Ton résultat est publié.</h1>
+        : (
+          <>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-t1">Ton examen est envoyé.</h1>
+            <p>Tout ce que tu as enregistré est entre les mains de l’équipe. Elle le corrige, puis publie ton résultat : tu recevras un e-mail à ce moment-là.</p>
+          </>
+        )}
+      <ExamResultCard sitting={sitting} onChange={onChange} />
       <Button asChild><Link to={examPath(sitting.examSlug)}>Retour à l’examen</Link></Button>
     </main>
   );

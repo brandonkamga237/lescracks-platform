@@ -72,4 +72,21 @@ class ExamRegistrationTest {
         assertThatThrownBy(() -> registration.startSitting(LATER)).isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> registration.withdraw(LATER)).isInstanceOf(ConflictException.class);
     }
+
+    @Test
+    @DisplayName("after a failed attempt the access opens again with another variant, from a given day")
+    void reopen() {
+        ExamRegistration registration = ExamRegistration.sign(1L, 7L, NOW);
+        registration.open(5L, NOW);
+        assertThatThrownBy(() -> registration.reopen(6L, LATER, NOW)).isInstanceOf(ConflictException.class);
+        registration.startSitting(NOW);
+
+        registration.reopen(6L, LATER, NOW);
+
+        assertThat(registration.getStatus()).isEqualTo(RegistrationStatus.OPEN);
+        assertThat(registration.getVariantId()).isEqualTo(6L);
+        assertThatThrownBy(() -> registration.startSitting(NOW)).isInstanceOf(ConflictException.class);
+        registration.startSitting(LATER);
+        assertThat(registration.getStatus()).isEqualTo(RegistrationStatus.SITTING);
+    }
 }

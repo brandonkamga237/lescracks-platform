@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { AdminExamRegistration, Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
+import type { AdminAttemptReview, AdminExamAttempt, ExamResult, AdminExamRegistration, Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -180,6 +180,13 @@ export const adminApi = {
   saveExam: (id: number, body: ExamRequest) => http.put<Exam>(`/exams/admin/${id}`, body),
   classifyExam: (id: number, categoryId: number | null, tagIds: number[]) => http.put<Exam>(`/exams/admin/${id}/classification`, { categoryId, tagIds }),
   examRegistrations: (examId: number, signal?: AbortSignal) => http.get<AdminExamRegistration[]>(`/exams/admin/${examId}/registrations`, undefined, signal),
+  examAttempts: (examId: number, signal?: AbortSignal) => http.get<AdminExamAttempt[]>(`/exams/admin/${examId}/attempts`, undefined, signal),
+  examAttempt: (examId: number, id: number, signal?: AbortSignal) => http.get<AdminAttemptReview>(`/exams/admin/${examId}/attempts/${id}`, undefined, signal),
+  gradeExamQuestion: (examId: number, id: number, blockId: string, grade: { points: number; comment: string }) =>
+    http.put<AdminAttemptReview>(`/exams/admin/${examId}/attempts/${id}/grades/${encodeURIComponent(blockId)}`, grade),
+  publishExamResult: (examId: number, id: number) => http.post<ExamResult>(`/exams/admin/${examId}/attempts/${id}/result`),
+  downloadExamDeposit: (examId: number, id: number, blockId: string, name: string) =>
+    downloadCsv(`/exams/admin/${examId}/attempts/${id}/deposits/${encodeURIComponent(blockId)}`, name),
   openExamAccess: (examId: number, id: number) => http.post<AdminExamRegistration>(`/exams/admin/${examId}/registrations/${id}/open`),
   refuseExamRegistration: (examId: number, id: number) => http.post<AdminExamRegistration>(`/exams/admin/${examId}/registrations/${id}/refuse`),
   publishExam: (id: number) => http.post<Exam>(`/exams/admin/${id}/publish`),

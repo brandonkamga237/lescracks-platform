@@ -24,6 +24,8 @@ public class ExamRegistration {
     private Long variantId;
     private Instant createdAt;
     private Instant decidedAt;
+    /** After a failed attempt, the day the access opens again; empty when it is open now. */
+    private Instant opensAt;
 
     public static ExamRegistration sign(Long examId, Long accountId, Instant now) {
         return ExamRegistration.builder().examId(examId).accountId(accountId).createdAt(now).build();
@@ -48,7 +50,17 @@ public class ExamRegistration {
     /** An attempt starts once: the access is spent, and the variant stays with the candidate. */
     public void startSitting(Instant now) {
         if (status != RegistrationStatus.OPEN) throw new ConflictException("Ton accès à cet examen n’est pas ouvert.");
+        if (opensAt != null && now.isBefore(opensAt)) throw new ConflictException("Ta prochaine tentative s’ouvre plus tard.");
         status = RegistrationStatus.SITTING;
+        decidedAt = now;
+    }
+
+    /** After a failed attempt: the same signup, with another variant, open from the given day. */
+    public void reopen(Long variant, Instant from, Instant now) {
+        if (status != RegistrationStatus.SITTING) throw new ConflictException("Seule une épreuve commencée peut rouvrir l’accès.");
+        status = RegistrationStatus.OPEN;
+        variantId = variant;
+        opensAt = from;
         decidedAt = now;
     }
 

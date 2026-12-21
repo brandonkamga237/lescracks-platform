@@ -21,7 +21,7 @@ import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.longOrNul
 @Component
 class JdbcExamRegistrationStore implements ExamRegistrationStore {
 
-    private static final String COLUMNS = "id, exam_id, account_id, status, variant_id, created_at, decided_at";
+    private static final String COLUMNS = "id, exam_id, account_id, status, variant_id, created_at, decided_at, opens_at";
 
     private static final RowMapper<ExamRegistration> ROW = (row, number) -> ExamRegistration.builder()
             .id(row.getLong("id"))
@@ -31,6 +31,7 @@ class JdbcExamRegistrationStore implements ExamRegistrationStore {
             .variantId(longOrNull(row, "variant_id"))
             .createdAt(instant(row, "created_at"))
             .decidedAt(instant(row, "decided_at"))
+            .opensAt(instant(row, "opens_at"))
             .build();
 
     private final JdbcClient jdbc;
@@ -73,21 +74,23 @@ class JdbcExamRegistrationStore implements ExamRegistrationStore {
     public ExamRegistration save(ExamRegistration registration) {
         if (registration.getId() == null) {
             Long id = jdbc.sql("""
-                            INSERT INTO exam_registrations (exam_id, account_id, status, variant_id, created_at, decided_at)
-                            VALUES (:exam, :account, :status, :variant, :createdAt, :decidedAt)
+                            INSERT INTO exam_registrations (exam_id, account_id, status, variant_id, created_at, decided_at, opens_at)
+                            VALUES (:exam, :account, :status, :variant, :createdAt, :decidedAt, :opensAt)
                             RETURNING id""")
                     .param("exam", registration.getExamId()).param("account", registration.getAccountId())
                     .param("status", registration.getStatus().name()).param("variant", registration.getVariantId())
                     .param("createdAt", at(registration.getCreatedAt())).param("decidedAt", at(registration.getDecidedAt()))
+                    .param("opensAt", at(registration.getOpensAt()))
                     .query(Long.class).single();
             return registration.toBuilder().id(id).build();
         }
         jdbc.sql("""
                         UPDATE exam_registrations
-                           SET status = :status, variant_id = :variant, created_at = :createdAt, decided_at = :decidedAt
+                           SET status = :status, variant_id = :variant, created_at = :createdAt, decided_at = :decidedAt, opens_at = :opensAt
                          WHERE id = :id""")
                 .param("status", registration.getStatus().name()).param("variant", registration.getVariantId())
                 .param("createdAt", at(registration.getCreatedAt())).param("decidedAt", at(registration.getDecidedAt()))
+                    .param("opensAt", at(registration.getOpensAt()))
                 .param("id", registration.getId()).update();
         return registration.toBuilder().build();
     }

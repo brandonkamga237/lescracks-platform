@@ -76,15 +76,20 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
     line = 'Ton inscription est envoyée. L’équipe l’examine et t’écrit dès que ton accès est ouvert.';
     action = <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Retirer mon inscription</Button>;
   } else if (registration.status === 'OPEN') {
-    line = 'Ton accès est ouvert. Relis les règles ci-dessous, puis démarre quand tu es prêt : le décompte ne s’arrête plus.';
-    action = (
+    // eslint-disable-next-line react-hooks/purity
+    const waiting = registration.opensAt !== null && Date.now() < Date.parse(registration.opensAt);
+    line = waiting
+      ? `Ta prochaine tentative s’ouvre le ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(registration.opensAt as string))}, avec un autre sujet.`
+      : registration.opensAt ? 'Ta prochaine tentative est ouverte, avec un autre sujet. Démarre quand tu es prêt : le décompte ne s’arrête plus.'
+        : 'Ton accès est ouvert. Relis les règles ci-dessous, puis démarre quand tu es prêt : le décompte ne s’arrête plus.';
+    action = waiting ? <Button asChild variant="secondary"><Link to={`/examens/${encodeURIComponent(slug)}/epreuve`}>Voir mon résultat</Link></Button> : (
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Renoncer</Button>
         <Button type="button" disabled={busy} onClick={() => setConfirming(true)}>Commencer l’épreuve</Button>
       </div>
     );
   } else if (registration.status === 'SITTING') {
-    line = 'Tu as commencé cette épreuve. Tu peux la rouvrir tant qu’il reste du temps, depuis n’importe quel appareil.';
+    line = 'Tu as commencé cette épreuve. Tu peux la rouvrir tant qu’il reste du temps, depuis n’importe quel appareil. Une fois envoyée, ton résultat s’y affiche quand l’équipe le publie.';
     action = <Button asChild><Link to={`/examens/${encodeURIComponent(slug)}/epreuve`}>Ouvrir mon épreuve</Link></Button>;
   } else {
     line = 'Ta demande n’a pas été retenue pour cet examen.';

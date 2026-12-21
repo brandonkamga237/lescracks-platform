@@ -13,7 +13,10 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Copies in and out like a database, so a forgotten save fails the test. */
 class InMemoryExamAttemptStore implements ExamAttemptStore {
@@ -39,6 +42,18 @@ class InMemoryExamAttemptStore implements ExamAttemptStore {
         ExamAttempt stored = attempt.toBuilder().id(attempt.getId() == null ? nextId++ : attempt.getId()).build();
         rows.put(stored.getId(), stored);
         return stored.toBuilder().build();
+    }
+
+    @Override
+    public List<ExamAttempt> listByExam(Long examId) {
+        return rows.values().stream().filter(row -> row.getExamId().equals(examId))
+                .sorted(Comparator.comparing(ExamAttempt::getStartedAt).thenComparing(ExamAttempt::getId)).map(row -> row.toBuilder().build()).toList();
+    }
+
+    @Override
+    public Set<Long> usedVariants(Long examId, Long accountId) {
+        return rows.values().stream().filter(row -> row.getExamId().equals(examId) && row.getAccountId().equals(accountId))
+                .map(ExamAttempt::getVariantId).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
     @Override

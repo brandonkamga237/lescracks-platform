@@ -38,7 +38,7 @@ class ExamRegistrationControllerTest {
     @MockitoBean private ExamRegistrationService registrations;
 
     private static RegistrationView view(RegistrationStatus status) {
-        return new RegistrationView("linux", "Linux", status, NOW);
+        return new RegistrationView("linux", "Linux", status, NOW, null);
     }
 
     @Test

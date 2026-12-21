@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ExamAttemptStore {
 
@@ -18,6 +19,12 @@ public interface ExamAttemptStore {
     ExamAttempt save(ExamAttempt attempt);
 
     /** Keeps the last answer sent for a block, whatever it was before. */
+    /** Every attempt of an exam, the oldest first, started or sent. */
+    List<ExamAttempt> listByExam(Long examId);
+
+    /** The variants this member already sat for this exam. */
+    Set<Long> usedVariants(Long examId, Long accountId);
+
     void saveAnswer(Long attemptId, String blockId, String answer, Instant at);
 
     void deleteAnswer(Long attemptId, String blockId);

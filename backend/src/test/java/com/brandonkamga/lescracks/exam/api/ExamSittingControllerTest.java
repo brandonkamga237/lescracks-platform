@@ -7,6 +7,8 @@ import com.brandonkamga.lescracks.exam.domain.model.Block;
 import com.brandonkamga.lescracks.exam.domain.model.BlockType;
 import com.brandonkamga.lescracks.exam.domain.model.ExamAttempt;
 import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
+import com.brandonkamga.lescracks.exam.domain.model.ExamResult;
+import com.brandonkamga.lescracks.exam.domain.model.StepResult;
 import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
 import com.brandonkamga.lescracks.exam.domain.model.SignalKind;
 import com.brandonkamga.lescracks.exam.domain.model.Step;
@@ -55,7 +57,7 @@ class ExamSittingControllerTest {
         Block deposit = new Block("d1", BlockType.DEPOSIT, "Dépose.", 5, List.of(), List.of(), "", "", List.of(), false);
         ExamVersion version = ExamVersion.builder().id(9L).number(1).content(new ExamContent(List.of(new Step("Explorer", 0, List.of(quiz, deposit))))).build();
         ExamAttempt attempt = ExamAttempt.builder().id(4L).startedAt(NOW).deadlineAt(NOW.plusSeconds(3600)).build();
-        return new Sitting("linux", "Linux", attempt, version, Map.of("q1", "[1]", "d1", "{\"key\":\"private-key\",\"name\":\"rendu.zip\",\"size\":2}"), null);
+        return new Sitting("linux", "Linux", attempt, version, Map.of("q1", "[1]", "d1", "{\"key\":\"private-key\",\"name\":\"rendu.zip\",\"size\":2}"), null, null, null);
     }
 
     @Test
@@ -142,5 +144,22 @@ class ExamSittingControllerTest {
                 .andExpect(status().isNoContent());
         verify(files).deposit(org.mockito.ArgumentMatchers.eq("linux"), org.mockito.ArgumentMatchers.eq("awa@example.com"),
                 org.mockito.ArgumentMatchers.eq("d1"), any());
+    }
+
+    @Test
+    @DisplayName("a published result is shown with its steps, and asking for a review answers with it")
+    void result() throws Exception {
+        Sitting base = sitting();
+        ExamResult result = new ExamResult(4L, 20, 30, 67, false, false, List.of(new StepResult("Explorer", 20, 30, false)), NOW, NOW.plusSeconds(60));
+        Sitting published = new Sitting(base.examSlug(), base.examTitle(), base.attempt(), base.version(), base.answers(), null, result, NOW.plusSeconds(86400));
+        when(sittings.requestReview("linux", "awa@example.com")).thenReturn(published);
+
+        mockMvc.perform(post("/api/exams/linux/sitting/review").principal(AWA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.percent").value(67))
+                .andExpect(jsonPath("$.result.passed").value(false))
+                .andExpect(jsonPath("$.result.steps[0].acquired").value(false))
+                .andExpect(jsonPath("$.result.reviewRequestedAt").exists())
+                .andExpect(jsonPath("$.nextAttemptAt").exists());
     }
 }
