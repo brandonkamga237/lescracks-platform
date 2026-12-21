@@ -26,5 +26,11 @@ public interface CertificateStore {
     /** Writes status, holder name and issue date of many attestations in one statement. */
     void saveAll(Collection<Certificate> certificates);
 
+    /** Inserts an attestation that is already issued, such as an exam certificate. */
+    Certificate insert(Certificate certificate);
+
+    /** Whether this person holds a live (not revoked) certificate for the exam. */
+    boolean existsLiveForExam(Long userId, Long examId);
+
     void delete(Long id);
 }

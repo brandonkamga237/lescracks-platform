@@ -36,6 +36,14 @@ public class Certificate {
 
     private Instant eventDate;
 
+    /** For an exam certificate: the exam, and the attempt whose result earned it. */
+    private Long examId;
+    private Long attemptId;
+    private boolean distinction;
+
+    /** An exam certificate is valid three years; empty for the others, which never expire. */
+    private Instant expiresAt;
+
     @Builder.Default
     private CertificateStatus status = CertificateStatus.DRAFT;
 
@@ -43,6 +51,21 @@ public class Certificate {
 
     @Builder.Default
     private Instant createdAt = Instant.now();
+
+    public static final java.time.Period EXAM_VALIDITY = java.time.Period.ofYears(3);
+
+    /** Issued the moment the result is published: an exam certificate never waits for a batch. */
+    public static Certificate examPassed(String code, Long userId, String holderName, Long examId, Long attemptId, String examTitle,
+                                         boolean distinction, Instant now) {
+        return Certificate.builder().code(code).userId(userId).kind(CertificateKind.EXAM).holderName(holderName)
+                .title(CertificateWording.examPassed(examTitle, distinction)).examId(examId).attemptId(attemptId).distinction(distinction)
+                .eventDate(now).status(CertificateStatus.ISSUED).issuedAt(now).createdAt(now)
+                .expiresAt(now.atZone(java.time.ZoneOffset.UTC).plus(EXAM_VALIDITY).toInstant()).build();
+    }
+
+    public boolean isExpired(Instant now) {
+        return expiresAt != null && now.isAfter(expiresAt);
+    }
 
     public boolean isDraft() {
         return status == CertificateStatus.DRAFT;
