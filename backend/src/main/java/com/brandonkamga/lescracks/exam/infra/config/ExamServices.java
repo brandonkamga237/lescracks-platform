@@ -2,6 +2,8 @@ package com.brandonkamga.lescracks.exam.infra.config;
 
 import com.brandonkamga.lescracks.exam.application.ExamAuthoringService;
 import com.brandonkamga.lescracks.exam.application.ExamAuthoringServiceImpl;
+import com.brandonkamga.lescracks.exam.application.ExamCatalogService;
+import com.brandonkamga.lescracks.exam.application.ExamCatalogServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamImageService;
 import com.brandonkamga.lescracks.exam.application.ExamImageServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamVariantService;
@@ -23,6 +25,11 @@ public class ExamServices {
     @Bean
     ExamAuthoringService examAuthoringService(TransactionalServices transactional, ExamStore exams, TaxonomyService taxonomy) {
         return transactional.wrap(ExamAuthoringService.class, new ExamAuthoringServiceImpl(exams, taxonomy, Clock.systemUTC()));
+    }
+
+    @Bean
+    ExamCatalogService examCatalogService(TransactionalServices transactional, ExamStore exams, TaxonomyService taxonomy) {
+        return transactional.wrap(ExamCatalogService.class, new ExamCatalogServiceImpl(exams, taxonomy));
     }
 
     /** Not transactional: a file goes to object storage in the middle, and each store call stands alone. */
