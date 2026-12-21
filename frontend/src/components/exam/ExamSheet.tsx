@@ -49,7 +49,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
   const [answers, setAnswers] = useState<Answers>(live?.initialAnswers ?? {});
   const [flagged, setFlagged] = useState<ReadonlySet<string>>(new Set());
   const [end, setEnd] = useState(() => live?.deadline ?? Date.now() + durationMinutes * 60_000);
-  const [remaining, setRemaining] = useState(() => Math.max(0, Math.round(((live?.deadline ?? Date.now() + durationMinutes * 60_000) - Date.now()) / 1000)));
+  const [remaining, setRemaining] = useState(durationMinutes * 60);
   const [declaration, setDeclaration] = useState<{ aiUsed: boolean | null; aiNote: string }>({ aiUsed: null, aiNote: '' });
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
@@ -57,7 +57,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
   const [planOpen, setPlanOpen] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [textSize, setTextSize] = useStoredChoice('reading:size', TEXT_SIZES, 'medium');
-  const before = useRef(Math.max(0, Math.round(((live?.deadline ?? Date.now() + durationMinutes * 60_000) - Date.now()) / 1000)));
+  const before = useRef(durationMinutes * 60);
 
   useEffect(() => {
     // Read from the end time: a sleeping tab comes back to the right count.

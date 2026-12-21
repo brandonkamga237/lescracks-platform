@@ -35,6 +35,7 @@ const CourseDetail = lazy(() => import('@/pages/CourseDetail'));
 const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
 const Exams = lazy(() => import('@/pages/Exams'));
 const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
+const ExamSitting = lazy(() => import('@/pages/ExamSitting'));
 const Tutorials = lazy(() => import('@/pages/Tutorials'));
 const TutorialDetail = lazy(() => import('@/pages/TutorialDetail'));
 
@@ -182,6 +183,8 @@ function AppRoutes() {
       <Route path="/evenements/:id" element={<LegacyRendezVous />} />
       <Route path="/cracklab/*" element={<Navigate to="/" replace />} />
       <Route path="/bienvenue" element={<MemberRoute><Suspense fallback={<Waiting />}><Welcome /></Suspense></MemberRoute>} />
+      {/* Sitting an exam takes the whole screen: nothing else to read or click. */}
+      <Route path="/examens/:slug/epreuve" element={<MemberRoute><ExamSitting /></MemberRoute>} />
       {/* The platform: one frame for every page, members and visitors alike. Reading stays open. */}
       <Route element={<SiteShell />}>
         <Route path="/" element={<Home />} />
