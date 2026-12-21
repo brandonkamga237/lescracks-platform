@@ -4,7 +4,6 @@ import com.brandonkamga.lescracks.account.domain.model.Account;
 import com.brandonkamga.lescracks.account.domain.port.AccountStore;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionForm;
 import com.brandonkamga.lescracks.course.domain.model.QuestionOption;
@@ -42,7 +41,7 @@ class JdbcQuestionReportsIT extends PostgresIT {
     void reportsOnce() {
         Long member = accounts.save(Account.builder().email("awa.reports@example.com").firstName("Awa").lastName("T").passwordHash("h").build()).getId();
         Long course = courses.save(Course.builder().slug("git-reports").title("Git").createdAt(NOW).updatedAt(NOW).build()).getId();
-        Lesson lesson = lessons.save(Lesson.create(course, "stash", "Stash", LessonKind.READING, 0, NOW));
+        Lesson lesson = lessons.save(Lesson.create(course, "stash", "Stash", 0, NOW));
         questions.replace(lesson.id(), List.of(LessonQuestion.written("a", 0, QuestionForm.SINGLE, "Question ?",
                 List.of(new QuestionOption("Faux", false), new QuestionOption("Vrai", true)), "Parce que.")), NOW);
         Long question = questions.list(lesson.id()).get(0).id();

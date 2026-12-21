@@ -4,7 +4,7 @@ import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -30,13 +31,14 @@ class JdbcLessonStoreIT extends PostgresIT {
 
     @Autowired private CourseStore courses;
     @Autowired private LessonStore lessons;
+    @Autowired private JdbcClient jdbc;
 
     private Long course(String slug) {
         return courses.save(Course.builder().slug(slug).title(slug).createdAt(NOW).updatedAt(NOW).build()).getId();
     }
 
     private Lesson lesson(Long courseId, String slug, int position) {
-        return lessons.save(Lesson.create(courseId, slug, "Leçon " + slug, LessonKind.READING, position, NOW));
+        return lessons.save(Lesson.create(courseId, slug, "Leçon " + slug, position, NOW));
     }
 
     @Test
@@ -45,12 +47,11 @@ class JdbcLessonStoreIT extends PostgresIT {
         Long git = course("git");
         Lesson saved = lesson(git, "stash", 0);
 
-        lessons.save(saved.edited("Mettre de côté", LessonKind.EXERCISE, NOW.plusSeconds(60)));
+        lessons.save(saved.edited("Mettre de côté", NOW.plusSeconds(60)));
 
         Lesson read = lessons.find(git, saved.id()).orElseThrow();
         assertThat(read.slug()).isEqualTo("stash");
         assertThat(read.title()).isEqualTo("Mettre de côté");
-        assertThat(read.kind()).isEqualTo(LessonKind.EXERCISE);
         assertThat(read.createdAt()).isEqualTo(NOW);
         assertThat(read.updatedAt()).isEqualTo(NOW.plusSeconds(60));
     }
@@ -146,25 +147,45 @@ class JdbcLessonStoreIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("the size of each lesson of a course comes in one query: its characters and its questions, zero for an empty lesson")
+    void sizes() {
+        Long git = course("git");
+        Long other = course("rebase");
+        Lesson stash = lesson(git, "stash", 0);
+        Lesson empty = lesson(git, "vide", 1);
+        Lesson elsewhere = lesson(other, "ailleurs", 0);
+        lessons.saveContent(LessonContent.of(stash.id(), "", "Du texte\n\n::question[a]\n\n::question[b]"), NOW);
+        for (String key : List.of("a", "b")) {
+            jdbc.sql("""
+                    INSERT INTO course_questions (lesson_id, question_key, position, form, stem, options, explanation, created_at, updated_at)
+                    VALUES (:lesson, :key, 0, 'SINGLE', 'Q ?', '[]'::jsonb, 'E', now(), now())""")
+                    .param("lesson", stash.id()).param("key", key).update();
+        }
+
+        Map<Long, LessonSize> sizes = lessons.sizes(git);
+
+        assertThat(sizes).containsOnlyKeys(stash.id(), empty.id());
+        assertThat(sizes.get(stash.id())).isEqualTo(new LessonSize(stash.id(), "Du texte\n\n::question[a]\n\n::question[b]".length(), 2));
+        assertThat(sizes.get(empty.id())).isEqualTo(new LessonSize(empty.id(), 0, 0));
+        assertThat(sizes).doesNotContainKey(elsewhere.id());
+    }
+
+    @Test
     @DisplayName("a new lesson has an empty page; saving its content keeps the text and touches nothing else of the lesson")
     void content() {
         Long git = course("git");
         Lesson saved = lesson(git, "stash", 0);
-        assertThat(lessons.findContent(saved.id()).orElseThrow()).isEqualTo(new LessonContent(saved.id(), null, "", ""));
+        assertThat(lessons.findContent(saved.id()).orElseThrow()).isEqualTo(new LessonContent(saved.id(), "", ""));
 
-        lessons.saveContent(LessonContent.of(saved.id(), "https://youtu.be/dQw4w9WgXcQ", "Ranger son travail", "Du texte\n\n::question[a]"), NOW.plusSeconds(30));
+        lessons.saveContent(LessonContent.of(saved.id(), "Ranger son travail", "Du texte\n\n::question[a]"), NOW.plusSeconds(30));
 
         LessonContent read = lessons.findContent(saved.id()).orElseThrow();
-        assertThat(read.videoUrl()).isEqualTo("https://youtu.be/dQw4w9WgXcQ");
         assertThat(read.objective()).isEqualTo("Ranger son travail");
         assertThat(read.body()).isEqualTo("Du texte\n\n::question[a]");
         Lesson after = lessons.find(git, saved.id()).orElseThrow();
         assertThat(after.title()).isEqualTo(saved.title());
         assertThat(after.updatedAt()).isEqualTo(NOW.plusSeconds(30));
         assertThat(lessons.findContent(999_999L)).isEmpty();
-
-        lessons.saveContent(LessonContent.of(saved.id(), "", "", ""), NOW.plusSeconds(60));
-        assertThat(lessons.findContent(saved.id()).orElseThrow().videoUrl()).isNull();
     }
 
     @Test
@@ -173,8 +194,8 @@ class JdbcLessonStoreIT extends PostgresIT {
         Long git = course("git");
         Lesson first = lesson(git, "stash", 0);
         Lesson second = lesson(git, "revert", 1);
-        lessons.saveContent(LessonContent.of(first.id(), null, "", "Un"), NOW);
-        lessons.saveContent(LessonContent.of(second.id(), null, "", "Deux"), NOW);
+        lessons.saveContent(LessonContent.of(first.id(), "", "Un"), NOW);
+        lessons.saveContent(LessonContent.of(second.id(), "", "Deux"), NOW);
 
         assertThat(lessons.findContents(List.of(first.id(), second.id(), 999_999L))).containsOnlyKeys(first.id(), second.id())
                 .extractingByKey(second.id()).extracting(LessonContent::body).isEqualTo("Deux");

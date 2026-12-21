@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -202,11 +202,11 @@ export const adminApi = {
   publishCourse: (id: number) => http.post<Course>(`/courses/admin/${id}/publish`),
   unpublishCourse: (id: number) => http.post<Course>(`/courses/admin/${id}/unpublish`),
   deleteCourse: (id: number) => http.delete<void>(`/courses/admin/${id}`),
-  addCourseLesson: (id: number, lesson: { title: string; kind: LessonKind }) => http.post<CourseLesson>(`/courses/admin/${id}/lessons`, lesson),
-  updateCourseLesson: (id: number, lessonId: number, lesson: { title: string; kind: LessonKind }) => http.put<CourseLesson>(`/courses/admin/${id}/lessons/${lessonId}`, lesson),
+  addCourseLesson: (id: number, lesson: { title: string }) => http.post<CourseLesson>(`/courses/admin/${id}/lessons`, lesson),
+  updateCourseLesson: (id: number, lessonId: number, lesson: { title: string }) => http.put<CourseLesson>(`/courses/admin/${id}/lessons/${lessonId}`, lesson),
   reorderCourseLessons: (id: number, ids: number[]) => http.put<CourseLesson[]>(`/courses/admin/${id}/lessons/order`, { ids }),
   courseLessonPage: (id: number, lessonId: number, signal?: AbortSignal) => http.get<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, undefined, signal),
-  saveCourseLessonPage: (id: number, lessonId: number, page: { videoUrl: string; objective: string; body: string }) => http.put<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, page),
+  saveCourseLessonPage: (id: number, lessonId: number, page: { objective: string; body: string }) => http.put<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, page),
   addCourseLessonQuestions: (id: number, lessonId: number, text: string) => http.post<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page/questions`, { text }),
   exportCourse: async (id: number, filename: string) => downloadText((await http.get<{ markdown: string }>(`/courses/admin/${id}/markdown`)).markdown, filename),
   importCourse: (id: number, markdown: string) => http.post<CourseImport>(`/courses/admin/${id}/markdown`, { markdown }),

@@ -7,8 +7,8 @@ import com.brandonkamga.lescracks.course.application.LessonReading;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.content.application.ArticleView;
 import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.content.application.TutorialView;
@@ -174,14 +174,14 @@ class SeoControllerTest {
 
     private static Lesson stash() {
         Instant now = Instant.parse("2026-12-21T10:00:00Z");
-        return new Lesson(5L, 1L, "stash", 0, LessonKind.READING, "Mettre de côté", now, now);
+        return new Lesson(5L, 1L, "stash", 0, "Mettre de côté", now, now);
     }
 
     @Test
     @DisplayName("a course snapshot describes the course to search engines and lists its lessons")
     void courseSnapshot() throws Exception {
         when(courses.requireCourse("git", null)).thenReturn(new CourseOverview(git(), "Outils", List.of("Git"),
-                List.of(new CourseOverview.Line(stash(), false)), null, null));
+                List.of(new CourseOverview.Line(stash(), false, new LessonSize(5L, 0, 0))), null, null));
 
         mockMvc.perform(get("/seo/cours/git"))
                 .andExpect(status().isOk())
@@ -196,7 +196,7 @@ class SeoControllerTest {
     @Test
     @DisplayName("a lesson snapshot carries the text of the lesson, never its questions")
     void lessonSnapshot() throws Exception {
-        LessonContent content = new LessonContent(5L, null, "", "## Ranger\n\nLe stash met de côté.\n\n::question[stash1]\n");
+        LessonContent content = new LessonContent(5L, "", "## Ranger\n\nLe stash met de côté.\n\n::question[stash1]\n");
         when(courses.requireLesson("git", "stash", null)).thenReturn(new LessonReading(git(), stash(), content, List.of(), java.util.Set.of(), false, null, null));
 
         mockMvc.perform(get("/seo/cours/git/stash"))

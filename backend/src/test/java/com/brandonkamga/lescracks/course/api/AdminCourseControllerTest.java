@@ -6,7 +6,6 @@ import com.brandonkamga.lescracks.course.application.CourseDraft;
 import com.brandonkamga.lescracks.course.application.CourseRow;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
@@ -49,7 +48,7 @@ class AdminCourseControllerTest {
     @MockitoBean private CourseAuthoringService courses;
 
     private static Lesson lesson() {
-        return new Lesson(5L, 3L, "premier-pas", 0, LessonKind.READING, "Premier pas", NOW, NOW);
+        return new Lesson(5L, 3L, "premier-pas", 0, "Premier pas", NOW, NOW);
     }
 
     private static CourseDetail detail() {
@@ -84,7 +83,7 @@ class AdminCourseControllerTest {
                 .andExpect(jsonPath("$.slug").value("git"))
                 .andExpect(jsonPath("$.status").value("DRAFT"))
                 .andExpect(jsonPath("$.tagIds[0]").value(2))
-                .andExpect(jsonPath("$.lessons[0].kind").value("READING"));
+                .andExpect(jsonPath("$.lessons[0].slug").value("premier-pas"));
     }
 
     @Test
@@ -126,16 +125,14 @@ class AdminCourseControllerTest {
     }
 
     @Test
-    @DisplayName("a lesson is added with a title and a type, and a type that does not exist is refused")
+    @DisplayName("a lesson is added with a title, and a missing title is refused")
     void addLesson() throws Exception {
-        when(courses.addLesson(3L, "Premier pas", LessonKind.READING)).thenReturn(lesson());
+        when(courses.addLesson(3L, "Premier pas")).thenReturn(lesson());
 
-        mockMvc.perform(post("/api/courses/admin/3/lessons").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Premier pas\",\"kind\":\"READING\"}"))
+        mockMvc.perform(post("/api/courses/admin/3/lessons").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Premier pas\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.slug").value("premier-pas"));
-        mockMvc.perform(post("/api/courses/admin/3/lessons").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"x\",\"kind\":\"QUIZ\"}"))
-                .andExpect(status().isBadRequest());
-        mockMvc.perform(post("/api/courses/admin/3/lessons").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"x\"}"))
+        mockMvc.perform(post("/api/courses/admin/3/lessons").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\" \"}"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -152,9 +149,9 @@ class AdminCourseControllerTest {
     @Test
     @DisplayName("a lesson is edited and removed by its own address")
     void lessonEditAndRemove() throws Exception {
-        when(courses.updateLesson(3L, 5L, "Se lancer", LessonKind.EXERCISE)).thenReturn(lesson());
+        when(courses.updateLesson(3L, 5L, "Se lancer")).thenReturn(lesson());
 
-        mockMvc.perform(put("/api/courses/admin/3/lessons/5").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Se lancer\",\"kind\":\"EXERCISE\"}"))
+        mockMvc.perform(put("/api/courses/admin/3/lessons/5").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Se lancer\"}"))
                 .andExpect(status().isOk());
         mockMvc.perform(delete("/api/courses/admin/3/lessons/5")).andExpect(status().isNoContent());
 

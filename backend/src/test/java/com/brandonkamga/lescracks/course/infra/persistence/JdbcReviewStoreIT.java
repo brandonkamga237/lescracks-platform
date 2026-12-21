@@ -5,7 +5,6 @@ import com.brandonkamga.lescracks.account.domain.port.AccountStore;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.DueRef;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionForm;
 import com.brandonkamga.lescracks.course.domain.model.QuestionOption;
@@ -49,7 +48,7 @@ class JdbcReviewStoreIT extends PostgresIT {
 
     private Long question(boolean published) {
         Course course = courses.save(Course.builder().slug("c-review-" + published).title("Git").createdAt(NOW).updatedAt(NOW).build());
-        Long lesson = lessons.save(Lesson.create(course.getId(), "stash", "Stash", LessonKind.READING, 0, NOW)).id();
+        Long lesson = lessons.save(Lesson.create(course.getId(), "stash", "Stash", 0, NOW)).id();
         questions.replace(lesson, List.of(LessonQuestion.written("a", 0, QuestionForm.SINGLE, "Q ?",
                 List.of(new QuestionOption("Faux", false), new QuestionOption("Vrai", true)), "Parce que.")), NOW);
         if (published) {

@@ -5,7 +5,6 @@ import com.brandonkamga.lescracks.account.domain.port.AccountStore;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonFigures;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
 import com.brandonkamga.lescracks.course.domain.model.QuestionFigures;
@@ -59,7 +58,7 @@ class JdbcQuestionStatisticsIT extends PostgresIT {
     @DisplayName("figures count first tries only, name the wrong option most ticked, and count the reports")
     void questions() {
         Long course = courses.save(Course.builder().slug("git-stats").title("Git").createdAt(NOW).updatedAt(NOW).build()).getId();
-        Lesson lesson = lessons.save(Lesson.create(course, "stash", "Stash", LessonKind.READING, 0, NOW));
+        Lesson lesson = lessons.save(Lesson.create(course, "stash", "Stash", 0, NOW));
         questions.replace(lesson.id(), List.of(question("a", 0), question("b", 1), question("c", 2)), NOW);
         List<LessonQuestion> held = questions.list(lesson.id());
         Long a = held.get(0).id();
@@ -87,9 +86,9 @@ class JdbcQuestionStatisticsIT extends PostgresIT {
     @DisplayName("a lesson counts who started it and who got to the end, by finishing it or by answering each question right once")
     void lessons() {
         Long course = courses.save(Course.builder().slug("git-stats-lessons").title("Git").createdAt(NOW).updatedAt(NOW).build()).getId();
-        Lesson asked = lessons.save(Lesson.create(course, "stash", "Stash", LessonKind.READING, 0, NOW));
-        Lesson plain = lessons.save(Lesson.create(course, "intro", "Intro", LessonKind.VIDEO, 1, NOW));
-        Lesson unseen = lessons.save(Lesson.create(course, "rebase", "Rebase", LessonKind.READING, 2, NOW));
+        Lesson asked = lessons.save(Lesson.create(course, "stash", "Stash", 0, NOW));
+        Lesson plain = lessons.save(Lesson.create(course, "intro", "Intro", 1, NOW));
+        Lesson unseen = lessons.save(Lesson.create(course, "rebase", "Rebase", 2, NOW));
         questions.replace(asked.id(), List.of(question("a", 0), question("b", 1)), NOW);
         List<LessonQuestion> held = questions.list(asked.id());
         Long awa = account("awa");

@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
-import LessonHeader from '@/components/admin/course/LessonHeader';
 import PasteQuestions from '@/components/admin/course/PasteQuestions';
 import RichEditor from '@/components/editor/RichEditor';
 import RichText from '@/components/editor/RichText';
 import { ArrowLeft } from '@/components/icons';
-import VideoPlayer from '@/components/media/VideoPlayer';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
-import { kindLabel } from '@/lib/courseLessons';
 import { afterSaves, trackSave } from '@/lib/pendingSave';
 import { cn } from '@/lib/utils';
 import { adminApi } from '@/services/adminApi';
@@ -18,12 +15,12 @@ import type { LessonPage } from '@/services/types';
 
 type Tab = 'write' | 'preview';
 type SaveState = 'saved' | 'pending' | 'saving' | 'failed';
-interface Draft { videoUrl: string; objective: string; body: string }
+interface Draft { objective: string; body: string }
 
 const TABS: Array<[Tab, string]> = [['write', 'Écrire'], ['preview', 'Aperçu']];
 const uploadImage = async (file: File) => (await adminApi.uploadImage(file)).url;
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
-const toDraft = (page: LessonPage): Draft => ({ videoUrl: page.videoUrl ?? '', objective: page.objective, body: page.body });
+const toDraft = (page: LessonPage): Draft => ({ objective: page.objective, body: page.body });
 
 interface EditorProps {
   courseId: number;
@@ -100,14 +97,14 @@ function Editor({ courseId, page }: EditorProps) {
   }, [save]);
 
   const saveLabel = { saved: 'Enregistré', pending: 'Modifications à enregistrer…', saving: 'Enregistrement…', failed: 'Non enregistré' }[saveState];
-  const { kind, title } = page.lesson;
+  const { title } = page.lesson;
 
   return (
     <section className="space-y-5">
       <Link to={`/admin/cours/${courseId}`} className="inline-flex min-h-9 items-center gap-2 text-sm text-t3 hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden />Retour au cours</Link>
       <div>
         <h1 className="text-xl font-semibold text-t1">{title}</h1>
-        <p role="status" className="mt-1 text-xs text-t4">Leçon {kindLabel(kind).toLowerCase()} · {saveLabel}</p>
+        <p role="status" className="mt-1 text-xs text-t4">{saveLabel}</p>
       </div>
       {failure && (
         <div role="alert" className="rounded-lg border border-error/40 p-4 text-sm text-t1">
@@ -130,14 +127,15 @@ function Editor({ courseId, page }: EditorProps) {
           <div className="flex justify-end">
             <button type="button" className="btn-secondary" onClick={() => setPasting(true)}>Coller des questions</button>
           </div>
-          <LessonHeader kind={kind} videoUrl={form.videoUrl} objective={form.objective} onChange={update} />
+          <label className="block text-xs text-t4">Ce que la leçon apporte (facultatif)
+            <textarea value={form.objective} maxLength={600} rows={2} placeholder="Une ou deux phrases qui ouvrent la leçon : ce que la personne saura faire à la fin." className="input mt-1" onChange={(event) => update({ objective: event.target.value })} />
+          </label>
           <RichEditor key={revision} lesson label="Page de la leçon" value={form.body} uploadImage={uploadImage} maxLength={100000}
             placeholder="Écris la leçon, ou tape / pour insérer une image, un schéma, une vidéo, une question…" onChange={(body) => update({ body })} />
         </div>
       ) : (
         <article className="mx-auto max-w-[46rem] space-y-5">
-          {kind === 'VIDEO' && form.videoUrl.trim() && <VideoPlayer url={form.videoUrl.trim()} title={title} />}
-          {kind === 'EXERCISE' && form.objective.trim() && <p className="rounded-lg border border-line px-4 py-3 text-t2"><strong className="text-t1">Objectif : </strong>{form.objective.trim()}</p>}
+          {form.objective.trim() && <p className="text-lg leading-relaxed text-t2">{form.objective.trim()}</p>}
           {form.body.trim() ? <RichText value={form.body} /> : <p className="text-sm text-t3">La leçon est vide pour le moment.</p>}
         </article>
       )}

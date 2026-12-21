@@ -39,7 +39,7 @@ public class LessonPageServiceImpl implements LessonPageService {
     @Override
     public LessonPage savePage(Long courseId, Long lessonId, LessonPageDraft draft) {
         Lesson lesson = requireLesson(courseId, lessonId);
-        LessonContent checked = LessonContent.of(lessonId, draft.videoUrl(), draft.objective(), draft.body());
+        LessonContent checked = LessonContent.of(lessonId, draft.objective(), draft.body());
         QuestionBlocks.Split split = QuestionBlocks.split(checked.body());
         Instant now = clock.instant();
         List<LessonQuestion> written = split.questions();
@@ -70,7 +70,7 @@ public class LessonPageServiceImpl implements LessonPageService {
         }
         if (merged.size() > QuestionBlocks.MAX_PER_LESSON) throw new BadRequestException("Une leçon compte " + QuestionBlocks.MAX_PER_LESSON + " questions au plus.");
         String body = (content.body() + "\n\n" + added.strip()).strip();
-        LessonContent checked = LessonContent.of(lessonId, content.videoUrl(), content.objective(), body);
+        LessonContent checked = LessonContent.of(lessonId, content.objective(), body);
         Instant now = clock.instant();
         lessons.saveContent(checked, now);
         questions.replace(lessonId, merged, now);

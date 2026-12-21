@@ -2,7 +2,6 @@ package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionForm;
 import com.brandonkamga.lescracks.course.domain.model.QuestionOption;
@@ -35,7 +34,7 @@ class JdbcQuestionStoreIT extends PostgresIT {
 
     private Long lesson(String slug) {
         Long course = courses.save(Course.builder().slug("c-" + slug).title(slug).createdAt(NOW).updatedAt(NOW).build()).getId();
-        return lessons.save(Lesson.create(course, slug, "Leçon " + slug, LessonKind.READING, 0, NOW)).id();
+        return lessons.save(Lesson.create(course, slug, "Leçon " + slug, 0, NOW)).id();
     }
 
     private static LessonQuestion question(String key, int position, String stem) {
@@ -110,7 +109,7 @@ class JdbcQuestionStoreIT extends PostgresIT {
     @DisplayName("a reader finds a question only when its course is published")
     void published() {
         Course course = courses.save(Course.builder().slug("c-pub").title("Cours").createdAt(NOW).updatedAt(NOW).build());
-        Long stash = lessons.save(Lesson.create(course.getId(), "stash", "Leçon", LessonKind.READING, 0, NOW)).id();
+        Long stash = lessons.save(Lesson.create(course.getId(), "stash", "Leçon", 0, NOW)).id();
         questions.replace(stash, List.of(question("a", 0, "Première ?")), NOW);
         Long id = questions.list(stash).get(0).id();
 

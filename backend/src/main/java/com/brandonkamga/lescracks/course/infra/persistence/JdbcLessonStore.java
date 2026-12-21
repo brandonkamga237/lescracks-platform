@@ -2,7 +2,7 @@ package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 
@@ -19,16 +19,15 @@ import java.util.Map;
 import java.util.Optional;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
-import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.instant;
 
 @Component
 class JdbcLessonStore implements LessonStore {
 
-    private static final String COLUMNS = "id, course_id, slug, position, kind, title, created_at, updated_at";
+    private static final String COLUMNS = "id, course_id, slug, position, title, created_at, updated_at";
 
     private static final RowMapper<Lesson> ROW = (row, number) -> new Lesson(row.getLong("id"), row.getLong("course_id"), row.getString("slug"),
-            row.getInt("position"), enumOf(row, "kind", LessonKind.class), row.getString("title"), instant(row, "created_at"), instant(row, "updated_at"));
+            row.getInt("position"), row.getString("title"), instant(row, "created_at"), instant(row, "updated_at"));
 
     private static final RowMapper<PublishedLesson> PUBLISHED = (row, number) -> new PublishedLesson(row.getLong("id"), row.getString("title"), row.getString("slug"),
             row.getString("course_slug"), instant(row, "updated_at"));
@@ -78,6 +77,18 @@ class JdbcLessonStore implements LessonStore {
     }
 
     @Override
+    public Map<Long, LessonSize> sizes(Long courseId) {
+        Map<Long, LessonSize> sizes = new LinkedHashMap<>();
+        jdbc.sql("""
+                        SELECT l.id, length(l.body) AS characters, count(q.id) AS questions
+                        FROM course_lessons l LEFT JOIN course_questions q ON q.lesson_id = l.id
+                        WHERE l.course_id = :course
+                        GROUP BY l.id""").param("course", courseId)
+                .query(row -> { sizes.put(row.getLong("id"), new LessonSize(row.getLong("id"), row.getInt("characters"), row.getInt("questions"))); });
+        return sizes;
+    }
+
+    @Override
     public Map<Long, Integer> countByCourse(Collection<Long> courseIds) {
         Map<Long, Integer> counts = new LinkedHashMap<>();
         if (courseIds.isEmpty()) return counts;
@@ -90,19 +101,18 @@ class JdbcLessonStore implements LessonStore {
     public Lesson save(Lesson lesson) {
         var statement = lesson.id() == null
                 ? jdbc.sql("""
-                        INSERT INTO course_lessons (course_id, slug, position, kind, title, created_at, updated_at)
-                        VALUES (:course, :slug, :position, :kind, :title, :createdAt, :updatedAt)
+                        INSERT INTO course_lessons (course_id, slug, position, title, created_at, updated_at)
+                        VALUES (:course, :slug, :position, :title, :createdAt, :updatedAt)
                         RETURNING id""").param("course", lesson.courseId()).param("slug", lesson.slug()).param("createdAt", at(lesson.createdAt()))
                 : jdbc.sql("""
-                        UPDATE course_lessons SET position = :position, kind = :kind, title = :title, updated_at = :updatedAt
+                        UPDATE course_lessons SET position = :position, title = :title, updated_at = :updatedAt
                         WHERE id = :id RETURNING id""").param("id", lesson.id());
         Long id = statement
                 .param("position", lesson.position())
-                .param("kind", lesson.kind().name())
                 .param("title", lesson.title())
                 .param("updatedAt", at(lesson.updatedAt()))
                 .query(Long.class).single();
-        return new Lesson(id, lesson.courseId(), lesson.slug(), lesson.position(), lesson.kind(), lesson.title(), lesson.createdAt(), lesson.updatedAt());
+        return new Lesson(id, lesson.courseId(), lesson.slug(), lesson.position(), lesson.title(), lesson.createdAt(), lesson.updatedAt());
     }
 
     @Override
@@ -117,8 +127,8 @@ class JdbcLessonStore implements LessonStore {
 
     @Override
     public Optional<LessonContent> findContent(Long lessonId) {
-        return jdbc.sql("SELECT id, video_url, objective, body FROM course_lessons WHERE id = :id").param("id", lessonId)
-                .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("video_url"), row.getString("objective"), row.getString("body")))
+        return jdbc.sql("SELECT id, objective, body FROM course_lessons WHERE id = :id").param("id", lessonId)
+                .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("objective"), row.getString("body")))
                 .optional();
     }
 
@@ -126,16 +136,16 @@ class JdbcLessonStore implements LessonStore {
     public Map<Long, LessonContent> findContents(Collection<Long> lessonIds) {
         if (lessonIds.isEmpty()) return Map.of();
         Map<Long, LessonContent> found = new HashMap<>();
-        jdbc.sql("SELECT id, video_url, objective, body FROM course_lessons WHERE id = ANY(:ids)").param("ids", lessonIds.toArray(Long[]::new))
-                .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("video_url"), row.getString("objective"), row.getString("body")))
+        jdbc.sql("SELECT id, objective, body FROM course_lessons WHERE id = ANY(:ids)").param("ids", lessonIds.toArray(Long[]::new))
+                .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("objective"), row.getString("body")))
                 .list().forEach(content -> found.put(content.lessonId(), content));
         return found;
     }
 
     @Override
     public void saveContent(LessonContent content, Instant now) {
-        jdbc.sql("UPDATE course_lessons SET video_url = :video, objective = :objective, body = :body, updated_at = :now WHERE id = :id")
-                .param("id", content.lessonId()).param("video", content.videoUrl()).param("objective", content.objective())
+        jdbc.sql("UPDATE course_lessons SET objective = :objective, body = :body, updated_at = :now WHERE id = :id")
+                .param("id", content.lessonId()).param("objective", content.objective())
                 .param("body", content.body()).param("now", at(now)).update();
     }
 

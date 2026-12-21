@@ -3,7 +3,6 @@ package com.brandonkamga.lescracks.course.application;
 import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountSummary;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
@@ -74,9 +73,9 @@ class CourseReadingServiceTest {
         git = taxonomy.tag("Git");
         course = authoring.create("Git").course().getId();
         authoring.update(course, new CourseDraft("Git", "Sauvegarder son travail", "", null, tools.getId(), List.of(git.getId()), null));
-        intro = authoring.addLesson(course, "Introduction", LessonKind.VIDEO);
-        stash = authoring.addLesson(course, "Mettre de côté", LessonKind.READING);
-        pages.savePage(course, stash.id(), new LessonPageDraft(null, "", PAGE));
+        intro = authoring.addLesson(course, "Introduction");
+        stash = authoring.addLesson(course, "Mettre de côté");
+        pages.savePage(course, stash.id(), new LessonPageDraft("", PAGE));
         when(accounts.find(AWA)).thenReturn(Optional.of(AccountSummary.builder().id(7L).email(AWA).build()));
     }
 
@@ -165,6 +164,17 @@ class CourseReadingServiceTest {
     }
 
     @Test
+    @DisplayName("each lesson of a course tells its reading time and its number of questions")
+    void sizes() {
+        publish();
+
+        List<CourseOverview.Line> lines = service.requireCourse("git", AWA).lessons();
+
+        assertThat(lines).extracting(line -> line.size().questions()).containsExactly(0, 2);
+        assertThat(lines).extracting(line -> line.size().readingMinutes()).containsExactly(1, 1);
+    }
+
+    @Test
     @DisplayName("a lesson with questions is done once each is answered right; the course offers to resume at the first lesson left")
     void progressFromAnswers() {
         publish();
@@ -203,7 +213,7 @@ class CourseReadingServiceTest {
         assertThat(service.requireCourse("git", null).next()).isNull();
 
         authoring.update(sequel, new CourseDraft("Git avancé", "La suite", "", null, tools.getId(), List.of(), null));
-        authoring.addLesson(sequel, "Rebase", LessonKind.READING);
+        authoring.addLesson(sequel, "Rebase");
         authoring.publish(sequel);
 
         assertThat(service.requireCourse("git", null).next()).isEqualTo(new CourseOverview.Next("git-avance", "Git avancé"));

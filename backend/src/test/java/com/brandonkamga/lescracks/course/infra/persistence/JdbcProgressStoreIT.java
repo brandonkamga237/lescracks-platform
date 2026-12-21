@@ -4,7 +4,6 @@ import com.brandonkamga.lescracks.account.domain.model.Account;
 import com.brandonkamga.lescracks.account.domain.port.AccountStore;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
@@ -52,8 +51,8 @@ class JdbcProgressStoreIT extends PostgresIT {
         Long awa = account("awa");
         Long kofi = account("kofi");
         Long course = courses.save(Course.builder().slug("git-progress").title("Git").createdAt(NOW).updatedAt(NOW).build()).getId();
-        Lesson asked = lessons.save(Lesson.create(course, "stash", "Stash", LessonKind.READING, 0, NOW));
-        Lesson plain = lessons.save(Lesson.create(course, "intro", "Intro", LessonKind.VIDEO, 1, NOW));
+        Lesson asked = lessons.save(Lesson.create(course, "stash", "Stash", 0, NOW));
+        Lesson plain = lessons.save(Lesson.create(course, "intro", "Intro", 1, NOW));
         questions.replace(asked.id(), List.of(question("a", 0), question("b", 1)), NOW);
         List<LessonQuestion> held = questions.list(asked.id());
 

@@ -3,7 +3,6 @@ package com.brandonkamga.lescracks.course.application;
 import com.brandonkamga.lescracks.course.application.CourseMarkdownService.ImportResult;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
@@ -64,7 +63,6 @@ class CourseMarkdownServiceTest {
         assertThat(result).isEqualTo(new ImportResult(2, 0, 1));
         List<Lesson> held = lessons.list(course);
         assertThat(held).extracting(Lesson::title).containsExactly("Mettre de côté", "Revenir en arrière");
-        assertThat(held).extracting(Lesson::kind).containsOnly(LessonKind.READING);
         String body = lessons.findContent(held.get(0).id()).orElseThrow().body();
         assertThat(body).startsWith("Le stash range le travail.").contains("::question[").doesNotContain("Il range");
         assertThat(questions.list(held.get(0).id())).extracting(LessonQuestion::stem).containsExactly("Que fait `git stash` ?");
@@ -76,8 +74,8 @@ class CourseMarkdownServiceTest {
         service.importMarkdown(course, FILE);
         Lesson stash = lessons.list(course).get(0);
         String key = questions.list(stash.id()).get(0).key();
-        lessons.saveContent(new LessonContent(stash.id(), "https://youtu.be/dQw4w9WgXcQ", "Ranger", lessons.findContent(stash.id()).orElseThrow().body()), CLOCK.instant());
-        authoring.addLesson(course, "Hors du fichier", LessonKind.EXERCISE);
+        lessons.saveContent(new LessonContent(stash.id(), "Ranger", lessons.findContent(stash.id()).orElseThrow().body()), CLOCK.instant());
+        authoring.addLesson(course, "Hors du fichier");
 
         ImportResult result = service.importMarkdown(course, "## mettre de côté\nNouveau texte.\n\n? Que fait `git stash` ?\n- Rien\n+ Il range, sans commit\n> Reformulé.\n\n## Une troisième\nTexte.");
 
@@ -87,7 +85,6 @@ class CourseMarkdownServiceTest {
         assertThat(questions.list(stash.id()).get(0).explanation()).isEqualTo("Reformulé.");
         LessonContent content = lessons.findContent(stash.id()).orElseThrow();
         assertThat(content.body()).startsWith("Nouveau texte.");
-        assertThat(content.videoUrl()).isEqualTo("https://youtu.be/dQw4w9WgXcQ");
         assertThat(content.objective()).isEqualTo("Ranger");
     }
 

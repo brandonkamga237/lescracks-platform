@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" width="960" height="290" role="img" aria-labelledby="t"><title id="t">HEAD et ses ancêtres</title><defs><marker id="m1F2937" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F2937"/></marker><marker id="m4B5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4B5563"/></marker><marker id="m9CA3AF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9CA3AF"/></marker><marker id="m1D4ED8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="mC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C2410C"/></marker><marker id="m15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803D"/></marker><marker id="mB91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker></defs><rect x="1" y="1" width="958" height="288" rx="16" fill="#fff" stroke="#E5E7EB" stroke-width="2"/><circle cx="135" cy="120" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="135" y="170" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">6c90f01</text>
+<rect x="92.0" y="215" width="86" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="135" y="238" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">HEAD~3</text>
+<path d="M135 215 L135 184" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#mC2410C)"/>
+<circle cx="365" cy="120" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="365" y="170" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">c032af3</text>
+<path d="M341.0 120.0 L163.0 120.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="322.0" y="215" width="86" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="365" y="238" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">HEAD~2</text>
+<path d="M365 215 L365 184" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#mC2410C)"/>
+<circle cx="595" cy="120" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="595" y="170" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">c2a5cb4</text>
+<path d="M571.0 120.0 L393.0 120.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="552.0" y="215" width="86" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="595" y="238" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">HEAD~1</text>
+<path d="M595 215 L595 184" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#mC2410C)"/>
+<circle cx="825" cy="120" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="825" y="170" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">a03f307</text>
+<path d="M801.0 120.0 L623.0 120.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="792.0" y="215" width="66" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="825" y="238" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">HEAD</text>
+<path d="M825 215 L825 184" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#mC2410C)"/>
+<rect x="792.0" y="23" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="825" y="46" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<path d="M825 57 L825 92" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#m1D4ED8)"/></svg>

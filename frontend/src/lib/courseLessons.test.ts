@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kindLabel, moved } from './courseLessons';
+import { moved } from './courseLessons';
 
 describe('moved', () => {
   it('moves an item to its new place and keeps the others in order', () => {
@@ -15,13 +15,5 @@ describe('moved', () => {
     expect(moved(items, -1, 0)).toBe(items);
     expect(moved(items, 0, 1)).toEqual(['b', 'a']);
     expect(items).toEqual(['a', 'b']);
-  });
-});
-
-describe('kindLabel', () => {
-  it('names each type of lesson in French', () => {
-    expect(kindLabel('READING')).toBe('Lecture');
-    expect(kindLabel('VIDEO')).toBe('Vidéo');
-    expect(kindLabel('EXERCISE')).toBe('Exercice');
   });
 });
