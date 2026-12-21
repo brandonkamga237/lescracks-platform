@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import {
-  Code, FileCode2, Heading2, Heading3, ImagePlus, List, ListOrdered, ListTodo, Minus, Network, Quote, Table, Terminal, Video,
+  Code, FileCode2, Heading2, Heading3, ImagePlus, List, ListOrdered, ListTodo, Minus, Network, Quote, Table, Terminal, Video, HelpCircle,
   type IconType,
 } from '@/components/icons';
 import { CALLOUTS, CALLOUT_TONES } from '@/lib/callouts';
@@ -44,6 +44,7 @@ export const BLOCK_INSERTS: Insert[] = [
 /** Blocks only a lesson can hold. */
 export const LESSON_INSERTS: Insert[] = [
   { id: 'video', label: 'Vidéo', hint: 'Lue dans la page', icon: Video, words: 'youtube film lecteur', run: (editor) => { editor.chain().focus().insertVideo().run(); } },
+  { id: 'question', label: 'Question', hint: 'À choix multiple, corrigée par la plateforme', icon: HelpCircle, words: 'qcm quiz réponse test', run: (editor) => { editor.chain().focus().insertQuestion().run(); } },
 ];
 
 /** What the « / » menu offers on an empty line. */
