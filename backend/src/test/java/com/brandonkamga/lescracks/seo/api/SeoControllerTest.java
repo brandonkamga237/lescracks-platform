@@ -1,6 +1,14 @@
 package com.brandonkamga.lescracks.seo.api;
 
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
+import com.brandonkamga.lescracks.course.application.CourseOverview;
+import com.brandonkamga.lescracks.course.application.CourseReadingService;
+import com.brandonkamga.lescracks.course.application.LessonReading;
+import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
+import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.content.application.ArticleView;
 import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.content.application.TutorialView;
@@ -50,6 +58,7 @@ class SeoControllerTest {
     @MockitoBean private ArticleCatalog articles;
     @MockitoBean private EventCatalog events;
     @MockitoBean private TutorialService tutorials;
+    @MockitoBean private CourseReadingService courses;
 
     @Test
     @DisplayName("the home page a crawler gets carries the brand, the favicon, the main sections and the site's identity")
@@ -155,5 +164,47 @@ class SeoControllerTest {
                         containsString("\"@type\":\"VideoObject\""),
                         containsString("https://www.youtube.com/embed/dQw4w9WgXcQ"),
                         containsString("DevOps"))));
+    }
+
+    private static Course git() {
+        return Course.builder().id(1L).slug("git").title("Git, les bases").summary("Sauvegarder son travail et revenir en arrière.")
+                .prerequisites("Un terminal").status(CourseStatus.PUBLISHED).publishedAt(Instant.parse("2026-12-21T10:00:00Z"))
+                .createdAt(Instant.parse("2026-12-20T10:00:00Z")).updatedAt(Instant.parse("2026-12-21T10:00:00Z")).build();
+    }
+
+    private static Lesson stash() {
+        Instant now = Instant.parse("2026-12-21T10:00:00Z");
+        return new Lesson(5L, 1L, "stash", 0, LessonKind.READING, "Mettre de côté", now, now);
+    }
+
+    @Test
+    @DisplayName("a course snapshot describes the course to search engines and lists its lessons")
+    void courseSnapshot() throws Exception {
+        when(courses.requireCourse("git", null)).thenReturn(new CourseOverview(git(), "Outils", List.of("Git"),
+                List.of(new CourseOverview.Line(stash(), false)), null, null));
+
+        mockMvc.perform(get("/seo/cours/git"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<title>Git, les bases · LesCracks</title>"),
+                        containsString("\"@type\":\"Course\""),
+                        containsString("/cours/git/stash"),
+                        containsString("Mettre de côté"),
+                        containsString("Un terminal"))));
+    }
+
+    @Test
+    @DisplayName("a lesson snapshot carries the text of the lesson, never its questions")
+    void lessonSnapshot() throws Exception {
+        LessonContent content = new LessonContent(5L, null, "", "## Ranger\n\nLe stash met de côté.\n\n::question[stash1]\n");
+        when(courses.requireLesson("git", "stash", null)).thenReturn(new LessonReading(git(), stash(), content, List.of(), java.util.Set.of(), false, null, null));
+
+        mockMvc.perform(get("/seo/cours/git/stash"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<h2>Ranger</h2>"),
+                        containsString("Le stash met de côté."),
+                        containsString("\"@type\":\"LearningResource\""),
+                        not(containsString("stash1")))));
     }
 }

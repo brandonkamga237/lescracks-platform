@@ -1,5 +1,10 @@
 package com.brandonkamga.lescracks.seo.api;
 
+import com.brandonkamga.lescracks.course.application.CourseOverview;
+import com.brandonkamga.lescracks.course.application.CourseReadingService;
+import com.brandonkamga.lescracks.course.application.LessonReading;
+import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.event.domain.model.Event;
 import com.brandonkamga.lescracks.event.domain.model.EventFormat;
@@ -43,6 +48,7 @@ public class SeoController {
     private final ArticleCatalog articles;
     private final EventCatalog events;
     private final TutorialService tutorials;
+    private final CourseReadingService courses;
     private final ObjectMapper objectMapper;
 
     private final Map<String, PageMeta> pageMeta = Map.of(
@@ -65,17 +71,18 @@ public class SeoController {
                     "Les articles LesCracks : retours d’expérience, notions expliquées et bonnes pratiques pour progresser en tech.",
                     "/blog", "Blog"),
             "cours", new PageMeta("Cours · LesCracks",
-                    "Les cours LesCracks arrivent : des parcours complets, étape par étape, pour passer à la pratique en tech.",
+                    "Les cours LesCracks : des parcours complets, étape par étape, pour passer à la pratique en tech.",
                     "/cours", "Cours"),
             "tutoriels", new PageMeta("Tutoriels tech en vidéo · LesCracks",
                     "Les tutoriels vidéo LesCracks, classés par catégorie et par tag, pour apprendre la tech en pratiquant.",
                     "/tutoriels", "Tutoriels")
     );
 
-    public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService tutorials, ObjectMapper objectMapper) {
+    public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService tutorials, CourseReadingService courses, ObjectMapper objectMapper) {
         this.articles = articles;
         this.events = events;
         this.tutorials = tutorials;
+        this.courses = courses;
         this.objectMapper = objectMapper;
     }
 
@@ -183,6 +190,108 @@ public class SeoController {
         return ResponseEntity.ok(html.render());
     }
 
+    @GetMapping(value = "/cours/{slug}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> course(@PathVariable String slug, HttpServletRequest request) {
+        CourseOverview overview = courses.requireCourse(slug, null);
+        Course course = overview.course();
+        String canonical = canonical(request, course.path());
+        String cover = absolute(request, course.getCoverImage());
+        SeoHtml html = new SeoHtml(course.getTitle() + " · LesCracks", PlainText.excerpt(course.getSummary(), 160), canonical)
+                .image(cover, course.getTitle(), null, null);
+
+        html.breadcrumbs(List.of(
+                new SeoHtml.Link(canonical(request, "/"), "Accueil"),
+                new SeoHtml.Link(canonical(request, "/cours"), "Cours"),
+                new SeoHtml.Link(canonical, course.getTitle())
+        ));
+        html.heading(course.getTitle());
+        html.fact("Thème", overview.theme());
+        html.fact("Leçons", String.valueOf(overview.lessons().size()));
+        html.paragraph(course.getSummary());
+        if (course.getPrerequisites() != null && !course.getPrerequisites().isBlank()) {
+            html.paragraph("Pour suivre ce cours : " + course.getPrerequisites());
+        }
+        html.links("Les leçons", overview.lessons().stream()
+                .map(line -> new SeoHtml.Link(canonical(request, lessonPath(course, line.lesson())), line.lesson().title())).toList());
+
+        Map<String, Object> jsonLd = new LinkedHashMap<>();
+        jsonLd.put("@context", "https://schema.org");
+        jsonLd.put("@type", "Course");
+        jsonLd.put("name", course.getTitle());
+        jsonLd.put("description", PlainText.excerpt(course.getSummary(), 500));
+        jsonLd.put("url", canonical);
+        jsonLd.put("image", cover);
+        jsonLd.put("inLanguage", "fr");
+        jsonLd.put("provider", Map.of("@type", "Organization", "name", "LesCracks", "url", baseUrl(request)));
+        if (course.getPublishedAt() != null) {
+            jsonLd.put("datePublished", ISO.format(course.getPublishedAt().atOffset(ZoneOffset.UTC)));
+        }
+        jsonLd.put("hasPart", overview.lessons().stream().map(line -> Map.of("@type", "LearningResource", "name", line.lesson().title(),
+                "url", canonical(request, lessonPath(course, line.lesson())))).toList());
+        html.jsonLd(writeJson(jsonLd));
+
+        html.jsonLd(writeJson(breadcrumbJsonLd(request, List.of(
+                Map.of("name", "Accueil", "item", baseUrl(request) + "/"),
+                Map.of("name", "Cours", "item", baseUrl(request) + "/cours"),
+                Map.of("name", course.getTitle(), "item", canonical)
+        ))));
+        return ResponseEntity.ok(html.render());
+    }
+
+    @GetMapping(value = "/cours/{slug}/{lessonSlug}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> lesson(@PathVariable String slug, @PathVariable String lessonSlug, HttpServletRequest request) {
+        LessonReading reading = courses.requireLesson(slug, lessonSlug, null);
+        Course course = reading.course();
+        Lesson lesson = reading.lesson();
+        String canonical = canonical(request, lessonPath(course, lesson));
+        String excerpt = SnapshotMarkdown.excerpt(reading.content().body(), 160);
+        SeoHtml html = new SeoHtml(lesson.title() + " · " + course.getTitle() + " · LesCracks", excerpt.isEmpty() ? PlainText.excerpt(course.getSummary(), 160) : excerpt, canonical)
+                .image(absolute(request, course.getCoverImage()), course.getTitle(), null, null);
+
+        html.breadcrumbs(List.of(
+                new SeoHtml.Link(canonical(request, "/"), "Accueil"),
+                new SeoHtml.Link(canonical(request, "/cours"), "Cours"),
+                new SeoHtml.Link(canonical(request, course.path()), course.getTitle()),
+                new SeoHtml.Link(canonical, lesson.title())
+        ));
+        html.heading(lesson.title());
+        html.fact("Cours", course.getTitle());
+        String objective = reading.content().objective();
+        if (objective != null && !objective.isBlank()) html.fact("Objectif", objective);
+        String video = reading.content().videoUrl();
+        if (video != null && !video.isBlank()) html.links("La vidéo", List.of(new SeoHtml.Link(video, "Regarder la vidéo")));
+        String rendered = SnapshotMarkdown.of(reading.content().body());
+        if (!rendered.isEmpty()) html.article(rendered);
+
+        Map<String, Object> jsonLd = new LinkedHashMap<>();
+        jsonLd.put("@context", "https://schema.org");
+        jsonLd.put("@type", "LearningResource");
+        jsonLd.put("name", lesson.title());
+        jsonLd.put("description", excerpt);
+        jsonLd.put("url", canonical);
+        jsonLd.put("inLanguage", "fr");
+        jsonLd.put("learningResourceType", switch (lesson.kind()) {
+            case VIDEO -> "Vidéo";
+            case EXERCISE -> "Exercice";
+            case READING -> "Leçon";
+        });
+        jsonLd.put("isPartOf", Map.of("@type", "Course", "name", course.getTitle(), "url", canonical(request, course.path())));
+        jsonLd.put("provider", Map.of("@type", "Organization", "name", "LesCracks", "url", baseUrl(request)));
+        html.jsonLd(writeJson(jsonLd));
+
+        html.jsonLd(writeJson(breadcrumbJsonLd(request, List.of(
+                Map.of("name", "Accueil", "item", baseUrl(request) + "/"),
+                Map.of("name", "Cours", "item", baseUrl(request) + "/cours"),
+                Map.of("name", course.getTitle(), "item", canonical(request, course.path())),
+                Map.of("name", lesson.title(), "item", canonical)
+        ))));
+        return ResponseEntity.ok(html.render());
+    }
+
+    private static String lessonPath(Course course, Lesson lesson) {
+        return course.path() + "/" + lesson.slug();
+    }
+
     @GetMapping(value = "/pages/{page}", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> page(@PathVariable String page, HttpServletRequest request) {
         PageMeta meta = pageMeta.get(page);
@@ -209,7 +318,7 @@ public class SeoController {
 
         if ("home".equals(page)) {
             html.section("Blog", canonical(request, "/blog"), "Des articles pour comprendre une notion, éviter un piège ou apprendre d’un retour d’expérience.");
-            html.section("Cours", canonical(request, "/cours"), "Des parcours complets, étape par étape, bientôt disponibles.");
+            html.section("Cours", canonical(request, "/cours"), "Des parcours complets, étape par étape, pour passer à la pratique.");
             html.section("Rendez-vous", canonical(request, "/rendez-vous"), "Ateliers, bootcamps, webinaires et conférences pour pratiquer avec d’autres, en ligne ou sur place.");
             html.section("Tutoriels", canonical(request, "/tutoriels"), "Des tutoriels vidéo pour refaire chaque étape et comprendre en pratiquant.");
             html.section("À propos", canonical(request, "/a-propos"), "Qui est derrière LesCracks, ce que nous faisons et pourquoi.");
@@ -223,6 +332,8 @@ public class SeoController {
             addResourceLinks(html, request);
         } else if ("tutoriels".equals(page)) {
             addTutorialLinks(html, request);
+        } else if ("cours".equals(page)) {
+            addCourseLinks(html, request);
         }
 
         if ("home".equals(page)) {
@@ -294,6 +405,15 @@ public class SeoController {
         List<SeoHtml.Link> links = new ArrayList<>();
         published.forEach(view -> links.add(new SeoHtml.Link(canonical(request, view.event().path()), view.event().getTitle())));
         html.links("Prochains rendez-vous", links);
+    }
+
+    private void addCourseLinks(SeoHtml html, HttpServletRequest request) {
+        var published = courses.searchCourses(null, null, new PageQuery(0, 50), null).courses().items();
+        if (published.isEmpty()) return;
+
+        List<SeoHtml.Link> links = new ArrayList<>();
+        published.forEach(card -> links.add(new SeoHtml.Link(canonical(request, card.course().path()), card.course().getTitle())));
+        html.links("Les cours", links);
     }
 
     private void addTutorialLinks(SeoHtml html, HttpServletRequest request) {
