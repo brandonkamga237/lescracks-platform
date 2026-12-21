@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.recognition.api.dto.AdminCertificateResponse;
 import com.brandonkamga.lescracks.recognition.api.dto.CertificateResponse;
 import com.brandonkamga.lescracks.recognition.api.dto.IssueRequest;
 import com.brandonkamga.lescracks.recognition.application.CertificateService;
+import com.brandonkamga.lescracks.recognition.application.CertificateVerifier;
 import com.brandonkamga.lescracks.recognition.application.CertificateView;
 
 import jakarta.validation.Valid;
@@ -18,15 +19,17 @@ import java.util.List;
 @RequestMapping("/api/certificates")
 public class CertificateController {
     private final CertificateService certificates;
+    private final CertificateVerifier verifier;
 
-    public CertificateController(CertificateService certificates) {
+    public CertificateController(CertificateService certificates, CertificateVerifier verifier) {
+        this.verifier = verifier;
         this.certificates = certificates;
     }
 
     /** Public: anyone holding the code checks the attestation, a recruiter included. */
     @GetMapping("/verify/{code}")
     public CertificateResponse verify(@PathVariable String code) {
-        return CertificateResponse.of(certificates.verify(code));
+        return CertificateResponse.of(verifier.findVerified(code));
     }
 
     @GetMapping("/mine")
