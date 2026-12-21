@@ -6,6 +6,7 @@ import com.brandonkamga.lescracks.recognition.application.BadgeServiceImpl;
 import com.brandonkamga.lescracks.recognition.application.CertificateService;
 import com.brandonkamga.lescracks.recognition.application.CourseBadgeRules;
 import com.brandonkamga.lescracks.recognition.application.ExamBadgeRules;
+import com.brandonkamga.lescracks.recognition.application.ExamCertificateRules;
 import com.brandonkamga.lescracks.recognition.application.CertificateServiceImpl;
 import com.brandonkamga.lescracks.recognition.domain.port.AwardStore;
 import com.brandonkamga.lescracks.recognition.domain.port.BadgeStore;
@@ -50,6 +51,11 @@ public class RecognitionServices {
     @Bean
     ExamBadgeRules examBadgeRules(BadgeService badges) {
         return new ExamBadgeRules(badges);
+    }
+
+    @Bean
+    ExamCertificateRules examCertificateRules(CertificateStore certificates, MemberDirectory people, Mailer mailer) {
+        return new ExamCertificateRules(certificates, people, mailer);
     }
 
     @Bean

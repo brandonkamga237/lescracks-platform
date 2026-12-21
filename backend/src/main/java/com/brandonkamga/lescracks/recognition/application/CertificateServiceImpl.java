@@ -151,7 +151,7 @@ public class CertificateServiceImpl implements CertificateService {
         return certificates.findById(id).orElseThrow(() -> new NotFoundException("Attestation", "id", id));
     }
 
-    private static String fullName(Member user) {
+    static String fullName(Member user) {
         String name = ((user.getFirstName() == null ? "" : user.getFirstName()) + " " + (user.getLastName() == null ? "" : user.getLastName())).trim();
         return name.isEmpty() ? user.getEmail() : name;
     }
