@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind, LessonPage, CourseImport } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -210,6 +210,7 @@ export const adminApi = {
   addCourseLessonQuestions: (id: number, lessonId: number, text: string) => http.post<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page/questions`, { text }),
   exportCourse: async (id: number, filename: string) => downloadText((await http.get<{ markdown: string }>(`/courses/admin/${id}/markdown`)).markdown, filename),
   importCourse: (id: number, markdown: string) => http.post<CourseImport>(`/courses/admin/${id}/markdown`, { markdown }),
+  courseStatistics: (id: number, signal?: AbortSignal) => http.get<CourseStatistics>(`/courses/admin/${id}/statistics`, undefined, signal),
   removeCourseLesson: (id: number, lessonId: number) => http.delete<void>(`/courses/admin/${id}/lessons/${lessonId}`),
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),

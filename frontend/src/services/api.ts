@@ -60,6 +60,7 @@ export const api = {
   courses: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
     http.get<CourseListing>('/courses', filters, signal),
   course: (slug: string, signal?: AbortSignal) => http.get<CourseOverview>(`/courses/${encodeURIComponent(slug)}`, undefined, signal),
+  reportQuestion: (id: number, reason?: string) => http.post<void>(`/courses/questions/${id}/report`, reason ? { reason } : undefined),
   courseLesson: (slug: string, lessonSlug: string, signal?: AbortSignal) =>
     http.get<LessonReading>(`/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}`, undefined, signal),
   finishCourseLesson: (slug: string, lessonSlug: string) =>
