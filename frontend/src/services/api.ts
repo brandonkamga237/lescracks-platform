@@ -81,6 +81,7 @@ export const api = {
   submitExam: (slug: string, declaration: { aiUsed: boolean; aiNote: string }) =>
     http.post<ExamSitting>(`/exams/${encodeURIComponent(slug)}/sitting/submission`, declaration),
   examSittingImage: (slug: string, key: string) => http.blob(`/exams/${encodeURIComponent(slug)}/sitting/images/${encodeURIComponent(key)}`),
+  requestExamReview: (slug: string) => http.post<ExamSitting>(`/exams/${encodeURIComponent(slug)}/sitting/review`, {}),
   downloadExamWorkFile: (slug: string, name: string) => http.download(`/exams/${encodeURIComponent(slug)}/sitting/file`, name),
   myExamRegistrations: (signal?: AbortSignal) => http.get<ExamRegistration[]>('/exams/me/registrations', undefined, signal),
   course: (slug: string, signal?: AbortSignal) => http.get<CourseOverview>(`/courses/${encodeURIComponent(slug)}`, undefined, signal),
