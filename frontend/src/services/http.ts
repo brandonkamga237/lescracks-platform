@@ -166,7 +166,28 @@ function safeParse(text: string): unknown {
   return JSON.parse(text);
 }
 
+/** A file the server hands out to whoever is signed in, saved under the given name. */
+async function download(path: string, filename: string): Promise<void> {
+  const { headers, mode } = credentialsFor(path);
+  const response = await fetch(`${ENV.API_BASE_URL}${path}`, { headers, credentials: mode === 'cookie' ? 'include' : 'omit' });
+  if (!response.ok) {
+    const text = await response.text();
+    let body: Partial<ApiErrorBody> = {};
+    try { body = text ? JSON.parse(text) : {}; } catch { /* the status alone says enough */ }
+    throw new ApiError(response.status, body);
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const http = {
+  download,
   get: <T>(path: string, query?: Query, signal?: AbortSignal, transport?: AuthTransport) =>
     request<T>('GET', path, { query, signal, transport }),
   post: <T>(path: string, body?: unknown, query?: Query) =>
