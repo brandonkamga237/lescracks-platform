@@ -45,6 +45,13 @@ public class ExamRegistration {
         decidedAt = now;
     }
 
+    /** An attempt starts once: the access is spent, and the variant stays with the candidate. */
+    public void startSitting(Instant now) {
+        if (status != RegistrationStatus.OPEN) throw new ConflictException("Ton accès à cet examen n’est pas ouvert.");
+        status = RegistrationStatus.SITTING;
+        decidedAt = now;
+    }
+
     public void refuse(Instant now) {
         if (status != RegistrationStatus.PENDING) throw new ConflictException("Seule une inscription en attente peut être refusée.");
         status = RegistrationStatus.REFUSED;
