@@ -17,4 +17,8 @@ public record Target(TargetType type, Long id) {
     public static Target event(Long id) {
         return new Target(TargetType.EVENT, id);
     }
+
+    public static Target lesson(Long id) {
+        return new Target(TargetType.LESSON, id);
+    }
 }

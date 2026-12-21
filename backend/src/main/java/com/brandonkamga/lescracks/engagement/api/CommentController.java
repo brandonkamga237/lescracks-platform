@@ -45,6 +45,19 @@ public class CommentController {
         return CommentResponse.of(comments.post(principal.getName(), Target.article(resourceId), request.toDraft()), principal.getName());
     }
 
+    /** Public too: a lesson of a published course is read without an account. */
+    @GetMapping("/lessons/{lessonId}/comments")
+    public List<CommentThreadResponse> lessonThreads(@PathVariable Long lessonId, Authentication authentication) {
+        String viewer = authentication != null ? authentication.getName() : null;
+        return comments.listThreads(Target.lesson(lessonId)).stream().map(thread -> CommentThreadResponse.of(thread, viewer)).toList();
+    }
+
+    @PostMapping("/lessons/{lessonId}/comments")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommentResponse postOnLesson(@PathVariable Long lessonId, @Valid @RequestBody CommentRequest request, Principal principal) {
+        return CommentResponse.of(comments.post(principal.getName(), Target.lesson(lessonId), request.toDraft()), principal.getName());
+    }
+
     @PutMapping("/comments/{id}")
     public CommentResponse edit(@PathVariable Long id, @Valid @RequestBody CommentEditRequest request, Principal principal) {
         return CommentResponse.of(comments.edit(principal.getName(), id, request.body()), principal.getName());

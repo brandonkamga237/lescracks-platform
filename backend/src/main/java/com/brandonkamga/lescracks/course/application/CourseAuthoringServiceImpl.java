@@ -5,6 +5,8 @@ import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
+import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
+import com.brandonkamga.lescracks.engagement.domain.model.Target;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -27,12 +29,14 @@ public class CourseAuthoringServiceImpl implements CourseAuthoringService {
     private final CourseStore courses;
     private final LessonStore lessons;
     private final TaxonomyService taxonomy;
+    private final EngagementCounts engagement;
     private final Clock clock;
 
-    public CourseAuthoringServiceImpl(CourseStore courses, LessonStore lessons, TaxonomyService taxonomy, Clock clock) {
+    public CourseAuthoringServiceImpl(CourseStore courses, LessonStore lessons, TaxonomyService taxonomy, EngagementCounts engagement, Clock clock) {
         this.courses = courses;
         this.lessons = lessons;
         this.taxonomy = taxonomy;
+        this.engagement = engagement;
         this.clock = clock;
     }
 
@@ -95,6 +99,8 @@ public class CourseAuthoringServiceImpl implements CourseAuthoringService {
     @Override
     public void delete(Long id) {
         require(id);
+        // The lessons go with their course, so what readers said about them is dropped first.
+        lessons.list(id).forEach(lesson -> engagement.forget(Target.lesson(lesson.id())));
         courses.delete(id);
     }
 
@@ -137,6 +143,7 @@ public class CourseAuthoringServiceImpl implements CourseAuthoringService {
             throw new BadRequestException("Un cours publié garde au moins une leçon : retire-le de la publication d’abord.");
         }
         lessons.delete(lessonId);
+        engagement.forget(Target.lesson(lessonId));
         lessons.arrange(courseId, held.stream().map(Lesson::id).filter(id -> !id.equals(lessonId)).toList());
     }
 

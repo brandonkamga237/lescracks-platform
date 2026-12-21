@@ -804,6 +804,7 @@ export interface CourseOverview {
   summary: string;
   prerequisites: string;
   coverImage: string | null;
+  categoryId: number | null;
   theme: string | null;
   tags: string[];
   publishedAt: string | null;
@@ -823,8 +824,10 @@ export interface ReaderQuestion {
 }
 
 export interface LessonReading {
+  id: number;
   courseSlug: string;
   courseTitle: string;
+  categoryId: number | null;
   slug: string;
   title: string;
   kind: LessonKind;

@@ -1,3 +1,4 @@
+import SameTheme from '@/components/course/SameTheme';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check } from '@/components/icons';
 
@@ -66,6 +67,8 @@ export default function CourseDetail() {
                 La suite conseillée : <Link to={coursePath(course.next.slug)} className="font-medium text-gold-ink underline">{course.next.title}</Link>
               </p>
             )}
+
+            <SameTheme categoryId={course.categoryId} />
           </div>
         )}
       </Container>
