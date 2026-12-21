@@ -804,7 +804,7 @@ export interface CourseOverview {
   theme: string | null;
   tags: string[];
   publishedAt: string | null;
-  lessons: Array<{ slug: string; title: string; done: boolean }>;
+  lessons: Array<{ slug: string; title: string; done: boolean; minutes: number; questions: number }>;
   next: { slug: string; title: string } | null;
   resume: string | null;
 }
