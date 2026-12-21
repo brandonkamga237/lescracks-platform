@@ -22,6 +22,9 @@ public interface ExamSittingService {
     /** Sends the attempt for good, declaring whether an AI helped and how. */
     Sitting submit(String slug, String email, Boolean aiUsed, String aiNote);
 
+    /** Asks for the attempt to be read again, once, within a week of its result. */
+    Sitting requestReview(String slug, String email);
+
     /** The attempts whose time and grace ran out without being sent. */
     List<Long> findOverdue();
 

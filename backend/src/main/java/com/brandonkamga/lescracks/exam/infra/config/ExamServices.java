@@ -19,6 +19,8 @@ import com.brandonkamga.lescracks.exam.application.ExamVariantService;
 import com.brandonkamga.lescracks.exam.application.ExamVariantServiceImpl;
 import com.brandonkamga.lescracks.exam.domain.port.ExamAttemptStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamEvents;
+import com.brandonkamga.lescracks.exam.domain.port.ExamGradeStore;
+import com.brandonkamga.lescracks.exam.domain.port.ExamResultStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamRegistrationStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamVariantStore;
@@ -58,8 +60,9 @@ public class ExamServices {
 
     @Bean
     ExamSittingService examSittingService(TransactionalServices transactional, ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations,
-                                          ExamAttemptStore attempts, AccountDirectory accounts, ExamEvents events) {
-        return transactional.wrap(ExamSittingService.class, new ExamSittingServiceImpl(exams, variants, registrations, attempts, accounts, events, Clock.systemUTC()));
+                                          ExamAttemptStore attempts, ExamGradeStore grades, ExamResultStore results,
+                                          AccountDirectory accounts, ExamEvents events) {
+        return transactional.wrap(ExamSittingService.class, new ExamSittingServiceImpl(exams, variants, registrations, attempts, grades, results, accounts, events, Clock.systemUTC()));
     }
 
     /** Not transactional: a deposit goes to object storage in the middle, and each store call stands alone. */

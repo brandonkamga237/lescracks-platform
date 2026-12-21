@@ -55,7 +55,7 @@ class ExamSittingControllerTest {
         Block deposit = new Block("d1", BlockType.DEPOSIT, "Dépose.", 5, List.of(), List.of(), "", "", List.of(), false);
         ExamVersion version = ExamVersion.builder().id(9L).number(1).content(new ExamContent(List.of(new Step("Explorer", 0, List.of(quiz, deposit))))).build();
         ExamAttempt attempt = ExamAttempt.builder().id(4L).startedAt(NOW).deadlineAt(NOW.plusSeconds(3600)).build();
-        return new Sitting("linux", "Linux", attempt, version, Map.of("q1", "[1]", "d1", "{\"key\":\"private-key\",\"name\":\"rendu.zip\",\"size\":2}"), null);
+        return new Sitting("linux", "Linux", attempt, version, Map.of("q1", "[1]", "d1", "{\"key\":\"private-key\",\"name\":\"rendu.zip\",\"size\":2}"), null, null, null);
     }
 
     @Test

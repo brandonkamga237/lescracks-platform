@@ -47,6 +47,8 @@ class ExamFilesServiceTest {
     private final InMemoryExamVariantStore variants = new InMemoryExamVariantStore();
     private final InMemoryExamRegistrationStore registrations = new InMemoryExamRegistrationStore();
     private final InMemoryExamAttemptStore attempts = new InMemoryExamAttemptStore();
+    private final InMemoryExamGradeStore grades = new InMemoryExamGradeStore();
+    private final InMemoryExamResultStore results = new InMemoryExamResultStore();
     private final AccountDirectory accounts = mock(AccountDirectory.class);
     private final Map<String, byte[]> files = new HashMap<>();
     private final PrivateStorage storage = new PrivateStorage() {
@@ -69,7 +71,7 @@ class ExamFilesServiceTest {
         }
     };
     private final ExamAuthoringService authoring = new ExamAuthoringServiceImpl(exams, mock(TaxonomyService.class), clock);
-    private final ExamSittingService sitting = new ExamSittingServiceImpl(exams, variants, registrations, attempts, accounts, mock(ExamEvents.class), clock);
+    private final ExamSittingService sitting = new ExamSittingServiceImpl(exams, variants, registrations, attempts, grades, results, accounts, mock(ExamEvents.class), clock);
     private final ExamFilesService service = new ExamFilesServiceImpl(exams, variants, registrations, attempts, accounts, storage, new ExamImageServiceImpl(storage), clock);
 
     private String imageKey;
