@@ -4,7 +4,6 @@ import com.brandonkamga.lescracks.course.application.InMemoryCourses.Lessons;
 import com.brandonkamga.lescracks.course.application.InMemoryCourses.Questions;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
@@ -40,7 +39,7 @@ class LessonPageServiceTest {
     @BeforeEach
     void setUp() {
         service = new LessonPageServiceImpl(lessons, questions, Clock.fixed(NOW, ZoneOffset.UTC));
-        lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", LessonKind.VIDEO, 0, NOW));
+        lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", 0, NOW));
     }
 
     @Test

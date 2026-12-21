@@ -8,7 +8,6 @@ import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.content.application.ArticleView;
 import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.content.application.TutorialView;
@@ -174,7 +173,7 @@ class SeoControllerTest {
 
     private static Lesson stash() {
         Instant now = Instant.parse("2026-12-21T10:00:00Z");
-        return new Lesson(5L, 1L, "stash", 0, LessonKind.READING, "Mettre de côté", now, now);
+        return new Lesson(5L, 1L, "stash", 0, "Mettre de côté", now, now);
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 
@@ -19,16 +18,15 @@ import java.util.Map;
 import java.util.Optional;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
-import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.instant;
 
 @Component
 class JdbcLessonStore implements LessonStore {
 
-    private static final String COLUMNS = "id, course_id, slug, position, kind, title, created_at, updated_at";
+    private static final String COLUMNS = "id, course_id, slug, position, title, created_at, updated_at";
 
     private static final RowMapper<Lesson> ROW = (row, number) -> new Lesson(row.getLong("id"), row.getLong("course_id"), row.getString("slug"),
-            row.getInt("position"), enumOf(row, "kind", LessonKind.class), row.getString("title"), instant(row, "created_at"), instant(row, "updated_at"));
+            row.getInt("position"), row.getString("title"), instant(row, "created_at"), instant(row, "updated_at"));
 
     private static final RowMapper<PublishedLesson> PUBLISHED = (row, number) -> new PublishedLesson(row.getLong("id"), row.getString("title"), row.getString("slug"),
             row.getString("course_slug"), instant(row, "updated_at"));
@@ -90,19 +88,18 @@ class JdbcLessonStore implements LessonStore {
     public Lesson save(Lesson lesson) {
         var statement = lesson.id() == null
                 ? jdbc.sql("""
-                        INSERT INTO course_lessons (course_id, slug, position, kind, title, created_at, updated_at)
-                        VALUES (:course, :slug, :position, :kind, :title, :createdAt, :updatedAt)
+                        INSERT INTO course_lessons (course_id, slug, position, title, created_at, updated_at)
+                        VALUES (:course, :slug, :position, :title, :createdAt, :updatedAt)
                         RETURNING id""").param("course", lesson.courseId()).param("slug", lesson.slug()).param("createdAt", at(lesson.createdAt()))
                 : jdbc.sql("""
-                        UPDATE course_lessons SET position = :position, kind = :kind, title = :title, updated_at = :updatedAt
+                        UPDATE course_lessons SET position = :position, title = :title, updated_at = :updatedAt
                         WHERE id = :id RETURNING id""").param("id", lesson.id());
         Long id = statement
                 .param("position", lesson.position())
-                .param("kind", lesson.kind().name())
                 .param("title", lesson.title())
                 .param("updatedAt", at(lesson.updatedAt()))
                 .query(Long.class).single();
-        return new Lesson(id, lesson.courseId(), lesson.slug(), lesson.position(), lesson.kind(), lesson.title(), lesson.createdAt(), lesson.updatedAt());
+        return new Lesson(id, lesson.courseId(), lesson.slug(), lesson.position(), lesson.title(), lesson.createdAt(), lesson.updatedAt());
     }
 
     @Override

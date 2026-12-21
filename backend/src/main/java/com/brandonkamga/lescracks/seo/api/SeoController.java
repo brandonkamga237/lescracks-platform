@@ -268,11 +268,7 @@ public class SeoController {
         jsonLd.put("description", excerpt);
         jsonLd.put("url", canonical);
         jsonLd.put("inLanguage", "fr");
-        jsonLd.put("learningResourceType", switch (lesson.kind()) {
-            case VIDEO -> "Vidéo";
-            case EXERCISE -> "Exercice";
-            case READING -> "Leçon";
-        });
+        jsonLd.put("learningResourceType", "Leçon");
         jsonLd.put("isPartOf", Map.of("@type", "Course", "name", course.getTitle(), "url", canonical(request, course.path())));
         jsonLd.put("provider", Map.of("@type", "Organization", "name", "LesCracks", "url", baseUrl(request)));
         html.jsonLd(writeJson(jsonLd));

@@ -161,7 +161,7 @@ final class InMemoryCourses {
         @Override
         public Lesson save(Lesson lesson) {
             Lesson stored = lesson.id() == null
-                    ? new Lesson(ids.getAndIncrement(), lesson.courseId(), lesson.slug(), lesson.position(), lesson.kind(), lesson.title(), lesson.createdAt(), lesson.updatedAt())
+                    ? new Lesson(ids.getAndIncrement(), lesson.courseId(), lesson.slug(), lesson.position(), lesson.title(), lesson.createdAt(), lesson.updatedAt())
                     : lesson;
             rows.put(stored.id(), stored);
             return stored;

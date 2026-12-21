@@ -2,7 +2,6 @@ package com.brandonkamga.lescracks.course.application;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
@@ -105,7 +104,7 @@ public class CourseAuthoringServiceImpl implements CourseAuthoringService {
     }
 
     @Override
-    public Lesson addLesson(Long courseId, String title, LessonKind kind) {
+    public Lesson addLesson(Long courseId, String title) {
         require(courseId);
         List<Lesson> held = lessons.list(courseId);
         if (held.size() >= Lesson.MAX_PER_COURSE) {
@@ -113,13 +112,13 @@ public class CourseAuthoringServiceImpl implements CourseAuthoringService {
         }
         String cleaned = Lesson.requireTitle(title);
         String slug = Slugs.uniqueFrom(slugBasis(cleaned, "lecon"), taken -> lessons.slugTaken(courseId, taken));
-        return lessons.save(Lesson.create(courseId, slug, cleaned, kind, held.size(), clock.instant()));
+        return lessons.save(Lesson.create(courseId, slug, cleaned, held.size(), clock.instant()));
     }
 
     @Override
-    public Lesson updateLesson(Long courseId, Long lessonId, String title, LessonKind kind) {
+    public Lesson updateLesson(Long courseId, Long lessonId, String title) {
         Lesson lesson = requireLesson(courseId, lessonId);
-        return lessons.save(lesson.edited(title, kind, clock.instant()));
+        return lessons.save(lesson.edited(title, clock.instant()));
     }
 
     @Override

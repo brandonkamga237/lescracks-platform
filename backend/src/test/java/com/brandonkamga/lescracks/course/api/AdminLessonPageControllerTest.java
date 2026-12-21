@@ -5,7 +5,6 @@ import com.brandonkamga.lescracks.course.application.LessonPageDraft;
 import com.brandonkamga.lescracks.course.application.LessonPageService;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 
 import org.junit.jupiter.api.DisplayName;
@@ -41,18 +40,18 @@ class AdminLessonPageControllerTest {
     @MockitoBean private LessonPageService pages;
 
     private static LessonPage page() {
-        return new LessonPage(new Lesson(5L, 3L, "stash", 0, LessonKind.VIDEO, "Mettre de côté", NOW, NOW),
+        return new LessonPage(new Lesson(5L, 3L, "stash", 0, "Mettre de côté", NOW, NOW),
                 new LessonContent(5L, "Ranger", "Du texte"));
     }
 
     @Test
-    @DisplayName("the page of a lesson answers its title, type, objective and body")
+    @DisplayName("the page of a lesson answers its title, objective and body")
     void opens() throws Exception {
         when(pages.requirePage(3L, 5L)).thenReturn(page());
 
         mockMvc.perform(get("/api/courses/admin/3/lessons/5/page"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.lesson.kind").value("VIDEO"))
+                .andExpect(jsonPath("$.lesson.slug").value("stash"))
                 .andExpect(jsonPath("$.objective").value("Ranger"))
                 .andExpect(jsonPath("$.body").value("Du texte"));
     }

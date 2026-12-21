@@ -4,7 +4,6 @@ import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
@@ -36,7 +35,7 @@ class JdbcLessonStoreIT extends PostgresIT {
     }
 
     private Lesson lesson(Long courseId, String slug, int position) {
-        return lessons.save(Lesson.create(courseId, slug, "Leçon " + slug, LessonKind.READING, position, NOW));
+        return lessons.save(Lesson.create(courseId, slug, "Leçon " + slug, position, NOW));
     }
 
     @Test
@@ -45,12 +44,11 @@ class JdbcLessonStoreIT extends PostgresIT {
         Long git = course("git");
         Lesson saved = lesson(git, "stash", 0);
 
-        lessons.save(saved.edited("Mettre de côté", LessonKind.EXERCISE, NOW.plusSeconds(60)));
+        lessons.save(saved.edited("Mettre de côté", NOW.plusSeconds(60)));
 
         Lesson read = lessons.find(git, saved.id()).orElseThrow();
         assertThat(read.slug()).isEqualTo("stash");
         assertThat(read.title()).isEqualTo("Mettre de côté");
-        assertThat(read.kind()).isEqualTo(LessonKind.EXERCISE);
         assertThat(read.createdAt()).isEqualTo(NOW);
         assertThat(read.updatedAt()).isEqualTo(NOW.plusSeconds(60));
     }

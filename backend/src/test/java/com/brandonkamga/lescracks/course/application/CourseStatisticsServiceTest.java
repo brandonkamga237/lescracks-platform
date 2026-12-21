@@ -2,7 +2,6 @@ package com.brandonkamga.lescracks.course.application;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonFigures;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionFigures;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStatistics;
@@ -67,8 +66,8 @@ class CourseStatisticsServiceTest {
     void setUp() {
         CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, mock(EngagementCounts.class), CLOCK);
         course = authoring.create("Git").course().getId();
-        stash = authoring.addLesson(course, "Stash", LessonKind.READING);
-        intro = authoring.addLesson(course, "Intro", LessonKind.VIDEO);
+        stash = authoring.addLesson(course, "Stash");
+        intro = authoring.addLesson(course, "Intro");
         new LessonPageServiceImpl(lessons, questions, CLOCK).savePage(course, stash.id(), new LessonPageDraft("", PAGE));
         first = questions.list(stash.id()).get(0);
         second = questions.list(stash.id()).get(1);

@@ -6,7 +6,6 @@ import com.brandonkamga.lescracks.course.application.LessonReading;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionForm;
 import com.brandonkamga.lescracks.course.domain.model.QuestionOption;
@@ -48,9 +47,9 @@ class CourseControllerTest {
         Course course = Course.builder().id(1L).slug("git").title("Git").build();
         LessonQuestion question = new LessonQuestion(9L, 5L, "stash1", 0, QuestionForm.SINGLE, "Que fait `git stash` ?",
                 List.of(new QuestionOption("Rien", false), new QuestionOption("Il range", true)), "Le travail n’est pas perdu.");
-        return new LessonReading(course, new Lesson(5L, 1L, "stash", 1, LessonKind.READING, "Mettre de côté", NOW, NOW),
+        return new LessonReading(course, new Lesson(5L, 1L, "stash", 1, "Mettre de côté", NOW, NOW),
                 new LessonContent(5L, "", "Texte\n\n::question[stash1]"), List.of(question), Set.of(9L), false,
-                new Lesson(4L, 1L, "intro", 0, LessonKind.VIDEO, "Introduction", NOW, NOW), null);
+                new Lesson(4L, 1L, "intro", 0, "Introduction", NOW, NOW), null);
     }
 
     @Test

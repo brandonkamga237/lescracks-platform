@@ -3,7 +3,6 @@ package com.brandonkamga.lescracks.course.application;
 import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountSummary;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.shared.exception.UnauthenticatedException;
@@ -53,7 +52,7 @@ class CourseReviewServiceTest {
 
     @BeforeEach
     void setUp() {
-        Lesson lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", LessonKind.READING, 0, NOW));
+        Lesson lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", 0, NOW));
         new LessonPageServiceImpl(lessons, questions, clock).savePage(1L, lesson.id(), new LessonPageDraft("", PAGE));
         question = questions.list(lesson.id()).get(0);
         questions.publishedLessons.add(lesson.id());

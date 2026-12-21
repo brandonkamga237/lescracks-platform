@@ -3,7 +3,6 @@ package com.brandonkamga.lescracks.course.application;
 import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountSummary;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.port.QuestionReports;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
@@ -44,7 +43,7 @@ class QuestionReportingServiceTest {
 
     @BeforeEach
     void setUp() {
-        Lesson lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", LessonKind.READING, 0, NOW));
+        Lesson lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", 0, NOW));
         new LessonPageServiceImpl(lessons, questions, CLOCK).savePage(1L, lesson.id(), new LessonPageDraft("", """
                 :::question stash1
                 Que fait `git stash` ?

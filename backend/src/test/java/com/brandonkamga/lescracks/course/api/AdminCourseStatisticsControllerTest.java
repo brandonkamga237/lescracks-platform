@@ -4,7 +4,6 @@ import com.brandonkamga.lescracks.course.application.CourseStatistics;
 import com.brandonkamga.lescracks.course.application.CourseStatisticsService;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonFigures;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionFigures;
 import com.brandonkamga.lescracks.course.domain.model.QuestionForm;
@@ -38,7 +37,7 @@ class AdminCourseStatisticsControllerTest {
     @Test
     @DisplayName("the team reads where members stop and which questions mislead them; a small sample gives no rate")
     void reads() throws Exception {
-        Lesson lesson = new Lesson(5L, 1L, "stash", 0, LessonKind.READING, "Mettre de côté", NOW, NOW);
+        Lesson lesson = new Lesson(5L, 1L, "stash", 0, "Mettre de côté", NOW, NOW);
         LessonQuestion question = new LessonQuestion(9L, 5L, "stash1", 0, QuestionForm.SINGLE, "Que fait `git stash` ?",
                 List.of(new QuestionOption("Rien", false), new QuestionOption("Il range", true)), "Le travail n’est pas perdu.");
         when(statistics.requireStatistics(1L)).thenReturn(new CourseStatistics(

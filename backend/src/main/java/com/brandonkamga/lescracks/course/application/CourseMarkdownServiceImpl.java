@@ -4,7 +4,6 @@ import com.brandonkamga.lescracks.course.domain.model.CourseMarkdown;
 import com.brandonkamga.lescracks.course.domain.model.CourseMarkdown.Section;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.QuestionBlocks;
 import com.brandonkamga.lescracks.course.domain.model.QuestionList;
@@ -75,7 +74,7 @@ public class CourseMarkdownServiceImpl implements CourseMarkdownService {
         int created = 0;
         int count = 0;
         for (Planned step : plan) {
-            Lesson lesson = step.lesson() != null ? step.lesson() : authoring.addLesson(courseId, step.title(), LessonKind.READING);
+            Lesson lesson = step.lesson() != null ? step.lesson() : authoring.addLesson(courseId, step.title());
             if (step.lesson() == null) created++;
             LessonContent content = contents.getOrDefault(lesson.id(), new LessonContent(lesson.id(), "", ""));
             lessons.saveContent(LessonContent.of(lesson.id(), content.objective(), step.split().body()), now);

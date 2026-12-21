@@ -1,7 +1,6 @@
 package com.brandonkamga.lescracks.course.application;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
@@ -25,9 +24,9 @@ public interface CourseAuthoringService {
 
     void delete(Long id);
 
-    Lesson addLesson(Long courseId, String title, LessonKind kind);
+    Lesson addLesson(Long courseId, String title);
 
-    Lesson updateLesson(Long courseId, Long lessonId, String title, LessonKind kind);
+    Lesson updateLesson(Long courseId, Long lessonId, String title);
 
     /** The ids of every lesson of the course, in their new order. */
     List<Lesson> reorderLessons(Long courseId, List<Long> orderedIds);
