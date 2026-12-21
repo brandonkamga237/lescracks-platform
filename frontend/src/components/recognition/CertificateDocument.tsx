@@ -6,12 +6,13 @@ const KIND_LABEL: Record<CertificateKind, string> = {
   WINNER: 'Attestation de lauréat',
   PODIUM: 'Attestation de podium',
   AMBASSADOR: 'Attestation d’ambassadeur',
+  EXAM: 'Certificat de réussite',
 };
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
 interface CertificateDocumentProps {
-  certificate: Pick<Certificate, 'code' | 'kind' | 'holderName' | 'title' | 'detail' | 'eventDate' | 'issuedAt'> & { revoked?: boolean };
+  certificate: Pick<Certificate, 'code' | 'kind' | 'holderName' | 'title' | 'detail' | 'eventDate' | 'issuedAt' | 'exam'> & { revoked?: boolean };
   /** A draft previewed in the back office has no issue date yet. */
   draft?: boolean;
 }
@@ -22,6 +23,7 @@ interface CertificateDocumentProps {
  */
 export default function CertificateDocument({ certificate, draft = false }: CertificateDocumentProps) {
   const issued = certificate.issuedAt ? dateFormat.format(new Date(certificate.issuedAt)) : null;
+  const expires = certificate.exam?.expiresAt ? dateFormat.format(new Date(certificate.exam.expiresAt)) : null;
   const held = certificate.eventDate ? dateFormat.format(new Date(certificate.eventDate)) : null;
 
   return (
@@ -44,6 +46,7 @@ export default function CertificateDocument({ certificate, draft = false }: Cert
         <footer className="grid grid-cols-1 items-end gap-4 text-center leading-snug text-t3 sm:grid-cols-3 sm:text-left print:text-neutral-600 [&_p]:text-xs sm:[&_p]:text-[clamp(0.6rem,1.25vw,0.75rem)]">
           <div>
             {held && <p>Rendez-vous du {held}</p>}
+            {expires && <p>Valable jusqu’au {expires}</p>}
             <p>{draft ? 'Brouillon : pas encore émise' : issued ? `Délivrée le ${issued}` : ''}</p>
           </div>
           <div className="text-center">

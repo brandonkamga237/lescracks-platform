@@ -98,7 +98,22 @@ export interface MyEvent {
   status: RegistrationStatus;
 }
 
-export type CertificateKind = 'PARTICIPATION' | 'WINNER' | 'PODIUM' | 'AMBASSADOR';
+export type CertificateKind = 'PARTICIPATION' | 'WINNER' | 'PODIUM' | 'AMBASSADOR' | 'EXAM';
+
+/** The exam side of a certificate; the fields after `expired` come only with the public page of a live one. */
+export interface CertificateExam {
+  distinction: boolean;
+  expiresAt?: string;
+  expired: boolean;
+  examSlug?: string;
+  skills?: string[];
+  durationMinutes?: number;
+  individualSubject?: boolean;
+  steps?: { title: string; acquired: boolean }[];
+  aiUsed?: boolean;
+  aiNote?: string;
+  remarks?: string[];
+}
 
 /** An attestation as anyone checking it sees it. */
 export interface Certificate {
@@ -112,6 +127,7 @@ export interface Certificate {
   eventDate?: string;
   issuedAt?: string;
   revoked: boolean;
+  exam?: CertificateExam;
 }
 
 export interface AdminCertificate extends Omit<Certificate, 'revoked' | 'eventId'> {
