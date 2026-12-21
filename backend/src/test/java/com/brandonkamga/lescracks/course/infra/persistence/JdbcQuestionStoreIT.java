@@ -10,6 +10,8 @@ import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
 import com.brandonkamga.lescracks.support.PostgresIT;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
+import com.brandonkamga.lescracks.taxonomy.domain.port.CategoryStore;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ class JdbcQuestionStoreIT extends PostgresIT {
     @Autowired private CourseStore courses;
     @Autowired private LessonStore lessons;
     @Autowired private QuestionStore questions;
+    @Autowired private CategoryStore categories;
 
     private Long lesson(String slug) {
         Long course = courses.save(Course.builder().slug("c-" + slug).title(slug).createdAt(NOW).updatedAt(NOW).build()).getId();
@@ -101,5 +104,24 @@ class JdbcQuestionStoreIT extends PostgresIT {
         assertThat(read).containsOnlyKeys(stash, other);
         assertThat(read.get(stash)).extracting(LessonQuestion::key).containsExactly("a", "b");
         assertThat(questions.listByLessons(List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a reader finds a question only when its course is published")
+    void published() {
+        Course course = courses.save(Course.builder().slug("c-pub").title("Cours").createdAt(NOW).updatedAt(NOW).build());
+        Long stash = lessons.save(Lesson.create(course.getId(), "stash", "Leçon", LessonKind.READING, 0, NOW)).id();
+        questions.replace(stash, List.of(question("a", 0, "Première ?")), NOW);
+        Long id = questions.list(stash).get(0).id();
+
+        assertThat(questions.findPublished(id)).isEmpty();
+
+        course.edit("Cours", "Résumé", "", null, NOW);
+        course.file(categories.save(Category.builder().name("IT Pub").slug("it-pub").build()).getId(), java.util.Set.of());
+        course.publish(1, NOW);
+        courses.save(course);
+
+        assertThat(questions.findPublished(id)).map(LessonQuestion::stem).contains("Première ?");
+        assertThat(questions.findPublished(-1L)).isEmpty();
     }
 }

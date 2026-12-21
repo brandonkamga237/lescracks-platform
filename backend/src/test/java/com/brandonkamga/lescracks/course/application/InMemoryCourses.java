@@ -1,11 +1,16 @@
 package com.brandonkamga.lescracks.course.application;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
+import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
+import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
+import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
@@ -19,6 +24,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Copying fakes: a change that is not saved through the store is not seen by the next read, as with a database. */
@@ -38,6 +45,38 @@ final class InMemoryCourses {
                     .map(Courses::copy).toList();
             int from = Math.min(page.page() * page.size(), sorted.size());
             return new Paged<>(sorted.subList(from, Math.min(from + page.size(), sorted.size())), page.page(), page.size(), sorted.size());
+        }
+
+        @Override
+        public Paged<Course> searchPublished(CourseSearch search, PageQuery page) {
+            List<Course> sorted = rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED)
+                    .filter(course -> search.categoryId() == null || search.categoryId().equals(course.getCategoryId()))
+                    .filter(course -> search.tagId() == null || course.getTagIds().contains(search.tagId()))
+                    .sorted(Comparator.comparing(Course::getPublishedAt).reversed().thenComparing(Course::getId, Comparator.reverseOrder()))
+                    .map(Courses::copy).toList();
+            int from = Math.min(page.page() * page.size(), sorted.size());
+            return new Paged<>(sorted.subList(from, Math.min(from + page.size(), sorted.size())), page.page(), page.size(), sorted.size());
+        }
+
+        @Override
+        public Optional<Course> findPublishedBySlug(String slug) {
+            return rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED && course.getSlug().equals(slug)).findFirst().map(Courses::copy);
+        }
+
+        @Override
+        public Map<Long, Long> countPublishedByCategory() {
+            Map<Long, Long> counts = new HashMap<>();
+            rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED && course.getCategoryId() != null)
+                    .forEach(course -> counts.merge(course.getCategoryId(), 1L, Long::sum));
+            return counts;
+        }
+
+        @Override
+        public Map<Long, Long> countPublishedByTag() {
+            Map<Long, Long> counts = new HashMap<>();
+            rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED)
+                    .forEach(course -> course.getTagIds().forEach(tag -> counts.merge(tag, 1L, Long::sum)));
+            return counts;
         }
 
         @Override
@@ -148,6 +187,15 @@ final class InMemoryCourses {
         private final Map<Long, List<LessonQuestion>> byLesson = new HashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
 
+        /** Tests that read a question as a reader do register which courses are published. */
+        final java.util.Set<Long> publishedLessons = new HashSet<>();
+
+        @Override
+        public Optional<LessonQuestion> findPublished(Long id) {
+            return byLesson.values().stream().flatMap(List::stream).filter(question -> question.id().equals(id))
+                    .filter(question -> publishedLessons.contains(question.lessonId())).findFirst();
+        }
+
         @Override
         public List<LessonQuestion> list(Long lessonId) {
             return byLesson.getOrDefault(lessonId, List.of()).stream().sorted(Comparator.comparingInt(LessonQuestion::position)).toList();
@@ -169,6 +217,47 @@ final class InMemoryCourses {
             byLesson.getOrDefault(lessonId, List.of()).forEach(question -> known.put(question.key(), question.id()));
             byLesson.put(lessonId, questions.stream().map(question -> new LessonQuestion(known.getOrDefault(question.key(), ids.getAndIncrement()), lessonId,
                     question.key(), question.position(), question.form(), question.stem(), question.options(), question.explanation())).toList());
+        }
+    }
+
+    /** Needs the lessons and questions it counts over; attempts and finished lessons are kept like rows. */
+    static final class Progress implements ProgressStore {
+        private final Lessons lessons;
+        private final Questions questions;
+        final List<QuestionAttempt> attempts = new ArrayList<>();
+        private final Set<String> completions = new HashSet<>();
+
+        Progress(Lessons lessons, Questions questions) {
+            this.lessons = lessons;
+            this.questions = questions;
+        }
+
+        @Override
+        public List<LessonProgress> lessonProgress(Long accountId, Collection<Long> courseIds) {
+            List<LessonProgress> found = new ArrayList<>();
+            courseIds.forEach(courseId -> lessons.list(courseId).forEach(lesson -> found.add(new LessonProgress(lesson.id(), courseId,
+                    questions.list(lesson.id()).size(), solvedQuestions(accountId, lesson.id()).size(), completions.contains(accountId + ":" + lesson.id())))));
+            return found;
+        }
+
+        @Override
+        public Set<Long> solvedQuestions(Long accountId, Long lessonId) {
+            Set<Long> inLesson = new HashSet<>();
+            questions.list(lessonId).forEach(question -> inLesson.add(question.id()));
+            Set<Long> solved = new HashSet<>();
+            attempts.stream().filter(attempt -> attempt.accountId().equals(accountId) && attempt.correct() && inLesson.contains(attempt.questionId()))
+                    .forEach(attempt -> solved.add(attempt.questionId()));
+            return solved;
+        }
+
+        @Override
+        public void recordAttempt(QuestionAttempt attempt) {
+            attempts.add(attempt);
+        }
+
+        @Override
+        public void complete(Long accountId, Long lessonId, Instant now) {
+            completions.add(accountId + ":" + lessonId);
         }
     }
 }
