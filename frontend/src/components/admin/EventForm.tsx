@@ -96,7 +96,7 @@ export default function EventForm({ event: initial, onCreated, onCancel }: Event
       <fieldset disabled={busy} className="space-y-5 border-t border-line-soft pt-5">
         <legend className="pr-3 font-display text-lg font-medium">02 · Image de couverture{!initial && <span className="ml-2 text-sm font-normal text-gold-ink">obligatoire</span>}</legend>
         <div className="rounded-lg border border-dashed border-line p-5">
-          {coverPreview ? <div className="mb-4 aspect-video w-full overflow-hidden rounded-lg border border-line bg-noir-800"><img src={coverPreview} alt="Aperçu de la couverture" className="h-full w-full object-cover" /></div> : null}
+          {coverPreview ? <div className="mb-4 aspect-video w-full overflow-hidden rounded-lg border border-line bg-noir-800"><img src={coverPreview} alt="Aperçu de la couverture" className="h-full w-full object-contain" /></div> : null}
           <input type="file" accept="image/*" required={!initial} onChange={(event) => void handleCoverFile(event.target.files?.[0] ?? null)} className="block w-full text-sm text-t3 file:mr-4 file:min-h-11 file:rounded file:border-0 file:bg-noir-700 file:px-4 file:text-t1" />
           {initial && !coverImageFile && <p className="mt-2 text-xs text-t3">Laisse vide pour conserver l’image actuelle.</p>}
         </div>

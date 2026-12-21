@@ -13,7 +13,7 @@ interface ExamCoverProps {
 export default function ExamCover({ src, className }: ExamCoverProps) {
   const [failed, setFailed] = useState<string | null>(null);
   if (src && failed !== src) {
-    return <img src={src} alt="" onError={() => setFailed(src)} className={cn('h-full w-full object-cover', className)} />;
+    return <img src={src} alt="" onError={() => setFailed(src)} className={cn('h-full w-full bg-noir-950 object-contain', className)} />;
   }
   return (
     <span aria-hidden="true" className={cn('dots flex h-full w-full items-start justify-end overflow-hidden bg-cover-amber', className)}>

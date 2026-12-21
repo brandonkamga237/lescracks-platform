@@ -163,7 +163,7 @@ export default function AdminTutorials() {
           const cover = tutorial.coverImage || youtubeThumbnail(tutorial.youtubeUrl);
           return (
             <AdminRow key={tutorial.id}>
-              <span className="hidden aspect-video w-24 shrink-0 overflow-hidden rounded bg-noir-800 sm:block">{cover ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-gold-ink"><Play className="h-5 w-5" aria-hidden /></span>}</span>
+              <span className="hidden aspect-video w-24 shrink-0 overflow-hidden rounded bg-noir-800 sm:block">{cover ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-contain" /> : <span className="flex h-full items-center justify-center text-gold-ink"><Play className="h-5 w-5" aria-hidden /></span>}</span>
               <div className="min-w-0 flex-1">
                 <h2 className="break-words text-base font-semibold leading-snug tracking-normal text-t1 sm:text-lg">{tutorial.title}</h2>
                 <p className="mt-1 text-xs text-t3">

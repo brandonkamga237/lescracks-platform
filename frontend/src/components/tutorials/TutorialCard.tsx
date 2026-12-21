@@ -26,7 +26,7 @@ export default function TutorialCard({ tutorial }: TutorialCardProps) {
     >
       <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-noir-900">
         {cover && !broken
-          ? <img src={cover} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="h-full w-full object-cover" />
+          ? <img src={cover} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="h-full w-full object-contain" />
           : <div aria-hidden="true" className="dots absolute inset-0 bg-cover-lavender" />}
         <span aria-hidden="true" className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-black/75 text-white transition-colors group-hover:bg-gold-400 group-hover:text-black">
           <Play className="ml-0.5 h-5 w-5" />

@@ -42,7 +42,7 @@ export default function VideoPlayer({ url, title, poster, autoStart = false, pla
             : <iframe src={source.src} title={title} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         ) : (
           <>
-            {image ? <img src={image} alt="" onError={() => setFailedPoster(true)} className="h-full w-full object-cover" /> : <span aria-hidden className="block h-full w-full bg-noir-800" />}
+            {image ? <img src={image} alt="" onError={() => setFailedPoster(true)} className="h-full w-full object-contain" /> : <span aria-hidden className="block h-full w-full bg-noir-800" />}
             {source ? (
               <button type="button" onClick={setActive} aria-label={`Lire la vidéo « ${title} »`}
                 className="group absolute inset-0 flex items-center justify-center bg-black/30 transition-colors duration-150 hover:bg-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400">

@@ -548,7 +548,7 @@ export default function ArticleStudio() {
               <div>
                 <p className="text-sm font-medium text-t1">Couverture</p>
                 <div className="mt-2 aspect-[16/9] overflow-hidden rounded border border-line bg-noir-800">
-                  {coverUrl ? <img src={coverUrl} alt="Couverture de l’article" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs text-t4">Aucune couverture</div>}
+                  {coverUrl ? <img src={coverUrl} alt="Couverture de l’article" className="h-full w-full object-contain" /> : <div className="flex h-full items-center justify-center text-xs text-t4">Aucune couverture</div>}
                 </div>
                 <label className="btn-secondary mt-3 w-full cursor-pointer">
                   {coverUrl ? 'Changer l’image' : 'Choisir une image'}

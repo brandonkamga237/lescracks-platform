@@ -40,7 +40,7 @@ const ArticlePreview = forwardRef<HTMLDivElement, ArticlePreviewProps>(function 
         <div className={phone ? 'px-5 py-10' : 'px-8 py-14 xl:px-12'}>
           <div className="aspect-[16/9] max-w-[42rem] overflow-hidden bg-noir-800">
             {coverUrl
-              ? <img src={coverUrl} alt="" className="h-full w-full object-cover" />
+              ? <img src={coverUrl} alt="" className="h-full w-full object-contain" />
               : <div className="flex h-full items-center justify-center text-sm text-t4">Couverture à ajouter dans les réglages</div>}
           </div>
           <p className={`mt-10 max-w-[42rem] whitespace-pre-line break-words text-xl font-medium leading-relaxed text-t1 sm:text-[1.375rem] ${description ? '' : 'opacity-40'}`}>
