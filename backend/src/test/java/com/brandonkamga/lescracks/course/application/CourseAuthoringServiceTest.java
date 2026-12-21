@@ -3,7 +3,6 @@ package com.brandonkamga.lescracks.course.application;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
-import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.engagement.domain.model.Target;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
@@ -51,7 +50,7 @@ class CourseAuthoringServiceTest {
     private Long publishable() {
         Long id = service.create("Git").course().getId();
         service.update(id, draft("Git", null));
-        service.addLesson(id, "Premier pas", LessonKind.READING);
+        service.addLesson(id, "Premier pas");
         return id;
     }
 
@@ -130,24 +129,23 @@ class CourseAuthoringServiceTest {
     void addLessons() {
         Long id = service.create("Git").course().getId();
 
-        Lesson first = service.addLesson(id, "Mettre de côté", LessonKind.READING);
-        Lesson second = service.addLesson(id, "Mettre de côté", LessonKind.VIDEO);
+        Lesson first = service.addLesson(id, "Mettre de côté");
+        Lesson second = service.addLesson(id, "Mettre de côté");
 
         assertThat(first.position()).isEqualTo(0);
         assertThat(second.position()).isEqualTo(1);
         assertThat(first.slug()).isEqualTo("mettre-de-cote");
         assertThat(second.slug()).isEqualTo("mettre-de-cote-2");
-        assertThat(lessons.list(id)).extracting(Lesson::kind).containsExactly(LessonKind.READING, LessonKind.VIDEO);
-        assertThatThrownBy(() -> service.addLesson(999L, "x", LessonKind.READING)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.addLesson(999L, "x")).isInstanceOf(NotFoundException.class);
     }
 
     @Test
     @DisplayName("a course holds 30 lessons at most, and the refusal points to the next-course link")
     void lessonLimit() {
         Long id = service.create("Git").course().getId();
-        for (int number = 1; number <= Lesson.MAX_PER_COURSE; number++) service.addLesson(id, "Leçon " + number, LessonKind.READING);
+        for (int number = 1; number <= Lesson.MAX_PER_COURSE; number++) service.addLesson(id, "Leçon " + number);
 
-        assertThatThrownBy(() -> service.addLesson(id, "Une de trop", LessonKind.READING))
+        assertThatThrownBy(() -> service.addLesson(id, "Une de trop"))
                 .hasMessageContaining("30 leçons au plus").hasMessageContaining("plusieurs cours");
     }
 
@@ -155,24 +153,23 @@ class CourseAuthoringServiceTest {
     @DisplayName("renaming or retyping a lesson keeps its address and its place")
     void updateLesson() {
         Long id = service.create("Git").course().getId();
-        Lesson lesson = service.addLesson(id, "Premier pas", LessonKind.READING);
+        Lesson lesson = service.addLesson(id, "Premier pas");
 
-        Lesson updated = service.updateLesson(id, lesson.id(), "Se lancer", LessonKind.EXERCISE);
+        Lesson updated = service.updateLesson(id, lesson.id(), "Se lancer");
 
         assertThat(lessons.find(id, lesson.id()).orElseThrow()).isEqualTo(updated);
         assertThat(updated.slug()).isEqualTo("premier-pas");
         assertThat(updated.title()).isEqualTo("Se lancer");
-        assertThat(updated.kind()).isEqualTo(LessonKind.EXERCISE);
-        assertThatThrownBy(() -> service.updateLesson(id, 999L, "x", LessonKind.READING)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.updateLesson(id, 999L, "x")).isInstanceOf(NotFoundException.class);
     }
 
     @Test
     @DisplayName("reordering takes every lesson exactly once, and anything else is refused untouched")
     void reorder() {
         Long id = service.create("Git").course().getId();
-        Long a = service.addLesson(id, "A", LessonKind.READING).id();
-        Long b = service.addLesson(id, "B", LessonKind.READING).id();
-        Long c = service.addLesson(id, "C", LessonKind.READING).id();
+        Long a = service.addLesson(id, "A").id();
+        Long b = service.addLesson(id, "B").id();
+        Long c = service.addLesson(id, "C").id();
 
         List<Lesson> reordered = service.reorderLessons(id, List.of(c, a, b));
 
@@ -187,16 +184,16 @@ class CourseAuthoringServiceTest {
     @DisplayName("removing a lesson closes the gap in the positions")
     void removeLesson() {
         Long id = service.create("Git").course().getId();
-        Long a = service.addLesson(id, "A", LessonKind.READING).id();
-        Long b = service.addLesson(id, "B", LessonKind.READING).id();
-        service.addLesson(id, "C", LessonKind.READING);
+        Long a = service.addLesson(id, "A").id();
+        Long b = service.addLesson(id, "B").id();
+        service.addLesson(id, "C");
 
         service.removeLesson(id, b);
 
         assertThat(lessons.list(id)).extracting(Lesson::title).containsExactly("A", "C");
         assertThat(lessons.list(id)).extracting(Lesson::position).containsExactly(0, 1);
         assertThat(lessons.find(id, a)).isPresent();
-        assertThat(service.addLesson(id, "D", LessonKind.READING).position()).isEqualTo(2);
+        assertThat(service.addLesson(id, "D").position()).isEqualTo(2);
         verify(engagement).forget(Target.lesson(b));
     }
 
@@ -232,8 +229,8 @@ class CourseAuthoringServiceTest {
     @DisplayName("deleting a course drops what readers said about each of its lessons")
     void deleteForgetsLessons() {
         Long id = service.create("Git").course().getId();
-        Long a = service.addLesson(id, "A", LessonKind.READING).id();
-        Long b = service.addLesson(id, "B", LessonKind.READING).id();
+        Long a = service.addLesson(id, "A").id();
+        Long b = service.addLesson(id, "B").id();
 
         service.delete(id);
 

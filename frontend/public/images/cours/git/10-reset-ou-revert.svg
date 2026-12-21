@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="t"><title id="t">git reset face à git revert</title><defs><marker id="m1F2937" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F2937"/></marker><marker id="m4B5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4B5563"/></marker><marker id="m9CA3AF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9CA3AF"/></marker><marker id="m1D4ED8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="mC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C2410C"/></marker><marker id="m15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803D"/></marker><marker id="mB91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker></defs><rect x="1" y="1" width="958" height="418" rx="16" fill="#fff" stroke="#E5E7EB" stroke-width="2"/><text x="40" y="45" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="#C2410C" text-anchor="start" xml:space="preserve">git reset HEAD~1</text>
+<text x="290" y="45" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="400" fill="#4B5563" text-anchor="start" xml:space="preserve">recule la branche</text>
+<circle cx="150" cy="140" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="150" y="146" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="350" cy="140" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="350" y="146" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M326.0 140.0 L178.0 140.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="550" cy="140" r="24" fill="#fff" stroke="#9CA3AF" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="550" y="146" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#9CA3AF" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M526.0 140.0 L378.0 140.0" fill="none" stroke="#9CA3AF" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#m9CA3AF)"/>
+<rect x="317.0" y="55" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="350" y="78" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<path d="M350 89 L350 112" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#m1D4ED8)"/>
+<text x="550" y="192" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#4B5563" text-anchor="middle" xml:space="preserve">C n’est plus dans la branche</text>
+<path d="M40 215 L920 215" fill="none" stroke="#9CA3AF" stroke-width="2.5"/>
+<text x="40" y="255" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="#15803D" text-anchor="start" xml:space="preserve">git revert HEAD</text>
+<text x="290" y="255" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="400" fill="#4B5563" text-anchor="start" xml:space="preserve">ajoute un commit inverse</text>
+<circle cx="150" cy="345" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="150" y="351" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="350" cy="345" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="350" y="351" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M326.0 345.0 L178.0 345.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="550" cy="345" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="550" y="351" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M526.0 345.0 L378.0 345.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="750" cy="345" r="24" fill="#15803D" stroke="#15803D" stroke-width="2.5"/>
+<text x="750" y="351" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C⁻¹</text>
+<path d="M726.0 345.0 L578.0 345.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="717.0" y="259" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="750" y="282" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<path d="M750 293 L750 317" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#m1D4ED8)"/>
+<text x="750" y="398" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#15803D" text-anchor="middle" xml:space="preserve">annule l’effet de C</text>
+<text x="550" y="398" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#4B5563" text-anchor="middle" xml:space="preserve">toujours visible</text></svg>

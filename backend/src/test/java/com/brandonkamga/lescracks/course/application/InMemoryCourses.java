@@ -5,6 +5,7 @@ import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
@@ -161,7 +162,7 @@ final class InMemoryCourses {
         @Override
         public Lesson save(Lesson lesson) {
             Lesson stored = lesson.id() == null
-                    ? new Lesson(ids.getAndIncrement(), lesson.courseId(), lesson.slug(), lesson.position(), lesson.kind(), lesson.title(), lesson.createdAt(), lesson.updatedAt())
+                    ? new Lesson(ids.getAndIncrement(), lesson.courseId(), lesson.slug(), lesson.position(), lesson.title(), lesson.createdAt(), lesson.updatedAt())
                     : lesson;
             rows.put(stored.id(), stored);
             return stored;
@@ -178,7 +179,17 @@ final class InMemoryCourses {
         @Override
         public Optional<LessonContent> findContent(Long lessonId) {
             if (!rows.containsKey(lessonId)) return Optional.empty();
-            return Optional.of(contents.getOrDefault(lessonId, new LessonContent(lessonId, null, "", "")));
+            return Optional.of(contents.getOrDefault(lessonId, new LessonContent(lessonId, "", "")));
+        }
+
+        @Override
+        public Map<Long, LessonSize> sizes(Long courseId) {
+            Map<Long, LessonSize> sizes = new HashMap<>();
+            rows.values().stream().filter(lesson -> lesson.courseId().equals(courseId)).forEach(lesson -> {
+                String body = findContent(lesson.id()).orElseThrow().body();
+                sizes.put(lesson.id(), new LessonSize(lesson.id(), body.length(), body.split("::question\\[", -1).length - 1));
+            });
+            return sizes;
         }
 
         @Override

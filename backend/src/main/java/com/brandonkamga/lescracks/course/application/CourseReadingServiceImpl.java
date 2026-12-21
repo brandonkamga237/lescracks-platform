@@ -9,6 +9,7 @@ import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
@@ -82,7 +83,9 @@ public class CourseReadingServiceImpl implements CourseReadingService {
         List<Lesson> held = lessons.list(course.getId());
         Long account = accountId(email);
         Map<Long, LessonProgress> byLesson = progressOf(account, course.getId());
-        List<CourseOverview.Line> lines = held.stream().map(lesson -> new CourseOverview.Line(lesson, byLesson.containsKey(lesson.id()) && byLesson.get(lesson.id()).done())).toList();
+        Map<Long, LessonSize> sizes = lessons.sizes(course.getId());
+        List<CourseOverview.Line> lines = held.stream().map(lesson -> new CourseOverview.Line(lesson, byLesson.containsKey(lesson.id()) && byLesson.get(lesson.id()).done(),
+                sizes.getOrDefault(lesson.id(), new LessonSize(lesson.id(), 0, 0)))).toList();
         boolean started = byLesson.values().stream().anyMatch(LessonProgress::started);
         String resume = !started ? null : lines.stream().filter(line -> !line.done()).map(line -> line.lesson().slug()).findFirst().orElse(null);
         Course next = course.getNextCourseId() == null ? null : courses.findById(course.getNextCourseId()).filter(Course::isPublished).orElse(null);

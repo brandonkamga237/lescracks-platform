@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 
 import { AdminAction, AdminConfirm, AdminModal } from '@/components/admin/AdminTable';
 import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from '@/components/icons';
-import { kindLabel, LESSON_KINDS, moved } from '@/lib/courseLessons';
+import { moved } from '@/lib/courseLessons';
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
-import type { CourseLesson, LessonKind } from '@/services/types';
+import type { CourseLesson } from '@/services/types';
 
 interface LessonListProps {
   courseId: number;
@@ -16,13 +16,11 @@ interface LessonListProps {
 
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
 
-/** The lessons of a course, in reading order: added at the end, renamed, retyped, moved, removed. */
+/** The lessons of a course, in reading order: added at the end, renamed, moved, removed. */
 export default function LessonList({ courseId, lessons, onChange }: LessonListProps) {
   const [title, setTitle] = useState('');
-  const [kind, setKind] = useState<LessonKind>('READING');
   const [editing, setEditing] = useState<CourseLesson | null>(null);
   const [editTitle, setEditTitle] = useState('');
-  const [editKind, setEditKind] = useState<LessonKind>('READING');
   const [removing, setRemoving] = useState<CourseLesson | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -34,7 +32,7 @@ export default function LessonList({ courseId, lessons, onChange }: LessonListPr
   }
 
   const add = () => run(async () => {
-    const added = await adminApi.addCourseLesson(courseId, { title: title.trim(), kind });
+    const added = await adminApi.addCourseLesson(courseId, { title: title.trim() });
     onChange([...lessons, added]);
     setTitle('');
   });
@@ -45,7 +43,7 @@ export default function LessonList({ courseId, lessons, onChange }: LessonListPr
 
   const save = () => run(async () => {
     if (!editing) return;
-    const updated = await adminApi.updateCourseLesson(courseId, editing.id, { title: editTitle.trim(), kind: editKind });
+    const updated = await adminApi.updateCourseLesson(courseId, editing.id, { title: editTitle.trim() });
     onChange(lessons.map((lesson) => (lesson.id === updated.id ? updated : lesson)));
     setEditing(null);
   });
@@ -73,12 +71,12 @@ export default function LessonList({ courseId, lessons, onChange }: LessonListPr
               <span className="w-6 shrink-0 text-sm tabular-nums text-t4">{index + 1}</span>
               <div className="min-w-0 flex-1">
                 <Link to={`/admin/cours/${courseId}/lecons/${lesson.id}`} className="break-words text-sm font-semibold text-t1 hover:text-gold-ink hover:underline">{lesson.title}</Link>
-                <p className="text-xs text-t3">{kindLabel(lesson.kind)} · <Link to={`/admin/cours/${courseId}/lecons/${lesson.id}`} className="hover:text-t1 hover:underline">Écrire la page</Link></p>
+                <p className="text-xs text-t3"><Link to={`/admin/cours/${courseId}/lecons/${lesson.id}`} className="hover:text-t1 hover:underline">Écrire la page</Link></p>
               </div>
               <div className="flex gap-2" role="group" aria-label={`Actions pour ${lesson.title}`}>
                 <AdminAction icon={ChevronUp} label="Monter" disabled={busy || index === 0} onClick={() => void move(index, index - 1)} />
                 <AdminAction icon={ChevronDown} label="Descendre" disabled={busy || index === lessons.length - 1} onClick={() => void move(index, index + 1)} />
-                <AdminAction icon={Pencil} label="Modifier" disabled={busy} onClick={() => { setFailure(null); setEditTitle(lesson.title); setEditKind(lesson.kind); setEditing(lesson); }} />
+                <AdminAction icon={Pencil} label="Modifier" disabled={busy} onClick={() => { setFailure(null); setEditTitle(lesson.title); setEditing(lesson); }} />
                 <AdminAction icon={Trash2} label="Retirer" danger disabled={busy} onClick={() => { setFailure(null); setRemoving(lesson); }} />
               </div>
             </li>
@@ -90,11 +88,6 @@ export default function LessonList({ courseId, lessons, onChange }: LessonListPr
         <label className="min-w-56 flex-1 text-sm text-t2">Nouvelle leçon
           <input maxLength={160} value={title} placeholder="Ex. Mettre son travail de côté" className="input mt-2" onChange={(event) => setTitle(event.target.value)} />
         </label>
-        <label className="text-sm text-t2">Type
-          <select value={kind} className="input mt-2" onChange={(event) => setKind(event.target.value as LessonKind)}>
-            {LESSON_KINDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
         <button type="submit" className="btn-secondary" disabled={busy || !title.trim()}><Plus className="h-4 w-4" aria-hidden />Ajouter</button>
       </form>
 
@@ -102,11 +95,6 @@ export default function LessonList({ courseId, lessons, onChange }: LessonListPr
         <form onSubmit={(event) => { event.preventDefault(); if (editTitle.trim() && !busy) void save(); }} className="space-y-4">
           <label className="block text-sm text-t2">Titre
             <input maxLength={160} value={editTitle} className="input mt-2" onChange={(event) => setEditTitle(event.target.value)} />
-          </label>
-          <label className="block text-sm text-t2">Type
-            <select value={editKind} className="input mt-2" onChange={(event) => setEditKind(event.target.value as LessonKind)}>
-              {LESSON_KINDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
           </label>
           {failure && <p role="alert" className="text-sm text-error-ink">{failure}</p>}
           <div className="flex flex-wrap justify-end gap-3">

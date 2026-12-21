@@ -71,7 +71,7 @@ public class AdminCourseController {
     @PostMapping("/{id}/lessons")
     @ResponseStatus(HttpStatus.CREATED)
     public LessonResponse addLesson(@PathVariable Long id, @Valid @RequestBody LessonRequest request) {
-        return LessonResponse.of(courses.addLesson(id, request.title(), request.kind()));
+        return LessonResponse.of(courses.addLesson(id, request.title()));
     }
 
     @PutMapping("/{id}/lessons/order")
@@ -81,7 +81,7 @@ public class AdminCourseController {
 
     @PutMapping("/{id}/lessons/{lessonId}")
     public LessonResponse updateLesson(@PathVariable Long id, @PathVariable Long lessonId, @Valid @RequestBody LessonRequest request) {
-        return LessonResponse.of(courses.updateLesson(id, lessonId, request.title(), request.kind()));
+        return LessonResponse.of(courses.updateLesson(id, lessonId, request.title()));
     }
 
     @DeleteMapping("/{id}/lessons/{lessonId}")

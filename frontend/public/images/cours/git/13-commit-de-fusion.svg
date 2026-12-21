@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-labelledby="t"><title id="t">Un commit de fusion a deux parents</title><defs><marker id="m1F2937" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F2937"/></marker><marker id="m4B5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4B5563"/></marker><marker id="m9CA3AF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9CA3AF"/></marker><marker id="m1D4ED8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="mC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C2410C"/></marker><marker id="m15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803D"/></marker><marker id="mB91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker></defs><rect x="1" y="1" width="958" height="338" rx="16" fill="#fff" stroke="#E5E7EB" stroke-width="2"/><circle cx="130" cy="130" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="130" y="136" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="270" cy="130" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="270" y="136" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M246.0 130.0 L158.0 130.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="410" cy="130" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="410" y="136" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M386.0 130.0 L298.0 130.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="410" cy="240" r="24" fill="#C2410C" stroke="#C2410C" stroke-width="2.5"/>
+<text x="410" y="246" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">D</text>
+<path d="M391.1 225.2 L292.0 147.3" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="590" cy="130" r="28" fill="#15803D" stroke="#15803D" stroke-width="2.5"/>
+<text x="590" y="136" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">M</text>
+<path d="M562.0 130.0 L442.0 130.0" fill="none" stroke="#15803D" stroke-width="2.5" marker-end="url(#m15803D)"/>
+<path d="M566.1 144.6 L437.3 223.3" fill="none" stroke="#15803D" stroke-width="2.5" marker-end="url(#m15803D)"/>
+<rect x="557.0" y="38" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="590" y="61" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<path d="M590 72 L590 98" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#m1D4ED8)"/>
+<rect x="362.0" y="288" width="96" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="410" y="311" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">contact</text>
+<path d="M410 288 L410 268" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#mC2410C)"/>
+<text x="650" y="122" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#15803D" text-anchor="start" xml:space="preserve">commit de fusion</text>
+<text x="650" y="147" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start" xml:space="preserve">parent 1 : C, sur main</text>
+<text x="650" y="171" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start" xml:space="preserve">parent 2 : D, sur contact</text></svg>

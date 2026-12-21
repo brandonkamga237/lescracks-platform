@@ -258,8 +258,6 @@ public class SeoController {
         html.fact("Cours", course.getTitle());
         String objective = reading.content().objective();
         if (objective != null && !objective.isBlank()) html.fact("Objectif", objective);
-        String video = reading.content().videoUrl();
-        if (video != null && !video.isBlank()) html.links("La vidéo", List.of(new SeoHtml.Link(video, "Regarder la vidéo")));
         String rendered = SnapshotMarkdown.of(reading.content().body());
         if (!rendered.isEmpty()) html.article(rendered);
 
@@ -270,11 +268,7 @@ public class SeoController {
         jsonLd.put("description", excerpt);
         jsonLd.put("url", canonical);
         jsonLd.put("inLanguage", "fr");
-        jsonLd.put("learningResourceType", switch (lesson.kind()) {
-            case VIDEO -> "Vidéo";
-            case EXERCISE -> "Exercice";
-            case READING -> "Leçon";
-        });
+        jsonLd.put("learningResourceType", "Leçon");
         jsonLd.put("isPartOf", Map.of("@type", "Course", "name", course.getTitle(), "url", canonical(request, course.path())));
         jsonLd.put("provider", Map.of("@type", "Organization", "name", "LesCracks", "url", baseUrl(request)));
         html.jsonLd(writeJson(jsonLd));
