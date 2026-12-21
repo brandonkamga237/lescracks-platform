@@ -26,7 +26,8 @@ import java.util.Set;
  */
 public record SittingResponse(String examSlug, String examTitle, AttemptStatus status, Instant startedAt, Instant deadlineAt,
                               Instant submittedAt, Instant serverNow, long graceSeconds, int durationMinutes, String cover,
-                              List<StepBody> steps, Map<String, JsonNode> answers, String workFile) {
+                              List<StepBody> steps, Map<String, JsonNode> answers, String workFile, int number,
+                              ExamResultBody result, Instant nextAttemptAt) {
 
     public record StepBody(String title, int points, List<BlockBody> blocks) {
     }
@@ -52,7 +53,7 @@ public record SittingResponse(String examSlug, String examTitle, AttemptStatus s
                 attempt.getSubmittedAt(), now, ExamAttempt.GRACE.toSeconds(), version.getRules().durationMinutes(), version.getPresentation().cover(),
                 version.getContent().steps().stream().map(step -> new StepBody(step.title(), step.points(),
                         step.blocks().stream().map(BlockBody::of).toList())).toList(),
-                answers, sitting.variantFileName());
+                answers, sitting.variantFileName(), attempt.getNumber(), ExamResultBody.of(sitting.result()), sitting.nextAttemptAt());
     }
 
     /** A deposit answer names the file and its size; where it is kept stays on the server. */

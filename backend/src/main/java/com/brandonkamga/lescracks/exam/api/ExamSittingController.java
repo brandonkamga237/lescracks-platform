@@ -87,6 +87,11 @@ public class ExamSittingController {
         return body(sittings.submit(slug, who.getName(), request.aiUsed(), request.aiNote()));
     }
 
+    @PostMapping("/review")
+    public SittingResponse review(@PathVariable String slug, Authentication who) {
+        return body(sittings.requestReview(slug, who.getName()));
+    }
+
     @GetMapping("/file")
     public void file(@PathVariable String slug, Authentication who, HttpServletResponse response) throws IOException {
         ExamFilesService.WorkFile file = files.workFile(slug, who.getName());
