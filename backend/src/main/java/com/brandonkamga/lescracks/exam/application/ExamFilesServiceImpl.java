@@ -12,6 +12,7 @@ import com.brandonkamga.lescracks.exam.domain.port.ExamVariantStore;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.storage.domain.PrivateStorage;
+import com.brandonkamga.lescracks.storage.domain.StorageService;
 import com.brandonkamga.lescracks.storage.domain.Upload;
 
 import java.time.Clock;
@@ -27,15 +28,17 @@ public class ExamFilesServiceImpl implements ExamFilesService {
     private final ExamAttemptStore attempts;
     private final SittingLookup lookup;
     private final PrivateStorage storage;
+    private final ExamImageService images;
     private final Clock clock;
 
     public ExamFilesServiceImpl(ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations, ExamAttemptStore attempts,
-                                AccountDirectory accounts, PrivateStorage storage, Clock clock) {
+                                AccountDirectory accounts, PrivateStorage storage, ExamImageService images, Clock clock) {
         this.exams = exams;
         this.variants = variants;
         this.attempts = attempts;
         this.lookup = new SittingLookup(exams, registrations, attempts, accounts);
         this.storage = storage;
+        this.images = images;
         this.clock = clock;
     }
 
@@ -60,6 +63,18 @@ public class ExamFilesServiceImpl implements ExamFilesService {
         ExamVariant variant = Optional.ofNullable(attempt.getVariantId()).flatMap(id -> variants.find(attempt.getExamId(), id))
                 .filter(ExamVariant::hasFile).orElseThrow(() -> new NotFoundException("Fichier", "examen", slug));
         return new WorkFile(variant.fileName(), storage.read(variant.fileKey()).orElseThrow(() -> new NotFoundException("Fichier", "examen", slug)));
+    }
+
+    @Override
+    public StorageService.StoredObject image(String slug, String email, String key) {
+        ExamAttempt attempt = lookup.attempt(lookup.place(slug, email));
+        ExamVersion version = exams.findVersion(attempt.getVersionId()).orElseThrow(() -> new NotFoundException("Version", "id", attempt.getVersionId()));
+        String reference = ExamImageService.REFERENCE + key;
+        // A key is only served for what the pinned version shows: another subject's pictures stay out of reach.
+        boolean shown = version.getContent().steps().stream().flatMap(step -> step.blocks().stream())
+                .anyMatch(block -> block.prompt().contains(reference) || block.options().stream().anyMatch(option -> option.contains(reference)));
+        if (!shown) throw new NotFoundException("Image", "clé", key);
+        return images.require(key);
     }
 
     private void requireDepositBlock(ExamAttempt attempt, String blockId) {

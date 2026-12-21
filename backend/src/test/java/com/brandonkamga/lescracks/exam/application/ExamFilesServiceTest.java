@@ -52,7 +52,7 @@ class ExamFilesServiceTest {
     private final PrivateStorage storage = new PrivateStorage() {
         @Override
         public String store(String originalName, byte[] content, String contentType) {
-            String key = UUID.randomUUID().toString();
+            String key = UUID.randomUUID() + originalName.substring(originalName.lastIndexOf('.'));
             files.put(key, content);
             return key;
         }
@@ -70,14 +70,17 @@ class ExamFilesServiceTest {
     };
     private final ExamAuthoringService authoring = new ExamAuthoringServiceImpl(exams, mock(TaxonomyService.class), clock);
     private final ExamSittingService sitting = new ExamSittingServiceImpl(exams, variants, registrations, attempts, accounts, mock(ExamEvents.class), clock);
-    private final ExamFilesService service = new ExamFilesServiceImpl(exams, variants, registrations, attempts, accounts, storage, clock);
+    private final ExamFilesService service = new ExamFilesServiceImpl(exams, variants, registrations, attempts, accounts, storage, new ExamImageServiceImpl(storage), clock);
+
+    private String imageKey;
 
     @BeforeEach
     void aSittingWithAFile() {
+        imageKey = new ExamImageServiceImpl(storage).add(new Upload("schema.png", "image/png", new byte[] {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0, 0, 13}));
         Long exam = authoring.create("Linux").exam().getId();
         Block file = new Block("f1", BlockType.FILE, "Ton archive.", 0, List.of(), List.of(), "", "", List.of(), false);
         Block deposit = new Block("d1", BlockType.DEPOSIT, "Dépose.", 5, List.of(), List.of(), "", "", List.of(), false);
-        Block written = new Block("w1", BlockType.WRITTEN, "Explique.", 10, List.of(), List.of(), "", "", List.of(), true);
+        Block written = new Block("w1", BlockType.WRITTEN, "Explique ![schéma](exam-image:" + imageKey + ").", 10, List.of(), List.of(), "", "", List.of(), true);
         authoring.save(exam, new ExamDraft("Linux", new Presentation("Résumé", List.of("Trier"), "", "", "", "", ""),
                 new ExamRules(60, 70, 85, 7), new ExamContent(List.of(new Step("Explorer", 0, List.of(file, deposit, written))))));
         authoring.publish(exam);
@@ -130,5 +133,14 @@ class ExamFilesServiceTest {
 
         clock.advance(Duration.ofMinutes(3));
         assertThatThrownBy(() -> service.deposit("linux", EMAIL, "d1", new Upload("trop-tard.zip", "x", "a".getBytes()))).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    @DisplayName("a picture is served only if the exam the candidate sits shows it")
+    void image() {
+        assertThat(service.image("linux", EMAIL, imageKey)).isNotNull();
+
+        String stranger = storage.store("autre.png", "x".getBytes(), "image/png");
+        assertThatThrownBy(() -> service.image("linux", EMAIL, stranger)).isInstanceOf(NotFoundException.class);
     }
 }
