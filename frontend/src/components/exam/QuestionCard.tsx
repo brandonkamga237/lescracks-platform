@@ -1,5 +1,5 @@
 import RichText from '@/components/editor/RichText';
-import AnswerField from '@/components/exam/AnswerField';
+import AnswerField, { type DepositLink } from '@/components/exam/AnswerField';
 import { Check, Flag } from '@/components/icons';
 import type { Answer } from '@/lib/examSession';
 import type { ExamBlock, ExamBlockType } from '@/services/types';
@@ -28,10 +28,13 @@ interface QuestionCardProps {
   resolveImage: (src: string) => string;
   onAnswer: (answer: Answer) => void;
   onToggleFlag: () => void;
+  onPasteRefused?: () => void;
+  /** A deposit question can still take its file after the clock, within the grace. */
+  deposit?: DepositLink;
 }
 
 /** One question in its own card: what it asks, what it is worth, then the place to answer. */
-export default function QuestionCard({ id, block, number, answer, answered, flagged, closed, resolveImage, onAnswer, onToggleFlag }: QuestionCardProps) {
+export default function QuestionCard({ id, block, number, answer, answered, flagged, closed, resolveImage, onAnswer, onToggleFlag, onPasteRefused, deposit }: QuestionCardProps) {
   return (
     <article id={id} aria-label={`Question ${number}`} className={`scroll-mt-20 rounded-card border bg-card p-4 transition-colors sm:p-7 ${answered ? 'border-gold-400/60' : 'border-line-soft'}`}>
       <header className="flex items-center gap-3">
@@ -48,9 +51,9 @@ export default function QuestionCard({ id, block, number, answer, answered, flag
         </button>
       </header>
       <div className="mt-4 text-t1"><RichText value={block.prompt} resolveImage={resolveImage} /></div>
-      {!closed && (
+      {(!closed || (deposit && block.type === 'DEPOSIT')) && (
         <div className="mt-5 border-t border-line-soft pt-5">
-          <AnswerField block={block} answer={answer} onChange={onAnswer} />
+          <AnswerField block={block} answer={answer} onChange={onAnswer} onPasteRefused={onPasteRefused} deposit={deposit} />
         </div>
       )}
     </article>

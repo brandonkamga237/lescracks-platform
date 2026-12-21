@@ -11,6 +11,7 @@ import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,6 +42,13 @@ class InMemoryExamStore implements ExamStore {
     }
 
     @Override
+    public Map<Long, Exam> findAll(Collection<Long> ids) {
+        Map<Long, Exam> found = new HashMap<>();
+        ids.forEach(id -> findById(id).ifPresent(exam -> found.put(id, exam)));
+        return found;
+    }
+
+    @Override
     public boolean slugTaken(String slug) {
         return exams.values().stream().anyMatch(exam -> exam.getSlug().equals(slug));
     }
@@ -66,6 +74,11 @@ class InMemoryExamStore implements ExamStore {
     @Override
     public Optional<ExamVersion> findLatestPublished(Long examId) {
         return of(examId, VersionStatus.PUBLISHED).stream().max(Comparator.comparingInt(ExamVersion::getNumber));
+    }
+
+    @Override
+    public Optional<ExamVersion> findVersion(Long versionId) {
+        return Optional.ofNullable(versions.get(versionId)).map(version -> version.toBuilder().build());
     }
 
     @Override

@@ -662,6 +662,8 @@ export interface ExamBlock {
   language: string;
   files: ExamCodeFile[];
   pasteBlocked: boolean;
+  /** Sent in a sitting, where the right answers never are: whether a quiz takes several answers. */
+  multiple?: boolean;
 }
 
 export interface ExamStep {
@@ -769,6 +771,125 @@ export interface ExamPage {
   presentation: ExamPresentation;
   rules: ExamRules;
   steps: ExamOutline[];
+}
+
+export type ExamRegistrationStatus = 'PENDING' | 'OPEN' | 'REFUSED' | 'WITHDRAWN' | 'SITTING';
+
+/** A member's signup for an exam, as that member reads it. */
+export interface ExamRegistration {
+  examSlug: string;
+  examTitle: string;
+  status: ExamRegistrationStatus;
+  createdAt: string;
+  /** After a failed attempt, the day the next one opens. */
+  opensAt: string | null;
+}
+
+export type ExamAttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'CANCELLED';
+
+/** What a deposit question keeps: the file's name and size, never where it is stored. */
+export interface ExamDeposit {
+  name: string;
+  size: number;
+}
+
+/** An exam as its candidate sits it; the clock is the server's. */
+export interface ExamSitting {
+  examSlug: string;
+  examTitle: string;
+  status: ExamAttemptStatus;
+  startedAt: string;
+  deadlineAt: string;
+  submittedAt: string | null;
+  /** The server's time when this was sent, to correct a device clock that is off. */
+  serverNow: string;
+  graceSeconds: number;
+  durationMinutes: number;
+  cover: string;
+  steps: Array<{ title: string; points: number; blocks: ExamBlock[] }>;
+  /** Each answer in the shape of its question: ticked positions, a text, files of code, or a deposit. */
+  answers: Record<string, unknown>;
+  workFile: string | null;
+  /** The first attempt is 1; a failure opens another. */
+  number: number;
+  /** Set once the team published the result. */
+  result: ExamResult | null;
+  /** After a failure, the day the next attempt opens. */
+  nextAttemptAt: string | null;
+}
+
+export interface ExamStepResult {
+  title: string;
+  points: number;
+  maxPoints: number;
+  /** Acquired when the step reaches the pass mark and its own minimum. */
+  acquired: boolean;
+}
+
+export interface ExamResult {
+  points: number;
+  maxPoints: number;
+  percent: number;
+  passed: boolean;
+  distinction: boolean;
+  steps: ExamStepResult[];
+  publishedAt: string;
+  reviewRequestedAt: string | null;
+}
+
+export interface AdminExamAttempt {
+  id: number;
+  number: number;
+  name: string;
+  email: string;
+  status: ExamAttemptStatus;
+  startedAt: string;
+  submittedAt: string | null;
+  submittedOnTime: boolean | null;
+  graded: number;
+  toGrade: number;
+  result: ExamResult | null;
+}
+
+export type ExamGradeSource = 'AUTO' | 'SUGGESTED' | 'MANUAL';
+
+export interface AdminReviewQuestion extends ExamBlock {
+  /** The candidate's answer in the shape of the question; a deposit is its name and size. */
+  answer: unknown;
+  grade: { points: number; source: ExamGradeSource; comment: string } | null;
+  /** What the candidate's variant expects, for a short answer. */
+  expected: string | null;
+}
+
+export interface AdminAttemptReview {
+  id: number;
+  number: number;
+  name: string;
+  email: string;
+  status: ExamAttemptStatus;
+  startedAt: string;
+  submittedAt: string | null;
+  submittedOnTime: boolean | null;
+  aiUsed: boolean | null;
+  aiNote: string | null;
+  signals: Partial<Record<'TAB_LEFT' | 'PASTE_REFUSED', number>>;
+  passPercent: number;
+  steps: Array<{ title: string; minimumPoints: number; blocks: AdminReviewQuestion[] }>;
+  /** The questions still without a confirmed grade. */
+  pending: string[];
+  result: ExamResult | null;
+}
+
+/** A signup as the team reads it. */
+export interface AdminExamRegistration {
+  id: number;
+  name: string;
+  email: string;
+  status: ExamRegistrationStatus;
+  /** The variant kept for the candidate once the access is open. */
+  variant: string | null;
+  createdAt: string;
+  decidedAt: string | null;
 }
 
 export interface CourseLesson {

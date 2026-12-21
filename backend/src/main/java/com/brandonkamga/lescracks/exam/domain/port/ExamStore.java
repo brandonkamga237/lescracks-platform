@@ -8,6 +8,7 @@ import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +20,9 @@ public interface ExamStore {
 
     Optional<Exam> findById(Long id);
 
+    /** Several exams in one query, by id, without their tags; unknown ids are absent. */
+    Map<Long, Exam> findAll(Collection<Long> ids);
+
     boolean slugTaken(String slug);
 
     Exam save(Exam exam);
@@ -28,6 +32,9 @@ public interface ExamStore {
     Optional<ExamVersion> findDraft(Long examId);
 
     Optional<ExamVersion> findLatestPublished(Long examId);
+
+    /** A version by id, whatever its status: an attempt keeps reading the one it started with. */
+    Optional<ExamVersion> findVersion(Long versionId);
 
     ExamVersion saveVersion(ExamVersion version);
 

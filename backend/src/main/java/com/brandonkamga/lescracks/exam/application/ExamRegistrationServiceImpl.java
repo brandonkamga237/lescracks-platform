@@ -1,0 +1,84 @@
+package com.brandonkamga.lescracks.exam.application;
+
+import com.brandonkamga.lescracks.account.application.AccountDirectory;
+import com.brandonkamga.lescracks.account.application.AccountSummary;
+import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.model.ExamRegistration;
+import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
+import com.brandonkamga.lescracks.exam.domain.port.ExamRegistrationStore;
+import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
+import com.brandonkamga.lescracks.shared.exception.BadRequestException;
+import com.brandonkamga.lescracks.shared.exception.NotFoundException;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+public class ExamRegistrationServiceImpl implements ExamRegistrationService {
+
+    private final ExamStore exams;
+    private final ExamRegistrationStore registrations;
+    private final AccountDirectory accounts;
+    private final Clock clock;
+
+    public ExamRegistrationServiceImpl(ExamStore exams, ExamRegistrationStore registrations, AccountDirectory accounts, Clock clock) {
+        this.exams = exams;
+        this.registrations = registrations;
+        this.accounts = accounts;
+        this.clock = clock;
+    }
+
+    @Override
+    public Optional<RegistrationView> findRegistration(String slug, String email) {
+        Optional<AccountSummary> member = email == null ? Optional.empty() : accounts.find(email);
+        if (member.isEmpty()) return Optional.empty();
+        PublishedExam open = exams.findPublishedBySlug(slug).orElseThrow(() -> new NotFoundException("Examen", "slug", slug));
+        return registrations.find(open.exam().getId(), member.get().getId()).map(registration -> view(open.exam(), registration));
+    }
+
+    @Override
+    public RegistrationView register(String slug, String email) {
+        AccountSummary member = member(email);
+        if (!member.isEmailVerified()) throw new BadRequestException("Vérifie ton adresse e-mail pour t’inscrire à un examen.");
+        Exam exam = exams.findPublishedBySlug(slug).orElseThrow(() -> new NotFoundException("Examen", "slug", slug)).exam();
+        ExamRegistration registration = registrations.find(exam.getId(), member.getId()).orElse(null);
+        if (registration == null) {
+            registration = ExamRegistration.sign(exam.getId(), member.getId(), clock.instant());
+        } else {
+            registration.signAgain(clock.instant());
+        }
+        return view(exam, registrations.save(registration));
+    }
+
+    @Override
+    public RegistrationView withdraw(String slug, String email) {
+        AccountSummary member = member(email);
+        Exam exam = exams.findPublishedBySlug(slug).orElseThrow(() -> new NotFoundException("Examen", "slug", slug)).exam();
+        ExamRegistration registration = registrations.find(exam.getId(), member.getId())
+                .orElseThrow(() -> new NotFoundException("Inscription", "examen", slug));
+        registration.withdraw(clock.instant());
+        return view(exam, registrations.save(registration));
+    }
+
+    @Override
+    public List<RegistrationView> listMine(String email) {
+        Optional<AccountSummary> member = email == null ? Optional.empty() : accounts.find(email);
+        if (member.isEmpty()) return List.of();
+        List<ExamRegistration> mine = registrations.listByAccount(member.get().getId());
+        Map<Long, Exam> byId = exams.findAll(mine.stream().map(ExamRegistration::getExamId).collect(Collectors.toSet()));
+        return mine.stream().filter(registration -> byId.containsKey(registration.getExamId()))
+                .map(registration -> view(byId.get(registration.getExamId()), registration)).toList();
+    }
+
+    /** An administrator is not a member: they have no place in an exam. */
+    private AccountSummary member(String email) {
+        if (email == null) throw new BadRequestException("Connecte-toi avec ton compte pour t’inscrire.");
+        return accounts.find(email).orElseThrow(() -> new BadRequestException("Seul un membre peut s’inscrire à un examen."));
+    }
+
+    private static RegistrationView view(Exam exam, ExamRegistration registration) {
+        return new RegistrationView(exam.getSlug(), exam.getTitle(), registration.getStatus(), registration.getCreatedAt(), registration.getOpensAt());
+    }
+}

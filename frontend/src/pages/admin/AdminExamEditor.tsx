@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 
 import { AdminConfirm } from '@/components/admin/AdminTable';
 import ClassificationFields from '@/components/admin/exam/ClassificationFields';
+import AttemptsPanel from '@/components/admin/exam/AttemptsPanel';
+import RegistrationsPanel from '@/components/admin/exam/RegistrationsPanel';
 import ExamDocument from '@/components/admin/exam/ExamDocument';
 import PresentationFields from '@/components/admin/exam/PresentationFields';
 import RulesFields from '@/components/admin/exam/RulesFields';
@@ -19,10 +21,10 @@ import type { ExamRequest } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
 import type { Exam } from '@/services/types';
 
-type Tab = 'content' | 'presentation' | 'rules' | 'variants';
+type Tab = 'content' | 'presentation' | 'rules' | 'variants' | 'registrations' | 'attempts';
 type SaveState = 'saved' | 'pending' | 'saving' | 'failed';
 
-const TABS: Array<[Tab, string]> = [['content', 'Contenu'], ['presentation', 'Présentation'], ['rules', 'Réglages'], ['variants', 'Variantes']];
+const TABS: Array<[Tab, string]> = [['content', 'Contenu'], ['presentation', 'Présentation'], ['rules', 'Réglages'], ['variants', 'Variantes'], ['registrations', 'Inscriptions'], ['attempts', 'Copies']];
 
 const toRequest = ({ title, presentation, rules, steps }: Exam): ExamRequest => ({ title, presentation, rules, steps });
 
@@ -155,6 +157,8 @@ function Editor({ exam }: EditorProps) {
       )}
       {tab === 'rules' && <RulesFields value={form.rules} onChange={(rules) => update({ rules })} />}
       {tab === 'variants' && <VariantsPanel examId={meta.id} />}
+      {tab === 'registrations' && <RegistrationsPanel examId={meta.id} />}
+      {tab === 'attempts' && <AttemptsPanel examId={meta.id} />}
 
       <AdminConfirm
         open={confirming}

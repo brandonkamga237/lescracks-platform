@@ -88,6 +88,8 @@ class JdbcExamStoreIT extends PostgresIT {
 
         assertThat(exams.findDraft(exam.getId())).isEmpty();
         assertThat(exams.findLatestPublished(exam.getId()).orElseThrow().getPublishedAt()).isEqualTo(NOW);
+        assertThat(exams.findVersion(stored.getId()).orElseThrow().getNumber()).isEqualTo(1);
+        assertThat(exams.findVersion(-1L)).isEmpty();
     }
 
     @Test
@@ -189,5 +191,15 @@ class JdbcExamStoreIT extends PostgresIT {
         assertThat(exams.findPublishedBySlug("e-publie").orElseThrow().version().getNumber()).isEqualTo(3);
         assertThat(exams.findPublishedBySlug("f-brouillon")).isEmpty();
         assertThat(exams.findPublishedBySlug("absent")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("several exams are read at once by id, unknown ids being absent")
+    void findAll() {
+        Exam first = saved("tous-1", NOW);
+        Exam second = saved("tous-2", NOW);
+
+        assertThat(exams.findAll(List.of(first.getId(), second.getId(), 999_999L))).containsOnlyKeys(first.getId(), second.getId());
+        assertThat(exams.findAll(List.of())).isEmpty();
     }
 }
