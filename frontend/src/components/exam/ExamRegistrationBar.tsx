@@ -1,23 +1,28 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
+import { durationLabel } from '@/lib/examSession';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
 import type { ExamRegistration } from '@/services/types';
 
 interface ExamRegistrationBarProps {
   slug: string;
+  durationMinutes: number;
 }
 
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
 
 /** Where the visitor stands with this exam: sign in, sign up, wait for the team, sit it. Administrators do not sit exams. */
-export default function ExamRegistrationBar({ slug }: ExamRegistrationBarProps) {
+export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegistrationBarProps) {
   const { isSignedIn, isAdmin, user, signIn } = useSession();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
   const member = isSignedIn && !isAdmin;
   const mine = useApi((signal) => (member ? api.examRegistration(slug, signal) : Promise.resolve(undefined)), [slug, member], member ? `exam-registration:${slug}` : undefined);
   const [busy, setBusy] = useState(false);
@@ -34,6 +39,19 @@ export default function ExamRegistrationBar({ slug }: ExamRegistrationBarProps) 
     } catch (error) {
       setFailure(messageOf(error));
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function start() {
+    setBusy(true);
+    setFailure('');
+    try {
+      await api.startExamSitting(slug);
+      navigate(`/examens/${encodeURIComponent(slug)}/epreuve`);
+    } catch (error) {
+      setConfirming(false);
+      setFailure(messageOf(error));
       setBusy(false);
     }
   }
@@ -58,8 +76,16 @@ export default function ExamRegistrationBar({ slug }: ExamRegistrationBarProps) 
     line = 'Ton inscription est envoyée. L’équipe l’examine et t’écrit dès que ton accès est ouvert.';
     action = <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Retirer mon inscription</Button>;
   } else if (registration.status === 'OPEN') {
-    line = 'Ton accès est ouvert. Relis les règles ci-dessous : l’épreuve démarre depuis cette page.';
-    action = <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Renoncer à l’examen</Button>;
+    line = 'Ton accès est ouvert. Relis les règles ci-dessous, puis démarre quand tu es prêt : le décompte ne s’arrête plus.';
+    action = (
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Renoncer</Button>
+        <Button type="button" disabled={busy} onClick={() => setConfirming(true)}>Commencer l’épreuve</Button>
+      </div>
+    );
+  } else if (registration.status === 'SITTING') {
+    line = 'Tu as commencé cette épreuve. Tu peux la rouvrir tant qu’il reste du temps, depuis n’importe quel appareil.';
+    action = <Button asChild><Link to={`/examens/${encodeURIComponent(slug)}/epreuve`}>Ouvrir mon épreuve</Link></Button>;
   } else {
     line = 'Ta demande n’a pas été retenue pour cet examen.';
   }
@@ -71,6 +97,19 @@ export default function ExamRegistrationBar({ slug }: ExamRegistrationBarProps) 
         {failure && <p role="alert" className="mt-1 text-sm text-error-ink">{failure}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
+      <Dialog open={confirming} onOpenChange={(open) => { if (!busy) setConfirming(open); }}>
+        <DialogContent>
+          <DialogTitle className="font-display text-xl font-semibold text-t1">Commencer l’épreuve ?</DialogTitle>
+          <DialogDescription className="text-sm text-t3">
+            Tu disposes de {durationLabel(durationMinutes)}, et le décompte démarre maintenant. Tu peux sortir et revenir tant qu’il reste du temps. Tes réponses sont enregistrées au fur et à mesure.
+            Quand tu quittes l’onglet ou qu’un collage est refusé, c’est noté. Une épreuve ne se commence qu’une fois.
+          </DialogDescription>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>Pas encore</Button>
+            <Button disabled={busy} onClick={() => void start()}>{busy ? 'Démarrage…' : 'Commencer'}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
