@@ -29,7 +29,9 @@ const Profile = lazy(() => import('@/pages/Profile'));
 const Security = lazy(() => import('@/pages/Security'));
 const Blog = lazy(() => import('@/pages/Blog'));
 const BlogPost = lazy(() => import('@/pages/BlogPost'));
-const Formations = lazy(() => import('@/pages/Formations'));
+const Courses = lazy(() => import('@/pages/Courses'));
+const CourseDetail = lazy(() => import('@/pages/CourseDetail'));
+const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
 const Tutorials = lazy(() => import('@/pages/Tutorials'));
 const TutorialDetail = lazy(() => import('@/pages/TutorialDetail'));
 
@@ -182,7 +184,9 @@ function AppRoutes() {
         {/* Reading is what brings people in; asking them to sign up first is what keeps them out. */}
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
-        <Route path="/cours" element={<Formations />} />
+        <Route path="/cours" element={<Courses />} />
+        <Route path="/cours/:slug" element={<CourseDetail />} />
+        <Route path="/cours/:slug/:lessonSlug" element={<CourseLesson />} />
         <Route path="/rendez-vous" element={<Evenements />} />
         <Route path="/rendez-vous/:id" element={<EvenementDetail />} />
         {/* Verifying a code is done by a recruiter who has no account and wants none. */}
