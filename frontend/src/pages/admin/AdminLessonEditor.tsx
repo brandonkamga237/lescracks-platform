@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import LessonHeader from '@/components/admin/course/LessonHeader';
+import PasteQuestions from '@/components/admin/course/PasteQuestions';
 import RichEditor from '@/components/editor/RichEditor';
 import RichText from '@/components/editor/RichText';
 import { ArrowLeft } from '@/components/icons';
@@ -35,6 +36,9 @@ function Editor({ courseId, page }: EditorProps) {
   const [tab, setTab] = useState<Tab>('write');
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [failure, setFailure] = useState<string | null>(null);
+  const [pasting, setPasting] = useState(false);
+  // Bumped when the server rewrites the body, so the editor opens on it again.
+  const [revision, setRevision] = useState(0);
 
   // What is on screen, how many times it changed and how far the server has caught up.
   const latest = useRef(form);
@@ -68,6 +72,19 @@ function Editor({ courseId, page }: EditorProps) {
     trackSave(queue.current);
     return queue.current;
   }, [courseId, lessonId]);
+
+  /** What was typed is saved first, so the server adds the questions to the page the writer sees. */
+  async function addQuestions(text: string) {
+    await save();
+    if (saved.current !== changes.current) throw new Error('La leçon n’a pas pu être enregistrée avant l’ajout : corrige l’erreur affichée, puis réessaie.');
+    const added = await adminApi.addCourseLessonQuestions(courseId, lessonId, text);
+    changes.current += 1;
+    saved.current = changes.current;
+    latest.current = { ...latest.current, body: added.body };
+    setForm(latest.current);
+    setRevision((current) => current + 1);
+    setSaveState('saved');
+  }
 
   useEffect(() => {
     if (saved.current === changes.current || saveState === 'failed') return;
@@ -110,8 +127,11 @@ function Editor({ courseId, page }: EditorProps) {
 
       {tab === 'write' ? (
         <div className="space-y-4">
+          <div className="flex justify-end">
+            <button type="button" className="btn-secondary" onClick={() => setPasting(true)}>Coller des questions</button>
+          </div>
           <LessonHeader kind={kind} videoUrl={form.videoUrl} objective={form.objective} onChange={update} />
-          <RichEditor lesson label="Page de la leçon" value={form.body} uploadImage={uploadImage} maxLength={100000}
+          <RichEditor key={revision} lesson label="Page de la leçon" value={form.body} uploadImage={uploadImage} maxLength={100000}
             placeholder="Écris la leçon, ou tape / pour insérer une image, un schéma, une vidéo, une question…" onChange={(body) => update({ body })} />
         </div>
       ) : (
@@ -121,6 +141,7 @@ function Editor({ courseId, page }: EditorProps) {
           {form.body.trim() ? <RichText value={form.body} /> : <p className="text-sm text-t3">La leçon est vide pour le moment.</p>}
         </article>
       )}
+      <PasteQuestions open={pasting} onClose={() => setPasting(false)} onAdd={addQuestions} />
     </section>
   );
 }
