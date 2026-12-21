@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 
@@ -73,6 +74,18 @@ class JdbcLessonStore implements LessonStore {
                         FROM course_lessons l JOIN courses c ON c.id = l.course_id
                         WHERE c.status = 'PUBLISHED'
                         ORDER BY c.published_at DESC, c.id, l.position, l.id""").query(PUBLISHED).list();
+    }
+
+    @Override
+    public Map<Long, LessonSize> sizes(Long courseId) {
+        Map<Long, LessonSize> sizes = new LinkedHashMap<>();
+        jdbc.sql("""
+                        SELECT l.id, length(l.body) AS characters, count(q.id) AS questions
+                        FROM course_lessons l LEFT JOIN course_questions q ON q.lesson_id = l.id
+                        WHERE l.course_id = :course
+                        GROUP BY l.id""").param("course", courseId)
+                .query(row -> { sizes.put(row.getLong("id"), new LessonSize(row.getLong("id"), row.getInt("characters"), row.getInt("questions"))); });
+        return sizes;
     }
 
     @Override

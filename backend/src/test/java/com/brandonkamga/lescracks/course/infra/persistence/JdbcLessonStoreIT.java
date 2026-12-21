@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -29,6 +31,7 @@ class JdbcLessonStoreIT extends PostgresIT {
 
     @Autowired private CourseStore courses;
     @Autowired private LessonStore lessons;
+    @Autowired private JdbcClient jdbc;
 
     private Long course(String slug) {
         return courses.save(Course.builder().slug(slug).title(slug).createdAt(NOW).updatedAt(NOW).build()).getId();
@@ -141,6 +144,30 @@ class JdbcLessonStoreIT extends PostgresIT {
 
         courses.delete(git);
         assertThat(lessons.list(git)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("the size of each lesson of a course comes in one query: its characters and its questions, zero for an empty lesson")
+    void sizes() {
+        Long git = course("git");
+        Long other = course("rebase");
+        Lesson stash = lesson(git, "stash", 0);
+        Lesson empty = lesson(git, "vide", 1);
+        Lesson elsewhere = lesson(other, "ailleurs", 0);
+        lessons.saveContent(LessonContent.of(stash.id(), "", "Du texte\n\n::question[a]\n\n::question[b]"), NOW);
+        for (String key : List.of("a", "b")) {
+            jdbc.sql("""
+                    INSERT INTO course_questions (lesson_id, question_key, position, form, stem, options, explanation, created_at, updated_at)
+                    VALUES (:lesson, :key, 0, 'SINGLE', 'Q ?', '[]'::jsonb, 'E', now(), now())""")
+                    .param("lesson", stash.id()).param("key", key).update();
+        }
+
+        Map<Long, LessonSize> sizes = lessons.sizes(git);
+
+        assertThat(sizes).containsOnlyKeys(stash.id(), empty.id());
+        assertThat(sizes.get(stash.id())).isEqualTo(new LessonSize(stash.id(), "Du texte\n\n::question[a]\n\n::question[b]".length(), 2));
+        assertThat(sizes.get(empty.id())).isEqualTo(new LessonSize(empty.id(), 0, 0));
+        assertThat(sizes).doesNotContainKey(elsewhere.id());
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.brandonkamga.lescracks.course.application.LessonReading;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.content.application.ArticleView;
 import com.brandonkamga.lescracks.content.application.TutorialService;
@@ -180,7 +181,7 @@ class SeoControllerTest {
     @DisplayName("a course snapshot describes the course to search engines and lists its lessons")
     void courseSnapshot() throws Exception {
         when(courses.requireCourse("git", null)).thenReturn(new CourseOverview(git(), "Outils", List.of("Git"),
-                List.of(new CourseOverview.Line(stash(), false)), null, null));
+                List.of(new CourseOverview.Line(stash(), false, new LessonSize(5L, 0, 0))), null, null));
 
         mockMvc.perform(get("/seo/cours/git"))
                 .andExpect(status().isOk())

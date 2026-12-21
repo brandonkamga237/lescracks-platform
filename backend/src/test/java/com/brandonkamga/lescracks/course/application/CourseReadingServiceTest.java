@@ -164,6 +164,17 @@ class CourseReadingServiceTest {
     }
 
     @Test
+    @DisplayName("each lesson of a course tells its reading time and its number of questions")
+    void sizes() {
+        publish();
+
+        List<CourseOverview.Line> lines = service.requireCourse("git", AWA).lessons();
+
+        assertThat(lines).extracting(line -> line.size().questions()).containsExactly(0, 2);
+        assertThat(lines).extracting(line -> line.size().readingMinutes()).containsExactly(1, 1);
+    }
+
+    @Test
     @DisplayName("a lesson with questions is done once each is answered right; the course offers to resume at the first lesson left")
     void progressFromAnswers() {
         publish();

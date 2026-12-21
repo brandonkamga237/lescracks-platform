@@ -5,6 +5,7 @@ import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
@@ -179,6 +180,16 @@ final class InMemoryCourses {
         public Optional<LessonContent> findContent(Long lessonId) {
             if (!rows.containsKey(lessonId)) return Optional.empty();
             return Optional.of(contents.getOrDefault(lessonId, new LessonContent(lessonId, "", "")));
+        }
+
+        @Override
+        public Map<Long, LessonSize> sizes(Long courseId) {
+            Map<Long, LessonSize> sizes = new HashMap<>();
+            rows.values().stream().filter(lesson -> lesson.courseId().equals(courseId)).forEach(lesson -> {
+                String body = findContent(lesson.id()).orElseThrow().body();
+                sizes.put(lesson.id(), new LessonSize(lesson.id(), body.length(), body.split("::question\\[", -1).length - 1));
+            });
+            return sizes;
         }
 
         @Override

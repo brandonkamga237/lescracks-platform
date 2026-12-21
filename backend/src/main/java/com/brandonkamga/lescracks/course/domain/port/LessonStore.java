@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.course.domain.port;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.PublishedLesson;
 
 import java.time.Instant;
@@ -35,6 +36,9 @@ public interface LessonStore {
 
     /** What the lesson's page holds. Kept apart from the lesson so a list never carries the texts. */
     Optional<LessonContent> findContent(Long lessonId);
+
+    /** The size of every lesson of a course, in one query and without reading the pages. */
+    Map<Long, LessonSize> sizes(Long courseId);
 
     /** The pages of several lessons in one query; a lesson that does not exist is absent. */
     Map<Long, LessonContent> findContents(Collection<Long> lessonIds);
