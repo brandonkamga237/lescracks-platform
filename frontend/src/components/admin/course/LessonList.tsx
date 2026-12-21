@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { AdminAction, AdminConfirm, AdminModal } from '@/components/admin/AdminTable';
 import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from '@/components/icons';
@@ -71,8 +72,8 @@ export default function LessonList({ courseId, lessons, onChange }: LessonListPr
             <li key={lesson.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="w-6 shrink-0 text-sm tabular-nums text-t4">{index + 1}</span>
               <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-semibold text-t1">{lesson.title}</p>
-                <p className="text-xs text-t3">{kindLabel(lesson.kind)}</p>
+                <Link to={`/admin/cours/${courseId}/lecons/${lesson.id}`} className="break-words text-sm font-semibold text-t1 hover:text-gold-ink hover:underline">{lesson.title}</Link>
+                <p className="text-xs text-t3">{kindLabel(lesson.kind)} · <Link to={`/admin/cours/${courseId}/lecons/${lesson.id}`} className="hover:text-t1 hover:underline">Écrire la page</Link></p>
               </div>
               <div className="flex gap-2" role="group" aria-label={`Actions pour ${lesson.title}`}>
                 <AdminAction icon={ChevronUp} label="Monter" disabled={busy || index === 0} onClick={() => void move(index, index - 1)} />
