@@ -19,6 +19,7 @@ export {
   Prohibition as Ban,
   Cpu as Binary,
   Book as BookOpen,
+  BookStack,
   Bookmark,
   BoxIso as Boxes,
   Brain,
