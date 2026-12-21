@@ -99,6 +99,17 @@ class CourseReadingServiceTest {
     }
 
     @Test
+    @DisplayName("the sitemap holds each published course then its lessons, and nothing of a draft")
+    void sitemap() {
+        assertThat(service.listSitemap()).isEmpty();
+
+        publish();
+        lessons.publishedCourses.put(course, "git");
+
+        assertThat(service.listSitemap()).extracting(SitemapPage::path).containsExactly("/cours/git", "/cours/git/introduction", "/cours/git/mettre-de-cote");
+    }
+
+    @Test
     @DisplayName("the catalogue lists published courses with their theme, tags and lesson count, and the themes and tags to filter by")
     void catalogue() {
         publish();
