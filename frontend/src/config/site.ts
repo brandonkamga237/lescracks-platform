@@ -67,8 +67,8 @@ export const SPACES: Space[] = [
     to: '/cours',
     illustration: 'cap',
     summary: 'Des parcours pas à pas',
-    description: 'Des parcours pour apprendre pas à pas. Les premiers arrivent bientôt.',
-    soon: true,
+    description: 'Des leçons à lire, à regarder et à pratiquer, avec des questions pour vérifier ce que tu retiens.',
+    action: 'Voir les cours',
   },
 ];
 

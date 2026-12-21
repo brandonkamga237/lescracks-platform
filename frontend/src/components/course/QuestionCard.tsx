@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 
+import InlineCode from '@/components/course/InlineCode';
 import ReportQuestion from '@/components/course/ReportQuestion';
 import RichText from '@/components/editor/RichText';
 import { Button } from '@/components/ui/button';
@@ -92,7 +93,7 @@ export default function QuestionCard({ question, onCorrect, onSettled, check: se
               isRight ? 'border-gold-400 bg-gold-400/10 text-t1' : isMiss ? 'border-error/50 text-t2' : picked ? 'border-gold-400/70 text-t1' : 'border-line-soft text-t2 hover:border-t4',
               closed && 'cursor-default')}>
               <input type={multiple ? 'checkbox' : 'radio'} name={name} checked={picked} disabled={closed || busy} onChange={() => toggle(index)} className="mt-0.5 h-4 w-4 shrink-0 accent-gold-400" />
-              <span className="min-w-0 flex-1 break-words">{question.options[index]}</span>
+              <span className="min-w-0 flex-1 break-words"><InlineCode text={question.options[index]} /></span>
               {isRight && <span className="shrink-0 text-xs font-semibold text-gold-ink">Bonne réponse</span>}
               {isMiss && <span className="shrink-0 text-xs text-t4">Pas celle-ci</span>}
             </label>
