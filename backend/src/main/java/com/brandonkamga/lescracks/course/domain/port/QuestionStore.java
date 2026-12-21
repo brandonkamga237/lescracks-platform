@@ -4,8 +4,12 @@ import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 public interface QuestionStore {
+
+    /** A question a reader may answer: it belongs to a lesson of a published course. */
+    Optional<LessonQuestion> findPublished(Long id);
 
     /** In the order they appear in the lesson. */
     List<LessonQuestion> list(Long lessonId);

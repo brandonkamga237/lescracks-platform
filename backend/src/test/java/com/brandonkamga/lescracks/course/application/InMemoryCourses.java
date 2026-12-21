@@ -180,6 +180,15 @@ final class InMemoryCourses {
         private final Map<Long, List<LessonQuestion>> byLesson = new HashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
 
+        /** Tests that read a question as a reader do register which courses are published. */
+        final java.util.Set<Long> publishedLessons = new HashSet<>();
+
+        @Override
+        public Optional<LessonQuestion> findPublished(Long id) {
+            return byLesson.values().stream().flatMap(List::stream).filter(question -> question.id().equals(id))
+                    .filter(question -> publishedLessons.contains(question.lessonId())).findFirst();
+        }
+
         @Override
         public List<LessonQuestion> list(Long lessonId) {
             return byLesson.getOrDefault(lessonId, List.of()).stream().sorted(Comparator.comparingInt(LessonQuestion::position)).toList();

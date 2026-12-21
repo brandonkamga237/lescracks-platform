@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
@@ -33,6 +34,15 @@ class JdbcQuestionStore implements QuestionStore {
         this.row = (result, number) -> new LessonQuestion(result.getLong("id"), result.getLong("lesson_id"), result.getString("question_key"),
                 result.getInt("position"), enumOf(result, "form", QuestionForm.class), result.getString("stem"),
                 read(result.getString("options")), result.getString("explanation"));
+    }
+
+    @Override
+    public Optional<LessonQuestion> findPublished(Long id) {
+        return jdbc.sql("""
+                SELECT q.id, q.lesson_id, q.question_key, q.position, q.form, q.stem, q.options, q.explanation
+                FROM course_questions q JOIN course_lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
+                WHERE q.id = :id AND c.status = 'PUBLISHED'""")
+                .param("id", id).query(row).optional();
     }
 
     @Override
