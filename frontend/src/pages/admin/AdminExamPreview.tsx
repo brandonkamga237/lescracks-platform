@@ -8,6 +8,7 @@ import { ArrowLeft } from '@/components/icons';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
+import { outlineOf } from '@/lib/exam';
 import { adminExamImage } from '@/lib/examImages';
 import { afterSaves } from '@/lib/pendingSave';
 import { TEXT_SIZES } from '@/lib/readingSettings';
@@ -39,8 +40,8 @@ export default function AdminExamPreview() {
         <Link to={back} className="inline-flex min-h-11 items-center gap-2 text-sm text-t3 hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden />Retour à l’éditeur</Link>
         <DisplaySettings size={textSize} onSizeChange={setTextSize} />
       </div>
-      <BeforeStart title={title} presentation={presentation} rules={rules} steps={steps} resolveImage={adminExamImage}
-        startLabel="Commencer l’aperçu" onStart={() => { window.scrollTo(0, 0); setStarted(true); }} />
+      <BeforeStart title={title} presentation={presentation} rules={rules} steps={outlineOf(steps)} resolveImage={adminExamImage}
+        action={{ label: 'Commencer l’aperçu', onClick: () => { window.scrollTo(0, 0); setStarted(true); } }} />
     </main>
   );
 }

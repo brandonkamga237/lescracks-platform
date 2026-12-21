@@ -1,4 +1,5 @@
-import type { ExamBlock, ExamBlockType, ExamStep } from '@/services/types';
+import { asksAnswer } from '@/lib/examSession';
+import type { ExamBlock, ExamBlockType, ExamOutline, ExamStep } from '@/services/types';
 
 interface BlockKind {
   label: string;
@@ -47,6 +48,15 @@ export function newBlock(type: ExamBlockType): ExamBlock {
 }
 
 export const stepPoints = (step: ExamStep) => step.blocks.reduce((sum, block) => sum + block.points, 0);
+
+/** What the public page tells of a step; the editor's preview tells the same, from the draft. */
+export const outlineOf = (steps: ExamStep[]): ExamOutline[] => steps.map((step) => ({
+  title: step.title,
+  points: stepPoints(step),
+  minimumPoints: step.minimumPoints,
+  questions: step.blocks.filter(asksAnswer).length,
+  typed: step.blocks.some((block) => block.pasteBlocked),
+}));
 
 export const totalPoints = (steps: ExamStep[]) => steps.reduce((sum, step) => sum + stepPoints(step), 0);
 
