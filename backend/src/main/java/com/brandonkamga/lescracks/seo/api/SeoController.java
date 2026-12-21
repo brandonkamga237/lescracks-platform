@@ -258,8 +258,6 @@ public class SeoController {
         html.fact("Cours", course.getTitle());
         String objective = reading.content().objective();
         if (objective != null && !objective.isBlank()) html.fact("Objectif", objective);
-        String video = reading.content().videoUrl();
-        if (video != null && !video.isBlank()) html.links("La vidéo", List.of(new SeoHtml.Link(video, "Regarder la vidéo")));
         String rendered = SnapshotMarkdown.of(reading.content().body());
         if (!rendered.isEmpty()) html.article(rendered);
 

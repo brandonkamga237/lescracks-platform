@@ -196,7 +196,7 @@ class SeoControllerTest {
     @Test
     @DisplayName("a lesson snapshot carries the text of the lesson, never its questions")
     void lessonSnapshot() throws Exception {
-        LessonContent content = new LessonContent(5L, null, "", "## Ranger\n\nLe stash met de côté.\n\n::question[stash1]\n");
+        LessonContent content = new LessonContent(5L, "", "## Ranger\n\nLe stash met de côté.\n\n::question[stash1]\n");
         when(courses.requireLesson("git", "stash", null)).thenReturn(new LessonReading(git(), stash(), content, List.of(), java.util.Set.of(), false, null, null));
 
         mockMvc.perform(get("/seo/cours/git/stash"))

@@ -45,7 +45,7 @@ class QuestionReportingServiceTest {
     @BeforeEach
     void setUp() {
         Lesson lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", LessonKind.READING, 0, NOW));
-        new LessonPageServiceImpl(lessons, questions, CLOCK).savePage(1L, lesson.id(), new LessonPageDraft(null, "", """
+        new LessonPageServiceImpl(lessons, questions, CLOCK).savePage(1L, lesson.id(), new LessonPageDraft("", """
                 :::question stash1
                 Que fait `git stash` ?
 

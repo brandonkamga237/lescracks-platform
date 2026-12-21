@@ -54,7 +54,7 @@ class CourseReviewServiceTest {
     @BeforeEach
     void setUp() {
         Lesson lesson = lessons.save(Lesson.create(1L, "stash", "Mettre de côté", LessonKind.READING, 0, NOW));
-        new LessonPageServiceImpl(lessons, questions, clock).savePage(1L, lesson.id(), new LessonPageDraft(null, "", PAGE));
+        new LessonPageServiceImpl(lessons, questions, clock).savePage(1L, lesson.id(), new LessonPageDraft("", PAGE));
         question = questions.list(lesson.id()).get(0);
         questions.publishedLessons.add(lesson.id());
         when(accounts.find(AWA)).thenReturn(Optional.of(AccountSummary.builder().id(7L).email(AWA).build()));

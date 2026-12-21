@@ -64,7 +64,7 @@ public class CourseMarkdownServiceImpl implements CourseMarkdownService {
             if (lesson != null) asked.getOrDefault(lesson.id(), List.of()).forEach(question -> keys.putIfAbsent(question.stem(), question.key()));
             try {
                 QuestionBlocks.Split split = QuestionBlocks.split(QuestionList.toBlocks(section.body(), keys));
-                LessonContent.of(null, null, "", split.body());
+                LessonContent.of(null, "", split.body());
                 plan.add(new Planned(section.title(), lesson, split));
             } catch (BadRequestException problem) {
                 throw new BadRequestException("Leçon « " + section.title() + " » : " + problem.getMessage());
@@ -77,8 +77,8 @@ public class CourseMarkdownServiceImpl implements CourseMarkdownService {
         for (Planned step : plan) {
             Lesson lesson = step.lesson() != null ? step.lesson() : authoring.addLesson(courseId, step.title(), LessonKind.READING);
             if (step.lesson() == null) created++;
-            LessonContent content = contents.getOrDefault(lesson.id(), new LessonContent(lesson.id(), null, "", ""));
-            lessons.saveContent(LessonContent.of(lesson.id(), content.videoUrl(), content.objective(), step.split().body()), now);
+            LessonContent content = contents.getOrDefault(lesson.id(), new LessonContent(lesson.id(), "", ""));
+            lessons.saveContent(LessonContent.of(lesson.id(), content.objective(), step.split().body()), now);
             questions.replace(lesson.id(), step.split().questions(), now);
             count += step.split().questions().size();
         }

@@ -42,34 +42,33 @@ class AdminLessonPageControllerTest {
 
     private static LessonPage page() {
         return new LessonPage(new Lesson(5L, 3L, "stash", 0, LessonKind.VIDEO, "Mettre de côté", NOW, NOW),
-                new LessonContent(5L, "https://youtu.be/dQw4w9WgXcQ", "Ranger", "Du texte"));
+                new LessonContent(5L, "Ranger", "Du texte"));
     }
 
     @Test
-    @DisplayName("the page of a lesson answers its title, type, video, objective and body")
+    @DisplayName("the page of a lesson answers its title, type, objective and body")
     void opens() throws Exception {
         when(pages.requirePage(3L, 5L)).thenReturn(page());
 
         mockMvc.perform(get("/api/courses/admin/3/lessons/5/page"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lesson.kind").value("VIDEO"))
-                .andExpect(jsonPath("$.videoUrl").value("https://youtu.be/dQw4w9WgXcQ"))
                 .andExpect(jsonPath("$.objective").value("Ranger"))
                 .andExpect(jsonPath("$.body").value("Du texte"));
     }
 
     @Test
-    @DisplayName("saving sends the three fields to the service and answers the page as kept")
+    @DisplayName("saving sends the two fields to the service and answers the page as kept")
     void saves() throws Exception {
         when(pages.savePage(any(), any(), any())).thenReturn(page());
 
         mockMvc.perform(put("/api/courses/admin/3/lessons/5/page").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"videoUrl\":\"https://youtu.be/dQw4w9WgXcQ\",\"objective\":\"Ranger\",\"body\":\"Du texte\"}"))
+                        .content("{\"objective\":\"Ranger\",\"body\":\"Du texte\"}"))
                 .andExpect(status().isOk());
 
         ArgumentCaptor<LessonPageDraft> draft = ArgumentCaptor.forClass(LessonPageDraft.class);
         verify(pages).savePage(org.mockito.ArgumentMatchers.eq(3L), org.mockito.ArgumentMatchers.eq(5L), draft.capture());
-        assertThat(draft.getValue()).isEqualTo(new LessonPageDraft("https://youtu.be/dQw4w9WgXcQ", "Ranger", "Du texte"));
+        assertThat(draft.getValue()).isEqualTo(new LessonPageDraft("Ranger", "Du texte"));
     }
 
     @Test

@@ -46,11 +46,10 @@ class LessonPageServiceTest {
     @Test
     @DisplayName("saving a page stores its text with only a reference to each question, and the question apart")
     void splits() {
-        service.savePage(1L, lesson.id(), new LessonPageDraft("https://youtu.be/dQw4w9WgXcQ", " Ranger ", "Avant\n\n" + QUESTION + "\n\nAprès"));
+        service.savePage(1L, lesson.id(), new LessonPageDraft(" Ranger ", "Avant\n\n" + QUESTION + "\n\nAprès"));
 
         LessonContent stored = lessons.findContent(lesson.id()).orElseThrow();
         assertThat(stored.body()).isEqualTo("Avant\n\n::question[stash1]\n\nAprès");
-        assertThat(stored.videoUrl()).isEqualTo("https://youtu.be/dQw4w9WgXcQ");
         assertThat(stored.objective()).isEqualTo("Ranger");
         assertThat(questions.list(lesson.id())).extracting(LessonQuestion::key).containsExactly("stash1");
     }
@@ -58,7 +57,7 @@ class LessonPageServiceTest {
     @Test
     @DisplayName("opening the page gives the questions back in place, as they were written")
     void joins() {
-        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", "Avant\n\n" + QUESTION + "\n\nAprès"));
+        service.savePage(1L, lesson.id(), new LessonPageDraft("", "Avant\n\n" + QUESTION + "\n\nAprès"));
 
         LessonPage page = service.requirePage(1L, lesson.id());
 
@@ -69,25 +68,24 @@ class LessonPageServiceTest {
     @Test
     @DisplayName("rewording a question keeps it, and taking its block out removes it")
     void keepsAndRemoves() {
-        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", QUESTION));
+        service.savePage(1L, lesson.id(), new LessonPageDraft("", QUESTION));
         Long id = questions.list(lesson.id()).get(0).id();
 
-        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", QUESTION.replace("Que fait `git stash` ?", "À quoi sert `git stash` ?")));
+        service.savePage(1L, lesson.id(), new LessonPageDraft("", QUESTION.replace("Que fait `git stash` ?", "À quoi sert `git stash` ?")));
         assertThat(questions.list(lesson.id())).extracting(LessonQuestion::id).containsExactly(id);
         assertThat(questions.list(lesson.id()).get(0).stem()).isEqualTo("À quoi sert `git stash` ?");
 
-        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", "Plus de question."));
+        service.savePage(1L, lesson.id(), new LessonPageDraft("", "Plus de question."));
         assertThat(questions.list(lesson.id())).isEmpty();
     }
 
     @Test
     @DisplayName("a page with a bad question or video address changes nothing")
     void refuses() {
-        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", "Texte d’origine"));
+        service.savePage(1L, lesson.id(), new LessonPageDraft("", "Texte d’origine"));
 
-        assertThatThrownBy(() -> service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", ":::question a\nQ ?\n(x) a\n( ) b\n:::")))
+        assertThatThrownBy(() -> service.savePage(1L, lesson.id(), new LessonPageDraft("", ":::question a\nQ ?\n(x) a\n( ) b\n:::")))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("Explique");
-        assertThatThrownBy(() -> service.savePage(1L, lesson.id(), new LessonPageDraft("javascript:alert(1)", "", "x"))).isInstanceOf(BadRequestException.class);
 
         assertThat(lessons.findContent(lesson.id()).orElseThrow().body()).isEqualTo("Texte d’origine");
     }
@@ -96,13 +94,13 @@ class LessonPageServiceTest {
     @DisplayName("a lesson of another course is not found")
     void otherCourse() {
         assertThatThrownBy(() -> service.requirePage(2L, lesson.id())).isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> service.savePage(2L, lesson.id(), new LessonPageDraft(null, "", ""))).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.savePage(2L, lesson.id(), new LessonPageDraft("", ""))).isInstanceOf(NotFoundException.class);
     }
 
     @Test
     @DisplayName("pasted questions are added after the text; one already known by its statement is rewritten in place")
     void addsPastedQuestions() {
-        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", "Avant\n\n" + QUESTION));
+        service.savePage(1L, lesson.id(), new LessonPageDraft("", "Avant\n\n" + QUESTION));
         Long known = questions.list(lesson.id()).get(0).id();
 
         LessonPage page = service.addToPage(1L, lesson.id(), "Une note.\n\n? Que fait `git stash` ?\n- Rien\n+ Il range\n> Reformulé.\n\n? Nouvelle ?\n- non\n+ oui\n> Parce que.");
@@ -118,7 +116,7 @@ class LessonPageServiceTest {
     @Test
     @DisplayName("a pasted question that breaks a rule adds nothing")
     void refusesPastedQuestions() {
-        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", "Texte d’origine"));
+        service.savePage(1L, lesson.id(), new LessonPageDraft("", "Texte d’origine"));
 
         assertThatThrownBy(() -> service.addToPage(1L, lesson.id(), "? Sans bonne réponse ?\n- a\n- b\n> pourquoi")).isInstanceOf(BadRequestException.class);
 

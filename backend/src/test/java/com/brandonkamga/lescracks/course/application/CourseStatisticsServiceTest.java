@@ -69,7 +69,7 @@ class CourseStatisticsServiceTest {
         course = authoring.create("Git").course().getId();
         stash = authoring.addLesson(course, "Stash", LessonKind.READING);
         intro = authoring.addLesson(course, "Intro", LessonKind.VIDEO);
-        new LessonPageServiceImpl(lessons, questions, CLOCK).savePage(course, stash.id(), new LessonPageDraft(null, "", PAGE));
+        new LessonPageServiceImpl(lessons, questions, CLOCK).savePage(course, stash.id(), new LessonPageDraft("", PAGE));
         first = questions.list(stash.id()).get(0);
         second = questions.list(stash.id()).get(1);
     }

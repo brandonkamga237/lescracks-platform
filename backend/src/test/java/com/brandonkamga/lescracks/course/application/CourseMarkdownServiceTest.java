@@ -76,7 +76,7 @@ class CourseMarkdownServiceTest {
         service.importMarkdown(course, FILE);
         Lesson stash = lessons.list(course).get(0);
         String key = questions.list(stash.id()).get(0).key();
-        lessons.saveContent(new LessonContent(stash.id(), "https://youtu.be/dQw4w9WgXcQ", "Ranger", lessons.findContent(stash.id()).orElseThrow().body()), CLOCK.instant());
+        lessons.saveContent(new LessonContent(stash.id(), "Ranger", lessons.findContent(stash.id()).orElseThrow().body()), CLOCK.instant());
         authoring.addLesson(course, "Hors du fichier", LessonKind.EXERCISE);
 
         ImportResult result = service.importMarkdown(course, "## mettre de côté\nNouveau texte.\n\n? Que fait `git stash` ?\n- Rien\n+ Il range, sans commit\n> Reformulé.\n\n## Une troisième\nTexte.");
@@ -87,7 +87,6 @@ class CourseMarkdownServiceTest {
         assertThat(questions.list(stash.id()).get(0).explanation()).isEqualTo("Reformulé.");
         LessonContent content = lessons.findContent(stash.id()).orElseThrow();
         assertThat(content.body()).startsWith("Nouveau texte.");
-        assertThat(content.videoUrl()).isEqualTo("https://youtu.be/dQw4w9WgXcQ");
         assertThat(content.objective()).isEqualTo("Ranger");
     }
 

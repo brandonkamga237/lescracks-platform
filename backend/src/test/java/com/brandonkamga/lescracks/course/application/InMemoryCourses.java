@@ -178,7 +178,7 @@ final class InMemoryCourses {
         @Override
         public Optional<LessonContent> findContent(Long lessonId) {
             if (!rows.containsKey(lessonId)) return Optional.empty();
-            return Optional.of(contents.getOrDefault(lessonId, new LessonContent(lessonId, null, "", "")));
+            return Optional.of(contents.getOrDefault(lessonId, new LessonContent(lessonId, "", "")));
         }
 
         @Override

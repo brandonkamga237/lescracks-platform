@@ -76,7 +76,7 @@ class CourseReadingServiceTest {
         authoring.update(course, new CourseDraft("Git", "Sauvegarder son travail", "", null, tools.getId(), List.of(git.getId()), null));
         intro = authoring.addLesson(course, "Introduction", LessonKind.VIDEO);
         stash = authoring.addLesson(course, "Mettre de côté", LessonKind.READING);
-        pages.savePage(course, stash.id(), new LessonPageDraft(null, "", PAGE));
+        pages.savePage(course, stash.id(), new LessonPageDraft("", PAGE));
         when(accounts.find(AWA)).thenReturn(Optional.of(AccountSummary.builder().id(7L).email(AWA).build()));
     }
 

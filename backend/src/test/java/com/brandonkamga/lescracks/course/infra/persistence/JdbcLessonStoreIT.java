@@ -150,21 +150,17 @@ class JdbcLessonStoreIT extends PostgresIT {
     void content() {
         Long git = course("git");
         Lesson saved = lesson(git, "stash", 0);
-        assertThat(lessons.findContent(saved.id()).orElseThrow()).isEqualTo(new LessonContent(saved.id(), null, "", ""));
+        assertThat(lessons.findContent(saved.id()).orElseThrow()).isEqualTo(new LessonContent(saved.id(), "", ""));
 
-        lessons.saveContent(LessonContent.of(saved.id(), "https://youtu.be/dQw4w9WgXcQ", "Ranger son travail", "Du texte\n\n::question[a]"), NOW.plusSeconds(30));
+        lessons.saveContent(LessonContent.of(saved.id(), "Ranger son travail", "Du texte\n\n::question[a]"), NOW.plusSeconds(30));
 
         LessonContent read = lessons.findContent(saved.id()).orElseThrow();
-        assertThat(read.videoUrl()).isEqualTo("https://youtu.be/dQw4w9WgXcQ");
         assertThat(read.objective()).isEqualTo("Ranger son travail");
         assertThat(read.body()).isEqualTo("Du texte\n\n::question[a]");
         Lesson after = lessons.find(git, saved.id()).orElseThrow();
         assertThat(after.title()).isEqualTo(saved.title());
         assertThat(after.updatedAt()).isEqualTo(NOW.plusSeconds(30));
         assertThat(lessons.findContent(999_999L)).isEmpty();
-
-        lessons.saveContent(LessonContent.of(saved.id(), "", "", ""), NOW.plusSeconds(60));
-        assertThat(lessons.findContent(saved.id()).orElseThrow().videoUrl()).isNull();
     }
 
     @Test
@@ -173,8 +169,8 @@ class JdbcLessonStoreIT extends PostgresIT {
         Long git = course("git");
         Lesson first = lesson(git, "stash", 0);
         Lesson second = lesson(git, "revert", 1);
-        lessons.saveContent(LessonContent.of(first.id(), null, "", "Un"), NOW);
-        lessons.saveContent(LessonContent.of(second.id(), null, "", "Deux"), NOW);
+        lessons.saveContent(LessonContent.of(first.id(), "", "Un"), NOW);
+        lessons.saveContent(LessonContent.of(second.id(), "", "Deux"), NOW);
 
         assertThat(lessons.findContents(List.of(first.id(), second.id(), 999_999L))).containsOnlyKeys(first.id(), second.id())
                 .extractingByKey(second.id()).extracting(LessonContent::body).isEqualTo("Deux");
