@@ -771,3 +771,69 @@ export interface CourseRow {
   lessons: number;
   updatedAt: string;
 }
+
+/** A course as the catalogue lists it. done is the member's finished lessons, null for a visitor. */
+export interface CourseCardItem {
+  slug: string;
+  title: string;
+  summary: string;
+  coverImage: string | null;
+  theme: string | null;
+  tags: string[];
+  lessons: number;
+  done: number | null;
+}
+
+export interface CourseFacet { id: number; name: string; slug: string | null; courses: number; }
+
+export interface CourseListing {
+  courses: PageResponse<CourseCardItem>;
+  themes: CourseFacet[];
+  tags: CourseFacet[];
+}
+
+export interface CourseOverview {
+  slug: string;
+  title: string;
+  summary: string;
+  prerequisites: string;
+  coverImage: string | null;
+  theme: string | null;
+  tags: string[];
+  publishedAt: string | null;
+  lessons: Array<{ slug: string; title: string; kind: LessonKind; done: boolean }>;
+  next: { slug: string; title: string } | null;
+  resume: string | null;
+}
+
+/** A question as a reader gets it: the texts of its options, never which one is right. */
+export interface ReaderQuestion {
+  id: number;
+  key: string;
+  form: 'SINGLE' | 'MULTIPLE';
+  stem: string;
+  options: string[];
+  solved: boolean;
+}
+
+export interface LessonReading {
+  courseSlug: string;
+  courseTitle: string;
+  slug: string;
+  title: string;
+  kind: LessonKind;
+  videoUrl: string | null;
+  objective: string;
+  body: string;
+  questions: ReaderQuestion[];
+  done: boolean;
+  previous: { slug: string; title: string } | null;
+  next: { slug: string; title: string } | null;
+}
+
+export interface QuestionAnswer {
+  correct: boolean;
+  revealed: boolean;
+  rightChoices: number[] | null;
+  explanation: string | null;
+}
