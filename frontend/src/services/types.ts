@@ -745,6 +745,12 @@ export interface LessonPage {
   body: string;
 }
 
+export interface CourseImport {
+  created: number;
+  updated: number;
+  questions: number;
+}
+
 export interface Course {
   id: number;
   slug: string;
