@@ -3,11 +3,15 @@ package com.brandonkamga.lescracks.exam.infra.persistence;
 import com.brandonkamga.lescracks.exam.domain.model.Exam;
 import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
 import com.brandonkamga.lescracks.exam.domain.model.ExamRules;
+import com.brandonkamga.lescracks.exam.domain.model.ExamSearch;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSummary;
 import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
 import com.brandonkamga.lescracks.exam.domain.model.Presentation;
+import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
 import com.brandonkamga.lescracks.exam.domain.model.VersionStatus;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
+import com.brandonkamga.lescracks.shared.paging.PageQuery;
+import com.brandonkamga.lescracks.shared.paging.Paged;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,8 +20,12 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -168,6 +176,74 @@ class JdbcExamStore implements ExamStore {
                 ? statement.param("examId", saved.getExamId()).param("number", saved.getNumber())
                 : statement.param("id", saved.getId());
         return saved.toBuilder().id(statement.query(Long.class).single()).build();
+    }
+
+    @Override
+    public Paged<PublishedExam> searchPublished(ExamSearch search, PageQuery page) {
+        List<Long> totals = new ArrayList<>();
+        List<Exam> found = jdbc.sql("""
+                        SELECT e.id, e.slug, e.title, e.category_id, e.created_at, e.updated_at, count(*) OVER () AS total
+                          FROM exams e
+                         WHERE EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED')
+                           AND (CAST(:category AS BIGINT) IS NULL OR e.category_id = :category)
+                           AND (CAST(:tag AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM exam_tags t WHERE t.exam_id = e.id AND t.tag_id = :tag))
+                         ORDER BY (SELECT min(v.published_at) FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED') DESC, e.id DESC
+                         LIMIT :limit OFFSET :offset""")
+                .param("category", search.categoryId()).param("tag", search.tagId())
+                .param("limit", page.size()).param("offset", (long) page.page() * page.size())
+                .query((row, number) -> {
+                    if (number == 0) totals.add(row.getLong("total"));
+                    return EXAM.mapRow(row, number);
+                }).list();
+        long total = totals.isEmpty() ? 0 : totals.get(0);
+        return new Paged<>(published(found), page.page(), page.size(), total);
+    }
+
+    @Override
+    public Optional<PublishedExam> findPublishedBySlug(String slug) {
+        List<Exam> found = jdbc.sql("""
+                        SELECT id, slug, title, category_id, created_at, updated_at FROM exams
+                         WHERE slug = :slug AND EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = exams.id AND v.status = 'PUBLISHED')""")
+                .param("slug", slug).query(EXAM).list();
+        return published(found).stream().findFirst();
+    }
+
+    @Override
+    public Map<Long, Long> countPublishedByCategory() {
+        Map<Long, Long> counts = new HashMap<>();
+        jdbc.sql("""
+                SELECT e.category_id, count(*) AS total FROM exams e
+                 WHERE e.category_id IS NOT NULL AND EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED')
+                 GROUP BY e.category_id""")
+                .query(row -> { counts.put(row.getLong("category_id"), row.getLong("total")); });
+        return counts;
+    }
+
+    @Override
+    public Map<Long, Long> countPublishedByTag() {
+        Map<Long, Long> counts = new HashMap<>();
+        jdbc.sql("""
+                SELECT t.tag_id, count(*) AS total FROM exam_tags t
+                 WHERE EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = t.exam_id AND v.status = 'PUBLISHED')
+                 GROUP BY t.tag_id""")
+                .query(row -> { counts.put(row.getLong("tag_id"), row.getLong("total")); });
+        return counts;
+    }
+
+    /** The latest published version and the tags of every exam of the page, in two statements. */
+    private List<PublishedExam> published(List<Exam> exams) {
+        if (exams.isEmpty()) return List.of();
+        Map<Long, Exam> byId = new LinkedHashMap<>();
+        exams.forEach(exam -> byId.put(exam.getId(), exam));
+        jdbc.sql("SELECT exam_id, tag_id FROM exam_tags WHERE exam_id IN (:ids)").param("ids", byId.keySet())
+                .query(row -> { byId.get(row.getLong("exam_id")).getTagIds().add(row.getLong("tag_id")); });
+        Map<Long, ExamVersion> versions = new HashMap<>();
+        jdbc.sql("SELECT DISTINCT ON (exam_id) " + VERSION_COLUMNS + """
+                         FROM exam_versions
+                        WHERE exam_id IN (:ids) AND status = 'PUBLISHED'
+                        ORDER BY exam_id, number DESC""")
+                .param("ids", byId.keySet()).query(version).list().forEach(latest -> versions.put(latest.getExamId(), latest));
+        return exams.stream().map(exam -> new PublishedExam(exam, versions.get(exam.getId()))).toList();
     }
 
     /** Two statements whatever the number of tags: drop what left, add what came. */

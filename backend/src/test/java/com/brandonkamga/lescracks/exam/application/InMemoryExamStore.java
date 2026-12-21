@@ -1,13 +1,18 @@
 package com.brandonkamga.lescracks.exam.application;
 
 import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.model.ExamSearch;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSummary;
 import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
+import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
 import com.brandonkamga.lescracks.exam.domain.model.VersionStatus;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
+import com.brandonkamga.lescracks.shared.paging.PageQuery;
+import com.brandonkamga.lescracks.shared.paging.Paged;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -68,6 +73,42 @@ class InMemoryExamStore implements ExamStore {
         ExamVersion stored = version.toBuilder().id(version.getId() == null ? nextId++ : version.getId()).build();
         versions.put(stored.getId(), stored);
         return stored.toBuilder().build();
+    }
+
+    @Override
+    public Paged<PublishedExam> searchPublished(ExamSearch search, PageQuery page) {
+        List<PublishedExam> all = new ArrayList<>(exams.values().stream()
+                .filter(exam -> search.categoryId() == null || search.categoryId().equals(exam.getCategoryId()))
+                .filter(exam -> search.tagId() == null || exam.getTagIds().contains(search.tagId()))
+                .map(exam -> findLatestPublished(exam.getId()).map(version -> new PublishedExam(copy(exam), version)))
+                .flatMap(Optional::stream)
+                .toList());
+        java.util.Collections.reverse(all);
+        int from = Math.min(page.page() * page.size(), all.size());
+        return new Paged<>(all.subList(from, Math.min(from + page.size(), all.size())), page.page(), page.size(), all.size());
+    }
+
+    @Override
+    public Optional<PublishedExam> findPublishedBySlug(String slug) {
+        return exams.values().stream().filter(exam -> exam.getSlug().equals(slug))
+                .map(exam -> findLatestPublished(exam.getId()).map(version -> new PublishedExam(copy(exam), version)))
+                .flatMap(Optional::stream).findFirst();
+    }
+
+    @Override
+    public Map<Long, Long> countPublishedByCategory() {
+        Map<Long, Long> counts = new HashMap<>();
+        exams.values().stream().filter(exam -> exam.getCategoryId() != null && findLatestPublished(exam.getId()).isPresent())
+                .forEach(exam -> counts.merge(exam.getCategoryId(), 1L, Long::sum));
+        return counts;
+    }
+
+    @Override
+    public Map<Long, Long> countPublishedByTag() {
+        Map<Long, Long> counts = new HashMap<>();
+        exams.values().stream().filter(exam -> findLatestPublished(exam.getId()).isPresent())
+                .forEach(exam -> exam.getTagIds().forEach(tag -> counts.merge(tag, 1L, Long::sum)));
+        return counts;
     }
 
     private static Exam copy(Exam exam) {
