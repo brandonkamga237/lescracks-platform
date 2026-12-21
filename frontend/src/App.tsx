@@ -30,6 +30,7 @@ const Security = lazy(() => import('@/pages/Security'));
 const Blog = lazy(() => import('@/pages/Blog'));
 const BlogPost = lazy(() => import('@/pages/BlogPost'));
 const Courses = lazy(() => import('@/pages/Courses'));
+const CourseReview = lazy(() => import('@/pages/CourseReview'));
 const CourseDetail = lazy(() => import('@/pages/CourseDetail'));
 const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
 const Tutorials = lazy(() => import('@/pages/Tutorials'));
@@ -185,6 +186,7 @@ function AppRoutes() {
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/cours" element={<Courses />} />
+        <Route path="/cours/revision" element={<CourseReview />} />
         <Route path="/cours/:slug" element={<CourseDetail />} />
         <Route path="/cours/:slug/:lessonSlug" element={<CourseLesson />} />
         <Route path="/rendez-vous" element={<Evenements />} />
