@@ -1,6 +1,8 @@
 package com.brandonkamga.lescracks.course.application;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
+import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
@@ -38,6 +40,38 @@ final class InMemoryCourses {
                     .map(Courses::copy).toList();
             int from = Math.min(page.page() * page.size(), sorted.size());
             return new Paged<>(sorted.subList(from, Math.min(from + page.size(), sorted.size())), page.page(), page.size(), sorted.size());
+        }
+
+        @Override
+        public Paged<Course> searchPublished(CourseSearch search, PageQuery page) {
+            List<Course> sorted = rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED)
+                    .filter(course -> search.categoryId() == null || search.categoryId().equals(course.getCategoryId()))
+                    .filter(course -> search.tagId() == null || course.getTagIds().contains(search.tagId()))
+                    .sorted(Comparator.comparing(Course::getPublishedAt).reversed().thenComparing(Course::getId, Comparator.reverseOrder()))
+                    .map(Courses::copy).toList();
+            int from = Math.min(page.page() * page.size(), sorted.size());
+            return new Paged<>(sorted.subList(from, Math.min(from + page.size(), sorted.size())), page.page(), page.size(), sorted.size());
+        }
+
+        @Override
+        public Optional<Course> findPublishedBySlug(String slug) {
+            return rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED && course.getSlug().equals(slug)).findFirst().map(Courses::copy);
+        }
+
+        @Override
+        public Map<Long, Long> countPublishedByCategory() {
+            Map<Long, Long> counts = new HashMap<>();
+            rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED && course.getCategoryId() != null)
+                    .forEach(course -> counts.merge(course.getCategoryId(), 1L, Long::sum));
+            return counts;
+        }
+
+        @Override
+        public Map<Long, Long> countPublishedByTag() {
+            Map<Long, Long> counts = new HashMap<>();
+            rows.values().stream().filter(course -> course.getStatus() == CourseStatus.PUBLISHED)
+                    .forEach(course -> course.getTagIds().forEach(tag -> counts.merge(tag, 1L, Long::sum)));
+            return counts;
         }
 
         @Override
