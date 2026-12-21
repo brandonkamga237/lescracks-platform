@@ -8,6 +8,7 @@ import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +19,9 @@ public interface ExamStore {
     List<ExamSummary> list();
 
     Optional<Exam> findById(Long id);
+
+    /** Several exams in one query, by id, without their tags; unknown ids are absent. */
+    Map<Long, Exam> findAll(Collection<Long> ids);
 
     boolean slugTaken(String slug);
 

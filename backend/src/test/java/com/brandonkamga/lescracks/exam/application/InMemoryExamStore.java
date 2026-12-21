@@ -11,6 +11,7 @@ import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +39,13 @@ class InMemoryExamStore implements ExamStore {
     @Override
     public Optional<Exam> findById(Long id) {
         return Optional.ofNullable(exams.get(id)).map(InMemoryExamStore::copy);
+    }
+
+    @Override
+    public Map<Long, Exam> findAll(Collection<Long> ids) {
+        Map<Long, Exam> found = new HashMap<>();
+        ids.forEach(id -> findById(id).ifPresent(exam -> found.put(id, exam)));
+        return found;
     }
 
     @Override
