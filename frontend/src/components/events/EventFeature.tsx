@@ -19,7 +19,7 @@ export default function EventFeature({ event }: { event: EventSummary }) {
       {/* No cover, no block: an empty tint would push the date and the action down. */}
       {event.coverImage && (
         <div className="relative aspect-[21/9] overflow-hidden md:aspect-auto">
-          <img src={event.coverImage} alt="" className="h-full w-full object-cover" />
+          <img src={event.coverImage} alt="" className="h-full w-full object-contain" />
         </div>
       )}
       <div className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-end sm:p-6">

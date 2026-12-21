@@ -123,7 +123,7 @@ export default function EvenementDetail() {
 
             <aside aria-label="Informations pratiques" className="overflow-hidden rounded-card border border-line-soft bg-card lg:sticky lg:top-6">
               {loaded.coverImage && failedImage !== loaded.coverImage && (
-                <img src={loaded.coverImage} alt="" onError={() => setFailedImage(loaded.coverImage)} className="aspect-[16/9] w-full object-cover" />
+                <img src={loaded.coverImage} alt="" onError={() => setFailedImage(loaded.coverImage)} className="aspect-[16/9] w-full bg-noir-900 object-contain" />
               )}
               <div className="p-5">
                 <dl className="space-y-4">
