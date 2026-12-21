@@ -737,6 +737,14 @@ export interface CourseLesson {
   title: string;
 }
 
+/** A lesson's page as the editor opens it: the body holds each question in full (`:::question`). */
+export interface LessonPage {
+  lesson: CourseLesson;
+  videoUrl: string | null;
+  objective: string;
+  body: string;
+}
+
 export interface Course {
   id: number;
   slug: string;
