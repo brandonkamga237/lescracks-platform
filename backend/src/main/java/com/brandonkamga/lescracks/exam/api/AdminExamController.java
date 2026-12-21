@@ -1,5 +1,6 @@
 package com.brandonkamga.lescracks.exam.api;
 
+import com.brandonkamga.lescracks.exam.api.dto.ExamClassificationRequest;
 import com.brandonkamga.lescracks.exam.api.dto.ExamCreateRequest;
 import com.brandonkamga.lescracks.exam.api.dto.ExamRequest;
 import com.brandonkamga.lescracks.exam.api.dto.ExamResponse;
@@ -43,6 +44,11 @@ public class AdminExamController {
     @PutMapping("/{id}")
     public ExamResponse save(@PathVariable Long id, @Valid @RequestBody ExamRequest request) {
         return ExamResponse.of(exams.save(id, request.toDraft()));
+    }
+
+    @PutMapping("/{id}/classification")
+    public ExamResponse classify(@PathVariable Long id, @Valid @RequestBody ExamClassificationRequest request) {
+        return ExamResponse.of(exams.classify(id, request.categoryId(), request.tagIds()));
     }
 
     @PostMapping("/{id}/publish")

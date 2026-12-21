@@ -10,6 +10,8 @@ import java.util.List;
 public record ExamResponse(Long id,
                            String slug,
                            String title,
+                           Long categoryId,
+                           List<Long> tagIds,
                            int versionNumber,
                            VersionStatus status,
                            Integer publishedNumber,
@@ -21,7 +23,7 @@ public record ExamResponse(Long id,
     public static ExamResponse of(ExamDetail detail) {
         var exam = detail.exam();
         var version = detail.version();
-        return new ExamResponse(exam.getId(), exam.getSlug(), exam.getTitle(), version.getNumber(), version.getStatus(),
+        return new ExamResponse(exam.getId(), exam.getSlug(), exam.getTitle(), exam.getCategoryId(), exam.getTagIds().stream().sorted().toList(), version.getNumber(), version.getStatus(),
                 detail.publishedNumber(), PresentationBody.of(version.getPresentation()), RulesBody.of(version.getRules()),
                 version.getContent().steps().stream().map(StepBody::of).toList(), version.getUpdatedAt());
     }
