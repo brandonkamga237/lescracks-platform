@@ -727,20 +727,16 @@ export interface Exam {
   updatedAt: string;
 }
 
-export type LessonKind = 'READING' | 'VIDEO' | 'EXERCISE';
-
 export interface CourseLesson {
   id: number;
   slug: string;
   position: number;
-  kind: LessonKind;
   title: string;
 }
 
 /** A lesson's page as the editor opens it: the body holds each question in full (`:::question`). */
 export interface LessonPage {
   lesson: CourseLesson;
-  videoUrl: string | null;
   objective: string;
   body: string;
 }
@@ -808,7 +804,7 @@ export interface CourseOverview {
   theme: string | null;
   tags: string[];
   publishedAt: string | null;
-  lessons: Array<{ slug: string; title: string; kind: LessonKind; done: boolean }>;
+  lessons: Array<{ slug: string; title: string; done: boolean }>;
   next: { slug: string; title: string } | null;
   resume: string | null;
 }
@@ -830,8 +826,6 @@ export interface LessonReading {
   categoryId: number | null;
   slug: string;
   title: string;
-  kind: LessonKind;
-  videoUrl: string | null;
   objective: string;
   body: string;
   questions: ReaderQuestion[];
@@ -865,7 +859,7 @@ export interface ReviewSession {
 }
 
 export interface CourseStatistics {
-  lessons: Array<{ id: number; slug: string; title: string; kind: LessonKind; started: number; finished: number; dropped: number }>;
+  lessons: Array<{ id: number; slug: string; title: string; started: number; finished: number; dropped: number }>;
   questions: Array<{
     id: number; key: string; lessonId: number; lessonTitle: string; stem: string; members: number;
     /** Null while too few members tried for a rate to mean anything. */

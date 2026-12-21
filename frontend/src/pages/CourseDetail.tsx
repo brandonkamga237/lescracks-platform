@@ -10,7 +10,6 @@ import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { TypeTag } from '@/components/ui/type-tag';
 import { useApi } from '@/hooks/useApi';
-import { kindLabel } from '@/lib/courseLessons';
 import { coursePath } from '@/lib/slugs';
 import { api } from '@/services/api';
 
@@ -55,7 +54,7 @@ export default function CourseDetail() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium tracking-tight transition-colors group-hover:text-gold-ink">{lesson.title}</span>
-                      <span className="block text-xs text-t4">{kindLabel(lesson.kind)}{lesson.done && ' · terminée'}</span>
+                      <span className="block text-xs text-t4">{lesson.done ? 'Terminée' : 'À faire'}</span>
                     </span>
                   </Link>
                 </li>

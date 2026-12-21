@@ -8,20 +8,17 @@ import SameTheme from '@/components/course/SameTheme';
 import QuestionCard from '@/components/course/QuestionCard';
 import { QuestionRefContext } from '@/components/editor/questionRefContext';
 import RichText from '@/components/editor/RichText';
-import VideoPlayer from '@/components/media/VideoPlayer';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
-import { TypeTag } from '@/components/ui/type-tag';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
-import { kindLabel } from '@/lib/courseLessons';
 import { coursePath } from '@/lib/slugs';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
 
-/** One lesson: its video or objective, its page with the questions in place, and the way on. */
+/** One lesson: its page, written like an article with the questions in place, and the way on. */
 export default function CourseLesson() {
   const { slug = '', lessonSlug = '' } = useParams();
   const navigate = useNavigate();
@@ -65,11 +62,10 @@ export default function CourseLesson() {
 
         {lesson && (
           <div className="mx-auto mt-6 max-w-[46rem]">
-            <p className="flex items-center gap-2"><TypeTag kind="course">{kindLabel(lesson.kind)}</TypeTag>{lesson.done && <span className="text-sm text-gold-ink">Terminée</span>}</p>
+            {lesson.done && <p className="text-sm text-gold-ink">Terminée</p>}
             <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{lesson.title}</h1>
+            {lesson.objective && <p className="mt-4 text-lg leading-relaxed text-t2">{lesson.objective}</p>}
 
-            {lesson.kind === 'VIDEO' && lesson.videoUrl && <div className="mt-6"><VideoPlayer url={lesson.videoUrl} title={lesson.title} /></div>}
-            {lesson.kind === 'EXERCISE' && lesson.objective && <p className="mt-6 rounded-card border border-line px-4 py-3 text-t2"><strong className="text-t1">Objectif : </strong>{lesson.objective}</p>}
 
             <QuestionRefContext.Provider value={renderQuestion}>
               <RichText value={lesson.body} className="mt-6" />
