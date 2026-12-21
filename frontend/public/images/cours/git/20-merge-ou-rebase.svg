@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="t"><title id="t">merge et rebase, deux façons de réunir</title><defs><marker id="m1F2937" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F2937"/></marker><marker id="m4B5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4B5563"/></marker><marker id="m9CA3AF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9CA3AF"/></marker><marker id="m1D4ED8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="mC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C2410C"/></marker><marker id="m15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803D"/></marker><marker id="mB91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker></defs><rect x="1" y="1" width="958" height="578" rx="16" fill="#fff" stroke="#E5E7EB" stroke-width="2"/><text x="40" y="42" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#1F2937" text-anchor="start" xml:space="preserve">Au départ</text>
+<circle cx="280" cy="60" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="280" y="66" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="420" cy="60" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="420" y="66" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M396.0 60.0 L308.0 60.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="560" cy="60" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="560" y="66" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M536.0 60.0 L448.0 60.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="560" cy="140" r="24" fill="#C2410C" stroke="#C2410C" stroke-width="2.5"/>
+<text x="560" y="146" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">D</text>
+<path d="M539.2 128.1 L444.3 73.9" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="637.0" y="43" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="670" y="66" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<rect x="637.0" y="123" width="66" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="670" y="146" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">avis</text>
+<path d="M40 185 L920 185" fill="none" stroke="#9CA3AF" stroke-width="2.5"/>
+<text x="40" y="232" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#15803D" text-anchor="start" xml:space="preserve">git merge</text>
+<text x="40" y="256" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#4B5563" text-anchor="start" xml:space="preserve">depuis main</text>
+<circle cx="280" cy="235" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="280" y="241" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="420" cy="235" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="420" y="241" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M396.0 235.0 L308.0 235.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="560" cy="235" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="560" y="241" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M536.0 235.0 L448.0 235.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="560" cy="315" r="24" fill="#C2410C" stroke="#C2410C" stroke-width="2.5"/>
+<text x="560" y="321" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">D</text>
+<path d="M539.2 303.1 L444.3 248.9" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="700" cy="235" r="24" fill="#15803D" stroke="#15803D" stroke-width="2.5"/>
+<text x="700" y="241" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">M</text>
+<path d="M676.0 235.0 L588.0 235.0" fill="none" stroke="#15803D" stroke-width="2.5" marker-end="url(#m15803D)"/>
+<path d="M679.2 246.9 L584.3 301.1" fill="none" stroke="#15803D" stroke-width="2.5" marker-end="url(#m15803D)"/>
+<rect x="757.0" y="218" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="790" y="241" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<rect x="637.0" y="298" width="66" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="670" y="321" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">avis</text>
+<text x="905" y="315" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#4B5563" text-anchor="end" xml:space="preserve">D est conservé</text>
+<path d="M40 360 L920 360" fill="none" stroke="#9CA3AF" stroke-width="2.5"/>
+<text x="40" y="417" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#C2410C" text-anchor="start" xml:space="preserve">git rebase</text>
+<text x="40" y="441" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#4B5563" text-anchor="start" xml:space="preserve">depuis avis</text>
+<circle cx="280" cy="420" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="280" y="426" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="420" cy="420" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="420" y="426" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M396.0 420.0 L308.0 420.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="560" cy="420" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="560" y="426" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M536.0 420.0 L448.0 420.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="700" cy="420" r="24" fill="#C2410C" stroke="#C2410C" stroke-width="2.5"/>
+<text x="700" y="426" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">D′</text>
+<path d="M676.0 420.0 L588.0 420.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="527.0" y="471" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="560" y="494" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<path d="M560 471 L560 448" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#m1D4ED8)"/>
+<rect x="757.0" y="403" width="66" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="790" y="426" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">avis</text>
+<circle cx="560" cy="542" r="18" fill="#fff" stroke="#9CA3AF" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="560" y="548" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#9CA3AF" text-anchor="middle" xml:space="preserve">D</text>
+<text x="595" y="548" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#4B5563" text-anchor="start" xml:space="preserve">l’ancien D n’est plus dans la branche</text></svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" role="img" aria-labelledby="t"><title id="t">Fusion en avance rapide</title><defs><marker id="m1F2937" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F2937"/></marker><marker id="m4B5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4B5563"/></marker><marker id="m9CA3AF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9CA3AF"/></marker><marker id="m1D4ED8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="mC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C2410C"/></marker><marker id="m15803D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803D"/></marker><marker id="mB91C1C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker></defs><rect x="1" y="1" width="958" height="348" rx="16" fill="#fff" stroke="#E5E7EB" stroke-width="2"/><text x="240" y="45" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#1F2937" text-anchor="middle" xml:space="preserve">Avant</text>
+<text x="720" y="45" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#1F2937" text-anchor="middle" xml:space="preserve">Après git merge recherche</text>
+<path d="M480 30 L480 325" fill="none" stroke="#9CA3AF" stroke-width="2.5"/>
+<circle cx="80" cy="190" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="80" y="196" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="230" cy="190" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="230" y="196" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M206.0 190.0 L108.0 190.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="380" cy="190" r="24" fill="#C2410C" stroke="#C2410C" stroke-width="2.5"/>
+<text x="380" y="196" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M356.0 190.0 L258.0 190.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="322.0" y="253" width="116" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="380" y="276" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">recherche</text>
+<path d="M380 253 L380 218" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#mC2410C)"/>
+<circle cx="560" cy="190" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="560" y="196" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="710" cy="190" r="24" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="710" y="196" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M686.0 190.0 L588.0 190.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<circle cx="860" cy="190" r="24" fill="#C2410C" stroke="#C2410C" stroke-width="2.5"/>
+<text x="860" y="196" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" xml:space="preserve">C</text>
+<path d="M836.0 190.0 L738.0 190.0" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#m1F2937)"/>
+<rect x="802.0" y="253" width="116" height="34" rx="7" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+<text x="860" y="276" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle" xml:space="preserve">recherche</text>
+<path d="M860 253 L860 218" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#mC2410C)"/>
+<rect x="197.0" y="93" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="230" y="116" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<path d="M230 127 L230 162" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#m1D4ED8)"/>
+<rect x="827.0" y="93" width="66" height="34" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="860" y="116" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#1D4ED8" text-anchor="middle" xml:space="preserve">main</text>
+<path d="M860 127 L860 162" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#m1D4ED8)"/>
+<text x="720" y="325" font-family="Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#4B5563" text-anchor="middle" xml:space="preserve">Aucun nouveau commit</text></svg>
