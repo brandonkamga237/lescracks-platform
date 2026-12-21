@@ -25,6 +25,9 @@ public interface LessonStore {
     /** The lessons among these ids that belong to a published course, in one query. */
     List<PublishedLesson> findPublished(Collection<Long> ids);
 
+    /** Every lesson of every published course, in one query, for the sitemap. */
+    List<PublishedLesson> listPublished();
+
     Lesson save(Lesson lesson);
 
     /** Gives the lessons the positions 0, 1, 2… in the order of the ids, in one statement. */
