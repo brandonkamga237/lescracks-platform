@@ -86,6 +86,8 @@ class ExamControllerTest {
                 .andExpect(jsonPath("$.steps[0].title").value("Explorer"))
                 .andExpect(jsonPath("$.steps[0].points").value(15))
                 .andExpect(jsonPath("$.steps[0].minimumPoints").value(8))
+                .andExpect(jsonPath("$.steps[0].questions").value(2))
+                .andExpect(jsonPath("$.steps[0].typed").value(false))
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(body).doesNotContain("reponse_secrete", "Laquelle", "blocks", "answerKey", "correct");
