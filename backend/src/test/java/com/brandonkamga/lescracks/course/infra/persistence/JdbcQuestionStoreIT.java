@@ -115,6 +115,7 @@ class JdbcQuestionStoreIT extends PostgresIT {
         Long id = questions.list(stash).get(0).id();
 
         assertThat(questions.findPublished(id)).isEmpty();
+        assertThat(questions.findPublishedByIds(List.of(id))).isEmpty();
 
         course.edit("Cours", "Résumé", "", null, NOW);
         course.file(categories.save(Category.builder().name("IT Pub").slug("it-pub").build()).getId(), java.util.Set.of());
@@ -122,6 +123,8 @@ class JdbcQuestionStoreIT extends PostgresIT {
         courses.save(course);
 
         assertThat(questions.findPublished(id)).map(LessonQuestion::stem).contains("Première ?");
+        assertThat(questions.findPublishedByIds(List.of(id, -1L))).containsOnlyKeys(id);
+        assertThat(questions.findPublishedByIds(List.of())).isEmpty();
         assertThat(questions.findPublished(-1L)).isEmpty();
     }
 }

@@ -55,11 +55,12 @@ class CourseReadingServiceTest {
     private final InMemoryCourses.Lessons lessons = new InMemoryCourses.Lessons();
     private final InMemoryCourses.Questions questions = new InMemoryCourses.Questions();
     private final InMemoryCourses.Progress progress = new InMemoryCourses.Progress(lessons, questions);
+    private final InMemoryCourses.Review review = new InMemoryCourses.Review(lessons, questions);
     private final InMemoryTaxonomy taxonomy = new InMemoryTaxonomy();
     private final AccountDirectory accounts = mock(AccountDirectory.class);
     private final CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, CLOCK);
     private final LessonPageService pages = new LessonPageServiceImpl(lessons, questions, CLOCK);
-    private final CourseReadingService service = new CourseReadingServiceImpl(courses, lessons, questions, progress, taxonomy.service, accounts, CLOCK);
+    private final CourseReadingService service = new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy.service, accounts, CLOCK);
     private Category tools;
     private Tag git;
     private Long course;
@@ -194,5 +195,18 @@ class CourseReadingServiceTest {
         authoring.publish(sequel);
 
         assertThat(service.requireCourse("git", null).next()).isEqualTo(new CourseOverview.Next("git-avance", "Git avancé"));
+    }
+
+    @Test
+    @DisplayName("a member's answer in a lesson puts the question into their review: tomorrow in the first box")
+    void feedsTheReview() {
+        publish();
+
+        service.answer(asked().get(0).id(), List.of(0), 1, AWA);
+        service.answer(asked().get(1).id(), List.of(0, 1), 1, null);
+
+        assertThat(review.countDue(7L, CLOCK.instant())).isZero();
+        assertThat(review.countDue(7L, CLOCK.instant().plusSeconds(86_400))).isEqualTo(1);
+        assertThat(review.boxOf(7L, asked().get(0).id())).isEqualTo(1);
     }
 }

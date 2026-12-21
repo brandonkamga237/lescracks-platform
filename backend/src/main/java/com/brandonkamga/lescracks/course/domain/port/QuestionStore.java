@@ -13,6 +13,9 @@ public interface QuestionStore {
     /** A question a reader may answer: it belongs to a lesson of a published course. */
     Optional<LessonQuestion> findPublished(Long id);
 
+    /** Several questions a reader may answer, in one query, by id; an unknown or unpublished one is absent. */
+    Map<Long, LessonQuestion> findPublishedByIds(Collection<Long> ids);
+
     /** In the order they appear in the lesson. */
     List<LessonQuestion> list(Long lessonId);
 

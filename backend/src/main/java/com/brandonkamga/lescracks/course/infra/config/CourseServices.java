@@ -4,6 +4,8 @@ import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.course.application.CourseAuthoringService;
 import com.brandonkamga.lescracks.course.application.CourseAuthoringServiceImpl;
 import com.brandonkamga.lescracks.course.application.CourseReadingService;
+import com.brandonkamga.lescracks.course.application.CourseReviewService;
+import com.brandonkamga.lescracks.course.application.CourseReviewServiceImpl;
 import com.brandonkamga.lescracks.course.application.CourseReadingServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.application.CourseMarkdownService;
@@ -13,6 +15,7 @@ import com.brandonkamga.lescracks.course.application.LessonPageServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
+import com.brandonkamga.lescracks.course.domain.port.ReviewStore;
 import com.brandonkamga.lescracks.shared.config.TransactionalServices;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 
@@ -41,7 +44,12 @@ public class CourseServices {
 
     @Bean
     CourseReadingService courseReadingService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, QuestionStore questions,
-                                              ProgressStore progress, TaxonomyService taxonomy, AccountDirectory accounts) {
-        return transactional.wrap(CourseReadingService.class, new CourseReadingServiceImpl(courses, lessons, questions, progress, taxonomy, accounts, Clock.systemUTC()));
+                                              ProgressStore progress, ReviewStore review, TaxonomyService taxonomy, AccountDirectory accounts) {
+        return transactional.wrap(CourseReadingService.class, new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy, accounts, Clock.systemUTC()));
+    }
+
+    @Bean
+    CourseReviewService courseReviewService(TransactionalServices transactional, ReviewStore review, QuestionStore questions, ProgressStore progress, AccountDirectory accounts) {
+        return transactional.wrap(CourseReviewService.class, new CourseReviewServiceImpl(review, questions, progress, accounts, Clock.systemUTC()));
     }
 }
