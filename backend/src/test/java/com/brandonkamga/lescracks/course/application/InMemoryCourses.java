@@ -154,6 +154,16 @@ final class InMemoryCourses {
         }
 
         @Override
+        public Map<Long, List<LessonQuestion>> listByLessons(Collection<Long> lessonIds) {
+            Map<Long, List<LessonQuestion>> found = new HashMap<>();
+            lessonIds.forEach(id -> {
+                List<LessonQuestion> held = list(id);
+                if (!held.isEmpty()) found.put(id, held);
+            });
+            return found;
+        }
+
+        @Override
         public void replace(Long lessonId, List<LessonQuestion> questions, Instant now) {
             Map<String, Long> known = new HashMap<>();
             byLesson.getOrDefault(lessonId, List.of()).forEach(question -> known.put(question.key(), question.id()));
