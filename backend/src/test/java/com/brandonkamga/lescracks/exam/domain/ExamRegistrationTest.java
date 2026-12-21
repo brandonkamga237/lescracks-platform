@@ -57,4 +57,19 @@ class ExamRegistrationTest {
         refused.refuse(NOW);
         assertThatThrownBy(() -> refused.signAgain(LATER)).isInstanceOf(ConflictException.class).hasMessageContaining("refusée");
     }
+
+    @Test
+    @DisplayName("an open access starts one sitting, then it cannot be given up nor started again")
+    void sitting() {
+        ExamRegistration registration = ExamRegistration.sign(1L, 7L, NOW);
+        assertThatThrownBy(() -> registration.startSitting(NOW)).isInstanceOf(ConflictException.class);
+
+        registration.open(5L, NOW);
+        registration.startSitting(LATER);
+
+        assertThat(registration.getStatus()).isEqualTo(RegistrationStatus.SITTING);
+        assertThat(registration.getVariantId()).isEqualTo(5L);
+        assertThatThrownBy(() -> registration.startSitting(LATER)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> registration.withdraw(LATER)).isInstanceOf(ConflictException.class);
+    }
 }

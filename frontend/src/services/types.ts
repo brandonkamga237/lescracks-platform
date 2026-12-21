@@ -662,6 +662,8 @@ export interface ExamBlock {
   language: string;
   files: ExamCodeFile[];
   pasteBlocked: boolean;
+  /** Sent in a sitting, where the right answers never are: whether a quiz takes several answers. */
+  multiple?: boolean;
 }
 
 export interface ExamStep {
@@ -771,7 +773,7 @@ export interface ExamPage {
   steps: ExamOutline[];
 }
 
-export type ExamRegistrationStatus = 'PENDING' | 'OPEN' | 'REFUSED' | 'WITHDRAWN';
+export type ExamRegistrationStatus = 'PENDING' | 'OPEN' | 'REFUSED' | 'WITHDRAWN' | 'SITTING';
 
 /** A member's signup for an exam, as that member reads it. */
 export interface ExamRegistration {
@@ -779,6 +781,33 @@ export interface ExamRegistration {
   examTitle: string;
   status: ExamRegistrationStatus;
   createdAt: string;
+}
+
+export type ExamAttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'CANCELLED';
+
+/** What a deposit question keeps: the file's name and size, never where it is stored. */
+export interface ExamDeposit {
+  name: string;
+  size: number;
+}
+
+/** An exam as its candidate sits it; the clock is the server's. */
+export interface ExamSitting {
+  examSlug: string;
+  examTitle: string;
+  status: ExamAttemptStatus;
+  startedAt: string;
+  deadlineAt: string;
+  submittedAt: string | null;
+  /** The server's time when this was sent, to correct a device clock that is off. */
+  serverNow: string;
+  graceSeconds: number;
+  durationMinutes: number;
+  cover: string;
+  steps: Array<{ title: string; points: number; blocks: ExamBlock[] }>;
+  /** Each answer in the shape of its question: ticked positions, a text, files of code, or a deposit. */
+  answers: Record<string, unknown>;
+  workFile: string | null;
 }
 
 /** A signup as the team reads it. */

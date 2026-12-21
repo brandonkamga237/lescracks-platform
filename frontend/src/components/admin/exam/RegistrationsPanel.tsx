@@ -15,6 +15,7 @@ const LABELS: Record<ExamRegistrationStatus, string> = {
   OPEN: 'Accès ouvert',
   REFUSED: 'Refusée',
   WITHDRAWN: 'Retirée',
+  SITTING: 'Épreuve commencée',
 };
 
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });

@@ -77,6 +77,11 @@ class InMemoryExamStore implements ExamStore {
     }
 
     @Override
+    public Optional<ExamVersion> findVersion(Long versionId) {
+        return Optional.ofNullable(versions.get(versionId)).map(version -> version.toBuilder().build());
+    }
+
+    @Override
     public ExamVersion saveVersion(ExamVersion version) {
         ExamVersion stored = version.toBuilder().id(version.getId() == null ? nextId++ : version.getId()).build();
         versions.put(stored.getId(), stored);

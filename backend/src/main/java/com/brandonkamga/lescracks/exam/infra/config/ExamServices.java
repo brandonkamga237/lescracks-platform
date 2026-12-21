@@ -7,12 +7,18 @@ import com.brandonkamga.lescracks.exam.application.ExamAuthoringService;
 import com.brandonkamga.lescracks.exam.application.ExamAuthoringServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamCatalogService;
 import com.brandonkamga.lescracks.exam.application.ExamCatalogServiceImpl;
+import com.brandonkamga.lescracks.exam.application.ExamFilesService;
+import com.brandonkamga.lescracks.exam.application.ExamFilesServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamImageService;
 import com.brandonkamga.lescracks.exam.application.ExamImageServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamRegistrationService;
 import com.brandonkamga.lescracks.exam.application.ExamRegistrationServiceImpl;
+import com.brandonkamga.lescracks.exam.application.ExamSittingService;
+import com.brandonkamga.lescracks.exam.application.ExamSittingServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamVariantService;
 import com.brandonkamga.lescracks.exam.application.ExamVariantServiceImpl;
+import com.brandonkamga.lescracks.exam.domain.port.ExamAttemptStore;
+import com.brandonkamga.lescracks.exam.domain.port.ExamEvents;
 import com.brandonkamga.lescracks.exam.domain.port.ExamRegistrationStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamVariantStore;
@@ -48,6 +54,19 @@ public class ExamServices {
     ExamAccessService examAccessService(TransactionalServices transactional, ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations,
                                         AccountDirectory accounts, Mailer mailer) {
         return transactional.wrap(ExamAccessService.class, new ExamAccessServiceImpl(exams, variants, registrations, accounts, mailer, Clock.systemUTC()));
+    }
+
+    @Bean
+    ExamSittingService examSittingService(TransactionalServices transactional, ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations,
+                                          ExamAttemptStore attempts, AccountDirectory accounts, ExamEvents events) {
+        return transactional.wrap(ExamSittingService.class, new ExamSittingServiceImpl(exams, variants, registrations, attempts, accounts, events, Clock.systemUTC()));
+    }
+
+    /** Not transactional: a deposit goes to object storage in the middle, and each store call stands alone. */
+    @Bean
+    ExamFilesService examFilesService(ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations, ExamAttemptStore attempts,
+                                      AccountDirectory accounts, PrivateStorage storage, ExamImageService images) {
+        return new ExamFilesServiceImpl(exams, variants, registrations, attempts, accounts, storage, images, Clock.systemUTC());
     }
 
     /** Not transactional: a file goes to object storage in the middle, and each store call stands alone. */
