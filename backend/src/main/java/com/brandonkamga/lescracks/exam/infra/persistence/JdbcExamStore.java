@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -92,6 +93,15 @@ class JdbcExamStore implements ExamStore {
     public Optional<Exam> findById(Long id) {
         return jdbc.sql("SELECT id, slug, title, category_id, created_at, updated_at FROM exams WHERE id = :id")
                 .param("id", id).query(EXAM).optional().map(this::withTags);
+    }
+
+    @Override
+    public Map<Long, Exam> findAll(Collection<Long> ids) {
+        if (ids.isEmpty()) return Map.of();
+        Map<Long, Exam> found = new HashMap<>();
+        jdbc.sql("SELECT id, slug, title, category_id, created_at, updated_at FROM exams WHERE id IN (:ids)")
+                .param("ids", ids).query(EXAM).list().forEach(exam -> found.put(exam.getId(), exam));
+        return found;
     }
 
     @Override

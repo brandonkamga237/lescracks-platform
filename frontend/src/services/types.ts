@@ -771,6 +771,28 @@ export interface ExamPage {
   steps: ExamOutline[];
 }
 
+export type ExamRegistrationStatus = 'PENDING' | 'OPEN' | 'REFUSED' | 'WITHDRAWN';
+
+/** A member's signup for an exam, as that member reads it. */
+export interface ExamRegistration {
+  examSlug: string;
+  examTitle: string;
+  status: ExamRegistrationStatus;
+  createdAt: string;
+}
+
+/** A signup as the team reads it. */
+export interface AdminExamRegistration {
+  id: number;
+  name: string;
+  email: string;
+  status: ExamRegistrationStatus;
+  /** The variant kept for the candidate once the access is open. */
+  variant: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
 export interface CourseLesson {
   id: number;
   slug: string;

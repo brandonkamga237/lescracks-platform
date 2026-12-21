@@ -190,4 +190,14 @@ class JdbcExamStoreIT extends PostgresIT {
         assertThat(exams.findPublishedBySlug("f-brouillon")).isEmpty();
         assertThat(exams.findPublishedBySlug("absent")).isEmpty();
     }
+
+    @Test
+    @DisplayName("several exams are read at once by id, unknown ids being absent")
+    void findAll() {
+        Exam first = saved("tous-1", NOW);
+        Exam second = saved("tous-2", NOW);
+
+        assertThat(exams.findAll(List.of(first.getId(), second.getId(), 999_999L))).containsOnlyKeys(first.getId(), second.getId());
+        assertThat(exams.findAll(List.of())).isEmpty();
+    }
 }
