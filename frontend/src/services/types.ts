@@ -726,3 +726,40 @@ export interface Exam {
   steps: ExamStep[];
   updatedAt: string;
 }
+
+export type LessonKind = 'READING' | 'VIDEO' | 'EXERCISE';
+
+export interface CourseLesson {
+  id: number;
+  slug: string;
+  position: number;
+  kind: LessonKind;
+  title: string;
+}
+
+export interface Course {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  prerequisites: string;
+  coverImage: string | null;
+  categoryId: number | null;
+  tagIds: number[];
+  nextCourseId: number | null;
+  status: 'DRAFT' | 'PUBLISHED';
+  publishedAt: string | null;
+  updatedAt: string;
+  lessons: CourseLesson[];
+}
+
+/** A line of the back office list of courses. */
+export interface CourseRow {
+  id: number;
+  slug: string;
+  title: string;
+  theme: string | null;
+  status: 'DRAFT' | 'PUBLISHED';
+  lessons: number;
+  updatedAt: string;
+}
