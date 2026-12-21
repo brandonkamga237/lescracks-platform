@@ -1,6 +1,7 @@
 package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
@@ -136,5 +137,34 @@ class JdbcCourseStoreIT extends PostgresIT {
         assertThat(courses.findById(git.getId())).isEmpty();
         assertThat(courses.findById(before.getId()).orElseThrow().getNextCourseId()).isNull();
         assertThat(courses.findById(next.getId())).isPresent();
+    }
+
+    private Course published(String slug, Instant at, Set<Long> tagIds) {
+        Course course = course(slug, at);
+        course.edit("Cours " + slug, "Résumé", "", null, at);
+        course.file(theme.getId(), tagIds);
+        course.publish(1, at);
+        return courses.save(course);
+    }
+
+    @Test
+    @DisplayName("readers search only published courses, the latest first, by theme or tag, and a count per theme and tag")
+    void searchPublished() {
+        Course first = published("premier", NOW, Set.of(git.getId()));
+        Course second = published("second", NOW.plusSeconds(60), Set.of(git.getId(), terminal.getId()));
+        course("brouillon", NOW);
+
+        var all = courses.searchPublished(new CourseSearch(null, null), new PageQuery(0, 10));
+        assertThat(all.items()).extracting(Course::getId).containsExactly(second.getId(), first.getId());
+        assertThat(all.total()).isEqualTo(2);
+        assertThat(all.items().get(0).getTagIds()).containsExactlyInAnyOrder(git.getId(), terminal.getId());
+        assertThat(courses.searchPublished(new CourseSearch(theme.getId(), terminal.getId()), new PageQuery(0, 10)).items()).extracting(Course::getId).containsExactly(second.getId());
+        assertThat(courses.searchPublished(new CourseSearch(null, null), new PageQuery(1, 1)).items()).extracting(Course::getId).containsExactly(first.getId());
+        assertThat(courses.searchPublished(new CourseSearch(-1L, null), new PageQuery(0, 10)).items()).isEmpty();
+
+        assertThat(courses.findPublishedBySlug("premier")).isPresent();
+        assertThat(courses.findPublishedBySlug("brouillon")).isEmpty();
+        assertThat(courses.countPublishedByCategory()).containsEntry(theme.getId(), 2L);
+        assertThat(courses.countPublishedByTag()).containsEntry(git.getId(), 2L).containsEntry(terminal.getId(), 1L);
     }
 }
