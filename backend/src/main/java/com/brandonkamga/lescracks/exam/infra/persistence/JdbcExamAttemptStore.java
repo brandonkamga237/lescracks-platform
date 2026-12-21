@@ -51,6 +51,11 @@ class JdbcExamAttemptStore implements ExamAttemptStore {
     }
 
     @Override
+    public Optional<ExamAttempt> find(Long id) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM exam_attempts WHERE id = :id").param("id", id).query(ROW).optional();
+    }
+
+    @Override
     public Optional<ExamAttempt> findByRegistration(Long registrationId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM exam_attempts WHERE registration_id = :registration ORDER BY number DESC LIMIT 1")
                 .param("registration", registrationId).query(ROW).optional();

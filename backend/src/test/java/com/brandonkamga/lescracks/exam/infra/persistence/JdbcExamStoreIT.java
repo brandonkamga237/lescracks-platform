@@ -88,6 +88,8 @@ class JdbcExamStoreIT extends PostgresIT {
 
         assertThat(exams.findDraft(exam.getId())).isEmpty();
         assertThat(exams.findLatestPublished(exam.getId()).orElseThrow().getPublishedAt()).isEqualTo(NOW);
+        assertThat(exams.findVersion(stored.getId()).orElseThrow().getNumber()).isEqualTo(1);
+        assertThat(exams.findVersion(-1L)).isEmpty();
     }
 
     @Test
