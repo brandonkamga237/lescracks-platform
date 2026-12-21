@@ -31,6 +31,8 @@ describe('rich text kept as Markdown', () => {
     '> [!WARNING]\n> Ne supprimez rien.',
     '> [!REMINDER]\n> Premier paragraphe.\n>\n> - puis une liste',
     '> [!CONTEXT]\n> Avec du ==surlignage==.\n\nEt la suite.',
+    '::video[Installer Git](https://youtu.be/dQw4w9WgXcQ)',
+    'Avant.\n\n::video[](https://www.youtube.com/watch?v=dQw4w9WgXcQ)\n\nAprès.',
   ])('gives back %j unchanged', (markdown) => {
     expect(roundTrip(markdown)).toBe(markdown);
   });
@@ -49,6 +51,19 @@ describe('rich text kept as Markdown', () => {
   ])('keeps the tags written in %j as text', (markdown) => {
     expect(open(markdown).getText()).toBe(markdown);
     expect(open(roundTrip(markdown)).getText()).toBe(markdown);
+  });
+
+  it('reads a video line into a video node with its address and title', () => {
+    const [node] = open('::video[Installer Git](https://youtu.be/dQw4w9WgXcQ)').getJSON().content!;
+    expect(node.type).toBe('video');
+    expect(node.attrs).toMatchObject({ url: 'https://youtu.be/dQw4w9WgXcQ', title: 'Installer Git' });
+  });
+
+  it.each([
+    '::video[x](javascript:alert(1))',
+    '::video[x](ftp://example.org/a.mp4)',
+  ])('does not turn %j into a video', (markdown) => {
+    expect(open(markdown).getJSON().content!.some((node) => node.type === 'video' && node.attrs?.url)).toBe(false);
   });
 
   it('reads a frame into a callout node with its tone', () => {
