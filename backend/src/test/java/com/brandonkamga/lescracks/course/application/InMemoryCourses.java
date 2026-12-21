@@ -3,8 +3,10 @@ package com.brandonkamga.lescracks.course.application;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
+import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
@@ -132,6 +134,24 @@ final class InMemoryCourses {
         public void delete(Long id) {
             rows.remove(id);
             contents.remove(id);
+        }
+    }
+
+    static final class Questions implements QuestionStore {
+        private final Map<Long, List<LessonQuestion>> byLesson = new HashMap<>();
+        private final AtomicLong ids = new AtomicLong(1);
+
+        @Override
+        public List<LessonQuestion> list(Long lessonId) {
+            return byLesson.getOrDefault(lessonId, List.of()).stream().sorted(Comparator.comparingInt(LessonQuestion::position)).toList();
+        }
+
+        @Override
+        public void replace(Long lessonId, List<LessonQuestion> questions, Instant now) {
+            Map<String, Long> known = new HashMap<>();
+            byLesson.getOrDefault(lessonId, List.of()).forEach(question -> known.put(question.key(), question.id()));
+            byLesson.put(lessonId, questions.stream().map(question -> new LessonQuestion(known.getOrDefault(question.key(), ids.getAndIncrement()), lessonId,
+                    question.key(), question.position(), question.form(), question.stem(), question.options(), question.explanation())).toList());
         }
     }
 }
