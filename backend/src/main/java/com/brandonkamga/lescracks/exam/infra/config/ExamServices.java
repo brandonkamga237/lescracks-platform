@@ -65,8 +65,8 @@ public class ExamServices {
     /** Not transactional: a deposit goes to object storage in the middle, and each store call stands alone. */
     @Bean
     ExamFilesService examFilesService(ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations, ExamAttemptStore attempts,
-                                      AccountDirectory accounts, PrivateStorage storage) {
-        return new ExamFilesServiceImpl(exams, variants, registrations, attempts, accounts, storage, Clock.systemUTC());
+                                      AccountDirectory accounts, PrivateStorage storage, ExamImageService images) {
+        return new ExamFilesServiceImpl(exams, variants, registrations, attempts, accounts, storage, images, Clock.systemUTC());
     }
 
     /** Not transactional: a file goes to object storage in the middle, and each store call stands alone. */

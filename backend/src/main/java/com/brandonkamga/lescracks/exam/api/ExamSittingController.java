@@ -8,6 +8,7 @@ import com.brandonkamga.lescracks.exam.application.ExamFilesService;
 import com.brandonkamga.lescracks.exam.application.ExamSittingService;
 import com.brandonkamga.lescracks.exam.application.Sitting;
 import com.brandonkamga.lescracks.storage.api.Uploads;
+import com.brandonkamga.lescracks.storage.domain.StorageService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -95,6 +96,17 @@ public class ExamSittingController {
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
         response.setContentLengthLong(file.content().size());
         try (InputStream content = file.content().content(); var out = response.getOutputStream()) {
+            content.transferTo(out);
+        }
+    }
+
+    @GetMapping("/images/{key}")
+    public void image(@PathVariable String slug, @PathVariable String key, Authentication who, HttpServletResponse response) throws IOException {
+        StorageService.StoredObject image = files.image(slug, who.getName(), key);
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "private, max-age=3600");
+        response.setContentType(image.contentType());
+        response.setContentLengthLong(image.size());
+        try (InputStream content = image.content(); var out = response.getOutputStream()) {
             content.transferTo(out);
         }
     }
