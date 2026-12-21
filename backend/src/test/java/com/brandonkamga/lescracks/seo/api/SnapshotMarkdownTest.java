@@ -54,6 +54,12 @@ class SnapshotMarkdownTest {
     }
 
     @Test
+    @DisplayName("a description is made of the words of the lesson, not of its question and video markers")
+    void excerpt() {
+        assertThat(SnapshotMarkdown.excerpt("Le stash met de côté.\n\n::question[stash1]\n::video[La démo](https://x.example/v)", 160)).isEqualTo("Le stash met de côté.");
+    }
+
+    @Test
     @DisplayName("nothing to show gives nothing")
     void empty() {
         assertThat(SnapshotMarkdown.of(null)).isEmpty();

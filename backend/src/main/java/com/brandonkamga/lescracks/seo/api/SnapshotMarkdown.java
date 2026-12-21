@@ -1,5 +1,7 @@
 package com.brandonkamga.lescracks.seo.api;
 
+import com.brandonkamga.lescracks.shared.util.PlainText;
+
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,6 +21,11 @@ final class SnapshotMarkdown {
     private static final Pattern SAFE_URL = Pattern.compile("(?i)(https?://|/).*");
 
     private SnapshotMarkdown() {
+    }
+
+    /** The words of a lesson for a description: its question and video markers are not words. */
+    static String excerpt(String markdown, int max) {
+        return PlainText.excerpt(markdown == null ? "" : markdown.replaceAll("(?m)^::(question|video)\\[.*$", ""), max);
     }
 
     /** Empty when there is nothing to show. Every value taken from the body is escaped. */
