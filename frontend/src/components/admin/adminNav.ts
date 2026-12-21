@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Globe2, GraduationCap, LayoutDashboard, Mail, Settings2, Users, type IconType } from '@/components/icons';
+import { BookOpen, BookStack, CalendarDays, Globe2, GraduationCap, LayoutDashboard, Mail, Settings2, Users, type IconType } from '@/components/icons';
 
 export interface AdminTab {
   /** Relative to the section; empty for the one the section opens on. */
@@ -15,7 +15,7 @@ export interface AdminNavSection {
   tabs: AdminTab[];
 }
 
-/** The back office, by subject: eight sections, each with its own specialised views. */
+/** The back office, by subject: nine sections, each with its own specialised views. */
 export const ADMIN_SECTIONS: AdminNavSection[] = [
   { to: '/admin', label: 'Tableau de bord', short: 'Tableau', icon: LayoutDashboard, tabs: [] },
   { to: '/admin/croissance', label: 'Croissance', icon: Globe2, tabs: [
@@ -31,6 +31,7 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
     { path: 'opportunites', label: 'Opportunités' },
     { path: 'commentaires', label: 'Commentaires' },
   ] },
+  { to: '/admin/cours', label: 'Cours', icon: BookStack, tabs: [] },
   { to: '/admin/examens', label: 'Examens', icon: GraduationCap, tabs: [] },
   { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarDays, tabs: [
     { path: '', label: 'Agenda' },

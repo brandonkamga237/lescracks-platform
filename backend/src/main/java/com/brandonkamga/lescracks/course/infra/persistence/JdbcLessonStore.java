@@ -1,0 +1,111 @@
+package com.brandonkamga.lescracks.course.infra.persistence;
+
+import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonKind;
+import com.brandonkamga.lescracks.course.domain.port.LessonStore;
+
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
+import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
+import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.instant;
+
+@Component
+class JdbcLessonStore implements LessonStore {
+
+    private static final String COLUMNS = "id, course_id, slug, position, kind, title, created_at, updated_at";
+
+    private static final RowMapper<Lesson> ROW = (row, number) -> new Lesson(row.getLong("id"), row.getLong("course_id"), row.getString("slug"),
+            row.getInt("position"), enumOf(row, "kind", LessonKind.class), row.getString("title"), instant(row, "created_at"), instant(row, "updated_at"));
+
+    private final JdbcClient jdbc;
+
+    JdbcLessonStore(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public List<Lesson> list(Long courseId) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM course_lessons WHERE course_id = :course ORDER BY position, id")
+                .param("course", courseId).query(ROW).list();
+    }
+
+    @Override
+    public Optional<Lesson> find(Long courseId, Long id) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM course_lessons WHERE course_id = :course AND id = :id")
+                .param("course", courseId).param("id", id).query(ROW).optional();
+    }
+
+    @Override
+    public boolean slugTaken(Long courseId, String slug) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM course_lessons WHERE course_id = :course AND slug = :slug)")
+                .param("course", courseId).param("slug", slug).query(Boolean.class).single();
+    }
+
+    @Override
+    public Map<Long, Integer> countByCourse(Collection<Long> courseIds) {
+        Map<Long, Integer> counts = new LinkedHashMap<>();
+        if (courseIds.isEmpty()) return counts;
+        jdbc.sql("SELECT course_id, count(*) AS n FROM course_lessons WHERE course_id IN (:ids) GROUP BY course_id")
+                .param("ids", courseIds).query(row -> { counts.put(row.getLong("course_id"), row.getInt("n")); });
+        return counts;
+    }
+
+    @Override
+    public Lesson save(Lesson lesson) {
+        var statement = lesson.id() == null
+                ? jdbc.sql("""
+                        INSERT INTO course_lessons (course_id, slug, position, kind, title, created_at, updated_at)
+                        VALUES (:course, :slug, :position, :kind, :title, :createdAt, :updatedAt)
+                        RETURNING id""").param("course", lesson.courseId()).param("slug", lesson.slug()).param("createdAt", at(lesson.createdAt()))
+                : jdbc.sql("""
+                        UPDATE course_lessons SET position = :position, kind = :kind, title = :title, updated_at = :updatedAt
+                        WHERE id = :id RETURNING id""").param("id", lesson.id());
+        Long id = statement
+                .param("position", lesson.position())
+                .param("kind", lesson.kind().name())
+                .param("title", lesson.title())
+                .param("updatedAt", at(lesson.updatedAt()))
+                .query(Long.class).single();
+        return new Lesson(id, lesson.courseId(), lesson.slug(), lesson.position(), lesson.kind(), lesson.title(), lesson.createdAt(), lesson.updatedAt());
+    }
+
+    @Override
+    public void arrange(Long courseId, List<Long> orderedIds) {
+        Long[] ids = orderedIds.toArray(Long[]::new);
+        jdbc.sql("""
+                UPDATE course_lessons SET position = ordering.position
+                FROM (SELECT id, ordinality - 1 AS position FROM unnest(:ids) WITH ORDINALITY AS t(id, ordinality)) AS ordering
+                WHERE course_lessons.id = ordering.id AND course_lessons.course_id = :course""")
+                .param("ids", ids).param("course", courseId).update();
+    }
+
+    @Override
+    public Optional<LessonContent> findContent(Long lessonId) {
+        return jdbc.sql("SELECT id, video_url, objective, body FROM course_lessons WHERE id = :id").param("id", lessonId)
+                .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("video_url"), row.getString("objective"), row.getString("body")))
+                .optional();
+    }
+
+    @Override
+    public void saveContent(LessonContent content, Instant now) {
+        jdbc.sql("UPDATE course_lessons SET video_url = :video, objective = :objective, body = :body, updated_at = :now WHERE id = :id")
+                .param("id", content.lessonId()).param("video", content.videoUrl()).param("objective", content.objective())
+                .param("body", content.body()).param("now", at(now)).update();
+    }
+
+    @Override
+    public void delete(Long id) {
+        jdbc.sql("DELETE FROM course_lessons WHERE id = :id").param("id", id).update();
+    }
+}

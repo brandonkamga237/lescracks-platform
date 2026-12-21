@@ -36,4 +36,9 @@ public class MinioPrivateStorage implements PrivateStorage {
     public Optional<StorageService.StoredObject> read(String key) {
         return files.read(key);
     }
+
+    @Override
+    public void delete(String key) {
+        files.delete(key);
+    }
 }

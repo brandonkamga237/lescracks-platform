@@ -12,4 +12,6 @@ public interface PrivateStorage {
     String store(String originalName, byte[] content, String contentType);
 
     Optional<StorageService.StoredObject> read(String key);
+
+    void delete(String key);
 }

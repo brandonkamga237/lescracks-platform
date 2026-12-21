@@ -21,6 +21,8 @@ interface ExamSheetProps {
   steps: ExamStep[];
   durationMinutes: number;
   resolveImage: (src: string) => string;
+  /** The candidate's working file, when the exam hands one out. */
+  workFile?: { name: string; onDownload: () => void } | null;
   /** Leaves the sitting. */
   onFinish: () => void;
 }
@@ -29,7 +31,7 @@ const anchor = (id: string) => `question-${id}`;
 const goTo = (id: string) => document.getElementById(anchor(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /** The exam as it is sat: the clock, the plan of the questions, and one long page. */
-export default function ExamSheet({ title, cover, steps, durationMinutes, resolveImage, onFinish }: ExamSheetProps) {
+export default function ExamSheet({ title, cover, steps, durationMinutes, resolveImage, workFile, onFinish }: ExamSheetProps) {
   const [answers, setAnswers] = useState<Answers>({});
   const [flagged, setFlagged] = useState<ReadonlySet<string>>(new Set());
   const [end, setEnd] = useState(() => Date.now() + durationMinutes * 60_000);
@@ -150,7 +152,14 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
                   return (
                     <div key={block.id} id={anchor(block.id)} className="scroll-mt-20 space-y-4 px-1">
                       <RichText value={block.prompt} resolveImage={resolveImage} />
-                      {block.type === 'FILE' && <p className="rounded-card border border-dashed border-control px-4 py-4 text-sm text-t3">Ton fichier de travail apparaîtra ici le jour de l’examen.</p>}
+                      {block.type === 'FILE' && (workFile ? (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-control px-4 py-4 text-sm">
+                          <span className="min-w-0 break-all text-t2">{workFile.name}</span>
+                          <Button variant="secondary" onClick={workFile.onDownload}>Télécharger</Button>
+                        </div>
+                      ) : (
+                        <p className="rounded-card border border-dashed border-control px-4 py-4 text-sm text-t3">Ton fichier de travail apparaîtra ici le jour de l’examen.</p>
+                      ))}
                     </div>
                   );
                 })}

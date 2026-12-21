@@ -9,6 +9,8 @@ import { common, createLowlight } from 'lowlight';
 import { Callout } from './callout';
 import { ColorHighlight } from './highlight';
 import { RichMarkdown } from './markdown';
+import { Question } from './question';
+import { Video } from './video';
 
 const lowlight = createLowlight(common);
 // A diagram's description is not code: without this its arrows are coloured by guesswork.
@@ -22,10 +24,12 @@ export interface RichOptions {
   codeBlock?: typeof CodeBlockLowlight;
   image?: typeof Image;
   callout?: typeof Callout;
+  video?: typeof Video;
+  question?: typeof Question;
 }
 
 /** Everything a rich text can hold. The editor and the reading view share this one list. */
-export function richExtensions({ placeholder, reading = false, codeBlock = CodeBlockLowlight, image = Image, callout = Callout }: RichOptions = {}): Extensions {
+export function richExtensions({ placeholder, reading = false, codeBlock = CodeBlockLowlight, image = Image, callout = Callout, video = Video, question = Question }: RichOptions = {}): Extensions {
   return [
     StarterKit.configure({
       heading: { levels: [2, 3] },
@@ -39,6 +43,8 @@ export function richExtensions({ placeholder, reading = false, codeBlock = CodeB
     codeBlock.configure({ lowlight }),
     ColorHighlight,
     callout,
+    video,
+    question,
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),

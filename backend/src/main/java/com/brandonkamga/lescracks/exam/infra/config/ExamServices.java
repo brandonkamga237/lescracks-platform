@@ -4,7 +4,10 @@ import com.brandonkamga.lescracks.exam.application.ExamAuthoringService;
 import com.brandonkamga.lescracks.exam.application.ExamAuthoringServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamImageService;
 import com.brandonkamga.lescracks.exam.application.ExamImageServiceImpl;
+import com.brandonkamga.lescracks.exam.application.ExamVariantService;
+import com.brandonkamga.lescracks.exam.application.ExamVariantServiceImpl;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
+import com.brandonkamga.lescracks.exam.domain.port.ExamVariantStore;
 import com.brandonkamga.lescracks.shared.config.TransactionalServices;
 import com.brandonkamga.lescracks.storage.domain.PrivateStorage;
 
@@ -19,6 +22,12 @@ public class ExamServices {
     @Bean
     ExamAuthoringService examAuthoringService(TransactionalServices transactional, ExamStore exams) {
         return transactional.wrap(ExamAuthoringService.class, new ExamAuthoringServiceImpl(exams, Clock.systemUTC()));
+    }
+
+    /** Not transactional: a file goes to object storage in the middle, and each store call stands alone. */
+    @Bean
+    ExamVariantService examVariantService(ExamStore exams, ExamVariantStore variants, PrivateStorage storage) {
+        return new ExamVariantServiceImpl(exams, variants, storage, Clock.systemUTC());
     }
 
     @Bean

@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind, LessonPage } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -39,6 +39,17 @@ export interface TutorialRequest {
   publishedAt?: string;
   status: TutorialStatus;
   coverImage?: string;
+}
+
+/** What the team writes about a course; its lessons and its publication have their own calls. */
+export interface CourseRequest {
+  title: string;
+  summary: string;
+  prerequisites: string;
+  coverImage: string;
+  categoryId: number | null;
+  tagIds: number[];
+  nextCourseId: number | null;
 }
 
 /** Everything the exam editor holds, saved in one go. */
@@ -163,6 +174,29 @@ export const adminApi = {
     form.append('image', await prepareImage(image));
     return http.postForm<{ key: string }>('/exams/admin/images', form);
   },
+  examVariants: (id: number, signal?: AbortSignal) => http.get<ExamVariants>(`/exams/admin/${id}/variants`, undefined, signal),
+  addExamVariant: (id: number, variant: { label: string; answers: Record<string, string>; file: File | null }) => {
+    const form = new FormData();
+    form.append('label', variant.label);
+    form.append('answers', JSON.stringify(variant.answers));
+    if (variant.file) form.append('file', variant.file);
+    return http.postForm<ExamVariant>(`/exams/admin/${id}/variants`, form);
+  },
+  removeExamVariant: (id: number, variantId: number) => http.delete<void>(`/exams/admin/${id}/variants/${variantId}`),
+  downloadExamVariantFile: (id: number, variantId: number, name: string) => downloadCsv(`/exams/admin/${id}/variants/${variantId}/file`, name),
+  courses: (signal?: AbortSignal) => http.get<PageResponse<CourseRow>>('/courses/admin', { size: 100 }, signal),
+  course: (id: number, signal?: AbortSignal) => http.get<Course>(`/courses/admin/${id}`, undefined, signal),
+  createCourse: (title: string) => http.post<Course>('/courses/admin', { title }),
+  saveCourse: (id: number, body: CourseRequest) => http.put<Course>(`/courses/admin/${id}`, body),
+  publishCourse: (id: number) => http.post<Course>(`/courses/admin/${id}/publish`),
+  unpublishCourse: (id: number) => http.post<Course>(`/courses/admin/${id}/unpublish`),
+  deleteCourse: (id: number) => http.delete<void>(`/courses/admin/${id}`),
+  addCourseLesson: (id: number, lesson: { title: string; kind: LessonKind }) => http.post<CourseLesson>(`/courses/admin/${id}/lessons`, lesson),
+  updateCourseLesson: (id: number, lessonId: number, lesson: { title: string; kind: LessonKind }) => http.put<CourseLesson>(`/courses/admin/${id}/lessons/${lessonId}`, lesson),
+  reorderCourseLessons: (id: number, ids: number[]) => http.put<CourseLesson[]>(`/courses/admin/${id}/lessons/order`, { ids }),
+  courseLessonPage: (id: number, lessonId: number, signal?: AbortSignal) => http.get<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, undefined, signal),
+  saveCourseLessonPage: (id: number, lessonId: number, page: { videoUrl: string; objective: string; body: string }) => http.put<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, page),
+  removeCourseLesson: (id: number, lessonId: number) => http.delete<void>(`/courses/admin/${id}/lessons/${lessonId}`),
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),
   deleteCategory: (id: number) => http.delete<void>(`/admin/categories/${id}`),

@@ -1,0 +1,157 @@
+package com.brandonkamga.lescracks.course.application;
+
+import com.brandonkamga.lescracks.course.domain.model.Course;
+import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonContent;
+import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
+import com.brandonkamga.lescracks.course.domain.port.CourseStore;
+import com.brandonkamga.lescracks.course.domain.port.LessonStore;
+import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
+import com.brandonkamga.lescracks.shared.paging.PageQuery;
+import com.brandonkamga.lescracks.shared.paging.Paged;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
+
+/** Copying fakes: a change that is not saved through the store is not seen by the next read, as with a database. */
+final class InMemoryCourses {
+
+    private InMemoryCourses() {
+    }
+
+    static final class Courses implements CourseStore {
+        private final Map<Long, Course> rows = new LinkedHashMap<>();
+        private final AtomicLong ids = new AtomicLong(1);
+
+        @Override
+        public Paged<Course> listAll(PageQuery page) {
+            List<Course> sorted = rows.values().stream()
+                    .sorted(Comparator.comparing(Course::getUpdatedAt).reversed().thenComparing(Course::getId, Comparator.reverseOrder()))
+                    .map(Courses::copy).toList();
+            int from = Math.min(page.page() * page.size(), sorted.size());
+            return new Paged<>(sorted.subList(from, Math.min(from + page.size(), sorted.size())), page.page(), page.size(), sorted.size());
+        }
+
+        @Override
+        public Optional<Course> findById(Long id) {
+            return Optional.ofNullable(rows.get(id)).map(Courses::copy);
+        }
+
+        @Override
+        public boolean slugTaken(String slug) {
+            return rows.values().stream().anyMatch(course -> course.getSlug().equals(slug));
+        }
+
+        @Override
+        public Course save(Course course) {
+            Course stored = copy(course);
+            if (stored.getId() == null) stored.setId(ids.getAndIncrement());
+            rows.put(stored.getId(), stored);
+            return copy(stored);
+        }
+
+        @Override
+        public void delete(Long id) {
+            rows.remove(id);
+            rows.values().forEach(course -> {
+                if (id.equals(course.getNextCourseId())) course.setNextCourseId(null);
+            });
+        }
+
+        private static Course copy(Course course) {
+            Course copy = course.toBuilder().build();
+            copy.setTagIds(new HashSet<>(course.getTagIds()));
+            return copy;
+        }
+    }
+
+    static final class Lessons implements LessonStore {
+        private final Map<Long, Lesson> rows = new LinkedHashMap<>();
+        private final Map<Long, LessonContent> contents = new HashMap<>();
+        private final AtomicLong ids = new AtomicLong(1);
+
+        @Override
+        public List<Lesson> list(Long courseId) {
+            return rows.values().stream().filter(lesson -> lesson.courseId().equals(courseId))
+                    .sorted(Comparator.comparingInt(Lesson::position).thenComparing(Lesson::id)).toList();
+        }
+
+        @Override
+        public Optional<Lesson> find(Long courseId, Long id) {
+            return Optional.ofNullable(rows.get(id)).filter(lesson -> lesson.courseId().equals(courseId));
+        }
+
+        @Override
+        public boolean slugTaken(Long courseId, String slug) {
+            return list(courseId).stream().anyMatch(lesson -> lesson.slug().equals(slug));
+        }
+
+        @Override
+        public Map<Long, Integer> countByCourse(Collection<Long> courseIds) {
+            Map<Long, Integer> counts = new HashMap<>();
+            rows.values().stream().filter(lesson -> courseIds.contains(lesson.courseId()))
+                    .forEach(lesson -> counts.merge(lesson.courseId(), 1, Integer::sum));
+            return counts;
+        }
+
+        @Override
+        public Lesson save(Lesson lesson) {
+            Lesson stored = lesson.id() == null
+                    ? new Lesson(ids.getAndIncrement(), lesson.courseId(), lesson.slug(), lesson.position(), lesson.kind(), lesson.title(), lesson.createdAt(), lesson.updatedAt())
+                    : lesson;
+            rows.put(stored.id(), stored);
+            return stored;
+        }
+
+        @Override
+        public void arrange(Long courseId, List<Long> orderedIds) {
+            for (int position = 0; position < orderedIds.size(); position++) {
+                Lesson lesson = rows.get(orderedIds.get(position));
+                if (lesson != null && lesson.courseId().equals(courseId)) rows.put(lesson.id(), lesson.at(position));
+            }
+        }
+
+        @Override
+        public Optional<LessonContent> findContent(Long lessonId) {
+            if (!rows.containsKey(lessonId)) return Optional.empty();
+            return Optional.of(contents.getOrDefault(lessonId, new LessonContent(lessonId, null, "", "")));
+        }
+
+        @Override
+        public void saveContent(LessonContent content, Instant now) {
+            contents.put(content.lessonId(), content);
+        }
+
+        @Override
+        public void delete(Long id) {
+            rows.remove(id);
+            contents.remove(id);
+        }
+    }
+
+    static final class Questions implements QuestionStore {
+        private final Map<Long, List<LessonQuestion>> byLesson = new HashMap<>();
+        private final AtomicLong ids = new AtomicLong(1);
+
+        @Override
+        public List<LessonQuestion> list(Long lessonId) {
+            return byLesson.getOrDefault(lessonId, List.of()).stream().sorted(Comparator.comparingInt(LessonQuestion::position)).toList();
+        }
+
+        @Override
+        public void replace(Long lessonId, List<LessonQuestion> questions, Instant now) {
+            Map<String, Long> known = new HashMap<>();
+            byLesson.getOrDefault(lessonId, List.of()).forEach(question -> known.put(question.key(), question.id()));
+            byLesson.put(lessonId, questions.stream().map(question -> new LessonQuestion(known.getOrDefault(question.key(), ids.getAndIncrement()), lessonId,
+                    question.key(), question.position(), question.form(), question.stem(), question.options(), question.explanation())).toList());
+        }
+    }
+}
