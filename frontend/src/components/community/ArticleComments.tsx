@@ -181,17 +181,20 @@ interface ArticleCommentsProps {
   resourceId: number;
   /** Where the reader comes back after signing in. */
   returnPath: string;
+  /** For the analytics events: the slug of the article or of the lesson. */
   articleSlug: string;
+  /** What the discussion hangs under; an article by default. */
+  kind?: 'article' | 'lesson';
   /** Reports the number of visible comments, for the counters kept elsewhere on the page. */
   onCountChange?: (count: number) => void;
 }
 
-/** The discussion under an article: anyone reads it, members write, reply one level deep and report. */
-export default function ArticleComments({ resourceId, returnPath, articleSlug, onCountChange }: ArticleCommentsProps) {
+/** The discussion under an article or a lesson: anyone reads it, members write, reply one level deep and report. */
+export default function ArticleComments({ resourceId, returnPath, articleSlug, kind = 'article', onCountChange }: ArticleCommentsProps) {
   const { hash } = useLocation();
   const { isLoading, isSignedIn, isAdmin, signIn } = useSession();
   const member = isSignedIn && !isAdmin;
-  const threads = useApi((signal) => api.comments(resourceId, signal), [resourceId, isSignedIn]);
+  const threads = useApi((signal) => (kind === 'lesson' ? api.lessonComments(resourceId, signal) : api.comments(resourceId, signal)), [resourceId, kind, isSignedIn]);
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
   const list = threads.data ?? [];
   const count = list.reduce((total, thread) => total + (thread.comment.removed ? 0 : 1) + thread.replies.length, 0);
@@ -205,8 +208,8 @@ export default function ArticleComments({ resourceId, returnPath, articleSlug, o
   }, [threads.data, hash]);
 
   async function post(body: string, parentId?: number) {
-    await api.postComment(resourceId, body, parentId);
-    track(parentId ? 'Réponse publiée' : 'Commentaire publié', { article: articleSlug });
+    await (kind === 'lesson' ? api.postLessonComment(resourceId, body, parentId) : api.postComment(resourceId, body, parentId));
+    track(parentId ? 'Réponse publiée' : 'Commentaire publié', kind === 'lesson' ? { lesson: articleSlug } : { article: articleSlug });
     setReplyingTo(null);
     threads.reload();
   }
