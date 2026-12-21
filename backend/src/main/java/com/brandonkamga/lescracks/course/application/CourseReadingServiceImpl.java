@@ -69,8 +69,8 @@ public class CourseReadingServiceImpl implements CourseReadingService {
         if (account != null) progress.lessonProgress(account, ids).stream().filter(LessonProgress::done).forEach(lesson -> done.merge(lesson.courseId(), 1, Integer::sum));
         Paged<CourseCard> cards = found.map(course -> new CourseCard(course, themeName(themes, course), tagNames(tags, course), counts.getOrDefault(course.getId(), 0),
                 account == null ? null : done.getOrDefault(course.getId(), 0)));
-        return new CourseListing(cards, facets(courses.countPublishedByCategory(), taxonomy.findCategories(courses.countPublishedByCategory().keySet()), Category::getName),
-                facets(courses.countPublishedByTag(), taxonomy.findTags(courses.countPublishedByTag().keySet()), Tag::getName));
+        return new CourseListing(cards, facets(courses.countPublishedByCategory(), taxonomy.findCategories(courses.countPublishedByCategory().keySet()), Category::getName, Category::getSlug),
+                facets(courses.countPublishedByTag(), taxonomy.findTags(courses.countPublishedByTag().keySet()), Tag::getName, tag -> null));
     }
 
     @Override
@@ -151,9 +151,9 @@ public class CourseReadingServiceImpl implements CourseReadingService {
         return course.getTagIds().stream().map(tags::get).filter(tag -> tag != null).map(Tag::getName).sorted(String.CASE_INSENSITIVE_ORDER).toList();
     }
 
-    private static <T> List<Facet> facets(Map<Long, Long> counts, Map<Long, T> named, Function<T, String> name) {
+    private static <T> List<Facet> facets(Map<Long, Long> counts, Map<Long, T> named, Function<T, String> name, Function<T, String> slug) {
         return counts.entrySet().stream().filter(entry -> named.containsKey(entry.getKey()))
-                .map(entry -> new Facet(entry.getKey(), name.apply(named.get(entry.getKey())), entry.getValue()))
+                .map(entry -> new Facet(entry.getKey(), name.apply(named.get(entry.getKey())), slug.apply(named.get(entry.getKey())), entry.getValue()))
                 .sorted(Comparator.comparingLong(Facet::courses).reversed().thenComparing(Facet::name)).toList();
     }
 }
