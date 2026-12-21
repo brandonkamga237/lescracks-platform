@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { X } from '@/components/icons';
 
 import CatalogFilterSheet from '@/components/catalog/CatalogFilterSheet';
@@ -16,6 +16,7 @@ import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SpaceHeader } from '@/components/ui/space-header';
 import { useApi } from '@/hooks/useApi';
+import { useSession } from '@/hooks/useSession';
 import { LIST_PAGE_SIZE } from '@/lib/filters';
 import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
@@ -35,6 +36,10 @@ export default function Courses() {
   const tagId = positive(params.get('tag'));
   const themeSlug = params.get('theme') ?? undefined;
   const [progress, setProgress] = useState<Progress | undefined>();
+  const { isSignedIn, isAdmin } = useSession();
+  // A member with questions to review is offered the sitting; an administrator has no review.
+  const review = useApi((signal) => (isSignedIn && !isAdmin ? api.review(signal) : Promise.resolve(null)), [isSignedIn, isAdmin]);
+  const due = review.data?.due ?? 0;
 
   // The themes and tags are counted over every published course, so one cheap call gives them whatever the filters.
   const facets = useApi((signal) => api.courses({ size: 1 }, signal), [], 'course-facets');
@@ -76,7 +81,8 @@ export default function Courses() {
     <>
       <SEO title="Cours" description="Les cours LesCracks : des leçons à suivre dans l’ordre ou à la carte, avec des questions pour vérifier ce que tu retiens." url="/cours" />
       <SpaceHeader title="Cours" meta={!catalog.loading && !catalog.error ? `${total} cours` : undefined}
-        lead="Des leçons à lire, à regarder et à pratiquer, avec des questions pour vérifier ce que tu retiens." />
+        lead="Des leçons à lire, à regarder et à pratiquer, avec des questions pour vérifier ce que tu retiens."
+        action={due > 0 ? <Button asChild variant="secondary"><Link to="/cours/revision">Réviser · {due} question{due > 1 ? 's' : ''}</Link></Button> : undefined} />
 
       <Container className="grid gap-x-10 gap-y-5 pb-20 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-page/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
