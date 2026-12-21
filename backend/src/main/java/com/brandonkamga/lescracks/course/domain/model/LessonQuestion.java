@@ -23,6 +23,10 @@ public record LessonQuestion(Long id, Long lessonId, String key, int position, Q
         options = List.copyOf(options);
     }
 
+    public LessonQuestion at(int newPosition) {
+        return new LessonQuestion(id, lessonId, key, newPosition, form, stem, options, explanation);
+    }
+
     /** A question as the editor writes it, checked against every rule; the store gives it its id. */
     public static LessonQuestion written(String key, int position, QuestionForm form, String stem, List<QuestionOption> options, String explanation) {
         if (key == null || !KEY.matcher(key).matches()) throw new BadRequestException("Une question porte un repère de 1 à 40 lettres, chiffres, tirets.");

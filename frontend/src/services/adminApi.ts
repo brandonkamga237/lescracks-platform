@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind, LessonPage } from '@/services/types';
+import type { Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonKind, LessonPage, CourseImport } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -137,6 +137,17 @@ async function downloadCsv(path: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+function downloadText(text: string, filename: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const adminApi = {
   login: (username: string, password: string) => http.post('/admin/auth/login', { username, password }),
   me: () => http.get<{ username: string; role: string }>('/admin/auth/me'),
@@ -196,6 +207,9 @@ export const adminApi = {
   reorderCourseLessons: (id: number, ids: number[]) => http.put<CourseLesson[]>(`/courses/admin/${id}/lessons/order`, { ids }),
   courseLessonPage: (id: number, lessonId: number, signal?: AbortSignal) => http.get<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, undefined, signal),
   saveCourseLessonPage: (id: number, lessonId: number, page: { videoUrl: string; objective: string; body: string }) => http.put<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page`, page),
+  addCourseLessonQuestions: (id: number, lessonId: number, text: string) => http.post<LessonPage>(`/courses/admin/${id}/lessons/${lessonId}/page/questions`, { text }),
+  exportCourse: async (id: number, filename: string) => downloadText((await http.get<{ markdown: string }>(`/courses/admin/${id}/markdown`)).markdown, filename),
+  importCourse: (id: number, markdown: string) => http.post<CourseImport>(`/courses/admin/${id}/markdown`, { markdown }),
   removeCourseLesson: (id: number, lessonId: number) => http.delete<void>(`/courses/admin/${id}/lessons/${lessonId}`),
   createCategory: (name: string) => http.post<Category>('/admin/categories', { name }),
   renameCategory: (id: number, name: string) => http.put<Category>(`/admin/categories/${id}`, { name }),

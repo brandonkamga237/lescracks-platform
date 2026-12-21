@@ -126,6 +126,13 @@ final class InMemoryCourses {
         }
 
         @Override
+        public Map<Long, LessonContent> findContents(Collection<Long> lessonIds) {
+            Map<Long, LessonContent> found = new HashMap<>();
+            lessonIds.forEach(id -> findContent(id).ifPresent(content -> found.put(id, content)));
+            return found;
+        }
+
+        @Override
         public void saveContent(LessonContent content, Instant now) {
             contents.put(content.lessonId(), content);
         }
@@ -144,6 +151,16 @@ final class InMemoryCourses {
         @Override
         public List<LessonQuestion> list(Long lessonId) {
             return byLesson.getOrDefault(lessonId, List.of()).stream().sorted(Comparator.comparingInt(LessonQuestion::position)).toList();
+        }
+
+        @Override
+        public Map<Long, List<LessonQuestion>> listByLessons(Collection<Long> lessonIds) {
+            Map<Long, List<LessonQuestion>> found = new HashMap<>();
+            lessonIds.forEach(id -> {
+                List<LessonQuestion> held = list(id);
+                if (!held.isEmpty()) found.put(id, held);
+            });
+            return found;
         }
 
         @Override

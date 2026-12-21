@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +96,16 @@ class JdbcLessonStore implements LessonStore {
         return jdbc.sql("SELECT id, video_url, objective, body FROM course_lessons WHERE id = :id").param("id", lessonId)
                 .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("video_url"), row.getString("objective"), row.getString("body")))
                 .optional();
+    }
+
+    @Override
+    public Map<Long, LessonContent> findContents(Collection<Long> lessonIds) {
+        if (lessonIds.isEmpty()) return Map.of();
+        Map<Long, LessonContent> found = new HashMap<>();
+        jdbc.sql("SELECT id, video_url, objective, body FROM course_lessons WHERE id = ANY(:ids)").param("ids", lessonIds.toArray(Long[]::new))
+                .query((row, number) -> new LessonContent(row.getLong("id"), row.getString("video_url"), row.getString("objective"), row.getString("body")))
+                .list().forEach(content -> found.put(content.lessonId(), content));
+        return found;
     }
 
     @Override

@@ -86,4 +86,20 @@ class JdbcQuestionStoreIT extends PostgresIT {
         lessons.delete(stash);
         assertThat(questions.list(stash)).isEmpty();
     }
+
+    @Test
+    @DisplayName("the questions of several lessons come back in one read, each list in lesson order, a lesson without any absent")
+    void byLessons() {
+        Long stash = lesson("stash");
+        Long other = lesson("other");
+        Long empty = lesson("empty");
+        questions.replace(stash, List.of(question("b", 1, "Deuxième ?"), question("a", 0, "Première ?")), NOW);
+        questions.replace(other, List.of(question("a", 0, "Ailleurs ?")), NOW);
+
+        var read = questions.listByLessons(List.of(stash, other, empty));
+
+        assertThat(read).containsOnlyKeys(stash, other);
+        assertThat(read.get(stash)).extracting(LessonQuestion::key).containsExactly("a", "b");
+        assertThat(questions.listByLessons(List.of())).isEmpty();
+    }
 }

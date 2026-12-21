@@ -98,4 +98,31 @@ class LessonPageServiceTest {
         assertThatThrownBy(() -> service.requirePage(2L, lesson.id())).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.savePage(2L, lesson.id(), new LessonPageDraft(null, "", ""))).isInstanceOf(NotFoundException.class);
     }
+
+    @Test
+    @DisplayName("pasted questions are added after the text; one already known by its statement is rewritten in place")
+    void addsPastedQuestions() {
+        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", "Avant\n\n" + QUESTION));
+        Long known = questions.list(lesson.id()).get(0).id();
+
+        LessonPage page = service.addToPage(1L, lesson.id(), "Une note.\n\n? Que fait `git stash` ?\n- Rien\n+ Il range\n> Reformulé.\n\n? Nouvelle ?\n- non\n+ oui\n> Parce que.");
+
+        assertThat(questions.list(lesson.id())).extracting(LessonQuestion::stem).containsExactly("Que fait `git stash` ?", "Nouvelle ?");
+        assertThat(questions.list(lesson.id()).get(0).id()).isEqualTo(known);
+        assertThat(questions.list(lesson.id()).get(0).explanation()).isEqualTo("Reformulé.");
+        assertThat(questions.list(lesson.id())).extracting(LessonQuestion::position).containsExactly(0, 1);
+        assertThat(lessons.findContent(lesson.id()).orElseThrow().body()).isEqualTo("Avant\n\n::question[stash1]\n\nUne note.\n\n::question[" + questions.list(lesson.id()).get(1).key() + "]");
+        assertThat(page.content().body()).contains("Reformulé.").contains("Une note.");
+    }
+
+    @Test
+    @DisplayName("a pasted question that breaks a rule adds nothing")
+    void refusesPastedQuestions() {
+        service.savePage(1L, lesson.id(), new LessonPageDraft(null, "", "Texte d’origine"));
+
+        assertThatThrownBy(() -> service.addToPage(1L, lesson.id(), "? Sans bonne réponse ?\n- a\n- b\n> pourquoi")).isInstanceOf(BadRequestException.class);
+
+        assertThat(lessons.findContent(lesson.id()).orElseThrow().body()).isEqualTo("Texte d’origine");
+        assertThat(questions.list(lesson.id())).isEmpty();
+    }
 }

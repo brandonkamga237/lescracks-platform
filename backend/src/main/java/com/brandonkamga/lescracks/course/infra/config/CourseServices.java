@@ -3,6 +3,8 @@ package com.brandonkamga.lescracks.course.infra.config;
 import com.brandonkamga.lescracks.course.application.CourseAuthoringService;
 import com.brandonkamga.lescracks.course.application.CourseAuthoringServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
+import com.brandonkamga.lescracks.course.application.CourseMarkdownService;
+import com.brandonkamga.lescracks.course.application.CourseMarkdownServiceImpl;
 import com.brandonkamga.lescracks.course.application.LessonPageService;
 import com.brandonkamga.lescracks.course.application.LessonPageServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
@@ -26,5 +28,10 @@ public class CourseServices {
     @Bean
     LessonPageService lessonPageService(TransactionalServices transactional, LessonStore lessons, QuestionStore questions) {
         return transactional.wrap(LessonPageService.class, new LessonPageServiceImpl(lessons, questions, Clock.systemUTC()));
+    }
+
+    @Bean
+    CourseMarkdownService courseMarkdownService(TransactionalServices transactional, CourseAuthoringService authoring, LessonStore lessons, QuestionStore questions) {
+        return transactional.wrap(CourseMarkdownService.class, new CourseMarkdownServiceImpl(authoring, lessons, questions, Clock.systemUTC()));
     }
 }

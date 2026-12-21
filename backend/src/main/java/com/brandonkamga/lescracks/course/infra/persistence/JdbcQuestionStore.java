@@ -13,7 +13,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.enumOf;
@@ -41,6 +45,18 @@ class JdbcQuestionStore implements QuestionStore {
                 SELECT id, lesson_id, question_key, position, form, stem, options, explanation
                 FROM course_questions WHERE lesson_id = :lesson ORDER BY position, id""")
                 .param("lesson", lessonId).query(row).list();
+    }
+
+    @Override
+    public Map<Long, List<LessonQuestion>> listByLessons(Collection<Long> lessonIds) {
+        if (lessonIds.isEmpty()) return Map.of();
+        Map<Long, List<LessonQuestion>> byLesson = new LinkedHashMap<>();
+        jdbc.sql("""
+                SELECT id, lesson_id, question_key, position, form, stem, options, explanation
+                FROM course_questions WHERE lesson_id = ANY(:lessons) ORDER BY lesson_id, position, id""")
+                .param("lessons", lessonIds.toArray(Long[]::new)).query(row).list()
+                .forEach(question -> byLesson.computeIfAbsent(question.lessonId(), id -> new ArrayList<>()).add(question));
+        return byLesson;
     }
 
     @Override
