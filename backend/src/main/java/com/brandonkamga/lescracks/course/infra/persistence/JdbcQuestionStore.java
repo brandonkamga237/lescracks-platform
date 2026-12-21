@@ -13,7 +13,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.at;
@@ -43,6 +46,18 @@ class JdbcQuestionStore implements QuestionStore {
                 FROM course_questions q JOIN course_lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
                 WHERE q.id = :id AND c.status = 'PUBLISHED'""")
                 .param("id", id).query(row).optional();
+    }
+
+    @Override
+    public Map<Long, LessonQuestion> findPublishedByIds(Collection<Long> ids) {
+        if (ids.isEmpty()) return Map.of();
+        Map<Long, LessonQuestion> found = new LinkedHashMap<>();
+        jdbc.sql("""
+                SELECT q.id, q.lesson_id, q.question_key, q.position, q.form, q.stem, q.options, q.explanation
+                FROM course_questions q JOIN course_lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
+                WHERE q.id = ANY(:ids) AND c.status = 'PUBLISHED'""")
+                .param("ids", ids.toArray(Long[]::new)).query(row).list().forEach(question -> found.put(question.id(), question));
+        return found;
     }
 
     @Override

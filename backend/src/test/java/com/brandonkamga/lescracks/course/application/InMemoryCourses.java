@@ -11,6 +11,9 @@ import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
+import com.brandonkamga.lescracks.course.domain.port.ReviewStore;
+import com.brandonkamga.lescracks.course.domain.model.DueRef;
+import com.brandonkamga.lescracks.course.domain.model.ReviewSchedule;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
@@ -113,7 +116,7 @@ final class InMemoryCourses {
     }
 
     static final class Lessons implements LessonStore {
-        private final Map<Long, Lesson> rows = new LinkedHashMap<>();
+        final Map<Long, Lesson> rows = new LinkedHashMap<>();
         private final Map<Long, LessonContent> contents = new HashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
 
@@ -184,6 +187,13 @@ final class InMemoryCourses {
         final java.util.Set<Long> publishedLessons = new HashSet<>();
 
         @Override
+        public Map<Long, LessonQuestion> findPublishedByIds(Collection<Long> ids) {
+            Map<Long, LessonQuestion> found = new HashMap<>();
+            ids.forEach(id -> findPublished(id).ifPresent(question -> found.put(id, question)));
+            return found;
+        }
+
+        @Override
         public Optional<LessonQuestion> findPublished(Long id) {
             return byLesson.values().stream().flatMap(List::stream).filter(question -> question.id().equals(id))
                     .filter(question -> publishedLessons.contains(question.lessonId())).findFirst();
@@ -241,6 +251,63 @@ final class InMemoryCourses {
         @Override
         public void complete(Long accountId, Long lessonId, Instant now) {
             completions.add(accountId + ":" + lessonId);
+        }
+    }
+
+    /** Boxes and due dates kept like rows; where a question was met comes from the lessons and the published set of the questions fake. */
+    static final class Review implements ReviewStore {
+        private record Row(int box, Instant due) {
+        }
+
+        private final Lessons lessons;
+        private final Questions questions;
+        private final Map<String, Row> rows = new LinkedHashMap<>();
+
+        Review(Lessons lessons, Questions questions) {
+            this.lessons = lessons;
+            this.questions = questions;
+        }
+
+        private static String key(Long account, Long question) {
+            return account + ":" + question;
+        }
+
+        int boxOf(Long account, Long question) {
+            return rows.get(key(account, question)).box();
+        }
+
+        @Override
+        public void noteLessonAnswer(Long accountId, Long questionId, boolean correct, Instant now) {
+            Row known = rows.get(key(accountId, questionId));
+            Instant tomorrow = now.plus(java.time.Duration.ofDays(ReviewSchedule.daysIn(1)));
+            if (known == null || !correct) rows.put(key(accountId, questionId), new Row(1, tomorrow));
+        }
+
+        @Override
+        public void noteReviewAnswer(Long accountId, Long questionId, boolean correct, Instant now) {
+            Row known = rows.get(key(accountId, questionId));
+            if (known == null) return;
+            int box = ReviewSchedule.boxAfter(known.box(), correct);
+            rows.put(key(accountId, questionId), new Row(box, now.plus(java.time.Duration.ofDays(ReviewSchedule.daysIn(box)))));
+        }
+
+        @Override
+        public long countDue(Long accountId, Instant now) {
+            return due(accountId, now, Integer.MAX_VALUE).size();
+        }
+
+        @Override
+        public List<DueRef> due(Long accountId, Instant now, int limit) {
+            return rows.entrySet().stream().filter(entry -> entry.getKey().startsWith(accountId + ":") && !entry.getValue().due().isAfter(now))
+                    .sorted(Map.Entry.comparingByValue(Comparator.comparing(Row::due)))
+                    .map(entry -> Long.valueOf(entry.getKey().substring(entry.getKey().indexOf(':') + 1)))
+                    .filter(id -> questions.findPublished(id).isPresent())
+                    .limit(limit)
+                    .map(id -> {
+                        LessonQuestion question = questions.findPublished(id).orElseThrow();
+                        Lesson lesson = lessons.rows.get(question.lessonId());
+                        return new DueRef(id, "course-" + lesson.courseId(), "Cours " + lesson.courseId(), lesson.slug(), lesson.title(), rows.get(key(accountId, id)).box());
+                    }).toList();
         }
     }
 }
