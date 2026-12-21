@@ -823,6 +823,7 @@ export interface ReaderQuestion {
 }
 
 export interface LessonReading {
+  id: number;
   courseSlug: string;
   courseTitle: string;
   slug: string;
