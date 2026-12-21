@@ -1,7 +1,9 @@
 package com.brandonkamga.lescracks.course.domain.port;
 
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +25,11 @@ public interface LessonStore {
 
     /** Gives the lessons the positions 0, 1, 2… in the order of the ids, in one statement. */
     void arrange(Long courseId, List<Long> orderedIds);
+
+    /** What the lesson's page holds. Kept apart from the lesson so a list never carries the texts. */
+    Optional<LessonContent> findContent(Long lessonId);
+
+    void saveContent(LessonContent content, Instant now);
 
     void delete(Long id);
 }

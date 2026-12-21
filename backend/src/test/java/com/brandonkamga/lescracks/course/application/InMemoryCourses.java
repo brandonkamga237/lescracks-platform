@@ -2,11 +2,13 @@ package com.brandonkamga.lescracks.course.application;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -71,6 +73,7 @@ final class InMemoryCourses {
 
     static final class Lessons implements LessonStore {
         private final Map<Long, Lesson> rows = new LinkedHashMap<>();
+        private final Map<Long, LessonContent> contents = new HashMap<>();
         private final AtomicLong ids = new AtomicLong(1);
 
         @Override
@@ -115,8 +118,20 @@ final class InMemoryCourses {
         }
 
         @Override
+        public Optional<LessonContent> findContent(Long lessonId) {
+            if (!rows.containsKey(lessonId)) return Optional.empty();
+            return Optional.of(contents.getOrDefault(lessonId, new LessonContent(lessonId, null, "", "")));
+        }
+
+        @Override
+        public void saveContent(LessonContent content, Instant now) {
+            contents.put(content.lessonId(), content);
+        }
+
+        @Override
         public void delete(Long id) {
             rows.remove(id);
+            contents.remove(id);
         }
     }
 }

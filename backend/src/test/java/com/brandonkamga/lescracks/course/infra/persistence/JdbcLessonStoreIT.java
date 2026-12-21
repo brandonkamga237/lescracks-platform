@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.course.infra.persistence;
 
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
@@ -123,5 +124,27 @@ class JdbcLessonStoreIT extends PostgresIT {
 
         courses.delete(git);
         assertThat(lessons.list(git)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a new lesson has an empty page; saving its content keeps the text and touches nothing else of the lesson")
+    void content() {
+        Long git = course("git");
+        Lesson saved = lesson(git, "stash", 0);
+        assertThat(lessons.findContent(saved.id()).orElseThrow()).isEqualTo(new LessonContent(saved.id(), null, "", ""));
+
+        lessons.saveContent(LessonContent.of(saved.id(), "https://youtu.be/dQw4w9WgXcQ", "Ranger son travail", "Du texte\n\n::question[a]"), NOW.plusSeconds(30));
+
+        LessonContent read = lessons.findContent(saved.id()).orElseThrow();
+        assertThat(read.videoUrl()).isEqualTo("https://youtu.be/dQw4w9WgXcQ");
+        assertThat(read.objective()).isEqualTo("Ranger son travail");
+        assertThat(read.body()).isEqualTo("Du texte\n\n::question[a]");
+        Lesson after = lessons.find(git, saved.id()).orElseThrow();
+        assertThat(after.title()).isEqualTo(saved.title());
+        assertThat(after.updatedAt()).isEqualTo(NOW.plusSeconds(30));
+        assertThat(lessons.findContent(999_999L)).isEmpty();
+
+        lessons.saveContent(LessonContent.of(saved.id(), "", "", ""), NOW.plusSeconds(60));
+        assertThat(lessons.findContent(saved.id()).orElseThrow().videoUrl()).isNull();
     }
 }
