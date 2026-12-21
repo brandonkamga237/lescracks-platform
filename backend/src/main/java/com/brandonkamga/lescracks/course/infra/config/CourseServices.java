@@ -17,6 +17,7 @@ import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
 import com.brandonkamga.lescracks.course.domain.port.QuestionStore;
 import com.brandonkamga.lescracks.course.domain.port.ReviewStore;
 import com.brandonkamga.lescracks.shared.config.TransactionalServices;
+import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 
 import org.springframework.context.annotation.Bean;
@@ -28,8 +29,9 @@ import java.time.Clock;
 public class CourseServices {
 
     @Bean
-    CourseAuthoringService courseAuthoringService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, TaxonomyService taxonomy) {
-        return transactional.wrap(CourseAuthoringService.class, new CourseAuthoringServiceImpl(courses, lessons, taxonomy, Clock.systemUTC()));
+    CourseAuthoringService courseAuthoringService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, TaxonomyService taxonomy,
+                                                 EngagementCounts engagement) {
+        return transactional.wrap(CourseAuthoringService.class, new CourseAuthoringServiceImpl(courses, lessons, taxonomy, engagement, Clock.systemUTC()));
     }
 
     @Bean

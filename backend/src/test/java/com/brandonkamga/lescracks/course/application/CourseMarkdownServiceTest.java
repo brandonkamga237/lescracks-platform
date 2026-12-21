@@ -5,6 +5,7 @@ import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.course.domain.model.LessonKind;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
+import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 import com.brandonkamga.lescracks.support.InMemoryTaxonomy;
@@ -18,6 +19,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 
+import static org.mockito.Mockito.mock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -45,7 +47,7 @@ class CourseMarkdownServiceTest {
     private final InMemoryCourses.Lessons lessons = new InMemoryCourses.Lessons();
     private final InMemoryCourses.Questions questions = new InMemoryCourses.Questions();
     private final InMemoryTaxonomy taxonomy = new InMemoryTaxonomy();
-    private final CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, CLOCK);
+    private final CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, mock(EngagementCounts.class), CLOCK);
     private final CourseMarkdownService service = new CourseMarkdownServiceImpl(authoring, lessons, questions, CLOCK);
     private Long course;
 
