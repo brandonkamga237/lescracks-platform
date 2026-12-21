@@ -79,6 +79,6 @@ public class ExamRegistrationServiceImpl implements ExamRegistrationService {
     }
 
     private static RegistrationView view(Exam exam, ExamRegistration registration) {
-        return new RegistrationView(exam.getSlug(), exam.getTitle(), registration.getStatus(), registration.getCreatedAt());
+        return new RegistrationView(exam.getSlug(), exam.getTitle(), registration.getStatus(), registration.getCreatedAt(), registration.getOpensAt());
     }
 }
