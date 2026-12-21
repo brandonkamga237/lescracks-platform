@@ -12,6 +12,8 @@ import com.brandonkamga.lescracks.exam.application.ExamFilesServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamGradingService;
 import com.brandonkamga.lescracks.exam.application.ExamGradingServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamImageService;
+import com.brandonkamga.lescracks.exam.application.ExamProofs;
+import com.brandonkamga.lescracks.exam.application.ExamProofsImpl;
 import com.brandonkamga.lescracks.exam.application.ExamImageServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamRegistrationService;
 import com.brandonkamga.lescracks.exam.application.ExamRegistrationServiceImpl;
@@ -73,6 +75,11 @@ public class ExamServices {
                                           Mailer mailer, ExamEvents events) {
         return transactional.wrap(ExamGradingService.class,
                 new ExamGradingServiceImpl(exams, variants, registrations, attempts, grades, results, accounts, mailer, events, Clock.systemUTC()));
+    }
+
+    @Bean
+    ExamProofs examProofs(TransactionalServices transactional, ExamStore exams, ExamAttemptStore attempts, ExamResultStore results, ExamGradeStore grades) {
+        return transactional.wrap(ExamProofs.class, new ExamProofsImpl(exams, attempts, results, grades));
     }
 
     /** Not transactional: a deposit goes to object storage in the middle, and each store call stands alone. */
