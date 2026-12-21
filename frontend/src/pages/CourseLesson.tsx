@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from '@/components/icons';
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, HelpCircle } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import ArticleComments from '@/components/community/ArticleComments';
-import SameTheme from '@/components/course/SameTheme';
+import CourseOutline from '@/components/course/CourseOutline';
+import CourseProgress from '@/components/course/CourseProgress';
 import QuestionCard from '@/components/course/QuestionCard';
+import SameTheme from '@/components/course/SameTheme';
 import { QuestionRefContext } from '@/components/editor/questionRefContext';
 import RichText from '@/components/editor/RichText';
 import { Button } from '@/components/ui/button';
@@ -14,25 +16,33 @@ import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
+import { formatMinutes, plural } from '@/lib/courseTime';
 import { coursePath } from '@/lib/slugs';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
 
-/** One lesson: its page, written like an article with the questions in place, and the way on. */
+/** One lesson: a page written like an article, with its questions in place, the course around it and the way on. */
 export default function CourseLesson() {
   const { slug = '', lessonSlug = '' } = useParams();
   const navigate = useNavigate();
   const { isSignedIn } = useSession();
   const request = useApi((signal) => api.courseLesson(slug, lessonSlug, signal), [slug, lessonSlug]);
+  // The same call as the course page, so the outline is there without a second wait when the reader comes from it.
+  const outline = useApi((signal) => api.course(slug, signal), [slug], `course:${slug}`);
   const lesson = request.data && request.data.slug === lessonSlug && request.data.courseSlug === slug ? request.data : null;
   const missing = request.error?.status === 404;
   const [finishing, setFinishing] = useState(false);
   const [failure, setFailure] = useState('');
 
+  const lines = !outline.loading && !outline.error ? outline.data?.lessons ?? [] : [];
+  const position = lines.findIndex((line) => line.slug === lessonSlug);
+  const line = position >= 0 ? lines[position] : null;
+  const done = lines.filter((item) => item.done).length;
+
   const renderQuestion = useCallback((key: string) => {
     const question = lesson?.questions.find((item) => item.key === key);
-    return question ? <QuestionCard question={question} onCorrect={request.reload} /> : null;
-  }, [lesson, request.reload]);
+    return question ? <QuestionCard question={question} onCorrect={() => { request.reload(); outline.reload(); }} /> : null;
+  }, [lesson, request.reload, outline.reload]);
 
   async function finish() {
     if (!lesson) return;
@@ -53,7 +63,7 @@ export default function CourseLesson() {
   return (
     <article>
       <SEO title={lesson ? `${lesson.title} · ${lesson.courseTitle}` : missing ? 'Leçon introuvable' : 'Leçon'} description={lesson?.objective || 'Une leçon des cours LesCracks.'} url={coursePath(slug, lessonSlug)} />
-      <Container className="pb-24 pt-8 sm:pt-10">
+      <Container className="pb-24 pt-6 sm:pt-8">
         <Link to={coursePath(slug)} className="inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{lesson?.courseTitle ?? 'Le cours'}</Link>
 
         {request.loading && !lesson && <Loading label="Chargement de la leçon…" className="mt-6 space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-64" /></Loading>}
@@ -61,32 +71,78 @@ export default function CourseLesson() {
         {request.error && !missing && <div className="mt-6"><ErrorState title="Cette leçon est momentanément indisponible." message={request.error.message} onRetry={request.reload} /></div>}
 
         {lesson && (
-          <div className="mx-auto mt-6 max-w-[46rem]">
-            {lesson.done && <p className="text-sm text-gold-ink">Terminée</p>}
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{lesson.title}</h1>
-            {lesson.objective && <p className="mt-4 text-lg leading-relaxed text-t2">{lesson.objective}</p>}
+          <div className="mt-4 grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+            {lines.length > 0 && (
+              <details className="rounded-card border border-line-soft bg-card lg:hidden">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm">
+                  <span className="font-medium">Leçon {position + 1} sur {lines.length}</span>
+                  <span className="flex items-center gap-2 text-t3">{done} terminée{done > 1 ? 's' : ''}<ChevronDown className="h-4 w-4" aria-hidden="true" /></span>
+                </summary>
+                <div className="border-t border-line-soft p-2"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} /></div>
+              </details>
+            )}
 
+            <div className="min-w-0 max-w-[46rem]">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-t3">
+                {position >= 0 && <span className="font-medium text-gold-ink">Leçon {position + 1} sur {lines.length}</span>}
+                {line && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{formatMinutes(line.minutes)}</span>}
+                {lesson.questions.length > 0 && <span className="flex items-center gap-1"><HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />{plural(lesson.questions.length, 'question')}</span>}
+                {lesson.done && <span className="text-gold-ink">Terminée</span>}
+              </p>
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-4xl">{lesson.title}</h1>
+              {lesson.objective && <p className="mt-4 text-lg leading-relaxed text-t2">{lesson.objective}</p>}
 
-            <QuestionRefContext.Provider value={renderQuestion}>
-              <RichText value={lesson.body} className="mt-6" />
-            </QuestionRefContext.Provider>
+              <QuestionRefContext.Provider value={renderQuestion}>
+                <RichText value={lesson.body} className="mt-8" />
+              </QuestionRefContext.Provider>
 
-            {failure && <p role="alert" className="mt-6 rounded-card border border-error/40 p-4 text-sm text-t1">{failure}</p>}
+              {failure && <p role="alert" className="mt-6 rounded-card border border-error/40 p-4 text-sm text-t1">{failure}</p>}
 
-            <nav aria-label="Navigation du cours" className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-              {lesson.previous
-                ? <Button asChild variant="quiet"><Link to={coursePath(slug, lesson.previous.slug)}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{lesson.previous.title}</Link></Button>
-                : <span />}
-              {canFinish
-                ? <Button type="button" disabled={finishing} onClick={() => void finish()}>{lesson.next ? 'Terminer et continuer' : 'Terminer la leçon'}</Button>
-                : lesson.next
-                  ? <Button asChild variant={lesson.done || lesson.questions.length === 0 ? 'primary' : 'secondary'}><Link to={coursePath(slug, lesson.next.slug)}>Leçon suivante<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
-                  : <Button asChild variant="secondary"><Link to={coursePath(slug)}>Retour au cours</Link></Button>}
-            </nav>
+              <nav aria-label="Navigation du cours" className="mt-12 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+                {lesson.previous
+                  ? (
+                    <Link to={coursePath(slug, lesson.previous.slug)} className="group rounded-card border border-line-soft bg-card p-4 transition-colors hover:border-gold-400/40">
+                      <span className="flex items-center gap-1.5 text-xs text-t4"><ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />Précédente</span>
+                      <span className="mt-1 block font-medium leading-snug transition-colors group-hover:text-gold-ink">{lesson.previous.title}</span>
+                    </Link>
+                  )
+                  : <span className="hidden sm:block" />}
+                {canFinish
+                  ? (
+                    <div className="flex flex-col justify-center rounded-card border border-gold-400/40 bg-gold-400/[0.06] p-4">
+                      <Button type="button" size="lg" disabled={finishing} onClick={() => void finish()}>{lesson.next ? 'Terminer et continuer' : 'Terminer la leçon'}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+                      {lesson.next && <span className="mt-2 text-center text-xs text-t3">Suivante : {lesson.next.title}</span>}
+                    </div>
+                  )
+                  : lesson.next
+                    ? (
+                      <Link to={coursePath(slug, lesson.next.slug)} className={`group rounded-card border p-4 text-right transition-colors hover:border-gold-400/60 ${lesson.done || lesson.questions.length === 0 ? 'border-gold-400/40 bg-gold-400/[0.06]' : 'border-line-soft bg-card'}`}>
+                        <span className="flex items-center justify-end gap-1.5 text-xs text-t4">Suivante<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                        <span className="mt-1 block font-medium leading-snug transition-colors group-hover:text-gold-ink">{lesson.next.title}</span>
+                      </Link>
+                    )
+                    : (
+                      <Link to={coursePath(slug)} className="group rounded-card border border-line-soft bg-card p-4 text-right transition-colors hover:border-gold-400/40">
+                        <span className="text-xs text-t4">Fin du cours</span>
+                        <span className="mt-1 block font-medium leading-snug transition-colors group-hover:text-gold-ink">Retour au cours</span>
+                      </Link>
+                    )}
+              </nav>
 
-            <SameTheme categoryId={lesson.categoryId} />
+              <SameTheme categoryId={lesson.categoryId} />
 
-            <ArticleComments kind="lesson" resourceId={lesson.id} returnPath={coursePath(slug, lessonSlug)} articleSlug={`${slug}/${lesson.slug}`} />
+              <ArticleComments kind="lesson" resourceId={lesson.id} returnPath={coursePath(slug, lessonSlug)} articleSlug={`${slug}/${lesson.slug}`} />
+            </div>
+
+            {lines.length > 0 && (
+              <aside aria-label="Sommaire du cours" className="hidden lg:block">
+                <div className="sticky top-6">
+                  <p className="px-2.5 text-sm font-semibold tracking-tight">{lesson.courseTitle}</p>
+                  {isSignedIn && done > 0 && <div className="mt-3 px-2.5"><CourseProgress done={done} lessons={lines.length} /></div>}
+                  <div className="mt-3"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} /></div>
+                </div>
+              </aside>
+            )}
           </div>
         )}
       </Container>
