@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
+import { Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
 import { durationLabel } from '@/lib/examSession';
+import { participantsLabel } from '@/lib/participants';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
 import type { ExamRegistration } from '@/services/types';
@@ -13,12 +15,13 @@ import type { ExamRegistration } from '@/services/types';
 interface ExamRegistrationBarProps {
   slug: string;
   durationMinutes: number;
+  participants: number;
 }
 
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
 
-/** Where the visitor stands with this exam: sign in, sign up, wait for the team, sit it. Administrators do not sit exams. */
-export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegistrationBarProps) {
+/** Where the visitor stands with this exam: sign in, then sit it. A member needs no one's leave. Administrators do not sit exams. */
+export default function ExamRegistrationBar({ slug, durationMinutes, participants }: ExamRegistrationBarProps) {
   const { isSignedIn, isAdmin, user, signIn } = useSession();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -31,11 +34,13 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
   if (isAdmin) return null;
   const registration = changed ?? mine.data ?? null;
 
-  async function act(action: () => Promise<ExamRegistration>) {
+  async function act(action: () => Promise<ExamRegistration>, then?: (registration: ExamRegistration) => void) {
     setBusy(true);
     setFailure('');
     try {
-      setChanged(await action());
+      const next = await action();
+      setChanged(next);
+      then?.(next);
     } catch (error) {
       setFailure(messageOf(error));
     } finally {
@@ -56,34 +61,34 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
     }
   }
 
-  const signUp = (label: string) => <Button type="button" disabled={busy} onClick={() => void act(() => api.registerForExam(slug))}>{label}</Button>;
+  // Signing up opens the access at once while a copy is free, so the confirmation to begin follows straight away.
+  const takeIt = () => <Button type="button" disabled={busy} onClick={() => void act(() => api.registerForExam(slug), (next) => { if (next.status === 'OPEN') setConfirming(true); })}>Passer l’examen</Button>;
   let line: string;
   let note: string | null = null;
   let action: React.ReactNode = null;
   if (!isSignedIn) {
-    line = 'Connecte-toi pour t’inscrire à cet examen.';
+    line = 'Connecte-toi avec ton compte LesCracks pour passer cet examen, sans autre démarche.';
     action = <Button type="button" onClick={() => signIn(pathname)}>Se connecter</Button>;
   } else if (mine.loading && !changed) {
-    line = 'Chargement de ton inscription…';
+    line = 'Chargement de ton accès…';
   } else if (!registration || registration.status === 'WITHDRAWN') {
-    const retired = registration?.status === 'WITHDRAWN';
     if (user && !user.verified) {
-      line = 'Vérifie ton adresse e-mail pour t’inscrire. Le lien t’a été envoyé à l’inscription.';
+      line = 'Confirme ton adresse e-mail pour passer cet examen : le lien de confirmation t’a été envoyé quand tu as créé ton compte.';
     } else {
-      line = retired ? 'Tu as retiré ton inscription.' : 'L’équipe valide chaque inscription, puis t’écrit quand ton accès est ouvert.';
+      line = registration ? 'Tu avais renoncé à cet examen, mais tu peux le passer quand tu veux, sans attendre l’accord de personne.' : 'Tu as un compte LesCracks, donc tu peux passer cet examen dès maintenant, quand tu veux, sans attendre l’accord de personne.';
       note = 'Si tu réussis, ton certificat a une page publique : toute personne qui en reçoit le lien y lit ton nom, l’examen et les compétences validées.';
-      action = signUp(retired ? 'M’inscrire de nouveau' : 'M’inscrire');
+      action = takeIt();
     }
   } else if (registration.status === 'PENDING') {
-    line = 'Ton inscription est envoyée. L’équipe l’examine et t’écrit dès que ton accès est ouvert.';
-    action = <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Retirer mon inscription</Button>;
+    line = 'Toutes les copies sont prises pour le moment. L’équipe en prépare de nouvelles et t’écrit dès que la tienne est prête.';
+    action = <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Retirer ma demande</Button>;
   } else if (registration.status === 'OPEN') {
     // eslint-disable-next-line react-hooks/purity
     const waiting = registration.opensAt !== null && Date.now() < Date.parse(registration.opensAt);
     line = waiting
       ? `Ta prochaine tentative s’ouvre le ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(registration.opensAt as string))}, avec un autre sujet.`
-      : registration.opensAt ? 'Ta prochaine tentative est ouverte, avec un autre sujet. Démarre quand tu es prêt : le décompte ne s’arrête plus.'
-        : 'Ton accès est ouvert. Relis les règles ci-dessous, puis démarre quand tu es prêt : le décompte ne s’arrête plus.';
+      : registration.opensAt ? 'Ta prochaine tentative est ouverte, avec un autre sujet : commence quand tu es prêt, car le décompte ne s’arrête plus une fois lancé.'
+        : 'Ton accès est ouvert : relis les règles ci-dessous et commence quand tu es prêt, car le décompte ne s’arrête plus une fois lancé.';
     action = waiting ? <Button asChild variant="secondary"><Link to={`/examens/${encodeURIComponent(slug)}/epreuve`}>Voir mon résultat</Link></Button> : (
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="quiet" disabled={busy} onClick={() => void act(() => api.withdrawFromExam(slug))}>Renoncer</Button>
@@ -91,7 +96,7 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
       </div>
     );
   } else if (registration.status === 'SITTING') {
-    line = 'Tu as commencé cette épreuve. Tu peux la rouvrir tant qu’il reste du temps, depuis n’importe quel appareil. Une fois envoyée, ton résultat s’y affiche quand l’équipe le publie.';
+    line = 'Tu as déjà commencé cette épreuve : tu peux la rouvrir depuis n’importe quel appareil tant qu’il reste du temps, et ton résultat s’y affichera dès que l’équipe l’aura publié.';
     action = <Button asChild><Link to={`/examens/${encodeURIComponent(slug)}/epreuve`}>Ouvrir mon épreuve</Link></Button>;
   } else {
     line = 'Ta demande n’a pas été retenue pour cet examen.';
@@ -102,6 +107,7 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
       <div className="min-w-0">
         <p className="text-sm font-medium text-t1">{line}</p>
         {note && <p className="mt-1 text-sm text-t3">{note}</p>}
+        {participantsLabel(participants) && <p className="mt-1 flex items-center gap-1.5 text-sm text-t2"><Users className="h-4 w-4 text-gold-ink" aria-hidden="true" />{participantsLabel(participants)}.</p>}
         {failure && <p role="alert" className="mt-1 text-sm text-error-ink">{failure}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
