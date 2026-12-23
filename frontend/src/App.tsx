@@ -36,8 +36,6 @@ const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
 const Exams = lazy(() => import('@/pages/Exams'));
 const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
 const ExamSitting = lazy(() => import('@/pages/ExamSitting'));
-const Tutorials = lazy(() => import('@/pages/Tutorials'));
-const TutorialDetail = lazy(() => import('@/pages/TutorialDetail'));
 
 // The back office is never part of a visitor's first load: it ships as its own chunk.
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
@@ -202,9 +200,8 @@ function AppRoutes() {
         {/* Verifying a code is done by a recruiter who has no account and wants none. */}
         <Route path="/attestations/:code" element={<Attestation />} />
         <Route path="/membres/:id" element={<MemberProfile />} />
-        <Route path="/tutoriels" element={<Tutorials />} />
-        <Route path="/tutoriels/:slug" element={<TutorialDetail />} />
-        <Route path="/talk" element={<Navigate to="/tutoriels" replace />} />
+        <Route path="/tutoriels/*" element={<Navigate to="/" replace />} />
+        <Route path="/talk" element={<Navigate to="/" replace />} />
         <Route path="/a-propos" element={<About />} />
         <Route path="/conditions-utilisation" element={<Terms />} />
         <Route path="/politique-confidentialite" element={<Privacy />} />
