@@ -124,7 +124,7 @@ function Grading({ question, onSave }: { question: AdminReviewQuestion; onSave: 
         <input type="number" min={0} max={question.points} value={points} onChange={(event) => setPoints(event.target.value)} className="input w-24" />
       </label>
       <label className="block min-w-0 flex-1">
-        <span className="block text-xs text-t3">Remarque pour l’équipe</span>
+        <span className="block text-xs text-t3">Remarque, lisible sur la page publique du certificat</span>
         <input type="text" maxLength={2000} value={comment} onChange={(event) => setComment(event.target.value)} className="input w-full" />
       </label>
       <button type="button" className="btn-primary" disabled={!valid || busy} onClick={() => void save()}>{proposed ? 'Confirmer' : 'Enregistrer'}</button>
