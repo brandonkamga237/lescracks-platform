@@ -61,7 +61,6 @@ const AdminSegments = lazy(() => import('@/pages/admin/AdminSegments'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
-const AdminTutorials = lazy(() => import('@/pages/admin/AdminTutorials'));
 const AdminExams = lazy(() => import('@/pages/admin/AdminExams'));
 const AdminCourses = lazy(() => import('@/pages/admin/AdminCourses'));
 const AdminExamPreview = lazy(() => import('@/pages/admin/AdminExamPreview'));
@@ -224,7 +223,7 @@ function AppRoutes() {
         <Route path="croissance/activation" element={<AdminActivation />} />
         <Route path="croissance/retention" element={<AdminRetention />} />
         <Route path="contenus" element={<AdminBlog />} />
-        <Route path="contenus/tutoriels" element={<AdminTutorials />} />
+        <Route path="contenus/tutoriels" element={<Navigate to="/admin/contenus" replace />} />
         <Route path="contenus/performance" element={<AdminPerformance />} />
         <Route path="contenus/opportunites" element={<AdminOpportunities />} />
         <Route path="contenus/commentaires" element={<AdminComments />} />
@@ -261,7 +260,7 @@ const MOVED_ADMIN_PAGES: Record<string, string> = {
   audience: '/admin/croissance/audience',
   blog: '/admin/contenus',
   ressources: '/admin/contenus',
-  tutoriels: '/admin/contenus/tutoriels',
+  tutoriels: '/admin/contenus',
   commentaires: '/admin/contenus/commentaires',
   evenements: '/admin/rendez-vous',
   utilisateurs: '/admin/membres',
