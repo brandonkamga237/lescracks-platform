@@ -189,6 +189,11 @@ final class InMemoryRecognition {
         }
 
         @Override
+        public Optional<Certificate> findByAttempt(Long attemptId) {
+            return rows.values().stream().filter(c -> attemptId.equals(c.getAttemptId())).findFirst();
+        }
+
+        @Override
         public boolean existsLiveForExam(Long userId, Long examId) {
             return rows.values().stream().anyMatch(c -> c.getUserId().equals(userId) && examId.equals(c.getExamId()) && c.getStatus() != CertificateStatus.REVOKED);
         }

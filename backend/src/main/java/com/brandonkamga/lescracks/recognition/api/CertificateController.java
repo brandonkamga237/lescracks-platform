@@ -9,6 +9,7 @@ import com.brandonkamga.lescracks.recognition.application.CertificateView;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -55,6 +56,15 @@ public class CertificateController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void issue(@Valid @RequestBody IssueRequest request) {
         certificates.issue(request.ids());
+    }
+
+    /** The certificate earned by an exam attempt; 204 when it earned none. */
+    @GetMapping("/admin/attempts/{attemptId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AdminCertificateResponse> forAttempt(@PathVariable Long attemptId) {
+        return certificates.findForAttempt(attemptId)
+                .map(certificate -> ResponseEntity.ok(AdminCertificateResponse.of(new CertificateView(certificate, null))))
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/admin/{id}/revoke")

@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.recognition.domain.model.Certificate;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 /** Attestations: prepared from an event, issued by the admin, verified by anyone. */
 public interface CertificateService {
@@ -19,6 +20,9 @@ public interface CertificateService {
 
     /** Issues the drafts among these ids and emails each holder; anything else is left as it is. */
     List<Certificate> issue(Collection<Long> ids);
+
+    /** The certificate an exam attempt earned, revoked or not; empty when it earned none. */
+    Optional<Certificate> findForAttempt(Long attemptId);
 
     Certificate revoke(Long id);
 
