@@ -52,8 +52,9 @@ public class ExamServices {
     }
 
     @Bean
-    ExamRegistrationService examRegistrationService(TransactionalServices transactional, ExamStore exams, ExamRegistrationStore registrations, AccountDirectory accounts) {
-        return transactional.wrap(ExamRegistrationService.class, new ExamRegistrationServiceImpl(exams, registrations, accounts, Clock.systemUTC()));
+    ExamRegistrationService examRegistrationService(TransactionalServices transactional, ExamStore exams, ExamVariantStore variants,
+                                                    ExamRegistrationStore registrations, AccountDirectory accounts) {
+        return transactional.wrap(ExamRegistrationService.class, new ExamRegistrationServiceImpl(exams, variants, registrations, accounts, Clock.systemUTC()));
     }
 
     @Bean
