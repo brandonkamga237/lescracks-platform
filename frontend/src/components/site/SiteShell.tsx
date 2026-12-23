@@ -65,16 +65,16 @@ export default function SiteShell() {
           <Suspense fallback={<ContentLoading />}><Outlet /></Suspense>
         </main>
         {!member && <SignupNudge />}
-        <footer className="border-t border-line-soft px-4 py-2 text-xs text-t4 sm:px-8 sm:py-4 sm:text-sm">
+        <footer className="border-t border-line-soft px-4 py-2 text-t4 sm:px-8 lg:py-3">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <p className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
+          <p className="flex flex-wrap items-center gap-x-3 text-xs sm:gap-x-6 sm:text-[13px]">
             <span>© {new Date().getFullYear()} LesCracks</span>
             {upcomingTabs.map((tab) => <Link key={tab.to} to={tab.to} className={`${FOOTER_LINK} lg:hidden`}>{tab.label}</Link>)}
             <Link to="/a-propos" className={FOOTER_LINK}>À propos</Link>
-            {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.label}</Link>)}
+            {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.short}</Link>)}
           </p>
-          {/* The profile has its own row for it: once on a page is enough. */}
-          {pathname !== '/profil' && <ThemeChoice />}
+          {/* A member's profile has its own row for it; on a phone, that one is enough. */}
+          {pathname !== '/profil' && <div className={member ? 'hidden lg:block' : undefined}><ThemeChoice /></div>}
           </div>
         </footer>
       </div>

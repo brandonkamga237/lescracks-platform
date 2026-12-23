@@ -73,8 +73,8 @@ export const SPACES: Space[] = [
 ];
 
 export const LEGAL_LINKS = [
-  { label: 'Conditions d’utilisation', to: '/conditions-utilisation' },
-  { label: 'Confidentialité', to: '/politique-confidentialite' },
+  { label: 'Conditions d’utilisation', short: 'Conditions', to: '/conditions-utilisation' },
+  { label: 'Confidentialité', short: 'Confidentialité', to: '/politique-confidentialite' },
 ];
 
 export const illustrationSrc = (name: string) => `/images/illustrations/${name}.webp`;
