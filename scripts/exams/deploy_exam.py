@@ -119,8 +119,25 @@ def build_sql(exam, variants, keys, publish, label_format):
     return slug, '\n'.join(out) + '\n'
 
 
-def ssh(host, command, stdin=None):
-    return subprocess.run(['ssh', '-o', 'BatchMode=yes', host, command], input=stdin, check=True, capture_output=True, text=stdin is not None)
+SSH_OPTIONS = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=30', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=8',
+               '-o', 'ControlMaster=auto', '-o', 'ControlPath=/tmp/lescracks-exam-%C', '-o', 'ControlPersist=300']
+
+
+def ssh(host, command, stdin=None, binary=None):
+    """One multiplexed connection for every call: opening a new one takes tens of seconds on the server."""
+    return subprocess.run(['ssh', *SSH_OPTIONS, host, command], input=binary if binary is not None else stdin, check=True,
+                          capture_output=True, text=binary is None and stdin is not None, timeout=900)
+
+
+def send_files(host, work, pairs):
+    """All the variant files in one tar stream, named by the key they will have."""
+    import io
+    import tarfile
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode='w') as bundle:
+        for file, key in pairs:
+            bundle.add(file, arcname=key)
+    ssh(host, f'tar -x -C {work}', binary=buffer.getvalue())
 
 
 def main():
@@ -155,10 +172,11 @@ def main():
     ssh(host, f'mkdir -p {work}')
     try:
         # Files first: a row that names a missing file is worse than a file nobody names.
-        for variant, key in zip(variants, keys):
-            subprocess.run(['scp', '-q', str(variant['file']), f'{host}:{work}/{key}'], check=True)
-            ssh(host, f'docker cp {work}/{key} lescracks-minio:/tmp/{key} && docker exec lescracks-minio sh -c '
-                      f'"MC_HOST_prod=http://\\$MINIO_ROOT_USER:\\$MINIO_ROOT_PASSWORD@localhost:9000 mc cp --attr Content-Type=application/octet-stream /tmp/{key} prod/lescracks-private/{key} >/dev/null && rm /tmp/{key}"')
+        send_files(host, work, [(variant['file'], key) for variant, key in zip(variants, keys)])
+        names = ' '.join(keys)
+        ssh(host, f'cd {work} && for k in {names}; do docker cp "$k" lescracks-minio:/tmp/"$k"; done && docker exec lescracks-minio sh -c '
+                  f'"export MC_HOST_prod=http://\\$MINIO_ROOT_USER:\\$MINIO_ROOT_PASSWORD@localhost:9000; for k in {names}; do '
+                  f'mc cp --attr Content-Type=application/octet-stream /tmp/\\$k prod/lescracks-private/\\$k >/dev/null && rm /tmp/\\$k; done"')
         result = ssh(host, 'docker exec -i lescracks-postgres sh -c "psql -U \\$POSTGRES_USER -d \\$POSTGRES_DB -q -v ON_ERROR_STOP=1"', stdin=sql)
         print(result.stdout.strip() or 'rows inserted')
     finally:
