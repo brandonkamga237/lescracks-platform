@@ -32,6 +32,9 @@ import com.brandonkamga.lescracks.event.domain.model.Event;
 import com.brandonkamga.lescracks.event.domain.model.EventFormat;
 import com.brandonkamga.lescracks.event.domain.model.EventStatus;
 import com.brandonkamga.lescracks.event.domain.model.EventType;
+import com.brandonkamga.lescracks.recognition.application.CertificateVerifier;
+import com.brandonkamga.lescracks.recognition.application.VerifiedCertificate;
+import com.brandonkamga.lescracks.recognition.domain.model.Certificate;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
 
@@ -69,6 +72,7 @@ class SeoControllerTest {
     @MockitoBean private TutorialService tutorials;
     @MockitoBean private CourseReadingService courses;
     @MockitoBean private ExamCatalogService exams;
+    @MockitoBean private CertificateVerifier certificates;
 
     @Test
     @DisplayName("the home page a crawler gets carries the brand, the favicon, the main sections and the site's identity")
@@ -241,5 +245,29 @@ class SeoControllerTest {
                         containsString("Trier des journaux ; Réparer un service"),
                         containsString("\"learningResourceType\":\"Examen\""),
                         containsString("\"timeRequired\":\"PT180M\""))));
+    }
+
+    @Test
+    @DisplayName("the shared link of a certificate shows a name and an exam, and asks crawlers not to index it")
+    void attestationSnapshot() throws Exception {
+        Certificate certificate = Certificate.examPassed("ABCDEFGHJK", 7L, "Awa Diallo", 3L, 11L, "Linux", false, Instant.now());
+        when(certificates.findVerified("ABCDEFGHJK")).thenReturn(new VerifiedCertificate(certificate, null, false));
+
+        mockMvc.perform(get("/seo/attestations/ABCDEFGHJK"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("Awa Diallo : a réussi l’examen « Linux »"),
+                        containsString("content=\"noindex, nofollow\""),
+                        containsString("ABCDEFGHJK"))));
+    }
+
+    @Test
+    @DisplayName("an expired certificate says so instead of praising its holder")
+    void expiredAttestationSnapshot() throws Exception {
+        Certificate certificate = Certificate.examPassed("ABCDEFGHJK", 7L, "Awa Diallo", 3L, 11L, "Linux", false, Instant.now());
+        when(certificates.findVerified("ABCDEFGHJK")).thenReturn(new VerifiedCertificate(certificate, null, true));
+
+        mockMvc.perform(get("/seo/attestations/ABCDEFGHJK"))
+                .andExpect(content().string(allOf(containsString("(expiré)"), not(containsString("a réussi")))));
     }
 }

@@ -17,6 +17,10 @@ import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.content.application.TutorialView;
 import com.brandonkamga.lescracks.content.domain.model.Tutorial;
 import com.brandonkamga.lescracks.content.domain.model.Article;
+import com.brandonkamga.lescracks.recognition.application.CertificateVerifier;
+import com.brandonkamga.lescracks.recognition.application.VerifiedCertificate;
+import com.brandonkamga.lescracks.recognition.domain.model.CertificateKind;
+import com.brandonkamga.lescracks.recognition.domain.model.CertificateStatus;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.util.PlainText;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
@@ -52,6 +56,7 @@ public class SeoController {
     private final TutorialService tutorials;
     private final CourseReadingService courses;
     private final ExamCatalogService exams;
+    private final CertificateVerifier certificates;
     private final ObjectMapper objectMapper;
 
     private final Map<String, PageMeta> pageMeta = Map.of(
@@ -85,12 +90,13 @@ public class SeoController {
     );
 
     public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService tutorials, CourseReadingService courses,
-                         ExamCatalogService exams, ObjectMapper objectMapper) {
+                         ExamCatalogService exams, CertificateVerifier certificates, ObjectMapper objectMapper) {
         this.articles = articles;
         this.events = events;
         this.tutorials = tutorials;
         this.courses = courses;
         this.exams = exams;
+        this.certificates = certificates;
         this.objectMapper = objectMapper;
     }
 
@@ -335,6 +341,27 @@ public class SeoController {
                 Map.of("name", "Examens", "item", baseUrl(request) + "/examens"),
                 Map.of("name", exam.getTitle(), "item", canonical)
         ))));
+        return ResponseEntity.ok(html.render());
+    }
+
+    /**
+     * What a link to a certificate shows when it is shared: a name, an exam, a verdict. Never indexed:
+     * the page belongs to the person who earned it, and is only read by those they send it to.
+     */
+    @GetMapping(value = "/attestations/{code}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> attestation(@PathVariable String code, HttpServletRequest request) {
+        VerifiedCertificate verified = certificates.findVerified(code);
+        var certificate = verified.certificate();
+        boolean valid = !verified.expired() && certificate.getStatus() != CertificateStatus.REVOKED;
+        String noun = certificate.getKind() == CertificateKind.EXAM ? "Certificat" : "Attestation";
+        String canonical = canonical(request, "/attestations/" + certificate.getCode());
+        String title = valid ? certificate.getHolderName() + " : " + certificate.getTitle()
+                : noun + " de " + certificate.getHolderName() + (verified.expired() ? " (expiré)" : " (révoqué)");
+        SeoHtml html = new SeoHtml(title + " · LesCracks", valid ? "Vérifiable sur LesCracks avec le code " + certificate.getCode() + "." : "Ce document n’est plus valable.", canonical)
+                .image(absolute(request, PREVIEW_IMAGE), "LesCracks", PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        html.metaName("robots", "noindex, nofollow");
+        html.heading(title);
+        html.paragraph(valid ? "Code de vérification : " + certificate.getCode() : "Ce document n’est plus valable.");
         return ResponseEntity.ok(html.render());
     }
 
