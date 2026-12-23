@@ -5,6 +5,7 @@ import LesCracksLogo from '@/components/common/LesCracksLogo';
 import MemberAvatar from '@/components/space/MemberAvatar';
 import { isTabActive, tabBarTabs } from '@/components/space/spaceTabs';
 import { useSession } from '@/hooks/useSession';
+import { useTyping } from '@/hooks/useTyping';
 import { spaceParent } from '@/lib/spaceParent';
 import { cn } from '@/lib/utils';
 
@@ -32,6 +33,8 @@ export function SpaceTopBar({ member }: { member: boolean }) {
 export default function SpaceTabBar({ member }: { member: boolean }) {
   const { pathname } = useLocation();
   const tabs = tabBarTabs(member);
+  const typing = useTyping();
+  if (typing) return null;
   return (
     <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-page/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
       <ul className="grid auto-cols-fr grid-flow-col">
