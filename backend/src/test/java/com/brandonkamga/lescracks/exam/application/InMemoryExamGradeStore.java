@@ -19,13 +19,10 @@ class InMemoryExamGradeStore implements ExamGradeStore {
     }
 
     @Override
-    public Map<Long, Long> countGraded(Collection<Long> attemptIds) {
-        Map<Long, Long> counts = new HashMap<>();
-        attemptIds.forEach(id -> {
-            long total = rows.getOrDefault(id, Map.of()).values().stream().filter(grade -> !grade.pending()).count();
-            if (total > 0) counts.put(id, total);
-        });
-        return counts;
+    public Map<Long, Map<String, ExamGrade>> gradesOf(Collection<Long> attemptIds) {
+        Map<Long, Map<String, ExamGrade>> found = new HashMap<>();
+        attemptIds.forEach(id -> { if (rows.containsKey(id)) found.put(id, grades(id)); });
+        return found;
     }
 
     @Override

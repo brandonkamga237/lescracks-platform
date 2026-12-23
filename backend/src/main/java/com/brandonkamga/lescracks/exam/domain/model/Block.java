@@ -29,6 +29,10 @@ public record Block(String id,
         files = files == null ? List.of() : List.copyOf(files);
     }
 
+    Block worthNothing() {
+        return new Block(id, type, prompt, 0, options, correct, answerKey, language, files, pasteBlocked);
+    }
+
     /** What stops this block from being published, each sentence naming where it is. */
     List<String> problems(String where) {
         List<String> problems = new ArrayList<>();

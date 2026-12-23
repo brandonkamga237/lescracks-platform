@@ -65,6 +65,27 @@ class JdbcExamResultStore implements ExamResultStore {
         return result;
     }
 
+    @Override
+    public void replaceAll(Collection<ExamResult> replaced) {
+        if (replaced.isEmpty()) return;
+        jdbc.sql("""
+                        UPDATE exam_results r
+                           SET points = d.points, max_points = d.max_points, percent = d.percent, passed = d.passed,
+                               distinction = d.distinction, steps = d.steps
+                          FROM unnest(CAST(:ids AS BIGINT[]), CAST(:points AS INT[]), CAST(:max AS INT[]), CAST(:percents AS INT[]),
+                                      CAST(:passed AS BOOLEAN[]), CAST(:distinctions AS BOOLEAN[]), CAST(:steps AS TEXT[]))
+                               AS d (attempt_id, points, max_points, percent, passed, distinction, steps)
+                         WHERE r.attempt_id = d.attempt_id""")
+                .param("ids", replaced.stream().map(ExamResult::attemptId).toArray(Long[]::new))
+                .param("points", replaced.stream().map(ExamResult::points).toArray(Integer[]::new))
+                .param("max", replaced.stream().map(ExamResult::maxPoints).toArray(Integer[]::new))
+                .param("percents", replaced.stream().map(ExamResult::percent).toArray(Integer[]::new))
+                .param("passed", replaced.stream().map(ExamResult::passed).toArray(Boolean[]::new))
+                .param("distinctions", replaced.stream().map(ExamResult::distinction).toArray(Boolean[]::new))
+                .param("steps", replaced.stream().map(result -> write(result.steps())).toArray(String[]::new))
+                .update();
+    }
+
     private String write(List<StepResult> steps) {
         try {
             return json.writeValueAsString(steps);

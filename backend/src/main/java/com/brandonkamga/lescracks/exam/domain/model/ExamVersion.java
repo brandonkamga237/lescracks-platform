@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * One state of an exam. A draft may be incomplete; publishing checks it, after which it never
@@ -50,6 +51,18 @@ public class ExamVersion {
         this.rules = rules;
         this.content = content;
         this.updatedAt = now;
+    }
+
+    /** This version as it is scored once some of its questions were withdrawn; the version itself stays as published. */
+    public ExamVersion without(Set<String> withdrawn) {
+        if (withdrawn.isEmpty()) return this;
+        return toBuilder().content(new ExamContent(content.steps().stream().map(step -> step.without(withdrawn)).toList())).build();
+    }
+
+    /** The questions that take points, in order. */
+    public List<String> scoredQuestions() {
+        return content.steps().stream().flatMap(step -> step.blocks().stream())
+                .filter(block -> block.type().canScore() && block.points() > 0).map(Block::id).toList();
     }
 
     public void publish(Instant now) {

@@ -11,8 +11,8 @@ public interface ExamGradeStore {
     /** The grades of an attempt by block id, in one query. */
     Map<String, ExamGrade> grades(Long attemptId);
 
-    /** How many questions of each attempt have a grade, in one query for all of them. */
-    Map<Long, Long> countGraded(Collection<Long> attemptIds);
+    /** The grades of several attempts, by attempt then block id, in one query; an attempt without any is absent. */
+    Map<Long, Map<String, ExamGrade>> gradesOf(Collection<Long> attemptIds);
 
     /** Keeps the grade of a question, replacing the previous one. */
     void save(ExamGrade grade);

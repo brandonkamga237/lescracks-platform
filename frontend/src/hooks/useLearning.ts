@@ -23,7 +23,7 @@ function examStep(registration: ExamRegistration, now: number): ExamStep | null 
     }
     return { registration, to, text: 'Ton accès est ouvert. Démarre quand tu es prêt.', action: 'Ouvrir l’examen' };
   }
-  if (registration.status === 'PENDING') return { registration, to, text: 'Ton inscription est à l’examen de l’équipe.', action: 'Voir l’examen' };
+  if (registration.status === 'PENDING') return { registration, to, text: 'Toutes les copies sont prises pour le moment : l’équipe t’écrit dès que la tienne est prête.', action: 'Voir l’examen' };
   return null;
 }
 

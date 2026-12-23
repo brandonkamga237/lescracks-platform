@@ -11,6 +11,8 @@ import com.brandonkamga.lescracks.exam.application.ExamFilesService;
 import com.brandonkamga.lescracks.exam.application.ExamFilesServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamGradingService;
 import com.brandonkamga.lescracks.exam.application.ExamGradingServiceImpl;
+import com.brandonkamga.lescracks.exam.application.ExamIncidentService;
+import com.brandonkamga.lescracks.exam.application.ExamIncidentServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamImageService;
 import com.brandonkamga.lescracks.exam.application.ExamProofs;
 import com.brandonkamga.lescracks.exam.application.ExamProofsImpl;
@@ -76,6 +78,14 @@ public class ExamServices {
                                           Mailer mailer, ExamEvents events) {
         return transactional.wrap(ExamGradingService.class,
                 new ExamGradingServiceImpl(exams, variants, registrations, attempts, grades, results, accounts, mailer, events, Clock.systemUTC()));
+    }
+
+    @Bean
+    ExamIncidentService examIncidentService(TransactionalServices transactional, ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations,
+                                            ExamAttemptStore attempts, ExamGradeStore grades, ExamResultStore results, AccountDirectory accounts,
+                                            Mailer mailer, ExamEvents events) {
+        return transactional.wrap(ExamIncidentService.class,
+                new ExamIncidentServiceImpl(exams, variants, registrations, attempts, grades, results, accounts, mailer, events, Clock.systemUTC()));
     }
 
     @Bean

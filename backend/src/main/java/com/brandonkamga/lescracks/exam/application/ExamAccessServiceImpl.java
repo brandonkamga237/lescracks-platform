@@ -51,6 +51,7 @@ public class ExamAccessServiceImpl implements ExamAccessService {
     public RegistrationLine openAccess(Long examId, Long registrationId) {
         Exam exam = exam(examId);
         if (exams.findLatestPublished(examId).isEmpty()) throw new ConflictException("Publie une version de l’examen avant d’ouvrir un accès.");
+        if (exam.isRetired()) throw new ConflictException("Cet examen est hors ligne : remets-le en ligne avant d’ouvrir un accès.");
         ExamRegistration registration = registration(examId, registrationId);
         List<ExamVariant> all = variants.list(examId);
         Long kept = null;

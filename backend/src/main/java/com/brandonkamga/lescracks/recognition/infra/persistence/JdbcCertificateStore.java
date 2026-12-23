@@ -139,6 +139,12 @@ class JdbcCertificateStore implements CertificateStore {
     }
 
     @Override
+    public Optional<Certificate> findByAttempt(Long attemptId) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM certificates WHERE attempt_id = :attempt ORDER BY id DESC LIMIT 1")
+                .param("attempt", attemptId).query(ROW).optional();
+    }
+
+    @Override
     public void delete(Long id) {
         jdbc.sql("DELETE FROM certificates WHERE id = :id").param("id", id).update();
     }

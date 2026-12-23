@@ -15,6 +15,7 @@ public record ExamResponse(Long id,
                            int versionNumber,
                            VersionStatus status,
                            Integer publishedNumber,
+                           boolean retired,
                            PresentationBody presentation,
                            RulesBody rules,
                            List<StepBody> steps,
@@ -24,7 +25,7 @@ public record ExamResponse(Long id,
         var exam = detail.exam();
         var version = detail.version();
         return new ExamResponse(exam.getId(), exam.getSlug(), exam.getTitle(), exam.getCategoryId(), exam.getTagIds().stream().sorted().toList(), version.getNumber(), version.getStatus(),
-                detail.publishedNumber(), PresentationBody.of(version.getPresentation()), RulesBody.of(version.getRules()),
+                detail.publishedNumber(), exam.isRetired(), PresentationBody.of(version.getPresentation()), RulesBody.of(version.getRules()),
                 version.getContent().steps().stream().map(StepBody::of).toList(), version.getUpdatedAt());
     }
 }

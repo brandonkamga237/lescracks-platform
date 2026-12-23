@@ -139,4 +139,17 @@ class ExamRegistrationServiceTest {
         assertThat(service.listMine(null)).isEmpty();
         assertThat(service.listMine("kofi@example.com")).isEmpty();
     }
+
+    @Test
+    @DisplayName("an exam taken offline takes no signup, and leaves the list of those who had not started")
+    void retired() {
+        Long exam = published("Linux");
+        service.register("linux", AWA);
+
+        authoring.retire(exam);
+
+        assertThat(service.listMine(AWA)).isEmpty();
+        service.withdraw("linux", AWA);
+        assertThatThrownBy(() -> service.register("linux", AWA)).isInstanceOf(NotFoundException.class);
+    }
 }

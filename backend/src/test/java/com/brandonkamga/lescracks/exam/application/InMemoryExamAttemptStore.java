@@ -34,7 +34,7 @@ class InMemoryExamAttemptStore implements ExamAttemptStore {
 
     @Override
     public Optional<ExamAttempt> findByRegistration(Long registrationId) {
-        return rows.values().stream().filter(row -> row.getRegistrationId().equals(registrationId))
+        return rows.values().stream().filter(row -> row.getRegistrationId().equals(registrationId) && row.getStatus() != AttemptStatus.CANCELLED)
                 .max(Comparator.comparingInt(ExamAttempt::getNumber)).map(row -> row.toBuilder().build());
     }
 
@@ -61,6 +61,16 @@ class InMemoryExamAttemptStore implements ExamAttemptStore {
     public Map<Long, Long> countParticipants(Collection<Long> examIds) {
         return rows.values().stream().filter(row -> examIds.contains(row.getExamId()) && row.getStatus() != AttemptStatus.CANCELLED)
                 .collect(Collectors.groupingBy(ExamAttempt::getExamId, Collectors.mapping(ExamAttempt::getAccountId, Collectors.collectingAndThen(Collectors.toSet(), set -> (long) set.size()))));
+    }
+
+    @Override
+    public int lastNumber(Long registrationId) {
+        return rows.values().stream().filter(row -> row.getRegistrationId().equals(registrationId)).mapToInt(ExamAttempt::getNumber).max().orElse(0);
+    }
+
+    @Override
+    public int countStanding(Long registrationId) {
+        return (int) rows.values().stream().filter(row -> row.getRegistrationId().equals(registrationId) && row.getStatus() != AttemptStatus.CANCELLED).count();
     }
 
     @Override

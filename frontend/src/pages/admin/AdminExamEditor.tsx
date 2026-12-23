@@ -45,6 +45,7 @@ function Editor({ exam }: EditorProps) {
   const [notice, setNotice] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [retiring, setRetiring] = useState(false);
 
   // What is on screen, how many times it changed and how far the server has caught up.
   const latest = useRef(form);
@@ -112,6 +113,22 @@ function Editor({ exam }: EditorProps) {
     setConfirming(false);
   }
 
+  async function moveOnline(online: boolean) {
+    setPublishing(true);
+    setNotice('');
+    setFailure(null);
+    try {
+      const { retired } = await (online ? adminApi.reopenExam(exam.id) : adminApi.retireExam(exam.id));
+      setMeta((current) => ({ ...current, retired }));
+      setNotice(retired ? '' : 'Examen de nouveau en ligne.');
+    } catch (error) {
+      setFailure(messageOf(error));
+    } finally {
+      setPublishing(false);
+      setRetiring(false);
+    }
+  }
+
   const saveLabel = { saved: 'Enregistré', pending: 'Modifications à enregistrer…', saving: 'Enregistrement…', failed: 'Non enregistré' }[saveState];
   const published = meta.status === 'PUBLISHED' && saveState === 'saved';
 
@@ -123,13 +140,19 @@ function Editor({ exam }: EditorProps) {
           <input maxLength={200} value={form.title} className="input mt-1 text-base font-semibold" onChange={(event) => update({ title: event.target.value })} />
         </label>
         <Link to={`/admin/examens/${exam.id}/apercu`} className="btn-secondary">Aperçu candidat</Link>
+        {meta.publishedNumber !== null && (
+          <button type="button" className="btn-secondary" disabled={publishing} onClick={() => { if (meta.retired) void moveOnline(true); else setRetiring(true); }}>
+            {meta.retired ? 'Remettre en ligne' : 'Mettre hors ligne'}
+          </button>
+        )}
         <button type="button" className="btn-primary" disabled={published || publishing || !form.title.trim()} onClick={() => setConfirming(true)}>Publier la version</button>
       </div>
       <p role="status" className="text-xs text-t4">
         {published ? `Version ${meta.versionNumber} publiée. La modifier créera la version ${meta.versionNumber + 1}.`
-          : `Brouillon de la version ${meta.status === 'PUBLISHED' ? meta.versionNumber + 1 : meta.versionNumber}${meta.publishedNumber ? ` · la version ${meta.publishedNumber} reste en ligne` : ''}`}
+          : `Brouillon de la version ${meta.status === 'PUBLISHED' ? meta.versionNumber + 1 : meta.versionNumber}${meta.publishedNumber ? ` · la version ${meta.publishedNumber} ${meta.retired ? 'est hors ligne' : 'reste en ligne'}` : ''}`}
         {' · '}{form.title.trim() ? saveLabel : 'Donne un titre pour enregistrer'} · {totalPoints(form.steps)} points au total
       </p>
+      {meta.retired && <p className="text-sm text-gold-ink">Hors ligne : l’examen n’apparaît plus sur le site, et personne ne peut le commencer.</p>}
       {notice && <p role="status" className="text-sm text-gold-ink">{notice}</p>}
       {failure && !confirming && (
         <div role="alert" className="rounded-lg border border-error/40 p-4 text-sm text-t1">
@@ -169,6 +192,17 @@ function Editor({ exam }: EditorProps) {
         error={null}
         onCancel={() => setConfirming(false)}
         onConfirm={() => void publish()}
+      />
+      <AdminConfirm
+        open={retiring}
+        title="Mettre cet examen hors ligne ?"
+        description="Il disparaît du site et personne ne peut plus s’y inscrire ni le commencer. Les épreuves en cours se terminent, les copies se corrigent et les certificats déjà obtenus restent valables. Tu peux le remettre en ligne quand tu veux."
+        label="Mettre hors ligne"
+        cancelLabel="Le laisser en ligne"
+        busy={publishing}
+        error={null}
+        onCancel={() => setRetiring(false)}
+        onConfirm={() => void moveOnline(false)}
       />
     </section>
   );

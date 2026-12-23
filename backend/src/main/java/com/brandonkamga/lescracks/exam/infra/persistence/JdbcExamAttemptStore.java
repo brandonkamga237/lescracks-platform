@@ -60,7 +60,7 @@ class JdbcExamAttemptStore implements ExamAttemptStore {
 
     @Override
     public Optional<ExamAttempt> findByRegistration(Long registrationId) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM exam_attempts WHERE registration_id = :registration ORDER BY number DESC LIMIT 1")
+        return jdbc.sql("SELECT " + COLUMNS + " FROM exam_attempts WHERE registration_id = :registration AND status <> 'CANCELLED' ORDER BY number DESC LIMIT 1")
                 .param("registration", registrationId).query(ROW).optional();
     }
 
@@ -112,6 +112,18 @@ class JdbcExamAttemptStore implements ExamAttemptStore {
         jdbc.sql("SELECT exam_id, count(DISTINCT account_id) AS members FROM exam_attempts WHERE exam_id = ANY(:ids) AND status <> 'CANCELLED' GROUP BY exam_id")
                 .param("ids", examIds.toArray(Long[]::new)).query((rs, row) -> counts.put(rs.getLong("exam_id"), rs.getLong("members"))).list();
         return counts;
+    }
+
+    @Override
+    public int lastNumber(Long registrationId) {
+        return jdbc.sql("SELECT coalesce(max(number), 0) FROM exam_attempts WHERE registration_id = :registration")
+                .param("registration", registrationId).query(Integer.class).single();
+    }
+
+    @Override
+    public int countStanding(Long registrationId) {
+        return jdbc.sql("SELECT count(*) FROM exam_attempts WHERE registration_id = :registration AND status <> 'CANCELLED'")
+                .param("registration", registrationId).query(Integer.class).single();
     }
 
     @Override

@@ -4,6 +4,11 @@ import com.brandonkamga.lescracks.account.domain.model.Account;
 import com.brandonkamga.lescracks.account.domain.port.AccountStore;
 import com.brandonkamga.lescracks.event.domain.model.Event;
 import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.model.ExamAttempt;
+import com.brandonkamga.lescracks.exam.domain.model.ExamRegistration;
+import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
+import com.brandonkamga.lescracks.exam.domain.port.ExamAttemptStore;
+import com.brandonkamga.lescracks.exam.domain.port.ExamRegistrationStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.event.domain.model.EventFormat;
 import com.brandonkamga.lescracks.event.domain.model.EventStatus;
@@ -41,6 +46,8 @@ class JdbcRecognitionIT extends PostgresIT {
     @Autowired private CertificateStore certificates;
     @Autowired private AccountStore accounts;
     @Autowired private EventStore events;
+    @Autowired private ExamAttemptStore attempts;
+    @Autowired private ExamRegistrationStore registrations;
     @Autowired private ExamStore exams;
 
     private Long awa;
@@ -141,5 +148,23 @@ class JdbcRecognitionIT extends PostgresIT {
         found.revoke();
         certificates.saveAll(List.of(found));
         assertThat(certificates.existsLiveForExam(awa, exam)).isFalse();
+    }
+
+    @Test
+    @DisplayName("the certificate of an exam attempt is found by that attempt, revoked or not")
+    void byAttempt() {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Exam exam = exams.save(Exam.builder().slug("it-cert-attempt").title("Linux").createdAt(now).updatedAt(now).build());
+        ExamVersion version = exams.saveVersion(ExamVersion.draft(exam.getId(), 1, now));
+        ExamRegistration registration = ExamRegistration.sign(exam.getId(), awa, now);
+        registration.open(null, now);
+        Long attempt = attempts.save(ExamAttempt.start(registrations.save(registration), version, now)).getId();
+        assertThat(certificates.findByAttempt(attempt)).isEmpty();
+
+        Certificate stored = certificates.insert(Certificate.examPassed(CertificateCodes.next(), awa, "Awa Diallo", exam.getId(), attempt, "Linux", false, now));
+        stored.revoke();
+        certificates.saveAll(List.of(stored));
+
+        assertThat(certificates.findByAttempt(attempt)).get().extracting(Certificate::getStatus).isEqualTo(CertificateStatus.REVOKED);
     }
 }

@@ -15,4 +15,7 @@ public interface ExamResultStore {
 
     /** Inserts the result, or keeps the review request of one already published. */
     ExamResult save(ExamResult result);
+
+    /** Overwrites the figures of published results worked out again, in one statement. */
+    void replaceAll(Collection<ExamResult> results);
 }

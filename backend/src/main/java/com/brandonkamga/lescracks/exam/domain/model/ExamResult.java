@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** What the team published about an attempt: frozen, it never changes afterwards. */
+/** What the team published about an attempt: frozen, unless a question is withdrawn, and then only for the better. */
 public record ExamResult(Long attemptId, int points, int maxPoints, int percent, boolean passed, boolean distinction,
                          List<StepResult> steps, Instant publishedAt, Instant reviewRequestedAt) {
 
@@ -54,6 +54,13 @@ public record ExamResult(Long attemptId, int points, int maxPoints, int percent,
         int percent = max == 0 ? 0 : (int) Math.round(total * 100.0 / max);
         boolean passed = minimums && percent >= rules.passPercent();
         return new ExamResult(attemptId, total, max, percent, passed, passed && percent >= rules.distinctionPercent(), steps, now, null);
+    }
+
+    /** The better of this result and the one worked out again; the candidate never loses to a question we got wrong. */
+    public ExamResult inFavourOf(ExamResult again) {
+        boolean better = again.passed != passed ? again.passed : again.percent > percent;
+        return better ? new ExamResult(attemptId, again.points, again.maxPoints, again.percent, again.passed, again.distinction, again.steps,
+                publishedAt, reviewRequestedAt) : this;
     }
 
     /** One request per attempt, within a week of the result. */

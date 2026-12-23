@@ -690,6 +690,21 @@ export interface ExamSummary {
   publishedNumber: number | null;
   hasDraft: boolean;
   updatedAt: string;
+  /** Offline: out of the public list, nobody signs up or starts. */
+  retired: boolean;
+  activity: ExamActivity;
+}
+
+/** What goes on around an exam, for the team that runs it. */
+export interface ExamActivity {
+  waiting: number;
+  open: number;
+  sitting: number;
+  toGrade: number;
+  passed: number;
+  failed: number;
+  variants: number;
+  freeVariants: number;
 }
 
 export interface ExamVariant {
@@ -718,6 +733,7 @@ export interface Exam {
   versionNumber: number;
   status: 'DRAFT' | 'PUBLISHED';
   publishedNumber: number | null;
+  retired: boolean;
   presentation: ExamPresentation;
   rules: ExamRules;
   steps: ExamStep[];
@@ -854,6 +870,8 @@ export interface AdminReviewQuestion extends ExamBlock {
   grade: { points: number; source: ExamGradeSource; comment: string } | null;
   /** What the candidate's variant expects, for a short answer. */
   expected: string | null;
+  /** Set aside for this version because it was wrong: it takes no points. */
+  withdrawn: boolean;
 }
 
 export interface AdminAttemptReview {
