@@ -201,7 +201,7 @@ class SeoControllerTest {
                 .presentation(new Presentation("Explorer un système et le réparer.", List.of("Trier des journaux", "Réparer un service"), "Un terminal", "", "", "", ""))
                 .rules(new ExamRules(180, 70, 85, 7))
                 .content(new ExamContent(List.of(new Step("Explorer", 0, List.of())))).build();
-        return new ExamPage(new PublishedExam(exam, version), "Systèmes", List.of("Linux"));
+        return new ExamPage(new PublishedExam(exam, version), "Systèmes", List.of("Linux"), 0);
     }
 
     @Test

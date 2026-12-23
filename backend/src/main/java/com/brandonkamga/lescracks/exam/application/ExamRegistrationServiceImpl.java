@@ -4,9 +4,11 @@ import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountSummary;
 import com.brandonkamga.lescracks.exam.domain.model.Exam;
 import com.brandonkamga.lescracks.exam.domain.model.ExamRegistration;
+import com.brandonkamga.lescracks.exam.domain.model.ExamVariant;
 import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
 import com.brandonkamga.lescracks.exam.domain.port.ExamRegistrationStore;
 import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
+import com.brandonkamga.lescracks.exam.domain.port.ExamVariantStore;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
 
@@ -14,17 +16,20 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ExamRegistrationServiceImpl implements ExamRegistrationService {
 
     private final ExamStore exams;
+    private final ExamVariantStore variants;
     private final ExamRegistrationStore registrations;
     private final AccountDirectory accounts;
     private final Clock clock;
 
-    public ExamRegistrationServiceImpl(ExamStore exams, ExamRegistrationStore registrations, AccountDirectory accounts, Clock clock) {
+    public ExamRegistrationServiceImpl(ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations, AccountDirectory accounts, Clock clock) {
         this.exams = exams;
+        this.variants = variants;
         this.registrations = registrations;
         this.accounts = accounts;
         this.clock = clock;
@@ -49,7 +54,23 @@ public class ExamRegistrationServiceImpl implements ExamRegistrationService {
         } else {
             registration.signAgain(clock.instant());
         }
+        openRightAway(exam, registration);
         return view(exam, registrations.save(registration));
+    }
+
+    /**
+     * A member with a verified address needs nobody's leave to sit an exam: the access opens with a variant of their own.
+     * When every variant is taken, the signup waits for the team to add one and open it.
+     */
+    private void openRightAway(Exam exam, ExamRegistration registration) {
+        List<ExamVariant> all = variants.list(exam.getId());
+        if (all.isEmpty()) {
+            registration.open(null, clock.instant());
+            return;
+        }
+        Set<Long> reserved = registrations.reservedVariants(exam.getId());
+        all.stream().map(ExamVariant::id).filter(id -> !reserved.contains(id)).findFirst()
+                .ifPresent(free -> registration.open(free, clock.instant()));
     }
 
     @Override

@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -102,6 +103,15 @@ class JdbcExamAttemptStore implements ExamAttemptStore {
     public Set<Long> usedVariants(Long examId, Long accountId) {
         return new HashSet<>(jdbc.sql("SELECT variant_id FROM exam_attempts WHERE exam_id = :exam AND account_id = :account AND variant_id IS NOT NULL")
                 .param("exam", examId).param("account", accountId).query(Long.class).list());
+    }
+
+    @Override
+    public Map<Long, Long> countParticipants(Collection<Long> examIds) {
+        Map<Long, Long> counts = new HashMap<>();
+        if (examIds.isEmpty()) return counts;
+        jdbc.sql("SELECT exam_id, count(DISTINCT account_id) AS members FROM exam_attempts WHERE exam_id = ANY(:ids) AND status <> 'CANCELLED' GROUP BY exam_id")
+                .param("ids", examIds.toArray(Long[]::new)).query((rs, row) -> counts.put(rs.getLong("exam_id"), rs.getLong("members"))).list();
+        return counts;
     }
 
     @Override

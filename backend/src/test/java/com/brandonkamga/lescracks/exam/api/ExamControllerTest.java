@@ -61,7 +61,7 @@ class ExamControllerTest {
     void list() throws Exception {
         var facet = new ExamListing.Facet(7L, "Système", "systeme", 1);
         when(catalog.searchExams(7L, 3L, new PageQuery(0, 12))).thenReturn(new ExamListing(
-                new Paged<>(List.of(new ExamCard(published(), "Système", List.of("Shell"))), 0, 12, 1), List.of(facet), List.of()));
+                new Paged<>(List.of(new ExamCard(published(), "Système", List.of("Shell"), 4)), 0, 12, 1), List.of(facet), List.of()));
 
         mockMvc.perform(get("/api/exams").param("categoryId", "7").param("tagId", "3"))
                 .andExpect(status().isOk())
@@ -69,6 +69,7 @@ class ExamControllerTest {
                 .andExpect(jsonPath("$.exams.content[0].summary").value("Un résumé"))
                 .andExpect(jsonPath("$.exams.content[0].theme").value("Système"))
                 .andExpect(jsonPath("$.exams.content[0].durationMinutes").value(180))
+                .andExpect(jsonPath("$.exams.content[0].participants").value(4))
                 .andExpect(jsonPath("$.themes[0].exams").value(1));
         verify(catalog).searchExams(7L, 3L, new PageQuery(0, 12));
     }
@@ -76,7 +77,7 @@ class ExamControllerTest {
     @Test
     @DisplayName("the page of an exam shows its presentation, rules and steps, and never a block or an expected answer")
     void page() throws Exception {
-        when(catalog.requireExam("linux")).thenReturn(new ExamPage(published(), "Système", List.of("Shell")));
+        when(catalog.requireExam("linux")).thenReturn(new ExamPage(published(), "Système", List.of("Shell"), 4));
 
         String body = mockMvc.perform(get("/api/exams/linux"))
                 .andExpect(status().isOk())
@@ -88,6 +89,7 @@ class ExamControllerTest {
                 .andExpect(jsonPath("$.steps[0].minimumPoints").value(8))
                 .andExpect(jsonPath("$.steps[0].questions").value(2))
                 .andExpect(jsonPath("$.steps[0].typed").value(false))
+                .andExpect(jsonPath("$.participants").value(4))
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(body).doesNotContain("reponse_secrete", "Laquelle", "blocks", "answerKey", "correct");
