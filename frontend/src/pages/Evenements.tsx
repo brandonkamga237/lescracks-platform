@@ -39,7 +39,7 @@ export default function Evenements() {
     [view, page],
     `events:${view}:${page}`,
   );
-  const nothingAhead = view === 'upcoming' && !events.loading && !events.error && (events.data?.content.length ?? 0) === 0;
+  const nothingAhead = view === 'upcoming' && !events.loading && !events.error && withoutHackathons(events.data?.content ?? []).length === 0;
   // Nothing announced yet: the page still shows something to look at, the latest ones that took place.
   const lately = useApi((signal) => (nothingAhead ? api.pastEvents(0, 6, signal) : Promise.resolve(null)), [nothingAhead], nothingAhead ? 'events:past:lately' : undefined);
   const mine = useApi((signal) => (member ? api.myEvents(signal) : Promise.resolve([])), [member], member ? `my-events:${user?.id}` : undefined);
@@ -49,7 +49,8 @@ export default function Evenements() {
   const list = view === 'upcoming' ? withoutHackathons(events.data?.content ?? []) : events.data?.content ?? [];
   const featured = view === 'upcoming' && page === 1 ? list[0] : undefined;
   const cards = featured ? list.slice(1) : list;
-  const total = events.data?.totalElements ?? 0;
+  // The hidden hackathons are not counted either, or the header would promise more than the list shows.
+  const total = (events.data?.totalElements ?? 0) - ((events.data?.content.length ?? 0) - list.length);
 
   function show(next: View) {
     setParams(next === 'past' ? { vue: 'passes' } : {});
@@ -103,7 +104,7 @@ export default function Evenements() {
           )}
           {!events.error && list.length > 0 && (
             <div className={cn('transition-opacity', events.loading && 'opacity-60')}>
-              {featured && <div className="mb-6"><EventFeature event={featured} /></div>}
+              {featured && <div className="mb-6"><EventFeature event={featured} registered={registered.has(featured.id)} /></div>}
               {cards.length > 0 && (
                 <ul className="border-t border-line-soft">
                   {cards.map((event) => <li key={event.id}><EventRow event={event} dense past={view === 'past'} registered={registered.has(event.id)} /></li>)}
