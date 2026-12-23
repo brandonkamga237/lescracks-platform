@@ -1,7 +1,7 @@
 import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
-  NewsletterStatus, ResourceLikeStatus, Tag, Tutorial, TutorialTheme, UserIdentity, UserProfile,
+  NewsletterStatus, ResourceLikeStatus, Tag, UserIdentity, UserProfile,
   UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, ExamSitting, LessonReading, QuestionAnswer, ReviewSession,
 } from '@/services/types';
 
@@ -53,10 +53,6 @@ export const api = {
   submitProject: (id: number, draft: ProjectDraft) => http.put<Project>(`/events/${id}/submission`, draft),
   recordEventView: (id: number, visitorId: string) =>
     http.post<{ viewCount: number }>(`/events/${id}/views`, { visitorId }),
-  tutorials: (filters: { search?: string; categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
-    http.get<PageResponse<Tutorial>>('/tutorials', filters, signal),
-  tutorial: (slug: string, signal?: AbortSignal) => http.get<Tutorial>(`/tutorials/${encodeURIComponent(slug)}`, undefined, signal),
-  tutorialThemes: (signal?: AbortSignal) => http.get<TutorialTheme[]>('/tutorials/themes', undefined, signal),
   courses: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
     http.get<CourseListing>('/courses', filters, signal),
   exams: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>

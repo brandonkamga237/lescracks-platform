@@ -6,11 +6,8 @@ import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleCatalogImpl;
 import com.brandonkamga.lescracks.content.application.ArticleSchedule;
 import com.brandonkamga.lescracks.content.application.ArticleViews;
-import com.brandonkamga.lescracks.content.application.TutorialService;
-import com.brandonkamga.lescracks.content.application.TutorialServiceImpl;
 import com.brandonkamga.lescracks.content.domain.model.ArticleBody;
 import com.brandonkamga.lescracks.content.domain.port.ArticleStore;
-import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
 import com.brandonkamga.lescracks.newsletter.application.Announcements;
 import com.brandonkamga.lescracks.shared.config.TransactionalServices;
@@ -57,10 +54,5 @@ public class ContentServices {
     @Bean
     ScheduledPublishing articleSchedule(ArticleStore articles, Announcements announcements) {
         return transactional.wrap(ScheduledPublishing.class, new ArticleSchedule(articles, announcements));
-    }
-
-    @Bean
-    TutorialService tutorialService(TutorialStore tutorials, TaxonomyService taxonomy, EngagementCounts engagement) {
-        return transactional.wrap(TutorialService.class, new TutorialServiceImpl(tutorials, taxonomy, engagement));
     }
 }

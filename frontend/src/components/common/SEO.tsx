@@ -14,7 +14,7 @@ interface SEOProps {
 const SITE = 'https://lescracks.com';
 const DEFAULT_IMAGE = `${SITE}/preview.jpg`;
 const DEFAULT_TITLE = 'LesCracks · The School of AI-Driven Engineering';
-const DEFAULT_DESC = 'Maîtriser les fondamentaux, travailler avec l’IA et construire avec elle : articles, tutoriels et rendez-vous.';
+const DEFAULT_DESC = 'Maîtriser les fondamentaux, travailler avec l’IA et construire avec elle : articles, cours, examens et rendez-vous.';
 
 const setMeta = (selector: string, value: string) => {
   const el = document.querySelector(selector);

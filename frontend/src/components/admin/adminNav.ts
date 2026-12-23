@@ -26,7 +26,6 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
   ] },
   { to: '/admin/contenus', label: 'Contenus', icon: BookOpen, tabs: [
     { path: '', label: 'Articles' },
-    { path: 'tutoriels', label: 'Tutoriels' },
     { path: 'performance', label: 'Performance' },
     { path: 'opportunites', label: 'Opportunités' },
     { path: 'commentaires', label: 'Commentaires' },

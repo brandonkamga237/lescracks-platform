@@ -7,7 +7,6 @@ const typeTagVariants = cva('inline-flex h-6 shrink-0 items-center rounded-full 
   variants: {
     kind: {
       article: 'bg-sky/[0.12] text-sky',
-      tutorial: 'bg-lavender/[0.12] text-lavender',
       course: 'bg-gold-400/[0.12] text-gold-ink',
       event: 'bg-gold-400/[0.12] text-gold-ink',
       exam: 'bg-gold-400/[0.12] text-gold-ink',
@@ -22,7 +21,7 @@ interface TypeTagProps extends VariantProps<typeof typeTagVariants> {
   className?: string;
 }
 
-/** The kind of a piece of content (Article, Tutoriel, Cours, Rendez-vous, Examen) as a tinted pill. */
+/** The kind of a piece of content (Article, Cours, Rendez-vous, Examen) as a tinted pill. */
 export function TypeTag({ kind, children, className }: TypeTagProps) {
   return <span className={cn(typeTagVariants({ kind }), className)}>{children}</span>;
 }

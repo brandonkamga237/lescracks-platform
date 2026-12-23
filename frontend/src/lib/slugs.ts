@@ -4,10 +4,6 @@ export function articlePath(article: Pick<ArticleSummary, 'id' | 'slug'>): strin
   return `/blog/${article.slug || article.id}`;
 }
 
-export function tutorialPath(tutorial: { slug: string }): string {
-  return `/tutoriels/${tutorial.slug}`;
-}
-
 export function coursePath(slug: string, lessonSlug?: string): string {
   return lessonSlug ? `/cours/${slug}/${lessonSlug}` : `/cours/${slug}`;
 }

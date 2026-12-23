@@ -77,14 +77,4 @@ class JdbcContentStatistics implements ContentStatistics {
         return jdbc.sql("SELECT count(*) FROM articles WHERE status = 'DRAFT' AND updated_at < :before")
                 .param("before", at(before)).query(Long.class).single();
     }
-
-    @Override
-    public long countTutorials() {
-        return jdbc.sql("SELECT count(*) FROM tutorials").query(Long.class).single();
-    }
-
-    @Override
-    public long countPublishedTutorials() {
-        return jdbc.sql("SELECT count(*) FROM tutorials WHERE status = 'PUBLISHED'").query(Long.class).single();
-    }
 }

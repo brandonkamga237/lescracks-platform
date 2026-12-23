@@ -39,7 +39,7 @@ const NETWORKS: Network[] = [
 ];
 
 /**
- * One share control for articles, events and tutorials.
+ * One share control for articles and events.
  *
  * On a phone it hands over to the system share sheet, which already knows the reader's apps;
  * elsewhere it opens a small panel. The link preview people see is the backend's snapshot.

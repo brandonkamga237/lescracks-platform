@@ -1,7 +1,7 @@
 # LesCracks Platform
 
-Tech learning platform: a blog, events and hackathons (registrations, team projects), the
-video tutorials, member profiles with badges and certificates, a newsletter, and a back office.
+Tech learning platform: a blog, events and hackathons (registrations, team projects), courses
+and exams, member profiles with badges and certificates, a newsletter, and a back office.
 Monorepo: `backend/` (Spring Boot 3, Java 21, PostgreSQL, MinIO) and `frontend/` (React SPA,
 Vite, TypeScript, Tailwind).
 
@@ -69,7 +69,8 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 - `git push --force`, committing `.env`, hardcoding MinIO keys or Keycloak admin credentials
 - Editing a Flyway migration that is already merged: add the next `V{n}` instead
 - Restoring removed features: the Accompagnement 360 programme, applications, participations,
-  ebooks, videos (removed in V24) and CrackLab (dropped in V41; old `/cracklab` links redirect home)
+  ebooks, videos (removed in V24), CrackLab (dropped in V41; old `/cracklab` links redirect home)
+  and the video tutorials (dropped in V66; old `/tutoriels` and `/talk` links redirect home)
 - Inventing data the backend does not provide (progress, favourites, personalised history)
 
 ## Vocabulary
@@ -78,9 +79,6 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   frontend still call it a "resource" (`/api/resources`)
 - **Rendez-vous**: an event as members see it, on screen and in addresses (`/rendez-vous`);
   the code, tables and API keep `event` (`/api/events`). Screens never say "événement"
-- **Tutorial**: a YouTube video the team presents with its own cover and description, filed by
-  theme and tag like an article (`tutorials`, `/tutoriels`). It replaced the LesCracks Talk (V45);
-  old `/talk` links redirect there
 - **Registration**: a member signed up for an event; **submission**: a hackathon team project
 - **Certificate**: proof of participation in an event, checkable by anyone at
   `/attestations/{code}`; **badge**: a distinction awarded to a member
