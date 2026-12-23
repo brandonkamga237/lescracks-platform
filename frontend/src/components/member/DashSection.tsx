@@ -2,18 +2,21 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from '@/components/icons';
 
+import { cn } from '@/lib/utils';
+
 interface DashSectionProps {
   id: string;
   title: string;
   /** The page that holds the whole list. */
   more?: { to: string; label: string };
   children: ReactNode;
+  className?: string;
 }
 
 /** One block of the dashboard: a small title, a link to the full list, then the content. */
-export default function DashSection({ id, title, more, children }: DashSectionProps) {
+export default function DashSection({ id, title, more, children, className }: DashSectionProps) {
   return (
-    <section aria-labelledby={id} className="min-w-0">
+    <section aria-labelledby={id} className={cn('min-w-0', className)}>
       <div className="mb-3 flex items-center justify-between gap-4">
         <h2 id={id} className="min-w-0 truncate text-base font-semibold tracking-tight sm:text-lg">{title}</h2>
         {more && (
