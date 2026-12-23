@@ -71,7 +71,7 @@ public class ExamSittingServiceImpl implements ExamSittingService {
     public Sitting start(String slug, String email) {
         SittingLookup.Place place = lookup.place(slug, email);
         ExamRegistration registration = place.registration();
-        PublishedExam open = exams.findPublishedBySlug(slug).orElseThrow(() -> new NotFoundException("Examen", "slug", slug));
+        PublishedExam open = exams.findOpenBySlug(slug).orElseThrow(() -> new NotFoundException("Examen", "slug", slug));
         registration.startSitting(clock.instant());
         int number = attempts.findByRegistration(registration.getId()).map(last -> last.getNumber() + 1).orElse(1);
         ExamAttempt attempt = attempts.save(ExamAttempt.start(registration, open.version(), clock.instant()).toBuilder().number(number).build());

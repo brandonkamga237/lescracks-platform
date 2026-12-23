@@ -38,12 +38,18 @@ public interface ExamStore {
 
     ExamVersion saveVersion(ExamVersion version);
 
-    /** The exams that have a published version, the latest one, the most recently opened first. */
+    /** The exams open to anyone: a published version, the latest one, the most recently opened first. */
     Paged<PublishedExam> searchPublished(ExamSearch search, PageQuery page);
 
+    /** A published exam even once it is offline: whoever is sitting it, or sat it, still reaches it. */
     Optional<PublishedExam> findPublishedBySlug(String slug);
 
-    /** How many published exams each theme holds; themes with none are absent. */
+    /** A published exam that anyone may still read, sign up for and start. */
+    default Optional<PublishedExam> findOpenBySlug(String slug) {
+        return findPublishedBySlug(slug).filter(found -> !found.exam().isRetired());
+    }
+
+    /** How many open exams each theme holds; themes with none are absent. */
     Map<Long, Long> countPublishedByCategory();
 
     Map<Long, Long> countPublishedByTag();

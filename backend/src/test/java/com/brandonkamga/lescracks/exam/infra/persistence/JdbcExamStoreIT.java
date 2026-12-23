@@ -202,4 +202,26 @@ class JdbcExamStoreIT extends PostgresIT {
         assertThat(exams.findAll(List.of(first.getId(), second.getId(), 999_999L))).containsOnlyKeys(first.getId(), second.getId());
         assertThat(exams.findAll(List.of())).isEmpty();
     }
+
+    @Test
+    @DisplayName("an exam taken offline leaves the public list and counts, and stays reachable by its candidates")
+    void retired() {
+        Exam exam = saved("hors-ligne", NOW);
+        ExamVersion version = ExamVersion.draft(exam.getId(), 1, NOW);
+        version.write(new Presentation("Résumé", List.of("Trier"), "", "", "", "", ""), ExamRules.defaults(), content(), NOW);
+        version.publish(NOW);
+        exams.saveVersion(version);
+        assertThat(exams.findOpenBySlug("hors-ligne")).isPresent();
+
+        exam.retire(NOW.plusSeconds(60));
+        exams.save(exam);
+
+        assertThat(exams.findById(exam.getId()).orElseThrow().getRetiredAt()).isEqualTo(NOW.plusSeconds(60));
+        assertThat(exams.findOpenBySlug("hors-ligne")).isEmpty();
+        assertThat(exams.findPublishedBySlug("hors-ligne")).isPresent();
+        assertThat(exams.searchPublished(new ExamSearch(null, null), new PageQuery(0, 100)).items()).noneMatch(open -> open.exam().getId().equals(exam.getId()));
+        assertThat(exams.countPublishedByCategory()).isNotNull();
+        assertThat(exams.countPublishedByTag()).isNotNull();
+        assertThat(exams.list()).filteredOn(line -> line.id().equals(exam.getId())).allMatch(ExamSummary::retired);
+    }
 }

@@ -56,6 +56,16 @@ public class AdminExamController {
         return ExamResponse.of(exams.publish(id));
     }
 
+    @PostMapping("/{id}/retire")
+    public ExamResponse retire(@PathVariable Long id) {
+        return ExamResponse.of(exams.retire(id));
+    }
+
+    @PostMapping("/{id}/reopen")
+    public ExamResponse reopen(@PathVariable Long id) {
+        return ExamResponse.of(exams.reopen(id));
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {

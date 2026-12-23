@@ -25,6 +25,21 @@ public class Exam {
     private Set<Long> tagIds = new HashSet<>();
     private Instant createdAt;
     private Instant updatedAt;
+    /** Since when the exam is offline; empty while it is open to anyone. */
+    private Instant retiredAt;
+
+    public boolean isRetired() {
+        return retiredAt != null;
+    }
+
+    /** Offline: nobody signs up or starts any more. Retiring twice keeps the first date. */
+    public void retire(Instant now) {
+        if (retiredAt == null) retiredAt = now;
+    }
+
+    public void reopen() {
+        retiredAt = null;
+    }
 
     public void rename(String title, Instant now) {
         this.title = requireTitle(title);
