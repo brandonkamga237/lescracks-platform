@@ -8,7 +8,7 @@ const QUESTIONS: AccordionItem[] = [
   { title: 'Comment se passent les rendez-vous ?', content: 'Chaque rendez-vous a sa page. Tu t’inscris depuis ton compte et il apparaît dans ton espace.' },
   { title: 'À quoi sert une attestation ?', content: 'Elle prouve ta participation. Son code unique permet à n’importe qui de la vérifier en ligne.' },
   { title: 'Quand arrivent les cours ?', content: 'Les premiers parcours sont en préparation, annoncés ici et dans la newsletter.' },
-  { title: 'Comment proposer un sujet ou intervenir ?', content: 'Écris-nous sur le groupe WhatsApp : un atelier, un article, un tutoriel à partager.' },
+  { title: 'Comment proposer un sujet ou intervenir ?', content: 'Écris-nous sur le groupe WhatsApp : un atelier, un article, un cours à partager.' },
 ];
 
 /** The questions people ask before signing up. */
