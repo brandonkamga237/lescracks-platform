@@ -8,6 +8,7 @@ import InterestShelf from '@/components/dashboard/InterestShelf';
 import DashboardTools from '@/components/member/DashboardTools';
 import DashSection from '@/components/member/DashSection';
 import MyAgenda from '@/components/member/MyAgenda';
+import MyLearning from '@/components/member/MyLearning';
 import { Container } from '@/components/ui/container';
 import { RowsLoading } from '@/components/ui/skeleton';
 import { useApi } from '@/hooks/useApi';
@@ -56,13 +57,15 @@ export default function MemberHome() {
       </Container>
 
       <Container className="space-y-10 pb-20">
-        {/* A phone reads top to bottom by importance; a wide screen puts the agenda beside the reading. */}
-        <div className="grid gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12">
-          <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+        {/* A phone reads top to bottom by importance: what to resume, what is ahead, what to read. A wide screen puts the agenda beside the rest. */}
+        <div className="grid gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-12">
+          <MyLearning className="xl:col-start-1" />
+
+          <div className="min-w-0 xl:col-start-2 xl:row-span-3 xl:row-start-1">
             <MyAgenda agenda={agenda} loading={mine.loading} failed={Boolean(mine.error)} onRetry={mine.reload} suggestion={open[0]} />
           </div>
 
-          <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <div className="min-w-0 xl:col-start-1">
             <DashSection id="reading-title" title={resumed.length ? 'Reprendre ta lecture' : 'À lire'} more={{ to: '/blog', label: 'Blog' }}>
               {toRead.length > 0
                 ? <ul className="border-t border-line">{toRead.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}</ul>
@@ -70,7 +73,7 @@ export default function MemberHome() {
             </DashSection>
           </div>
 
-          <div className="min-w-0 space-y-10 xl:col-start-1 xl:row-start-2">
+          <div className="min-w-0 space-y-10 xl:col-start-1">
             {shelves.length > 0
               ? shelves.map((theme) => <InterestShelf key={theme.id} theme={theme} listed={listed} />)
               : themes.data && (
