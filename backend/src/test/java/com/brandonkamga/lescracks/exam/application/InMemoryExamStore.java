@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.exam.application;
 
 import com.brandonkamga.lescracks.exam.domain.model.Exam;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSearch;
+import com.brandonkamga.lescracks.exam.domain.model.ExamActivity;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSummary;
 import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
 import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
@@ -32,7 +33,7 @@ class InMemoryExamStore implements ExamStore {
         return exams.values().stream()
                 .map(exam -> new ExamSummary(exam.getId(), exam.getSlug(), exam.getTitle(),
                         findLatestPublished(exam.getId()).map(ExamVersion::getNumber).orElse(null),
-                        findDraft(exam.getId()).isPresent(), exam.getUpdatedAt()))
+                        findDraft(exam.getId()).isPresent(), exam.getUpdatedAt(), ExamActivity.NONE))
                 .toList();
     }
 

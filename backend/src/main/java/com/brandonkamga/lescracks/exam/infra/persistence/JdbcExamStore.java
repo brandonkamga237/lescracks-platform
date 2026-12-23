@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.exam.domain.model.Exam;
 import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
 import com.brandonkamga.lescracks.exam.domain.model.ExamRules;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSearch;
+import com.brandonkamga.lescracks.exam.domain.model.ExamActivity;
 import com.brandonkamga.lescracks.exam.domain.model.ExamSummary;
 import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
 import com.brandonkamga.lescracks.exam.domain.model.Presentation;
@@ -78,14 +79,35 @@ class JdbcExamStore implements ExamStore {
         return jdbc.sql("""
                         SELECT e.id, e.slug, e.title, e.updated_at,
                                max(v.number) FILTER (WHERE v.status = 'PUBLISHED') AS published_number,
-                               coalesce(bool_or(v.status = 'DRAFT'), false) AS has_draft
+                               coalesce(bool_or(v.status = 'DRAFT'), false) AS has_draft,
+                               coalesce(r.waiting, 0) AS waiting, coalesce(r.open, 0) AS open, coalesce(r.sitting, 0) AS sitting,
+                               coalesce(g.to_grade, 0) AS to_grade, coalesce(x.passed, 0) AS passed, coalesce(x.failed, 0) AS failed,
+                               coalesce(w.total, 0) AS variants, coalesce(w.total - w.taken, 0) AS free_variants
                           FROM exams e
                           LEFT JOIN exam_versions v ON v.exam_id = e.id
-                         GROUP BY e.id
+                          LEFT JOIN (SELECT exam_id,
+                                            count(*) FILTER (WHERE status = 'PENDING') AS waiting,
+                                            count(*) FILTER (WHERE status = 'OPEN') AS open,
+                                            count(*) FILTER (WHERE status = 'SITTING') AS sitting
+                                       FROM exam_registrations GROUP BY exam_id) r ON r.exam_id = e.id
+                          LEFT JOIN (SELECT a.exam_id, count(*) AS to_grade
+                                       FROM exam_attempts a
+                                       LEFT JOIN exam_results res ON res.attempt_id = a.id
+                                      WHERE a.status = 'SUBMITTED' AND res.attempt_id IS NULL
+                                      GROUP BY a.exam_id) g ON g.exam_id = e.id
+                          LEFT JOIN (SELECT a.exam_id, count(*) FILTER (WHERE res.passed) AS passed, count(*) FILTER (WHERE NOT res.passed) AS failed
+                                       FROM exam_results res JOIN exam_attempts a ON a.id = res.attempt_id
+                                      GROUP BY a.exam_id) x ON x.exam_id = e.id
+                          LEFT JOIN (SELECT va.exam_id, count(*) AS total, count(rg.variant_id) AS taken
+                                       FROM exam_variants va LEFT JOIN exam_registrations rg ON rg.variant_id = va.id
+                                      GROUP BY va.exam_id) w ON w.exam_id = e.id
+                         GROUP BY e.id, r.waiting, r.open, r.sitting, g.to_grade, x.passed, x.failed, w.total, w.taken
                          ORDER BY e.updated_at DESC, e.id DESC""")
                 .query((row, number) -> new ExamSummary(row.getLong("id"), row.getString("slug"), row.getString("title"),
                         row.getObject("published_number", Integer.class), row.getBoolean("has_draft"),
-                        instant(row, "updated_at")))
+                        instant(row, "updated_at"),
+                        new ExamActivity(row.getLong("waiting"), row.getLong("open"), row.getLong("sitting"), row.getLong("to_grade"),
+                                row.getLong("passed"), row.getLong("failed"), row.getLong("variants"), row.getLong("free_variants"))))
                 .list();
     }
 
