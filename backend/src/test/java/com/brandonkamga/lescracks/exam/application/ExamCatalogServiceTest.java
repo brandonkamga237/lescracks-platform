@@ -16,6 +16,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.brandonkamga.lescracks.exam.domain.model.AttemptStatus;
+import com.brandonkamga.lescracks.exam.domain.model.ExamAttempt;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -34,7 +37,8 @@ class ExamCatalogServiceTest {
     private final TaxonomyService taxonomy = mock(TaxonomyService.class);
     private final ExamAuthoringService authoring = new ExamAuthoringServiceImpl(store, taxonomy,
             Clock.fixed(Instant.parse("2026-12-21T10:00:00Z"), ZoneOffset.UTC));
-    private final ExamCatalogService catalog = new ExamCatalogServiceImpl(store, taxonomy);
+    private final InMemoryExamAttemptStore attempts = new InMemoryExamAttemptStore();
+    private final ExamCatalogService catalog = new ExamCatalogServiceImpl(store, attempts, taxonomy);
 
     private Long publishedExam(String title) {
         Long id = authoring.create(title).exam().getId();
@@ -60,6 +64,10 @@ class ExamCatalogServiceTest {
     void list() {
         Long linux = publishedExam("Linux");
         authoring.classify(linux, 7L, List.of(3L));
+        for (long member : new long[] {1, 1, 2}) {
+            attempts.save(ExamAttempt.builder().registrationId(member).examId(linux).accountId(member).number((int) (member * 10 + attempts.listByExam(linux).size()))
+                    .status(AttemptStatus.SUBMITTED).startedAt(Instant.parse("2026-12-21T10:00:00Z")).deadlineAt(Instant.parse("2026-12-21T13:00:00Z")).build());
+        }
         authoring.create("Brouillon");
         publishedExam("Sans thème");
 
@@ -69,6 +77,8 @@ class ExamCatalogServiceTest {
         ExamCard card = listing.exams().items().stream().filter(found -> found.exam().exam().getId().equals(linux)).findFirst().orElseThrow();
         assertThat(card.theme()).isEqualTo("Système");
         assertThat(card.tags()).containsExactly("Shell");
+        assertThat(card.participants()).isEqualTo(2);
+        assertThat(catalog.requireExam("linux").participants()).isEqualTo(2);
         assertThat(listing.themes()).extracting(ExamListing.Facet::name, ExamListing.Facet::exams).containsExactly(org.assertj.core.groups.Tuple.tuple("Système", 1L));
         assertThat(listing.tags()).extracting(ExamListing.Facet::name).containsExactly("Shell");
     }

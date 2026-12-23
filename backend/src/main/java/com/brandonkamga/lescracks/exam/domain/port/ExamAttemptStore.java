@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.exam.domain.model.ExamAttempt;
 import com.brandonkamga.lescracks.exam.domain.model.SignalKind;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +25,9 @@ public interface ExamAttemptStore {
 
     /** The variants this member already sat for this exam. */
     Set<Long> usedVariants(Long examId, Long accountId);
+
+    /** How many different members sat each exam, one query for all of them; an exam nobody sat is absent. */
+    Map<Long, Long> countParticipants(Collection<Long> examIds);
 
     void saveAnswer(Long attemptId, String blockId, String answer, Instant at);
 

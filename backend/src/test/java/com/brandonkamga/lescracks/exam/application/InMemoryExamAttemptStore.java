@@ -7,6 +7,7 @@ import com.brandonkamga.lescracks.exam.domain.port.ExamAttemptStore;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -54,6 +55,12 @@ class InMemoryExamAttemptStore implements ExamAttemptStore {
     public Set<Long> usedVariants(Long examId, Long accountId) {
         return rows.values().stream().filter(row -> row.getExamId().equals(examId) && row.getAccountId().equals(accountId))
                 .map(ExamAttempt::getVariantId).filter(Objects::nonNull).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Map<Long, Long> countParticipants(Collection<Long> examIds) {
+        return rows.values().stream().filter(row -> examIds.contains(row.getExamId()) && row.getStatus() != AttemptStatus.CANCELLED)
+                .collect(Collectors.groupingBy(ExamAttempt::getExamId, Collectors.mapping(ExamAttempt::getAccountId, Collectors.collectingAndThen(Collectors.toSet(), set -> (long) set.size()))));
     }
 
     @Override

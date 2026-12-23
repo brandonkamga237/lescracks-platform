@@ -15,13 +15,13 @@ export default function HowItGoes({ rules, steps }: { rules: ExamRules; steps: E
     .join('');
   const typed = steps.some((step) => step.typed);
   const points: Point[] = [
-    { Icon: Clock, title: 'Installe-toi au calme', text: `Tu as ${durationLabel(rules.durationMinutes)}. Le chrono part quand tu commences et ne s’arrête plus : choisis un moment où personne ne viendra te déranger.` },
-    { Icon: Flag, title: 'Avance dans l’ordre que tu veux', text: 'Une question te résiste ? Marque-la « à revoir », passe à la suite et reviens-y plus tard.' },
-    { Icon: Target, title: 'Ce qu’il faut pour réussir', text: `${rules.passPercent}\u00a0% des points. À partir de ${rules.distinctionPercent}\u00a0%, ton certificat porte la mention « avec distinction ».${minimums}` },
-    { Icon: Mail, title: 'Le résultat vient après', text: `Rien n’est corrigé pendant que tu travailles. Un correcteur lit ce que tu as rendu, puis tu reçois ton résultat par e-mail sous ${rules.resultDelayDays} jours.` },
-    { Icon: RotateCcw, title: 'Raté ? Ce n’est pas fini', text: 'Une deuxième tentative s’ouvre deux semaines après le résultat, avec un autre sujet.' },
-    { Icon: Sparkles, title: 'L’IA n’est pas interdite', text: 'Sers-t’en si elle t’aide, mais dis-le : où, et comment. Certaines questions portent sur ce que tu as rendu, et là, seul ce que tu as compris compte.' },
-    ...(typed ? [{ Icon: Pencil, title: 'Certaines réponses se tapent', text: 'Sur certaines questions, le collage est désactivé : écris ta réponse avec tes mots.' }] : []),
+    { Icon: Clock, title: 'Installe-toi au calme', text: `Tu disposes de ${durationLabel(rules.durationMinutes)} et le chrono part dès que tu commences, sans jamais s’arrêter, alors choisis un moment où personne ne viendra te déranger.` },
+    { Icon: Flag, title: 'Avance dans l’ordre que tu veux', text: 'Quand une question te résiste, marque-la « à revoir » et passe à la suivante : tu pourras y revenir plus tard.' },
+    { Icon: Target, title: 'Ce qu’il faut pour réussir', text: `Il faut obtenir ${rules.passPercent}\u00a0% des points pour réussir, et ton certificat porte la mention « avec distinction » à partir de ${rules.distinctionPercent}\u00a0%.${minimums}` },
+    { Icon: Mail, title: 'Le résultat vient après', text: `Rien n’est corrigé pendant que tu travailles : un correcteur lit ensuite ce que tu as rendu et tu reçois ton résultat par e-mail sous ${rules.resultDelayDays} jours.` },
+    { Icon: RotateCcw, title: 'Raté ? Ce n’est pas fini', text: 'Si tu échoues, une deuxième tentative s’ouvre deux semaines après le résultat, avec un autre sujet.' },
+    { Icon: Sparkles, title: 'L’IA n’est pas interdite', text: 'Tu peux t’aider d’une IA si elle t’est utile, à condition de dire où et comment, car certaines questions portent sur ce que tu as rendu et c’est alors ce que tu as compris qui compte.' },
+    ...(typed ? [{ Icon: Pencil, title: 'Certaines réponses se tapent', text: 'Le collage est désactivé sur certaines questions, tu y écris donc ta réponse avec tes propres mots.' }] : []),
   ];
   return (
     <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2">

@@ -26,7 +26,7 @@ export default function ExamDetail() {
       {!exam.error && !exam.data && <Skeleton className="mt-4 h-96" />}
       {exam.data && !exam.error && (
         <div className="mt-4">
-          <ExamRegistrationBar slug={exam.data.slug} durationMinutes={exam.data.rules.durationMinutes} />
+          <ExamRegistrationBar slug={exam.data.slug} durationMinutes={exam.data.rules.durationMinutes} participants={exam.data.participants} />
           <SEO title={exam.data.title} description={exam.data.presentation.summary.slice(0, 160)} url={`/examens/${exam.data.slug}`} />
           <div className="mt-6"><BeforeStart title={exam.data.title} presentation={exam.data.presentation} rules={exam.data.rules} steps={exam.data.steps} resolveImage={(src) => src} /></div>
         </div>

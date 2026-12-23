@@ -10,7 +10,7 @@ import java.util.List;
  * never the blocks: the questions and the expected answers stay on the server.
  */
 public record ExamPageResponse(String slug, String title, String theme, List<String> tags, PresentationBody presentation,
-                               RulesBody rules, List<StepOutline> steps) {
+                               RulesBody rules, List<StepOutline> steps, long participants) {
 
     public record StepOutline(String title, int points, int minimumPoints, int questions, boolean typed) {
     }
@@ -21,6 +21,7 @@ public record ExamPageResponse(String slug, String title, String theme, List<Str
         return new ExamPageResponse(exam.getSlug(), exam.getTitle(), page.theme(), page.tags(), PresentationBody.of(version.getPresentation()),
                 RulesBody.of(version.getRules()),
                 version.getContent().steps().stream().map(step -> new StepOutline(step.title(), step.points(), step.minimumPoints(),
-                        (int) step.blocks().stream().filter(block -> block.type().asksAnswer()).count(), step.blocks().stream().anyMatch(Block::pasteBlocked))).toList());
+                        (int) step.blocks().stream().filter(block -> block.type().asksAnswer()).count(), step.blocks().stream().anyMatch(Block::pasteBlocked))).toList(),
+                page.participants());
     }
 }

@@ -735,6 +735,7 @@ export interface ExamCardItem {
   skills: string[];
   durationMinutes: number;
   passPercent: number;
+  participants: number;
 }
 
 export interface ExamFacet { id: number; name: string; slug: string | null; exams: number; }
@@ -763,6 +764,8 @@ export interface ExamPage {
   presentation: ExamPresentation;
   rules: ExamRules;
   steps: ExamOutline[];
+  /** Members who already sat this exam. */
+  participants: number;
 }
 
 export type ExamRegistrationStatus = 'PENDING' | 'OPEN' | 'REFUSED' | 'WITHDRAWN' | 'SITTING';

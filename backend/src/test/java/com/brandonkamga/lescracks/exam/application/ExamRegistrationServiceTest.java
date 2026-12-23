@@ -6,6 +6,7 @@ import com.brandonkamga.lescracks.exam.domain.model.Block;
 import com.brandonkamga.lescracks.exam.domain.model.BlockType;
 import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
 import com.brandonkamga.lescracks.exam.domain.model.ExamRules;
+import com.brandonkamga.lescracks.exam.domain.model.ExamVariant;
 import com.brandonkamga.lescracks.exam.domain.model.Presentation;
 import com.brandonkamga.lescracks.exam.domain.model.RegistrationStatus;
 import com.brandonkamga.lescracks.exam.domain.model.Step;
@@ -37,10 +38,11 @@ class ExamRegistrationServiceTest {
     private static final String AWA = "awa@example.com";
 
     private final InMemoryExamStore store = new InMemoryExamStore();
+    private final InMemoryExamVariantStore variants = new InMemoryExamVariantStore();
     private final InMemoryExamRegistrationStore registrations = new InMemoryExamRegistrationStore();
     private final AccountDirectory accounts = mock(AccountDirectory.class);
     private final ExamAuthoringService authoring = new ExamAuthoringServiceImpl(store, mock(TaxonomyService.class), CLOCK);
-    private final ExamRegistrationService service = new ExamRegistrationServiceImpl(store, registrations, accounts, CLOCK);
+    private final ExamRegistrationService service = new ExamRegistrationServiceImpl(store, variants, registrations, accounts, CLOCK);
 
     private Long published(String title) {
         Long id = authoring.create(title).exam().getId();
@@ -58,16 +60,29 @@ class ExamRegistrationServiceTest {
     }
 
     @Test
-    @DisplayName("a member with a verified address signs up and waits for the team")
+    @DisplayName("a member with a verified address signs up and gets the access at once when the exam has no variants")
     void register() {
         published("Linux");
 
         RegistrationView view = service.register("linux", AWA);
 
-        assertThat(view.status()).isEqualTo(RegistrationStatus.PENDING);
+        assertThat(view.status()).isEqualTo(RegistrationStatus.OPEN);
         assertThat(view.examTitle()).isEqualTo("Linux");
         assertThat(service.findRegistration("linux", AWA)).contains(view);
         assertThat(registrations.listByExam(1L)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("each member gets a variant of their own, and the next one waits for the team once none is left")
+    void variantsRunOut() {
+        Long exam = published("Linux");
+        variants.save(ExamVariant.create(exam, "101", null, 0, Map.of(), CLOCK.instant()));
+        when(accounts.find("kofi@example.com")).thenReturn(Optional.of(AccountSummary.builder().id(8L).email("kofi@example.com").emailVerified(true).build()));
+
+        assertThat(service.register("linux", AWA).status()).isEqualTo(RegistrationStatus.OPEN);
+        assertThat(registrations.reservedVariants(exam)).hasSize(1);
+        assertThat(service.register("linux", "kofi@example.com").status()).isEqualTo(RegistrationStatus.PENDING);
+        assertThat(registrations.reservedVariants(exam)).hasSize(1);
     }
 
     @Test
@@ -91,14 +106,14 @@ class ExamRegistrationServiceTest {
     }
 
     @Test
-    @DisplayName("signing up twice is refused, but after giving up it asks the team again")
+    @DisplayName("signing up twice is refused, and after giving up the member gets an access again")
     void again() {
         published("Linux");
         service.register("linux", AWA);
 
         assertThatThrownBy(() -> service.register("linux", AWA)).isInstanceOf(ConflictException.class);
         assertThat(service.withdraw("linux", AWA).status()).isEqualTo(RegistrationStatus.WITHDRAWN);
-        assertThat(service.register("linux", AWA).status()).isEqualTo(RegistrationStatus.PENDING);
+        assertThat(service.register("linux", AWA).status()).isEqualTo(RegistrationStatus.OPEN);
         assertThat(registrations.listByExam(1L)).hasSize(1);
     }
 

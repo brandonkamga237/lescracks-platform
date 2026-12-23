@@ -7,11 +7,16 @@ import SEO from '@/components/common/SEO';
 import InterestShelf from '@/components/dashboard/InterestShelf';
 import DashboardTools from '@/components/member/DashboardTools';
 import DashSection from '@/components/member/DashSection';
+import CoursesShelf from '@/components/member/CoursesShelf';
+import ExamsShelf from '@/components/member/ExamsShelf';
 import MyAgenda from '@/components/member/MyAgenda';
 import MyLearning from '@/components/member/MyLearning';
+import MyProofs from '@/components/member/MyProofs';
+import NextStep from '@/components/member/NextStep';
 import { Container } from '@/components/ui/container';
 import { RowsLoading } from '@/components/ui/skeleton';
 import { useApi } from '@/hooks/useApi';
+import { useLearning } from '@/hooks/useLearning';
 import { useSession } from '@/hooks/useSession';
 import { withoutHackathons } from '@/lib/events';
 import { splitMyEvents } from '@/lib/myEvents';
@@ -22,8 +27,8 @@ const STARTERS = 3;
 const todayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /**
- * The member's dashboard answers three questions: what is ahead for me, what to read, and what
- * is in the themes I picked. Figures, badges and past rendez-vous live on the profile.
+ * The member's dashboard answers four questions: what do I do next, what is ahead for me, what
+ * can I learn or prove, and what is worth reading. Figures and past rendez-vous live on the profile.
  */
 export default function MemberHome() {
   const { user } = useSession();
@@ -33,6 +38,8 @@ export default function MemberHome() {
   const upcoming = useApi((signal) => api.upcomingEvents(0, 9, signal), [], 'events:upcoming:dashboard');
   const recent = useApi((signal) => api.articles(0, 5, signal), [], 'articles:latest');
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
+  const learning = useLearning();
+  const exams = useApi((signal) => api.exams({ size: 6 }, signal), [], 'exams:dashboard');
 
   const agenda = mine.data ? splitMyEvents(mine.data) : null;
   const registered = new Set(mine.data?.map((event) => event.id));
@@ -43,6 +50,10 @@ export default function MemberHome() {
   const toRead = resumed.length ? resumed : reading.loading ? [] : starters;
   // The themes never repeat an article already listed above them.
   const listed = new Set(toRead.map((article) => article.id));
+  const examList = exams.data?.exams.content ?? [];
+  // The hero takes the first thing under way, so the list below skips it; with nothing under way the hero suggests an exam.
+  const underWay = learning.exams.length + learning.courses.length;
+  const suggestion = examList.find((exam) => !learning.registered.has(exam.slug));
   const shelves = (themes.data ?? []).filter((theme) => user?.interestIds.includes(theme.id)).slice(0, SHELVES);
 
   return (
@@ -57,13 +68,18 @@ export default function MemberHome() {
       </Container>
 
       <Container className="space-y-10 pb-20">
+        <NextStep learning={learning} suggestion={suggestion} />
         {/* A phone reads top to bottom by importance: what to resume, what is ahead, what to read. A wide screen puts the agenda beside the rest. */}
         <div className="grid gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-12">
-          <MyLearning className="xl:col-start-1" />
+          <MyLearning learning={learning} skip={underWay > 0 ? 1 : 0} className="xl:col-start-1" />
 
-          <div className="min-w-0 xl:col-start-2 xl:row-span-3 xl:row-start-1">
+          <div className="min-w-0 space-y-10 xl:col-start-2 xl:row-span-5 xl:row-start-1">
             <MyAgenda agenda={agenda} loading={mine.loading} failed={Boolean(mine.error)} onRetry={mine.reload} suggestion={open[0]} />
+            <MyProofs />
           </div>
+
+          <ExamsShelf exams={examList} registered={learning.registered} className="xl:col-start-1" />
+          <CoursesShelf courses={learning.catalogue} className="xl:col-start-1" />
 
           <div className="min-w-0 xl:col-start-1">
             <DashSection id="reading-title" title={resumed.length ? 'Reprendre ta lecture' : 'À lire'} more={{ to: '/blog', label: 'Blog' }}>

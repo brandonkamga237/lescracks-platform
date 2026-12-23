@@ -6,9 +6,9 @@ import { Container } from '@/components/ui/container';
 import { cn } from '@/lib/utils';
 
 const PRINCIPLES: Array<[IconType, string, string, string]> = [
-  [Target, 'Un objectif précis', 'Objectif précis', 'Chaque examen vise une seule chose et la dit d’avance : ce que tu vas prouver, ce qu’il faut savoir avant, comment préparer ton poste.'],
-  [Sparkles, 'L’IA n’est pas interdite', 'IA autorisée', 'Si tu t’en sers, dis où et comment. Certaines questions portent sur ce que tu as rendu, et là, seul ce que tu as compris compte.'],
-  [BadgeCheck, 'Un certificat qui se vérifie', 'Certificat vérifiable', 'Il a son lien et son code. Un recruteur, un proche ou un ami l’ouvre, voit qu’il est authentique et lit aussi les preuves : ce que tu as trouvé, ce que tu as raté, les remarques du correcteur.'],
+  [Target, 'Un objectif précis', 'Objectif précis', 'Chaque examen vise une seule chose et te la dit d’avance : ce que tu vas prouver, ce qu’il faut savoir avant de venir et comment préparer ton poste.'],
+  [Sparkles, 'L’IA n’est pas interdite', 'IA autorisée', 'Tu peux t’aider d’une IA à condition de dire où et comment, car certaines questions portent sur ce que tu as rendu et c’est alors ce que tu as réellement compris qui compte.'],
+  [BadgeCheck, 'Un certificat qui se vérifie', 'Certificat vérifiable', 'Ton certificat a son propre lien et son propre code : un recruteur, un proche ou un ami l’ouvre, voit qu’il est authentique et lit aussi les preuves, c’est-à-dire ce que tu as trouvé, ce que tu as raté et les remarques du correcteur.'],
 ];
 
 /**
@@ -36,7 +36,7 @@ export default function ExamPrinciples() {
         </button>
         <div id={panel} className={cn('grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
           <div className="min-h-0 overflow-hidden" aria-hidden={!open}>
-            <p className="px-4 text-sm leading-relaxed text-t2">Un examen te demande de faire quelque chose de réel, en temps limité. Si tu réussis, tu reçois un certificat que n’importe qui peut vérifier.</p>
+            <p className="px-4 text-sm leading-relaxed text-t2">Un examen te demande de réaliser un vrai travail en temps limité, et si tu réussis tu reçois un certificat que n’importe qui peut vérifier.</p>
             <ul className="grid gap-x-8 gap-y-4 px-4 pb-4 pt-3 md:grid-cols-3">
               {PRINCIPLES.map(([Icon, title, , text]) => (
                 <li key={title} className="flex gap-3">
