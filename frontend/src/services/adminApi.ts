@@ -168,11 +168,16 @@ export const adminApi = {
   gradeExamQuestion: (examId: number, id: number, blockId: string, grade: { points: number; comment: string }) =>
     http.put<AdminAttemptReview>(`/exams/admin/${examId}/attempts/${id}/grades/${encodeURIComponent(blockId)}`, grade),
   publishExamResult: (examId: number, id: number) => http.post<ExamResult>(`/exams/admin/${examId}/attempts/${id}/result`),
+  cancelExamAttempt: (examId: number, id: number) => http.post<AdminAttemptReview>(`/exams/admin/${examId}/attempts/${id}/cancel`),
+  withdrawExamQuestion: (examId: number, id: number, blockId: string) =>
+    http.post<AdminAttemptReview>(`/exams/admin/${examId}/attempts/${id}/questions/${encodeURIComponent(blockId)}/withdraw`),
   downloadExamDeposit: (examId: number, id: number, blockId: string, name: string) =>
     downloadCsv(`/exams/admin/${examId}/attempts/${id}/deposits/${encodeURIComponent(blockId)}`, name),
   openExamAccess: (examId: number, id: number) => http.post<AdminExamRegistration>(`/exams/admin/${examId}/registrations/${id}/open`),
   refuseExamRegistration: (examId: number, id: number) => http.post<AdminExamRegistration>(`/exams/admin/${examId}/registrations/${id}/refuse`),
   publishExam: (id: number) => http.post<Exam>(`/exams/admin/${id}/publish`),
+  retireExam: (id: number) => http.post<Exam>(`/exams/admin/${id}/retire`),
+  reopenExam: (id: number) => http.post<Exam>(`/exams/admin/${id}/reopen`),
   deleteExam: (id: number) => http.delete<void>(`/exams/admin/${id}`),
   uploadExamImage: async (image: File) => {
     const form = new FormData();
@@ -271,6 +276,7 @@ export const adminApi = {
   eventCertificates: (eventId: number, signal?: AbortSignal) => http.get<AdminCertificate[]>(`/certificates/admin/events/${eventId}`, undefined, signal),
   prepareCertificates: (eventId: number) => http.post<AdminCertificate[]>(`/certificates/admin/events/${eventId}/drafts`),
   issueCertificates: (ids: number[]) => http.post<void>('/certificates/admin/issue', { ids }),
+  attemptCertificate: (attemptId: number, signal?: AbortSignal) => http.get<AdminCertificate | undefined>(`/certificates/admin/attempts/${attemptId}`, undefined, signal),
   revokeCertificate: (id: number) => http.post<void>(`/certificates/admin/${id}/revoke`),
   discardCertificate: (id: number) => http.delete<void>(`/certificates/admin/${id}`),
   memberPortrait: (signal?: AbortSignal) => http.get<MemberPortrait>('/admin/stats/members', undefined, signal),
