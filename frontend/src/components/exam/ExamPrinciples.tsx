@@ -1,0 +1,56 @@
+import { useId, useState } from 'react';
+
+import { BadgeCheck, ChevronDown, Sparkles, Target, type IconType } from '@/components/icons';
+
+import { Container } from '@/components/ui/container';
+import { cn } from '@/lib/utils';
+
+const PRINCIPLES: Array<[IconType, string, string, string]> = [
+  [Target, 'Un objectif précis', 'Objectif précis', 'Chaque examen vise une seule chose et la dit d’avance : ce que tu vas prouver, ce qu’il faut savoir avant, comment préparer ton poste.'],
+  [Sparkles, 'L’IA n’est pas interdite', 'IA autorisée', 'Si tu t’en sers, dis où et comment. Certaines questions portent sur ce que tu as rendu, et là, seul ce que tu as compris compte.'],
+  [BadgeCheck, 'Un certificat qui se vérifie', 'Certificat vérifiable', 'Il a son lien et son code. Un recruteur, un proche ou un ami l’ouvre, voit qu’il est authentique et lit aussi les preuves : ce que tu as trouvé, ce que tu as raté, les remarques du correcteur.'],
+];
+
+/**
+ * What an exam is, folded away: a single line under the title, so the list of exams starts at the
+ * top of the screen. The full text opens on demand, and the same click closes it.
+ */
+export default function ExamPrinciples() {
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+
+  return (
+    <Container className="pb-3">
+      <div className="rounded-card border border-line-soft bg-card/40">
+        <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen((value) => !value)}
+          className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-t1">Comment fonctionne un examen</span>
+            <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-t3">
+              {PRINCIPLES.map(([Icon, , short]) => (
+                <span key={short} className="inline-flex items-center gap-1"><Icon className="h-3.5 w-3.5 text-gold-ink" aria-hidden="true" />{short}</span>
+              ))}
+            </span>
+          </span>
+          <ChevronDown className={cn('h-5 w-5 shrink-0 text-t4 transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
+        </button>
+        <div id={panel} className={cn('grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+          <div className="min-h-0 overflow-hidden" aria-hidden={!open}>
+            <p className="px-4 text-sm leading-relaxed text-t2">Un examen te demande de faire quelque chose de réel, en temps limité. Si tu réussis, tu reçois un certificat que n’importe qui peut vérifier.</p>
+            <ul className="grid gap-x-8 gap-y-4 px-4 pb-4 pt-3 md:grid-cols-3">
+              {PRINCIPLES.map(([Icon, title, , text]) => (
+                <li key={title} className="flex gap-3">
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold text-t1">{title}</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-t3">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </Container>
+  );
+}
