@@ -5,16 +5,19 @@ import com.brandonkamga.lescracks.course.application.CourseReadingService;
 import com.brandonkamga.lescracks.course.application.LessonReading;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.Lesson;
+import com.brandonkamga.lescracks.exam.application.ExamCatalogService;
+import com.brandonkamga.lescracks.exam.application.ExamPage;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.event.domain.model.Event;
 import com.brandonkamga.lescracks.event.domain.model.EventFormat;
 import com.brandonkamga.lescracks.event.domain.model.EventStatus;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleView;
-import com.brandonkamga.lescracks.content.application.TutorialService;
-import com.brandonkamga.lescracks.content.application.TutorialView;
-import com.brandonkamga.lescracks.content.domain.model.Tutorial;
 import com.brandonkamga.lescracks.content.domain.model.Article;
+import com.brandonkamga.lescracks.recognition.application.CertificateVerifier;
+import com.brandonkamga.lescracks.recognition.application.VerifiedCertificate;
+import com.brandonkamga.lescracks.recognition.domain.model.CertificateKind;
+import com.brandonkamga.lescracks.recognition.domain.model.CertificateStatus;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.util.PlainText;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
@@ -47,16 +50,17 @@ public class SeoController {
 
     private final ArticleCatalog articles;
     private final EventCatalog events;
-    private final TutorialService tutorials;
     private final CourseReadingService courses;
+    private final ExamCatalogService exams;
+    private final CertificateVerifier certificates;
     private final ObjectMapper objectMapper;
 
     private final Map<String, PageMeta> pageMeta = Map.of(
             "home", new PageMeta("LesCracks · The School of AI-Driven Engineering",
-                    "LesCracks, The School of AI-Driven Engineering : articles, tutoriels et rendez-vous pour maîtriser les fondamentaux, travailler avec l’IA et construire avec elle.",
+                    "LesCracks, The School of AI-Driven Engineering : articles, cours, examens et rendez-vous pour maîtriser les fondamentaux, travailler avec l’IA et construire avec elle.",
                     "/", "LesCracks : maîtriser les fondamentaux, construire avec l’IA"),
             "a-propos", new PageMeta("À propos · LesCracks",
-                    "Ce que fait LesCracks : un blog tech, des tutoriels vidéo, des cours à venir, des rendez-vous réguliers et une communauté qui apprend en faisant.",
+                    "Ce que fait LesCracks : un blog tech, des cours, des examens, des rendez-vous réguliers et une communauté qui apprend en faisant.",
                     "/a-propos", "Ce que nous faisons"),
             "conditions-utilisation", new PageMeta("Conditions d’utilisation · LesCracks",
                     "Les conditions d’utilisation de la plateforme LesCracks.",
@@ -73,16 +77,18 @@ public class SeoController {
             "cours", new PageMeta("Cours · LesCracks",
                     "Les cours LesCracks : des parcours complets, étape par étape, pour passer à la pratique en tech.",
                     "/cours", "Cours"),
-            "tutoriels", new PageMeta("Tutoriels tech en vidéo · LesCracks",
-                    "Les tutoriels vidéo LesCracks, classés par catégorie et par tag, pour apprendre la tech en pratiquant.",
-                    "/tutoriels", "Tutoriels")
+            "examens", new PageMeta("Examens · LesCracks",
+                    "Les examens LesCracks : une épreuve chronométrée, corrigée par l’équipe, qui mène à un certificat que chacun peut vérifier.",
+                    "/examens", "Examens")
     );
 
-    public SeoController(ArticleCatalog articles, EventCatalog events, TutorialService tutorials, CourseReadingService courses, ObjectMapper objectMapper) {
+    public SeoController(ArticleCatalog articles, EventCatalog events, CourseReadingService courses,
+                         ExamCatalogService exams, CertificateVerifier certificates, ObjectMapper objectMapper) {
         this.articles = articles;
         this.events = events;
-        this.tutorials = tutorials;
         this.courses = courses;
+        this.exams = exams;
+        this.certificates = certificates;
         this.objectMapper = objectMapper;
     }
 
@@ -142,49 +148,6 @@ public class SeoController {
                 Map.of("name", "Accueil", "item", baseUrl(request) + "/"),
                 Map.of("name", "Rendez-vous", "item", baseUrl(request) + "/rendez-vous"),
                 Map.of("name", event.getTitle(), "item", canonical)
-        ))));
-
-        return ResponseEntity.ok(html.render());
-    }
-
-    @GetMapping(value = "/tutoriels/{slug}", produces = MediaType.TEXT_HTML_VALUE)
-    public ResponseEntity<String> tutorial(@PathVariable String slug, HttpServletRequest request) {
-        TutorialView view = tutorials.requirePublished(slug);
-        Tutorial tutorial = view.tutorial();
-        String canonical = canonical(request, tutorial.path());
-        String description = PlainText.excerpt(tutorial.getDescription(), 160);
-        String cover = absolute(request, tutorial.getCoverImage() != null ? tutorial.getCoverImage()
-                : tutorial.videoId().map(id -> "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg").orElse(null));
-        SeoHtml html = new SeoHtml(tutorial.getTitle() + " · LesCracks", description, canonical)
-                .image(cover, tutorial.getTitle(), null, null);
-
-        html.breadcrumbs(List.of(
-                new SeoHtml.Link(canonical(request, "/"), "Accueil"),
-                new SeoHtml.Link(canonical(request, "/tutoriels"), "Tutoriels"),
-                new SeoHtml.Link(canonical, tutorial.getTitle())
-        ));
-        html.heading(tutorial.getTitle());
-        html.fact("Catégorie", view.category() == null ? null : view.category().getName());
-        html.fact("Durée", tutorial.getDurationMinutes() == null ? null : tutorial.getDurationMinutes() + " min");
-        html.paragraph(tutorial.getDescription());
-        html.links("La vidéo", List.of(new SeoHtml.Link(tutorial.getYoutubeUrl(), "Regarder sur YouTube")));
-
-        Instant published = tutorial.getPublishedAt() != null ? tutorial.getPublishedAt() : tutorial.getCreatedAt();
-        Map<String, Object> jsonLd = new LinkedHashMap<>();
-        jsonLd.put("@context", "https://schema.org");
-        jsonLd.put("@type", "VideoObject");
-        jsonLd.put("name", tutorial.getTitle());
-        jsonLd.put("description", PlainText.excerpt(tutorial.getDescription(), 500));
-        jsonLd.put("thumbnailUrl", cover);
-        jsonLd.put("uploadDate", ISO.format(published.atOffset(ZoneOffset.UTC)));
-        jsonLd.put("url", canonical);
-        tutorial.videoId().ifPresent(id -> jsonLd.put("embedUrl", "https://www.youtube.com/embed/" + id));
-        html.jsonLd(writeJson(jsonLd));
-
-        html.jsonLd(writeJson(breadcrumbJsonLd(request, List.of(
-                Map.of("name", "Accueil", "item", baseUrl(request) + "/"),
-                Map.of("name", "Tutoriels", "item", baseUrl(request) + "/tutoriels"),
-                Map.of("name", tutorial.getTitle(), "item", canonical)
         ))));
 
         return ResponseEntity.ok(html.render());
@@ -282,6 +245,75 @@ public class SeoController {
         return ResponseEntity.ok(html.render());
     }
 
+    @GetMapping(value = "/examens/{slug}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> exam(@PathVariable String slug, HttpServletRequest request) {
+        ExamPage page = exams.requireExam(slug);
+        var exam = page.exam().exam();
+        var presentation = page.exam().version().getPresentation();
+        var rules = page.exam().version().getRules();
+        String canonical = canonical(request, "/examens/" + exam.getSlug());
+        String cover = absolute(request, presentation.cover().isEmpty() ? null : presentation.cover());
+        SeoHtml html = new SeoHtml(exam.getTitle() + " · Examen · LesCracks", PlainText.excerpt(presentation.summary(), 160), canonical)
+                .image(cover, exam.getTitle(), null, null);
+
+        html.breadcrumbs(List.of(
+                new SeoHtml.Link(canonical(request, "/"), "Accueil"),
+                new SeoHtml.Link(canonical(request, "/examens"), "Examens"),
+                new SeoHtml.Link(canonical, exam.getTitle())
+        ));
+        html.heading(exam.getTitle());
+        html.fact("Thème", page.theme());
+        html.fact("Durée", rules.durationMinutes() + " minutes");
+        html.fact("Seuil de réussite", rules.passPercent() + " %");
+        html.paragraph(presentation.summary());
+        if (!presentation.prerequisites().isEmpty()) html.paragraph("Pour s’y présenter : " + presentation.prerequisites());
+        if (!presentation.skills().isEmpty()) html.paragraph("Compétences évaluées : " + String.join(" ; ", presentation.skills()) + ".");
+        html.links("Les étapes", page.exam().version().getContent().steps().stream()
+                .map(step -> new SeoHtml.Link(canonical, step.title())).toList());
+
+        Map<String, Object> jsonLd = new LinkedHashMap<>();
+        jsonLd.put("@context", "https://schema.org");
+        jsonLd.put("@type", "LearningResource");
+        jsonLd.put("name", exam.getTitle());
+        jsonLd.put("description", PlainText.excerpt(presentation.summary(), 500));
+        jsonLd.put("url", canonical);
+        jsonLd.put("image", cover);
+        jsonLd.put("inLanguage", "fr");
+        jsonLd.put("learningResourceType", "Examen");
+        jsonLd.put("teaches", presentation.skills());
+        jsonLd.put("timeRequired", "PT" + rules.durationMinutes() + "M");
+        jsonLd.put("provider", Map.of("@type", "Organization", "name", "LesCracks", "url", baseUrl(request)));
+        html.jsonLd(writeJson(jsonLd));
+
+        html.jsonLd(writeJson(breadcrumbJsonLd(request, List.of(
+                Map.of("name", "Accueil", "item", baseUrl(request) + "/"),
+                Map.of("name", "Examens", "item", baseUrl(request) + "/examens"),
+                Map.of("name", exam.getTitle(), "item", canonical)
+        ))));
+        return ResponseEntity.ok(html.render());
+    }
+
+    /**
+     * What a link to a certificate shows when it is shared: a name, an exam, a verdict. Never indexed:
+     * the page belongs to the person who earned it, and is only read by those they send it to.
+     */
+    @GetMapping(value = "/attestations/{code}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> attestation(@PathVariable String code, HttpServletRequest request) {
+        VerifiedCertificate verified = certificates.findVerified(code);
+        var certificate = verified.certificate();
+        boolean valid = !verified.expired() && certificate.getStatus() != CertificateStatus.REVOKED;
+        String noun = certificate.getKind() == CertificateKind.EXAM ? "Certificat" : "Attestation";
+        String canonical = canonical(request, "/attestations/" + certificate.getCode());
+        String title = valid ? certificate.getHolderName() + " : " + certificate.getTitle()
+                : noun + " de " + certificate.getHolderName() + (verified.expired() ? " (expiré)" : " (révoqué)");
+        SeoHtml html = new SeoHtml(title + " · LesCracks", valid ? "Vérifiable sur LesCracks avec le code " + certificate.getCode() + "." : "Ce document n’est plus valable.", canonical)
+                .image(absolute(request, PREVIEW_IMAGE), "LesCracks", PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        html.metaName("robots", "noindex, nofollow");
+        html.heading(title);
+        html.paragraph(valid ? "Code de vérification : " + certificate.getCode() : "Ce document n’est plus valable.");
+        return ResponseEntity.ok(html.render());
+    }
+
     private static String lessonPath(Course course, Lesson lesson) {
         return course.path() + "/" + lesson.slug();
     }
@@ -304,8 +336,8 @@ public class SeoController {
                 new SeoHtml.Link(canonical(request, "/"), "Accueil"),
                 new SeoHtml.Link(canonical(request, "/blog"), "Blog"),
                 new SeoHtml.Link(canonical(request, "/cours"), "Cours"),
+                new SeoHtml.Link(canonical(request, "/examens"), "Examens"),
                 new SeoHtml.Link(canonical(request, "/rendez-vous"), "Rendez-vous"),
-                new SeoHtml.Link(canonical(request, "/tutoriels"), "Tutoriels"),
                 new SeoHtml.Link(canonical(request, "/a-propos"), "À propos")
         );
         html.navigation("Navigation principale", nav);
@@ -314,7 +346,7 @@ public class SeoController {
             html.section("Blog", canonical(request, "/blog"), "Des articles pour comprendre une notion, éviter un piège ou apprendre d’un retour d’expérience.");
             html.section("Cours", canonical(request, "/cours"), "Des parcours complets, étape par étape, pour passer à la pratique.");
             html.section("Rendez-vous", canonical(request, "/rendez-vous"), "Ateliers, bootcamps, webinaires et conférences pour pratiquer avec d’autres, en ligne ou sur place.");
-            html.section("Tutoriels", canonical(request, "/tutoriels"), "Des tutoriels vidéo pour refaire chaque étape et comprendre en pratiquant.");
+            html.section("Examens", canonical(request, "/examens"), "Une épreuve chronométrée, corrigée par l’équipe, qui mène à un certificat que chacun peut vérifier.");
             html.section("À propos", canonical(request, "/a-propos"), "Qui est derrière LesCracks, ce que nous faisons et pourquoi.");
             addResourceLinks(html, request);
             addEventLinks(html, request);
@@ -324,10 +356,10 @@ public class SeoController {
             addEventLinks(html, request);
         } else if ("blog".equals(page)) {
             addResourceLinks(html, request);
-        } else if ("tutoriels".equals(page)) {
-            addTutorialLinks(html, request);
         } else if ("cours".equals(page)) {
             addCourseLinks(html, request);
+        } else if ("examens".equals(page)) {
+            addExamLinks(html, request);
         }
 
         if ("home".equals(page)) {
@@ -410,16 +442,13 @@ public class SeoController {
         html.links("Les cours", links);
     }
 
-    private void addTutorialLinks(SeoHtml html, HttpServletRequest request) {
-        var published = tutorials.listPublished();
-        if (published.isEmpty()) {
-            html.paragraph("Les premiers tutoriels arrivent.");
-            return;
-        }
+    private void addExamLinks(SeoHtml html, HttpServletRequest request) {
+        var published = exams.searchExams(null, null, new PageQuery(0, 50)).exams().items();
+        if (published.isEmpty()) return;
 
         List<SeoHtml.Link> links = new ArrayList<>();
-        published.forEach(tutorial -> links.add(new SeoHtml.Link(canonical(request, tutorial.path()), tutorial.getTitle())));
-        html.links("Tous les tutoriels", links);
+        published.forEach(card -> links.add(new SeoHtml.Link(canonical(request, "/examens/" + card.exam().exam().getSlug()), card.exam().exam().getTitle())));
+        html.links("Les examens", links);
     }
 
     private void addResourceLinks(SeoHtml html, HttpServletRequest request) {

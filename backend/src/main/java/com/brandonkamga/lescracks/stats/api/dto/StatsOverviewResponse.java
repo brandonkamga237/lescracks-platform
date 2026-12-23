@@ -27,7 +27,5 @@ public record StatsOverviewResponse(
         Map<String, Long> resourcesByCategory,
         long newsletterSubscribers,
         long newsletterUnsubscribed,
-        long newsletterNewLast30d,
-        long tutorials,
-        long tutorialsPublished) {
+        long newsletterNewLast30d) {
 }

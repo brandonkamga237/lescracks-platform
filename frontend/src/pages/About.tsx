@@ -11,17 +11,18 @@ import { COMMUNITY_URL, CONTACT_EMAIL } from '@/config/site';
 const WAYS = [
   { title: 'Le blog', body: 'Des articles pour comprendre une notion, éviter un piège ou apprendre d’un retour d’expérience. Et bientôt, des cours complets.', to: '/blog' },
   { title: 'Les rendez-vous', body: 'Ateliers, webinaires et conférences pour pratiquer en groupe et poser tes questions en direct.', to: '/rendez-vous' },
-  { title: 'Les tutoriels', body: 'Des vidéos pour refaire chaque étape à ton rythme, classées par catégorie et par tag.', to: '/tutoriels' },
+  { title: 'Les cours', body: 'Des parcours pas à pas, avec des leçons à lire, à pratiquer et des questions pour vérifier ce que tu retiens.', to: '/cours' },
+  { title: 'Les examens', body: 'Un travail réel en temps limité, corrigé par l’équipe. Si tu réussis, tu reçois un certificat que n’importe qui peut vérifier.', to: '/examens' },
   { title: 'La communauté', body: 'Apprendre seul, c’est difficile. La conversation continue sur WhatsApp, entre personnes qui partagent le même objectif.', href: COMMUNITY_URL },
 ] as const;
 
 const ROW = 'group flex items-center gap-4 border-b border-line py-5';
 
-/** About the work, not the founder: the promise, the four ways in, then who to write to. */
+/** About the work, not the founder: the promise, the ways in, then who to write to. */
 export default function About() {
   return (
     <>
-      <SEO title="À propos" description="LesCracks est une plateforme tech : un blog, des tutoriels vidéo, des rendez-vous réguliers et une communauté qui apprend en faisant." url="/a-propos" />
+      <SEO title="À propos" description="LesCracks est une plateforme tech : un blog, des cours, des examens, des rendez-vous réguliers et une communauté qui apprend en faisant." url="/a-propos" />
       <SpaceHeader title="À propos" lead="Une plateforme pour apprendre la tech : des articles choisis, des rendez-vous pour pratiquer, une communauté qui avance ensemble." />
 
       <Container className="pb-20">

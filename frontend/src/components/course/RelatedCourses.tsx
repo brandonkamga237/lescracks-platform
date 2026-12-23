@@ -8,7 +8,7 @@ interface RelatedCoursesProps {
   categoryId: number;
 }
 
-/** The courses filed under the theme of an article or a tutorial; nothing while there is none. */
+/** The courses filed under the theme of an article; nothing while there is none. */
 export default function RelatedCourses({ categoryId }: RelatedCoursesProps) {
   const related = useApi((signal) => api.courses({ categoryId, size: SHOWN }, signal), [categoryId], `related-courses:${categoryId}`);
 

@@ -15,7 +15,7 @@ import java.util.Set;
 
 /**
  * A course teaches and trains, it never proves: no mark, no certificate. It is a list of lessons filed under a
- * theme and tags like a tutorial, and may point to the course to take next.
+ * theme and tags like an article, and may point to the course to take next.
  */
 @Data
 @Builder(toBuilder = true)

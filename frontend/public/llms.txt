@@ -8,14 +8,14 @@ LesCracks est basée à Yaoundé, au Cameroun. Fondateur : Brandon Kamga.
 
 - [Accueil](https://lescracks.com/) : l’école, les derniers articles et les prochains rendez-vous.
 - [Blog](https://lescracks.com/blog) : articles techniques, classés par thème et par tag.
-- [Tutoriels](https://lescracks.com/tutoriels) : tutoriels vidéo, classés par thème et par tag.
 - [Rendez-vous](https://lescracks.com/rendez-vous) : ateliers, webinaires, conférences et hackathons.
-- [Cours](https://lescracks.com/cours) : en préparation.
+- [Cours](https://lescracks.com/cours) : des parcours pas à pas, avec des leçons et des questions.
+- [Examens](https://lescracks.com/examens) : une épreuve chronométrée, corrigée par l’équipe, qui mène à un certificat vérifiable.
 - [À propos](https://lescracks.com/a-propos)
 
 ## Accès
 
-Les articles, les tutoriels et les rendez-vous publiés se consultent sans compte. Un compte permet de s’inscrire aux rendez-vous et de garder ses attestations. Chaque attestation porte un code que n’importe qui peut vérifier sur https://lescracks.com/attestations/{code}.
+Les articles, les cours, les examens et les rendez-vous publiés se consultent sans compte. Un compte permet de s’inscrire aux rendez-vous et de garder ses attestations. Chaque attestation porte un code que n’importe qui peut vérifier sur https://lescracks.com/attestations/{code}.
 
 ## En bref
 

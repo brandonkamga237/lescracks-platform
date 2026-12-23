@@ -52,7 +52,7 @@ export default function Front({ article, loading, nextEvent, isSignedIn }: Front
           The School of <span className="block text-gold-ink">AI-Driven <span className="whitespace-nowrap">Engineering</span></span>
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-t3 sm:text-lg">
-          Articles, tutoriels et rendez-vous pour devenir un ingénieur solide sur ses fondamentaux, qui travaille avec l’IA et construit avec elle.
+          Articles, cours, examens et rendez-vous pour devenir un ingénieur solide sur ses fondamentaux, qui travaille avec l’IA et construit avec elle.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg">

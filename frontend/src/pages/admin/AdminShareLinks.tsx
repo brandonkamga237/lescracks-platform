@@ -4,13 +4,12 @@ import { AdminPagination, AdminSection, AdminState } from '@/components/admin/Ad
 import ShareLinks from '@/components/admin/ShareLinks';
 import { BarList, Panel } from '@/components/admin/viz';
 import { useApi } from '@/hooks/useApi';
-import { articlePath, eventPath, tutorialPath } from '@/lib/slugs';
+import { articlePath, eventPath } from '@/lib/slugs';
 import { adminApi } from '@/services/adminApi';
 
 const KINDS = [
   { key: 'articles', label: 'Articles' },
   { key: 'events', label: 'Rendez-vous' },
-  { key: 'tutorials', label: 'Tutoriels' },
 ] as const;
 
 type Kind = (typeof KINDS)[number]['key'];
@@ -21,12 +20,8 @@ async function published(kind: Kind, page: number, signal: AbortSignal) {
     const result = await adminApi.articles({ page, status: 'PUBLISHED' }, signal);
     return { ...result, content: result.content.map((article) => ({ key: article.id, title: article.title, path: articlePath(article) })) };
   }
-  if (kind === 'events') {
-    const result = await adminApi.events(page, signal);
-    return { ...result, content: result.content.filter((event) => event.status === 'PUBLISHED').map((event) => ({ key: event.id, title: event.title, path: eventPath(event) })) };
-  }
-  const result = await adminApi.tutorials(page, signal);
-  return { ...result, content: result.content.filter((tutorial) => tutorial.status === 'PUBLISHED').map((tutorial) => ({ key: tutorial.id, title: tutorial.title, path: tutorialPath(tutorial) })) };
+  const result = await adminApi.events(page, signal);
+  return { ...result, content: result.content.filter((event) => event.status === 'PUBLISHED').map((event) => ({ key: event.id, title: event.title, path: eventPath(event) })) };
 }
 
 /** Every page worth sharing with its link for each network, and what those links bring back. */

@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { AdminAttemptReview, AdminExamAttempt, ExamResult, AdminExamRegistration, Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, Tutorial, TutorialStatus, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
+import type { AdminAttemptReview, AdminExamAttempt, ExamResult, AdminExamRegistration, Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -28,17 +28,6 @@ export interface EventRequest {
   acceptsSubmissions?: boolean;
   maxTeamSize?: number;
   submissionDeadline?: string | null;
-}
-export interface TutorialRequest {
-  title: string;
-  description: string;
-  categoryId: number;
-  tagIds: number[];
-  youtubeUrl: string;
-  durationMinutes?: number;
-  publishedAt?: string;
-  status: TutorialStatus;
-  coverImage?: string;
 }
 
 /** What the team writes about a course; its lessons and its publication have their own calls. */
@@ -95,8 +84,6 @@ export interface StatsOverview {
   newsletterSubscribers: number;
   newsletterUnsubscribed: number;
   newsletterNewLast30d: number;
-  tutorials: number;
-  tutorialsPublished: number;
 }
 
 /** Covers are shrunk before upload so shared links point to a light, preview-friendly image. */
@@ -169,10 +156,6 @@ export const adminApi = {
   createEvent: async (body: EventRequest, coverImageFile: File) => http.postForm<EventSummary>('/events/admin', eventForm(body, await cover(coverImageFile))),
   updateEvent: async (id: number, body: EventRequest, coverImageFile?: File) => http.putForm<EventSummary>(`/events/admin/${id}`, eventForm(body, await cover(coverImageFile))),
   deleteEvent: (id: number) => http.delete<void>(`/events/admin/${id}`),
-  tutorials: (page = 0, signal?: AbortSignal) => http.get<PageResponse<Tutorial>>('/tutorials/admin', { page, size: 12 }, signal),
-  createTutorial: (body: TutorialRequest) => http.post<Tutorial>('/tutorials/admin', body),
-  updateTutorial: (id: number, body: TutorialRequest) => http.put<Tutorial>(`/tutorials/admin/${id}`, body),
-  deleteTutorial: (id: number) => http.delete<void>(`/tutorials/admin/${id}`),
 
   exams: (signal?: AbortSignal) => http.get<ExamSummary[]>('/exams/admin', undefined, signal),
   exam: (id: number, signal?: AbortSignal) => http.get<Exam>(`/exams/admin/${id}`, undefined, signal),

@@ -184,6 +184,16 @@ final class InMemoryRecognition {
         }
 
         @Override
+        public Certificate insert(Certificate certificate) {
+            return add(certificate);
+        }
+
+        @Override
+        public boolean existsLiveForExam(Long userId, Long examId) {
+            return rows.values().stream().anyMatch(c -> c.getUserId().equals(userId) && examId.equals(c.getExamId()) && c.getStatus() != CertificateStatus.REVOKED);
+        }
+
+        @Override
         public void delete(Long id) {
             rows.remove(id);
         }

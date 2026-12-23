@@ -36,8 +36,6 @@ const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
 const Exams = lazy(() => import('@/pages/Exams'));
 const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
 const ExamSitting = lazy(() => import('@/pages/ExamSitting'));
-const Tutorials = lazy(() => import('@/pages/Tutorials'));
-const TutorialDetail = lazy(() => import('@/pages/TutorialDetail'));
 
 // The back office is never part of a visitor's first load: it ships as its own chunk.
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
@@ -63,7 +61,6 @@ const AdminSegments = lazy(() => import('@/pages/admin/AdminSegments'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
-const AdminTutorials = lazy(() => import('@/pages/admin/AdminTutorials'));
 const AdminExams = lazy(() => import('@/pages/admin/AdminExams'));
 const AdminCourses = lazy(() => import('@/pages/admin/AdminCourses'));
 const AdminExamPreview = lazy(() => import('@/pages/admin/AdminExamPreview'));
@@ -202,9 +199,8 @@ function AppRoutes() {
         {/* Verifying a code is done by a recruiter who has no account and wants none. */}
         <Route path="/attestations/:code" element={<Attestation />} />
         <Route path="/membres/:id" element={<MemberProfile />} />
-        <Route path="/tutoriels" element={<Tutorials />} />
-        <Route path="/tutoriels/:slug" element={<TutorialDetail />} />
-        <Route path="/talk" element={<Navigate to="/tutoriels" replace />} />
+        <Route path="/tutoriels/*" element={<Navigate to="/" replace />} />
+        <Route path="/talk" element={<Navigate to="/" replace />} />
         <Route path="/a-propos" element={<About />} />
         <Route path="/conditions-utilisation" element={<Terms />} />
         <Route path="/politique-confidentialite" element={<Privacy />} />
@@ -227,7 +223,7 @@ function AppRoutes() {
         <Route path="croissance/activation" element={<AdminActivation />} />
         <Route path="croissance/retention" element={<AdminRetention />} />
         <Route path="contenus" element={<AdminBlog />} />
-        <Route path="contenus/tutoriels" element={<AdminTutorials />} />
+        <Route path="contenus/tutoriels" element={<Navigate to="/admin/contenus" replace />} />
         <Route path="contenus/performance" element={<AdminPerformance />} />
         <Route path="contenus/opportunites" element={<AdminOpportunities />} />
         <Route path="contenus/commentaires" element={<AdminComments />} />
@@ -264,7 +260,7 @@ const MOVED_ADMIN_PAGES: Record<string, string> = {
   audience: '/admin/croissance/audience',
   blog: '/admin/contenus',
   ressources: '/admin/contenus',
-  tutoriels: '/admin/contenus/tutoriels',
+  tutoriels: '/admin/contenus',
   commentaires: '/admin/contenus/commentaires',
   evenements: '/admin/rendez-vous',
   utilisateurs: '/admin/membres',

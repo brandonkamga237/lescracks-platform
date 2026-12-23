@@ -33,7 +33,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-page font-geist text-t1 antialiased">
-      <SEO description="LesCracks, The School of AI-Driven Engineering : articles, tutoriels et rendez-vous pour maîtriser les fondamentaux et construire avec l’IA." url="/" />
+      <SEO description="LesCracks, The School of AI-Driven Engineering : articles, cours, examens et rendez-vous pour maîtriser les fondamentaux et construire avec l’IA." url="/" />
       <a href="#main-content" className="sr-only z-[60] rounded-full bg-gold-400 px-5 py-3 font-medium text-black focus:not-sr-only focus:fixed focus:left-5 focus:top-3">Aller au contenu</a>
       <SiteHeader items={NAV_ITEMS} isSignedIn={isSignedIn} nextEvent={events[0]} />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">

@@ -22,7 +22,8 @@ import static com.brandonkamga.lescracks.shared.persistence.JdbcValues.longOrNul
 class JdbcCertificateStore implements CertificateStore {
 
     private static final String COLUMNS = """
-            id, code, user_id, event_id, kind, holder_name, title, detail, event_date, status, issued_at, created_at""";
+            id, code, user_id, event_id, kind, holder_name, title, detail, event_date, status, issued_at, created_at,
+            exam_id, attempt_id, distinction, expires_at""";
 
     private static final RowMapper<Certificate> ROW = (row, number) -> Certificate.builder()
             .id(row.getLong("id"))
@@ -37,6 +38,10 @@ class JdbcCertificateStore implements CertificateStore {
             .status(enumOf(row, "status", CertificateStatus.class))
             .issuedAt(instant(row, "issued_at"))
             .createdAt(instant(row, "created_at"))
+            .examId(longOrNull(row, "exam_id"))
+            .attemptId(longOrNull(row, "attempt_id"))
+            .distinction(row.getBoolean("distinction"))
+            .expiresAt(instant(row, "expires_at"))
             .build();
 
     private final JdbcClient jdbc;
@@ -110,6 +115,27 @@ class JdbcCertificateStore implements CertificateStore {
                 .param("issued", certificates.stream().map(certificate -> certificate.getIssuedAt() == null ? null
                         : certificate.getIssuedAt().toString()).toArray(String[]::new))
                 .update();
+    }
+
+    @Override
+    public Certificate insert(Certificate certificate) {
+        Long id = jdbc.sql("""
+                        INSERT INTO certificates (code, user_id, kind, holder_name, title, event_date, status, issued_at, created_at,
+                                                  exam_id, attempt_id, distinction, expires_at)
+                        VALUES (:code, :user, :kind, :name, :title, :date, :status, :issuedAt, :createdAt, :exam, :attempt, :distinction, :expiresAt)
+                        RETURNING id""")
+                .param("code", certificate.getCode()).param("user", certificate.getUserId()).param("kind", certificate.getKind().name())
+                .param("name", certificate.getHolderName()).param("title", certificate.getTitle()).param("date", at(certificate.getEventDate()))
+                .param("status", certificate.getStatus().name()).param("issuedAt", at(certificate.getIssuedAt())).param("createdAt", at(certificate.getCreatedAt()))
+                .param("exam", certificate.getExamId()).param("attempt", certificate.getAttemptId()).param("distinction", certificate.isDistinction())
+                .param("expiresAt", at(certificate.getExpiresAt())).query(Long.class).single();
+        return certificate.toBuilder().id(id).build();
+    }
+
+    @Override
+    public boolean existsLiveForExam(Long userId, Long examId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM certificates WHERE user_id = :user AND exam_id = :exam AND status <> 'REVOKED')")
+                .param("user", userId).param("exam", examId).query(Boolean.class).single();
     }
 
     @Override

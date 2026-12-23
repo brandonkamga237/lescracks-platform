@@ -30,7 +30,7 @@ export default function PresentationFields({ value, onChange, uploadImage }: Pre
         <textarea rows={5} maxLength={4000} value={value.skills.join('\n')} className={field} onChange={(event) => onChange({ ...value, skills: event.target.value === '' ? [] : event.target.value.split('\n') })} />
       </label>
       {rich('prerequisites', 'Prérequis', 8000)}
-      {rich('references', 'À lire avant (articles, tutoriels, liens)', 8000)}
+      {rich('references', 'À lire avant (articles, cours, liens)', 8000)}
       {rich('environment', 'Environnement de travail', 4000)}
       <label className="block text-sm text-t2">Vérification du poste (commandes à lancer avant de commencer)
         <textarea rows={3} maxLength={2000} spellCheck={false} value={value.setupCheck} className={`${field} font-mono text-xs`} onChange={(event) => onChange({ ...value, setupCheck: event.target.value })} />

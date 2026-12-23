@@ -10,19 +10,27 @@ import com.brandonkamga.lescracks.course.domain.model.Lesson;
 import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.LessonContent;
 import com.brandonkamga.lescracks.content.application.ArticleView;
-import com.brandonkamga.lescracks.content.application.TutorialService;
-import com.brandonkamga.lescracks.content.application.TutorialView;
-import com.brandonkamga.lescracks.content.domain.model.Tutorial;
-import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
+import com.brandonkamga.lescracks.exam.application.ExamCatalogService;
+import com.brandonkamga.lescracks.exam.application.ExamPage;
+import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
+import com.brandonkamga.lescracks.exam.domain.model.ExamRules;
+import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
+import com.brandonkamga.lescracks.exam.domain.model.Presentation;
+import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
+import com.brandonkamga.lescracks.exam.domain.model.Step;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.event.application.EventView;
 import com.brandonkamga.lescracks.event.domain.model.Event;
 import com.brandonkamga.lescracks.event.domain.model.EventFormat;
 import com.brandonkamga.lescracks.event.domain.model.EventStatus;
 import com.brandonkamga.lescracks.event.domain.model.EventType;
+import com.brandonkamga.lescracks.recognition.application.CertificateVerifier;
+import com.brandonkamga.lescracks.recognition.application.VerifiedCertificate;
+import com.brandonkamga.lescracks.recognition.domain.model.Certificate;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
 
@@ -57,14 +65,14 @@ class SeoControllerTest {
 
     @MockitoBean private ArticleCatalog articles;
     @MockitoBean private EventCatalog events;
-    @MockitoBean private TutorialService tutorials;
     @MockitoBean private CourseReadingService courses;
+    @MockitoBean private ExamCatalogService exams;
+    @MockitoBean private CertificateVerifier certificates;
 
     @Test
     @DisplayName("the home page a crawler gets carries the brand, the favicon, the main sections and the site's identity")
     void homeSnapshotIsComplete() throws Exception {
         when(articles.search(any(), any(), any(), any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
-        when(tutorials.listPublished()).thenReturn(List.of());
         when(events.search(any(), any(), any())).thenReturn(new Paged<>(List.of(), 0, 50, 0));
 
         mockMvc.perform(get("/seo/pages/home"))
@@ -72,7 +80,7 @@ class SeoControllerTest {
                 .andExpect(content().string(allOf(
                         containsString("<title>LesCracks · The School of AI-Driven Engineering</title>"),
                         containsString("href=\"/favicon-96x96.png\""),
-                        containsString(">Tutoriels</a></h2>"),
+                        containsString(">Examens</a></h2>"),
                         not(containsString("CrackLab")),
                         containsString(">Blog</a></h2>"),
                         containsString(">Cours</a></h2>"),
@@ -145,27 +153,6 @@ class SeoControllerTest {
                         containsString("\"@type\":\"Event\""))));
     }
 
-    @Test
-    @DisplayName("a tutorial snapshot shows the chosen cover and describes the video to search engines")
-    void tutorialSnapshot() throws Exception {
-        Tutorial tutorial = Tutorial.builder().id(3L).slug("docker-pas-a-pas").categoryId(2L).title("Docker pas à pas")
-                .description("Ton premier conteneur.").youtubeUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
-                .coverImage("/api/files/docker.png").status(TutorialStatus.PUBLISHED)
-                .publishedAt(Instant.parse("2026-12-01T00:00:00Z")).build();
-        when(tutorials.requirePublished("docker-pas-a-pas")).thenReturn(new TutorialView(tutorial,
-                Category.builder().id(2L).name("DevOps").build(), List.of("Docker")));
-
-        mockMvc.perform(get("/seo/tutoriels/docker-pas-a-pas"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(allOf(
-                        containsString("<title>Docker pas à pas · LesCracks</title>"),
-                        containsString("/api/files/docker.png"),
-                        containsString("/tutoriels/docker-pas-a-pas"),
-                        containsString("\"@type\":\"VideoObject\""),
-                        containsString("https://www.youtube.com/embed/dQw4w9WgXcQ"),
-                        containsString("DevOps"))));
-    }
-
     private static Course git() {
         return Course.builder().id(1L).slug("git").title("Git, les bases").summary("Sauvegarder son travail et revenir en arrière.")
                 .prerequisites("Un terminal").status(CourseStatus.PUBLISHED).publishedAt(Instant.parse("2026-12-21T10:00:00Z"))
@@ -206,5 +193,54 @@ class SeoControllerTest {
                         containsString("Le stash met de côté."),
                         containsString("\"@type\":\"LearningResource\""),
                         not(containsString("stash1")))));
+    }
+
+    private ExamPage linuxExam() {
+        Exam exam = Exam.builder().id(3L).slug("linux").title("Linux").build();
+        ExamVersion version = ExamVersion.builder().examId(3L).number(1)
+                .presentation(new Presentation("Explorer un système et le réparer.", List.of("Trier des journaux", "Réparer un service"), "Un terminal", "", "", "", ""))
+                .rules(new ExamRules(180, 70, 85, 7))
+                .content(new ExamContent(List.of(new Step("Explorer", 0, List.of())))).build();
+        return new ExamPage(new PublishedExam(exam, version), "Systèmes", List.of("Linux"));
+    }
+
+    @Test
+    @DisplayName("an exam snapshot describes what is asked and how long it lasts, never a question")
+    void examSnapshot() throws Exception {
+        when(exams.requireExam("linux")).thenReturn(linuxExam());
+
+        mockMvc.perform(get("/seo/examens/linux"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<title>Linux · Examen · LesCracks</title>"),
+                        containsString("/examens/linux\""),
+                        containsString("180 minutes"),
+                        containsString("Trier des journaux ; Réparer un service"),
+                        containsString("\"learningResourceType\":\"Examen\""),
+                        containsString("\"timeRequired\":\"PT180M\""))));
+    }
+
+    @Test
+    @DisplayName("the shared link of a certificate shows a name and an exam, and asks crawlers not to index it")
+    void attestationSnapshot() throws Exception {
+        Certificate certificate = Certificate.examPassed("ABCDEFGHJK", 7L, "Awa Diallo", 3L, 11L, "Linux", false, Instant.now());
+        when(certificates.findVerified("ABCDEFGHJK")).thenReturn(new VerifiedCertificate(certificate, null, false));
+
+        mockMvc.perform(get("/seo/attestations/ABCDEFGHJK"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("Awa Diallo : a réussi l’examen « Linux »"),
+                        containsString("content=\"noindex, nofollow\""),
+                        containsString("ABCDEFGHJK"))));
+    }
+
+    @Test
+    @DisplayName("an expired certificate says so instead of praising its holder")
+    void expiredAttestationSnapshot() throws Exception {
+        Certificate certificate = Certificate.examPassed("ABCDEFGHJK", 7L, "Awa Diallo", 3L, 11L, "Linux", false, Instant.now());
+        when(certificates.findVerified("ABCDEFGHJK")).thenReturn(new VerifiedCertificate(certificate, null, true));
+
+        mockMvc.perform(get("/seo/attestations/ABCDEFGHJK"))
+                .andExpect(content().string(allOf(containsString("(expiré)"), not(containsString("a réussi")))));
     }
 }

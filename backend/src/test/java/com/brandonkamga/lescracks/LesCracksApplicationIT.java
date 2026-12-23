@@ -2,7 +2,6 @@ package com.brandonkamga.lescracks;
 
 import com.brandonkamga.lescracks.content.application.ArticleAdminService;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
-import com.brandonkamga.lescracks.content.application.TutorialService;
 import com.brandonkamga.lescracks.event.application.EventAdminService;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.event.application.EventDirectory;
@@ -59,7 +58,7 @@ class LesCracksApplicationIT extends PostgresIT {
     @Test
     @DisplayName("every domain contributes exactly one implementation of its service")
     void everyDomainServiceIsWired() {
-        Stream.of(ArticleCatalog.class, ArticleAdminService.class, TutorialService.class, TaxonomyService.class, EventCatalog.class, EventDirectory.class, EventAdminService.class,
+        Stream.of(ArticleCatalog.class, ArticleAdminService.class, TaxonomyService.class, EventCatalog.class, EventDirectory.class, EventAdminService.class,
                         RegistrationService.class, SubmissionService.class,
                         NewsletterService.class, StatsService.class, StorageService.class, PrivateStorage.class,
                         Mailer.class, SignInService.class, SignUpService.class,
@@ -72,7 +71,7 @@ class LesCracksApplicationIT extends PostgresIT {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "/api/resources", "/api/resources/{slug}", "/api/tutorials", "/api/tutorials/{slug}", "/api/events", "/api/events/{id}/registration", "/api/categories", "/api/tags",
+            "/api/resources", "/api/resources/{slug}", "/api/events", "/api/events/{id}/registration", "/api/categories", "/api/tags",
             "/api/newsletter/subscribe", "/api/files/{key}", "/api/me", "/api/auth/login",
             "/api/admin/stats/overview", "/api/admin/stats/dashboard", "/api/admin/stats/content-performance", "/api/admin/stats/segments", "/api/admin/stats/retention", "/api/admin/stats/activation", "/api/admin/stats/data-quality", "/api/admin/stats/opportunities", "/api/admin/users", "/seo/pages/{page}",
             "/api/sitemap.xml"

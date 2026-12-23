@@ -3,6 +3,8 @@ package com.brandonkamga.lescracks.recognition.infra.persistence;
 import com.brandonkamga.lescracks.account.domain.model.Account;
 import com.brandonkamga.lescracks.account.domain.port.AccountStore;
 import com.brandonkamga.lescracks.event.domain.model.Event;
+import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.event.domain.model.EventFormat;
 import com.brandonkamga.lescracks.event.domain.model.EventStatus;
 import com.brandonkamga.lescracks.event.domain.model.EventType;
@@ -39,6 +41,7 @@ class JdbcRecognitionIT extends PostgresIT {
     @Autowired private CertificateStore certificates;
     @Autowired private AccountStore accounts;
     @Autowired private EventStore events;
+    @Autowired private ExamStore exams;
 
     private Long awa;
     private Long kofi;
@@ -112,5 +115,31 @@ class JdbcRecognitionIT extends PostgresIT {
             assertThat(c.getIssuedAt()).isEqualTo(now);
         });
         assertThat(certificates.findByCode(toIssue.get(0).getCode())).get().extracting(Certificate::getStatus).isEqualTo(CertificateStatus.ISSUED);
+    }
+
+    @Test
+    @DisplayName("an exam certificate is stored issued with its exam, mention and expiry, once per person while it stands")
+    void examCertificate() {
+        Long exam = exams.save(Exam.builder().slug("it-cert-exam").title("Linux").createdAt(Instant.now()).updatedAt(Instant.now()).build()).getId();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+
+        Certificate stored = certificates.insert(Certificate.examPassed(CertificateCodes.next(), awa, "Awa Diallo", exam, null, "Linux", true, now));
+
+        Certificate found = certificates.findByCode(stored.getCode()).orElseThrow();
+        assertThat(found.getKind()).isEqualTo(CertificateKind.EXAM);
+        assertThat(found.getStatus()).isEqualTo(CertificateStatus.ISSUED);
+        assertThat(found.getExamId()).isEqualTo(exam);
+        assertThat(found.isDistinction()).isTrue();
+        assertThat(found.getTitle()).isEqualTo("a réussi l’examen « Linux » avec distinction");
+        assertThat(found.getExpiresAt()).isEqualTo(now.atZone(java.time.ZoneOffset.UTC).plusYears(3).toInstant());
+        assertThat(found.isExpired(now)).isFalse();
+        assertThat(found.isExpired(found.getExpiresAt().plusSeconds(1))).isTrue();
+        assertThat(certificates.existsLiveForExam(awa, exam)).isTrue();
+        assertThat(certificates.existsLiveForExam(kofi, exam)).isFalse();
+        assertThat(certificates.findIssuedTo(awa)).extracting(Certificate::getCode).contains(stored.getCode());
+
+        found.revoke();
+        certificates.saveAll(List.of(found));
+        assertThat(certificates.existsLiveForExam(awa, exam)).isFalse();
     }
 }

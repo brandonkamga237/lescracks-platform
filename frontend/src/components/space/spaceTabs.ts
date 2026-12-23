@@ -1,9 +1,11 @@
-import { CalendarDays, GraduationCap, LayoutDashboard, Lock, Medal, Video, Newspaper, User, type IconType } from '@/components/icons';
+import { CalendarDays, GraduationCap, LayoutDashboard, Lock, Medal, Newspaper, User, type IconType } from '@/components/icons';
 
 import { SPACES } from '@/config/site';
 
 export interface SpaceTab {
   label: string;
+  /** What the phone's bar prints when the full label does not fit under its icon. */
+  short?: string;
   to: string;
   Icon: IconType;
   soon?: boolean;
@@ -15,9 +17,9 @@ export interface TabGroup {
   tabs: SpaceTab[];
 }
 
-const ICON_OF: Record<string, IconType> = { '/blog': Newspaper, '/rendez-vous': CalendarDays, '/tutoriels': Video, '/cours': GraduationCap, '/examens': Medal };
+const ICON_OF: Record<string, IconType> = { '/blog': Newspaper, '/rendez-vous': CalendarDays, '/cours': GraduationCap, '/examens': Medal };
 
-const DASHBOARD: SpaceTab = { label: 'Tableau de bord', to: '/', Icon: LayoutDashboard };
+const DASHBOARD: SpaceTab = { label: 'Tableau de bord', short: 'Accueil', to: '/', Icon: LayoutDashboard };
 
 /** The platform's spaces, in the order every menu shows them. */
 const EXPLORE: SpaceTab[] = SPACES.map((space) => ({ label: space.label, to: space.to, Icon: ICON_OF[space.to] ?? Newspaper, soon: space.soon }));

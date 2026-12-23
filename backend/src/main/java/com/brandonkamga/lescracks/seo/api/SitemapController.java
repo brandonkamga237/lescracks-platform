@@ -1,9 +1,10 @@
 package com.brandonkamga.lescracks.seo.api;
 
 import com.brandonkamga.lescracks.course.application.CourseReadingService;
+import com.brandonkamga.lescracks.exam.application.ExamCatalogService;
+import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
-import com.brandonkamga.lescracks.content.application.TutorialService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
@@ -21,15 +22,16 @@ public class SitemapController {
 
     private final ArticleCatalog articles;
     private final EventCatalog events;
-    private final TutorialService tutorials;
     private final CourseReadingService courses;
+    private final ExamCatalogService exams;
     private static final DateTimeFormatter W3C = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public SitemapController(ArticleCatalog articles, TutorialService tutorials, EventCatalog events, CourseReadingService courses) {
+    public SitemapController(ArticleCatalog articles, EventCatalog events, CourseReadingService courses,
+                             ExamCatalogService exams) {
         this.articles = articles;
-        this.tutorials = tutorials;
         this.events = events;
         this.courses = courses;
+        this.exams = exams;
     }
 
     @GetMapping(produces = MediaType.APPLICATION_XML_VALUE)
@@ -42,8 +44,8 @@ public class SitemapController {
         addUrl(xml, base, "/", "1.0", "daily");
         addUrl(xml, base, "/blog", "0.8", "daily");
         addUrl(xml, base, "/cours", "0.6", "monthly");
+        addUrl(xml, base, "/examens", "0.6", "weekly");
         addUrl(xml, base, "/rendez-vous", "0.6", "daily");
-        addUrl(xml, base, "/tutoriels", "0.8", "weekly");
         addUrl(xml, base, "/a-propos", "0.5", "monthly");
         addUrl(xml, base, "/conditions-utilisation", "0.3", "yearly");
         addUrl(xml, base, "/politique-confidentialite", "0.3", "yearly");
@@ -52,16 +54,6 @@ public class SitemapController {
             String lastmod = W3C.format(article.getUpdatedAt().atOffset(ZoneOffset.UTC));
             xml.append("  <url>\n");
             xml.append("    <loc>").append(escape(base + article.path())).append("</loc>\n");
-            xml.append("    <lastmod>").append(escape(lastmod)).append("</lastmod>\n");
-            xml.append("    <priority>0.7</priority>\n");
-            xml.append("    <changefreq>weekly</changefreq>\n");
-            xml.append("  </url>\n");
-        });
-
-        tutorials.listPublished().forEach(tutorial -> {
-            String lastmod = W3C.format(tutorial.getUpdatedAt().atOffset(ZoneOffset.UTC));
-            xml.append("  <url>\n");
-            xml.append("    <loc>").append(escape(base + tutorial.path())).append("</loc>\n");
             xml.append("    <lastmod>").append(escape(lastmod)).append("</lastmod>\n");
             xml.append("    <priority>0.7</priority>\n");
             xml.append("    <changefreq>weekly</changefreq>\n");
@@ -82,6 +74,16 @@ public class SitemapController {
             xml.append("  <url>\n");
             xml.append("    <loc>").append(escape(base + page.path())).append("</loc>\n");
             xml.append("    <lastmod>").append(escape(W3C.format(page.updatedAt().atOffset(ZoneOffset.UTC)))).append("</lastmod>\n");
+            xml.append("    <priority>0.7</priority>\n");
+            xml.append("    <changefreq>weekly</changefreq>\n");
+            xml.append("  </url>\n");
+        });
+
+        exams.searchExams(null, null, new PageQuery(0, 200)).exams().items().forEach(card -> {
+            var exam = card.exam().exam();
+            xml.append("  <url>\n");
+            xml.append("    <loc>").append(escape(base + "/examens/" + exam.getSlug())).append("</loc>\n");
+            xml.append("    <lastmod>").append(escape(W3C.format(exam.getUpdatedAt().atOffset(ZoneOffset.UTC)))).append("</lastmod>\n");
             xml.append("    <priority>0.7</priority>\n");
             xml.append("    <changefreq>weekly</changefreq>\n");
             xml.append("  </url>\n");
