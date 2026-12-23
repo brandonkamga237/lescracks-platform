@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from '@/components/icons';
 
 import ArticleRow from '@/components/blog/ArticleRow';
 import SEO from '@/components/common/SEO';
+import CourseRow from '@/components/course/CourseRow';
 import InterestShelf from '@/components/dashboard/InterestShelf';
-import DashboardTools from '@/components/member/DashboardTools';
+import ExamRow from '@/components/exam/ExamRow';
+import { HelpCircle } from '@/components/icons';
+import ArticleSearch from '@/components/member/ArticleSearch';
 import DashSection from '@/components/member/DashSection';
-import CoursesShelf from '@/components/member/CoursesShelf';
-import ExamsShelf from '@/components/member/ExamsShelf';
 import MyAgenda from '@/components/member/MyAgenda';
 import MyLearning from '@/components/member/MyLearning';
 import MyProofs from '@/components/member/MyProofs';
-import NextStep from '@/components/member/NextStep';
+import NextStep, { type NextStepItem } from '@/components/member/NextStep';
+import PanelLink from '@/components/member/PanelLink';
+import ProfilePrompt from '@/components/member/ProfilePrompt';
 import { Container } from '@/components/ui/container';
-import { RowsLoading } from '@/components/ui/skeleton';
+import { Loading, RowsLoading, Skeleton } from '@/components/ui/skeleton';
 import { useApi } from '@/hooks/useApi';
 import { useLearning } from '@/hooks/useLearning';
 import { useSession } from '@/hooks/useSession';
@@ -23,85 +24,103 @@ import { splitMyEvents } from '@/lib/myEvents';
 import { api } from '@/services/api';
 
 const SHELVES = 2;
-const STARTERS = 3;
+const ARTICLES = 3;
+const DISCOVERIES = 2;
 const todayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /**
- * The member's dashboard answers four questions: what do I do next, what is ahead for me, what
- * can I learn or prove, and what is worth reading. Figures and past rendez-vous live on the profile.
+ * The member's dashboard: the one thing to do now, then what they can learn or read. The side
+ * column holds what has a date or a count. Nothing is shown twice, and a block with nothing to
+ * say is not drawn.
  */
 export default function MemberHome() {
   const { user } = useSession();
   const [now] = useState(() => Date.now());
   const mine = useApi((signal) => api.myEvents(signal), [], `my-events:${user?.id}`);
-  const reading = useApi((signal) => api.myReading(4, signal), [], `my-reading:${user?.id}`);
+  const reading = useApi((signal) => api.myReading(ARTICLES, signal), [], `my-reading:${user?.id}`);
   const upcoming = useApi((signal) => api.upcomingEvents(0, 9, signal), [], 'events:upcoming:dashboard');
-  const recent = useApi((signal) => api.articles(0, 5, signal), [], 'articles:latest');
+  const recent = useApi((signal) => api.articles(0, ARTICLES, signal), [], 'articles:dashboard');
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
-  const learning = useLearning();
   const exams = useApi((signal) => api.exams({ size: 6 }, signal), [], 'exams:dashboard');
+  const review = useApi((signal) => api.review(signal), [], `my-review:${user?.id}`);
+  const learning = useLearning();
 
   const agenda = mine.data ? splitMyEvents(mine.data) : null;
   const registered = new Set(mine.data?.map((event) => event.id));
-  const open = withoutHackathons(upcoming.data?.content ?? []).filter((event) => !registered.has(event.id));
-  // Nothing read yet: the newest articles stand in, so the first visit already offers something to open.
-  const starters = (recent.data?.content ?? []).slice(0, STARTERS);
-  const resumed = reading.data ?? [];
-  const toRead = resumed.length ? resumed : reading.loading ? [] : starters;
-  // The themes never repeat an article already listed above them.
-  const listed = new Set(toRead.map((article) => article.id));
+  const joinable = withoutHackathons(upcoming.data?.content ?? []).find((event) => !registered.has(event.id));
+  const datesAhead = Boolean(agenda && (agenda.live.length > 0 || agenda.coming.length > 0 || joinable));
+  const due = review.data?.due ?? 0;
+
+  // The top card takes the first thing under way; with nothing under way, a course comes before an exam: one learns before one proves.
   const examList = exams.data?.exams.content ?? [];
-  // The hero takes the first thing under way, so the list below skips it; with nothing under way the hero suggests an exam.
-  const underWay = learning.exams.length + learning.courses.length;
-  const suggestion = examList.find((exam) => !learning.registered.has(exam.slug));
+  const freshCourses = learning.catalogue.filter((course) => !course.done);
+  const freshExams = examList.filter((exam) => !learning.registered.has(exam.slug));
+  let next: NextStepItem | null = null;
+  if (learning.exams[0]) next = { kind: 'sitting', step: learning.exams[0], cover: examList.find((exam) => exam.slug === learning.exams[0].registration.examSlug)?.cover ?? '' };
+  else if (learning.courses[0]) next = { kind: 'course', course: learning.courses[0] };
+  else if (freshCourses[0]) next = { kind: 'course', course: freshCourses[0] };
+  else if (freshExams[0]) next = { kind: 'exam', exam: freshExams[0] };
+  const settling = learning.loading || (exams.loading && !exams.data);
+  const newCourses = freshCourses.filter((course) => !(next?.kind === 'course' && next.course.slug === course.slug)).slice(0, DISCOVERIES);
+  const newExams = freshExams.filter((exam) => !(next?.kind === 'exam' && next.exam.slug === exam.slug)).slice(0, DISCOVERIES);
+
+  // Nothing read yet: the newest articles stand in, so the first visit already offers something to open.
+  const resumed = reading.data ?? [];
+  const toRead = resumed.length ? resumed : reading.loading ? [] : recent.data?.content ?? [];
+  const listed = new Set(toRead.map((article) => article.id));
   const shelves = (themes.data ?? []).filter((theme) => user?.interestIds.includes(theme.id)).slice(0, SHELVES);
+
+  const agendaPanel = <MyAgenda agenda={agenda} loading={mine.loading} failed={Boolean(mine.error)} onRetry={mine.reload} suggestion={joinable} />;
 
   return (
     <>
       <SEO title="Tableau de bord" url="/" />
-      <Container className="flex items-center justify-between gap-4 pb-6 pt-8 sm:pt-10">
-        <div className="min-w-0">
-          <p className="label">{todayFormat.format(now)}</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">{user?.firstName ? `Bonjour ${user.firstName}` : 'Bonjour'}<span className="text-gold-ink">.</span></h1>
-        </div>
-        <DashboardTools />
+      <Container className="flex items-center justify-between gap-6 pb-4 pt-5 sm:pb-5 lg:pt-8">
+        <h1 className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+          {user?.firstName ? `Bonjour ${user.firstName}` : 'Bonjour'}
+          <span className="mt-0.5 block font-sans text-sm font-normal tracking-normal text-t3 first-letter:uppercase">{todayFormat.format(now)}</span>
+        </h1>
+        <ArticleSearch />
       </Container>
 
-      <Container className="space-y-10 pb-20">
-        <NextStep learning={learning} suggestion={suggestion} />
-        {/* A phone reads top to bottom by importance: what to resume, what is ahead, what to read. A wide screen puts the agenda beside the rest. */}
-        <div className="grid gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-12">
-          <MyLearning learning={learning} skip={underWay > 0 ? 1 : 0} className="xl:col-start-1" />
+      <Container className="grid gap-x-10 gap-y-8 pb-16 xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_auto_1fr] xl:gap-y-4">
+        <div className="min-w-0 xl:col-span-2 xl:mb-4">
+          {next && !settling ? <NextStep item={next} /> : settling && <Loading label="Chargement de ta prochaine étape…"><Skeleton className="h-36" /></Loading>}
+        </div>
 
-          <div className="min-w-0 space-y-10 xl:col-start-2 xl:row-span-5 xl:row-start-1">
-            <MyAgenda agenda={agenda} loading={mine.loading} failed={Boolean(mine.error)} onRetry={mine.reload} suggestion={open[0]} />
-            <MyProofs />
+        {/* What has a date or is due comes second on a phone; what can wait closes the page. */}
+        {(datesAhead || due > 0) && (
+          <div className="grid min-w-0 content-start gap-4 sm:grid-cols-2 xl:col-start-2 xl:row-start-2 xl:grid-cols-1">
+            {due > 0 && <PanelLink to="/cours/revision" Icon={HelpCircle} title={`${due} question${due > 1 ? 's' : ''} à réviser`}>Quelques minutes pour ne pas oublier.</PanelLink>}
+            {datesAhead && agendaPanel}
           </div>
+        )}
 
-          <ExamsShelf exams={examList} registered={learning.registered} className="xl:col-start-1" />
-          <CoursesShelf courses={learning.catalogue} className="xl:col-start-1" />
+        <div className="min-w-0 space-y-8 xl:col-start-1 xl:row-span-2 xl:row-start-2">
+          <MyLearning exams={learning.exams.slice(1)} courses={learning.courses.slice(learning.exams.length > 0 ? 0 : 1)} />
 
-          <div className="min-w-0 xl:col-start-1">
-            <DashSection id="reading-title" title={resumed.length ? 'Reprendre ta lecture' : 'À lire'} more={{ to: '/blog', label: 'Blog' }}>
-              {toRead.length > 0
-                ? <ul className="border-t border-line">{toRead.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}</ul>
-                : (reading.loading || recent.loading) && <RowsLoading rows={STARTERS} label="Chargement des articles…" />}
+          {!settling && newCourses.length + newExams.length > 0 && (
+            <DashSection id="discover-title" title="À découvrir">
+              <ul>
+                {newCourses.map((course) => <li key={`course-${course.slug}`}><CourseRow course={course} dense mixed /></li>)}
+                {newExams.map((exam) => <li key={`exam-${exam.slug}`}><ExamRow exam={exam} dense mixed /></li>)}
+              </ul>
             </DashSection>
-          </div>
+          )}
 
-          <div className="min-w-0 space-y-10 xl:col-start-1">
-            {shelves.length > 0
-              ? shelves.map((theme) => <InterestShelf key={theme.id} theme={theme} listed={listed} />)
-              : themes.data && (
-                <Link to="/profil#a-propos" className="group flex items-center gap-4 border-y border-line py-4">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium group-hover:text-gold-ink">Choisis tes thèmes</span>
-                    <span className="mt-0.5 block text-xs text-t3">Ton tableau de bord te proposera les articles qui vont avec.</span>
-                  </span>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-t4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </Link>
-              )}
-          </div>
+          <DashSection id="reading-title" title={resumed.length ? 'Reprendre ta lecture' : 'À lire'} more={{ to: '/blog', label: 'Tous les articles' }}>
+            {toRead.length > 0
+              ? <ul>{toRead.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}</ul>
+              : (reading.loading || recent.loading) && <RowsLoading rows={ARTICLES} label="Chargement des articles…" />}
+          </DashSection>
+
+          {shelves.map((theme) => <InterestShelf key={theme.id} theme={theme} listed={listed} />)}
+        </div>
+
+        <div className="grid min-w-0 content-start gap-4 sm:grid-cols-2 xl:col-start-2 xl:row-start-3 xl:grid-cols-1">
+          {!datesAhead && agendaPanel}
+          <MyProofs />
+          {user && <ProfilePrompt user={user} />}
         </div>
       </Container>
     </>
