@@ -47,7 +47,7 @@ export function excludeTeamBrowser() {
 /**
  * One listener for the links worth counting, so a new sign-up button or WhatsApp link is
  * counted without extra markup: WhatsApp, the sign-up page, and any link leaving the site
- * (a hackathon submission form, a tutorial on YouTube).
+ * (a hackathon submission form, a video on YouTube).
  */
 export function trackLinkClicks() {
   document.addEventListener('click', (event) => {
