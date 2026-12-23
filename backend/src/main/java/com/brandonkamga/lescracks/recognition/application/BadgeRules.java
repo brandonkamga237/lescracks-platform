@@ -24,7 +24,7 @@ public class BadgeRules {
             case PODIUM -> Badge.HACKATHON_PODIUM;
             case PARTICIPATION -> issued.eventId() != null && events.require(issued.eventId()).getType() == EventType.HACKATHON
                     ? Badge.HACKATHON_PARTICIPANT : Badge.EVENT_PARTICIPANT;
-            case AMBASSADOR -> null;
+            case AMBASSADOR, EXAM -> null;
         };
         if (code != null) badges.award(code, issued.userId(), null);
     }

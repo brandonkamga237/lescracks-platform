@@ -58,6 +58,7 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
 
   const signUp = (label: string) => <Button type="button" disabled={busy} onClick={() => void act(() => api.registerForExam(slug))}>{label}</Button>;
   let line: string;
+  let note: string | null = null;
   let action: React.ReactNode = null;
   if (!isSignedIn) {
     line = 'Connecte-toi pour t’inscrire à cet examen.';
@@ -70,6 +71,7 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
       line = 'Vérifie ton adresse e-mail pour t’inscrire. Le lien t’a été envoyé à l’inscription.';
     } else {
       line = retired ? 'Tu as retiré ton inscription.' : 'L’équipe valide chaque inscription, puis t’écrit quand ton accès est ouvert.';
+      note = 'Si tu réussis, ton certificat a une page publique : toute personne qui en reçoit le lien y lit ton nom, l’examen et les compétences validées.';
       action = signUp(retired ? 'M’inscrire de nouveau' : 'M’inscrire');
     }
   } else if (registration.status === 'PENDING') {
@@ -99,6 +101,7 @@ export default function ExamRegistrationBar({ slug, durationMinutes }: ExamRegis
     <section aria-label="Mon inscription" className="mt-4 flex flex-col gap-3 rounded-card border border-gold-400/40 bg-gold-400/10 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="text-sm font-medium text-t1">{line}</p>
+        {note && <p className="mt-1 text-sm text-t3">{note}</p>}
         {failure && <p role="alert" className="mt-1 text-sm text-error-ink">{failure}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

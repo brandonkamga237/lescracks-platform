@@ -19,7 +19,13 @@ public final class CertificateWording {
             case WINNER -> "a remporté " + the(event.getType()) + " " + named;
             case PODIUM -> "s’est classé" + (rank != null && rank > 1 ? " " + rank + "e" : "") + " " + at(event.getType()) + " " + named;
             case AMBASSADOR -> "a fait connaître LesCracks en ambassadeur";
+            case EXAM -> throw new IllegalArgumentException("An exam certificate is worded from its exam: use examPassed");
         };
+    }
+
+    /** « a réussi l’examen « … » », or with the distinction. */
+    public static String examPassed(String examTitle, boolean distinction) {
+        return "a réussi l’examen « " + examTitle + " »" + (distinction ? " avec distinction" : "");
     }
 
     private static String at(EventType type) {

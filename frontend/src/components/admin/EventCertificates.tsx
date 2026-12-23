@@ -9,7 +9,7 @@ import { ApiError } from '@/services/http';
 import type { AdminCertificate, CertificateKind } from '@/services/types';
 
 const KIND_LABEL: Record<CertificateKind, string> = {
-  PARTICIPATION: 'Participation', WINNER: 'Lauréat', PODIUM: 'Podium', AMBASSADOR: 'Ambassadeur',
+  PARTICIPATION: 'Participation', WINNER: 'Lauréat', PODIUM: 'Podium', AMBASSADOR: 'Ambassadeur', EXAM: 'Examen',
 };
 
 const STATUS_STYLE: Record<AdminCertificate['status'], string> = {
