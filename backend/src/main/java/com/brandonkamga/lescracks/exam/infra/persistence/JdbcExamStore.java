@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -185,6 +186,18 @@ class JdbcExamStore implements ExamStore {
     public Optional<ExamVersion> findVersion(Long versionId) {
         return jdbc.sql("SELECT " + VERSION_COLUMNS + " FROM exam_versions WHERE id = :id")
                 .param("id", versionId).query(version).optional();
+    }
+
+    @Override
+    public Set<String> withdrawnQuestions(Long versionId) {
+        return new HashSet<>(jdbc.sql("SELECT block_id FROM exam_withdrawn_questions WHERE version_id = :version")
+                .param("version", versionId).query(String.class).list());
+    }
+
+    @Override
+    public void withdrawQuestion(Long versionId, String blockId, Instant when) {
+        jdbc.sql("INSERT INTO exam_withdrawn_questions (version_id, block_id, withdrawn_at) VALUES (:version, :block, :at) ON CONFLICT DO NOTHING")
+                .param("version", versionId).param("block", blockId).param("at", at(when)).update();
     }
 
     @Override

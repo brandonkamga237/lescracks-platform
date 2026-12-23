@@ -11,6 +11,8 @@ import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
+import java.time.Instant;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -26,6 +28,7 @@ class InMemoryExamStore implements ExamStore {
 
     private final Map<Long, Exam> exams = new LinkedHashMap<>();
     private final Map<Long, ExamVersion> versions = new LinkedHashMap<>();
+    private final Map<Long, Set<String>> withdrawn = new HashMap<>();
     private long nextId = 1;
 
     @Override
@@ -80,6 +83,16 @@ class InMemoryExamStore implements ExamStore {
     @Override
     public Optional<ExamVersion> findVersion(Long versionId) {
         return Optional.ofNullable(versions.get(versionId)).map(version -> version.toBuilder().build());
+    }
+
+    @Override
+    public Set<String> withdrawnQuestions(Long versionId) {
+        return new HashSet<>(withdrawn.getOrDefault(versionId, Set.of()));
+    }
+
+    @Override
+    public void withdrawQuestion(Long versionId, String blockId, Instant at) {
+        withdrawn.computeIfAbsent(versionId, id -> new HashSet<>()).add(blockId);
     }
 
     @Override

@@ -33,4 +33,9 @@ class InMemoryExamResultStore implements ExamResultStore {
         rows.put(stored.attemptId(), stored);
         return stored;
     }
+
+    @Override
+    public void replaceAll(Collection<ExamResult> replaced) {
+        replaced.forEach(result -> rows.replace(result.attemptId(), result));
+    }
 }

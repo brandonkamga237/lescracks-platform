@@ -33,23 +33,19 @@ class JdbcExamGradeStore implements ExamGradeStore {
 
     @Override
     public Map<String, ExamGrade> grades(Long attemptId) {
-        Map<String, ExamGrade> grades = new HashMap<>();
-        jdbc.sql("SELECT attempt_id, block_id, points, source, comment, graded_at FROM exam_grades WHERE attempt_id = :attempt")
-                .param("attempt", attemptId)
-                .query((row, number) -> grades.put(row.getString("block_id"), new ExamGrade(row.getLong("attempt_id"), row.getString("block_id"),
-                        row.getInt("points"), enumOf(row, "source", GradeSource.class), row.getString("comment"), instant(row, "graded_at"))))
-                .list();
-        return grades;
+        return gradesOf(List.of(attemptId)).getOrDefault(attemptId, new HashMap<>());
     }
 
     @Override
-    public Map<Long, Long> countGraded(Collection<Long> attemptIds) {
-        Map<Long, Long> counts = new HashMap<>();
-        if (attemptIds.isEmpty()) return counts;
-        jdbc.sql("SELECT attempt_id, count(*) AS total FROM exam_grades WHERE attempt_id IN (:ids) AND source <> 'SUGGESTED' GROUP BY attempt_id")
+    public Map<Long, Map<String, ExamGrade>> gradesOf(Collection<Long> attemptIds) {
+        Map<Long, Map<String, ExamGrade>> grades = new HashMap<>();
+        if (attemptIds.isEmpty()) return grades;
+        jdbc.sql("SELECT attempt_id, block_id, points, source, comment, graded_at FROM exam_grades WHERE attempt_id IN (:ids)")
                 .param("ids", attemptIds)
-                .query((row, number) -> counts.put(row.getLong("attempt_id"), row.getLong("total"))).list();
-        return counts;
+                .query((row, number) -> new ExamGrade(row.getLong("attempt_id"), row.getString("block_id"), row.getInt("points"),
+                        enumOf(row, "source", GradeSource.class), row.getString("comment"), instant(row, "graded_at"))).list()
+                .forEach(grade -> grades.computeIfAbsent(grade.attemptId(), id -> new HashMap<>()).put(grade.blockId(), grade));
+        return grades;
     }
 
     @Override

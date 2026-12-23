@@ -8,10 +8,12 @@ import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ExamStore {
 
@@ -35,6 +37,11 @@ public interface ExamStore {
 
     /** A version by id, whatever its status: an attempt keeps reading the one it started with. */
     Optional<ExamVersion> findVersion(Long versionId);
+
+    /** The questions of a version set aside because they were wrong. */
+    Set<String> withdrawnQuestions(Long versionId);
+
+    void withdrawQuestion(Long versionId, String blockId, Instant at);
 
     ExamVersion saveVersion(ExamVersion version);
 

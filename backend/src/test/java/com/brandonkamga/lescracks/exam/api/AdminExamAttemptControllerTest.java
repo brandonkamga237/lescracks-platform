@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -73,7 +74,7 @@ class AdminExamAttemptControllerTest {
         Block quiz = new Block("q1", BlockType.QUIZ, "Laquelle ?", 10, List.of("a", "b"), List.of(1), "", "", List.of(), false);
         ExamVersion version = ExamVersion.builder().id(9L).content(new ExamContent(List.of(new Step("Explorer", 0, List.of(quiz))))).build();
         AttemptReview review = new AttemptReview(attempt(), "Awa Ngono", "awa@example.com", version, Map.of("q1", "[1]"),
-                Map.of("q1", new ExamGrade(4L, "q1", 10, GradeSource.AUTO, "", NOW)), Map.of(), Map.of(), List.of(), null);
+                Map.of("q1", new ExamGrade(4L, "q1", 10, GradeSource.AUTO, "", NOW)), Map.of(), Map.of(), List.of(), Set.of(), null);
         when(grading.requireAttempt(1L, 4L)).thenReturn(review);
 
         mockMvc.perform(get("/api/exams/admin/1/attempts/4"))
@@ -89,7 +90,7 @@ class AdminExamAttemptControllerTest {
     void grade() throws Exception {
         Block written = new Block("w1", BlockType.WRITTEN, "Explique.", 30, List.of(), List.of(), "", "", List.of(), true);
         ExamVersion version = ExamVersion.builder().id(9L).content(new ExamContent(List.of(new Step("Explorer", 0, List.of(written))))).build();
-        when(grading.requireAttempt(1L, 4L)).thenReturn(new AttemptReview(attempt(), "Awa", "awa@example.com", version, Map.of(), Map.of(), Map.of(), Map.of(), List.of("w1"), null));
+        when(grading.requireAttempt(1L, 4L)).thenReturn(new AttemptReview(attempt(), "Awa", "awa@example.com", version, Map.of(), Map.of(), Map.of(), Map.of(), List.of("w1"), Set.of(), null));
 
         mockMvc.perform(put("/api/exams/admin/1/attempts/4/grades/w1").contentType(MediaType.APPLICATION_JSON).content("{\"points\":25,\"comment\":\"solide\"}"))
                 .andExpect(status().isOk());
