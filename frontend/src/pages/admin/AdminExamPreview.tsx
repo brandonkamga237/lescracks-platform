@@ -5,6 +5,7 @@ import BeforeStart from '@/components/exam/BeforeStart';
 import DisplaySettings from '@/components/exam/DisplaySettings';
 import ExamSheet from '@/components/exam/ExamSheet';
 import { ArrowLeft } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
@@ -41,7 +42,7 @@ export default function AdminExamPreview() {
         <DisplaySettings size={textSize} onSizeChange={setTextSize} />
       </div>
       <BeforeStart title={title} presentation={presentation} rules={rules} steps={outlineOf(steps)} resolveImage={adminExamImage}
-        action={{ label: 'Commencer l’aperçu', onClick: () => { window.scrollTo(0, 0); setStarted(true); } }} />
+        access={<Button type="button" className="w-full" onClick={() => { window.scrollTo(0, 0); setStarted(true); }}>Commencer l’aperçu</Button>} />
     </main>
   );
 }
