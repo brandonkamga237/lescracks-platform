@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { AdminModal } from '@/components/admin/AdminTable';
+import { AdminConfirm, AdminModal } from '@/components/admin/AdminTable';
+import AttemptCertificate from '@/components/admin/exam/AttemptCertificate';
 import RichText from '@/components/editor/RichText';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
@@ -141,6 +142,7 @@ function Review({ examId, id, onBack }: { examId: number; id: number; onBack: ()
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
+  const [incident, setIncident] = useState<{ kind: 'cancel' } | { kind: 'withdraw'; blockId: string } | null>(null);
   const review = fresh ?? loaded.data;
 
   if (loaded.error) return <ErrorState title={loaded.error.message} onRetry={loaded.reload} />;
@@ -157,6 +159,20 @@ function Review({ examId, id, onBack }: { examId: number; id: number; onBack: ()
       setConfirming(false);
     } catch (error) {
       setConfirming(false);
+      setFailure(messageOf(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function settleIncident() {
+    if (!incident) return;
+    setBusy(true);
+    setFailure('');
+    try {
+      setFresh(await (incident.kind === 'cancel' ? adminApi.cancelExamAttempt(examId, id) : adminApi.withdrawExamQuestion(examId, id, incident.blockId)));
+      setIncident(null);
+    } catch (error) {
       setFailure(messageOf(error));
     } finally {
       setBusy(false);
@@ -195,12 +211,14 @@ function Review({ examId, id, onBack }: { examId: number; id: number; onBack: ()
                   onSave={async (points, comment) => setFresh(await adminApi.gradeExamQuestion(examId, id, question.id, { points, comment }))} />
               )}
               {question.points > 0 && frozen && <p className="mt-3 border-t border-line-soft pt-3 text-sm text-t2">{question.grade?.points ?? 0} / {question.points} points</p>}
+              {question.withdrawn && <p className="mt-3 border-t border-line-soft pt-3 text-sm text-gold-ink">Question retirée : elle ne compte plus dans aucune copie de cette version.</p>}
+              {question.points > 0 && <button type="button" className="mt-2 min-h-9 text-xs text-t3 underline hover:text-t1" onClick={() => { setFailure(''); setIncident({ kind: 'withdraw', blockId: question.id }); }}>Question mal posée ? La retirer</button>}
             </article>
           ))}
         </section>
       ))}
 
-      {failure && <p role="alert" className="text-sm text-error-ink">{failure}</p>}
+      {failure && !incident && <p role="alert" className="text-sm text-error-ink">{failure}</p>}
       {frozen && review.result && (
         <p className="rounded-card border border-gold-400/40 bg-gold-400/10 p-4 text-sm text-t1">
           Résultat publié : {review.result.points} / {review.result.maxPoints} points, {review.result.percent} %. {review.result.passed ? (review.result.distinction ? 'Réussi avec la distinction.' : 'Réussi.') : 'Non réussi.'}
@@ -212,7 +230,22 @@ function Review({ examId, id, onBack }: { examId: number; id: number; onBack: ()
           {review.pending.length > 0 && <p className="text-sm text-t3">Il reste {review.pending.length} question{review.pending.length > 1 ? 's' : ''} à noter ou à confirmer.</p>}
         </div>
       )}
-      {!sent && <p className="text-sm text-t3">Cette tentative n’est pas encore envoyée : elle se note une fois envoyée.</p>}
+      {review.result?.passed && <AttemptCertificate key={`${id}-${review.result.percent}`} attemptId={id} />}
+      {review.status === 'IN_PROGRESS' && <p className="text-sm text-t3">Cette tentative n’est pas encore envoyée : elle se note une fois envoyée.</p>}
+      {review.status === 'CANCELLED' && <p className="text-sm text-gold-ink">Tentative annulée : elle ne compte pas, et le candidat peut recommencer.</p>}
+      {review.status !== 'CANCELLED' && !frozen && (
+        <div className="border-t border-line-soft pt-4">
+          <button type="button" className="btn-secondary" disabled={busy} onClick={() => { setFailure(''); setIncident({ kind: 'cancel' }); }}>Annuler cette tentative</button>
+          <p className="mt-2 text-xs text-t3">Pour une panne de notre côté ou un sujet erroné.</p>
+        </div>
+      )}
+      <AdminConfirm open={incident !== null} busy={busy} error={failure || null}
+        title={incident?.kind === 'withdraw' ? 'Retirer cette question ?' : 'Annuler cette tentative ?'}
+        label={incident?.kind === 'withdraw' ? 'Retirer la question' : 'Annuler la tentative'} cancelLabel="Ne rien changer"
+        description={incident?.kind === 'withdraw'
+          ? 'Ses points sortent du total de toutes les copies de cette version, et les résultats déjà publiés sont recalculés. Un résultat ne peut que s’améliorer : si quelqu’un réussit grâce à cela, il reçoit un e-mail et son certificat. Cette décision ne s’annule pas. Pense à corriger la question dans l’éditeur, puis à publier une nouvelle version.'
+          : 'Elle ne comptera pas. Le candidat reçoit un e-mail et peut recommencer tout de suite, avec une autre variante si l’examen en a. Ses réponses restent lisibles ici.'}
+        onCancel={() => { setIncident(null); setFailure(''); }} onConfirm={() => void settleIncident()} />
       <AdminModal open={confirming} onClose={() => setConfirming(false)} title="Publier le résultat ?" busy={busy}
         description="Le candidat reçoit un e-mail et les notes ne bougent plus. Après un échec, sa prochaine tentative s’ouvre seule.">
         <div className="flex flex-wrap justify-end gap-3">
