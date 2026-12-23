@@ -1,4 +1,4 @@
-import { CalendarDays, GraduationCap, LayoutDashboard, Lock, Medal, Video, Newspaper, User, type IconType } from '@/components/icons';
+import { CalendarDays, GraduationCap, LayoutDashboard, Lock, Medal, Newspaper, User, type IconType } from '@/components/icons';
 
 import { SPACES } from '@/config/site';
 
@@ -15,7 +15,7 @@ export interface TabGroup {
   tabs: SpaceTab[];
 }
 
-const ICON_OF: Record<string, IconType> = { '/blog': Newspaper, '/rendez-vous': CalendarDays, '/tutoriels': Video, '/cours': GraduationCap, '/examens': Medal };
+const ICON_OF: Record<string, IconType> = { '/blog': Newspaper, '/rendez-vous': CalendarDays, '/cours': GraduationCap, '/examens': Medal };
 
 const DASHBOARD: SpaceTab = { label: 'Tableau de bord', to: '/', Icon: LayoutDashboard };
 

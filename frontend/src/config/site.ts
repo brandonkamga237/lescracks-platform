@@ -55,14 +55,6 @@ export const SPACES: Space[] = [
     action: 'Voir l’agenda',
   },
   {
-    label: 'Tutoriels',
-    to: '/tutoriels',
-    illustration: 'mic',
-    summary: 'Apprendre en vidéo, pas à pas',
-    description: 'Des tutoriels vidéo classés par thème : tu regardes, tu refais, tu comprends.',
-    action: 'Voir les tutoriels',
-  },
-  {
     label: 'Cours',
     to: '/cours',
     illustration: 'cap',
