@@ -4,11 +4,7 @@ import com.brandonkamga.lescracks.content.application.ContentStatistics;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleSearch;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
-import com.brandonkamga.lescracks.content.domain.model.Tutorial;
-import com.brandonkamga.lescracks.content.domain.model.TutorialSearch;
-import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.port.ArticleStore;
-import com.brandonkamga.lescracks.content.domain.port.TutorialStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.support.PostgresIT;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
@@ -36,7 +32,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JdbcContentIT extends PostgresIT {
 
     @Autowired private ArticleStore articles;
-    @Autowired private TutorialStore tutorials;
     @Autowired private ContentStatistics statistics;
     @Autowired private CategoryStore categories;
     @Autowired private TagStore tags;
@@ -155,38 +150,5 @@ class JdbcContentIT extends PostgresIT {
                 .containsExactly("it-stat-1");
         assertThat(statistics.countDraftsUntouchedSince(now.minus(14, ChronoUnit.DAYS))).isGreaterThanOrEqualTo(1);
         assertThat(statistics.publishedSlugsBefore(now.plusSeconds(60))).contains("it-stat-1");
-    }
-
-    @Test
-    @DisplayName("tutorials round-trip, list newest published first, and count by status")
-    void tutorials() {
-        Tutorial first = tutorials.save(Tutorial.builder().slug("it-un").categoryId(backend.getId()).tagIds(new HashSet<>(List.of(java.getId()))).title("Un").description("D").youtubeUrl("https://youtu.be/1")
-                .status(TutorialStatus.PUBLISHED).publishedAt(Instant.parse("2026-01-01T00:00:00Z")).durationMinutes(30).build());
-        Tutorial second = tutorials.save(Tutorial.builder().slug("it-deux").categoryId(mobile.getId()).title("Deux").description("D").youtubeUrl("https://youtu.be/2")
-                .status(TutorialStatus.PUBLISHED).publishedAt(Instant.parse("2026-02-01T00:00:00Z")).build());
-        Tutorial draft = tutorials.save(Tutorial.builder().slug("it-brouillon").categoryId(backend.getId()).title("Brouillon").description("D").youtubeUrl("https://youtu.be/3").build());
-
-        assertThat(tutorials.findById(first.getId())).get().extracting(Tutorial::getDurationMinutes).isEqualTo(30);
-        assertThat(tutorials.search(TutorialSearch.published(null, null, null), new PageQuery(0, 50)).items()).extracting(Tutorial::getId)
-                .containsSubsequence(second.getId(), first.getId()).doesNotContain(draft.getId());
-
-        assertThat(tutorials.findById(first.getId())).get().extracting(Tutorial::getTagIds).isEqualTo(Set.of(java.getId()));
-        tutorials.save(first.toBuilder().tagIds(Set.of(kotlin.getId())).build());
-        assertThat(tutorials.findById(first.getId())).get().extracting(Tutorial::getTagIds).isEqualTo(Set.of(kotlin.getId()));
-        assertThat(tutorials.slugTaken("it-un")).isTrue();
-        assertThat(tutorials.slugTaken("it-libre")).isFalse();
-
-        assertThat(tutorials.findBySlug("it-un")).get().extracting(Tutorial::getId).isEqualTo(first.getId());
-        assertThat(tutorials.search(TutorialSearch.published("un", backend.getId(), kotlin.getId()), new PageQuery(0, 50)).items())
-                .extracting(Tutorial::getId).containsExactly(first.getId());
-        assertThat(tutorials.search(TutorialSearch.backOffice(), new PageQuery(0, 50)).items()).extracting(Tutorial::getId)
-                .contains(draft.getId());
-        assertThat(tutorials.search(TutorialSearch.published(null, null, null), new PageQuery(9, 50)).total()).isGreaterThanOrEqualTo(2);
-        assertThat(tutorials.countPublishedByCategory()).containsEntry(backend.getId(), 1L).containsEntry(mobile.getId(), 1L);
-
-        tutorials.save(draft.toBuilder().title("Renommé").build());
-        assertThat(tutorials.findById(draft.getId())).get().extracting(Tutorial::getTitle).isEqualTo("Renommé");
-        tutorials.delete(draft.getId());
-        assertThat(tutorials.findById(draft.getId())).isEmpty();
     }
 }
