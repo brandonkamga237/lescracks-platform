@@ -2,11 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, LogOut } from '@/components/icons';
 
+import AccountHeader from '@/components/account/AccountHeader';
 import SEO from '@/components/common/SEO';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Notice, PasswordField } from '@/components/ui/field';
-import { SpaceHeader } from '@/components/ui/space-header';
 import { useSession } from '@/hooks/useSession';
 import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
@@ -19,7 +19,7 @@ type IdentityProvider = Exclude<AuthProvider, 'LOCAL'>;
 const IDENTITY_PROVIDERS: IdentityProvider[] = ['GOOGLE', 'GITHUB'];
 
 const PART = 'border-b border-line py-5';
-const ROW = 'flex items-center justify-between gap-4 border-t border-line py-2.5';
+const ROW = 'flex items-center justify-between gap-4 min-h-12 border-t border-line-soft';
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
 function Heading({ id, title, text }: { id: string; title: string; text: string }) {
@@ -115,10 +115,10 @@ export default function Security() {
   return (
     <>
       <SEO title="Sécurité" description="Ton mot de passe et tes méthodes de connexion LesCracks." url="/profil/securite" />
-      <SpaceHeader title="Sécurité" lead="Ton mot de passe et les comptes qui te permettent de te connecter." />
+      <AccountHeader />
 
-      <Container className="pb-20">
-        <div className="max-w-3xl border-t border-line">
+      <Container className="pb-16">
+        <div className="max-w-3xl">
         <section aria-labelledby="password-title" className={PART}>
           <div className="flex items-start justify-between gap-4">
             <Heading id="password-title" title="Mot de passe" text={local ? 'Change-le quand tu le souhaites.' : 'Ton compte est lié à un fournisseur externe : le mot de passe se gère chez lui.'} />
@@ -147,7 +147,7 @@ export default function Security() {
             <Heading id="identities-title" title="Méthodes de connexion" text="Les façons de te connecter à ton compte." />
             {identityError && <Notice tone="error" className="mt-5">{identityError}</Notice>}
             {identityNotice && <Notice tone="info" className="mt-5">{identityNotice}</Notice>}
-            <ul className="mt-4">
+            <ul className="mt-3">
               <li className={ROW}>
                 <span className="text-sm">{PROVIDER_LABEL.LOCAL}</span>
                 <span className={cn('text-xs font-medium', local ? 'text-gold-ink' : 'text-t4')}>{local ? 'Actif' : 'Inactif'}</span>

@@ -19,8 +19,8 @@ interface SpaceHeaderProps {
 /** A page's opening inside the platform: short, so the content starts above the fold. */
 export function SpaceHeader({ title, meta, lead, action, children, className }: SpaceHeaderProps) {
   return (
-    <Container className={cn('pb-6 pt-8 sm:pt-10', className)}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <Container className={cn('pb-4 pt-5 sm:pb-6 lg:pt-10', className)}>
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <h1 className="flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight sm:text-3xl">
             {title}

@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { X } from '@/components/icons';
 
-import CatalogFilterSheet from '@/components/catalog/CatalogFilterSheet';
-import CatalogFilters from '@/components/catalog/CatalogFilters';
-import ThemeChips from '@/components/catalog/ThemeChips';
+import CatalogLayout from '@/components/catalog/CatalogLayout';
 import SEO from '@/components/common/SEO';
-import CourseCard from '@/components/course/CourseCard';
+import CourseRow from '@/components/course/CourseRow';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';
 import { Button } from '@/components/ui/button';
-import { Container } from '@/components/ui/container';
 import { Pager } from '@/components/ui/pager';
 import { PillTabs } from '@/components/ui/pill-tabs';
-import { Loading, Skeleton } from '@/components/ui/skeleton';
+import { RowsLoading } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { SpaceHeader } from '@/components/ui/space-header';
 import { useApi } from '@/hooks/useApi';
@@ -84,54 +80,32 @@ export default function Courses() {
         lead="Des leçons à lire, à regarder et à pratiquer, avec des questions pour vérifier ce que tu retiens."
         action={due > 0 ? <Button asChild variant="secondary"><Link to="/cours/revision">Réviser · {due} question{due > 1 ? 's' : ''}</Link></Button> : undefined} />
 
-      <Container className="grid gap-x-10 gap-y-5 pb-20 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-        <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-page/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
-          <div className="flex min-w-0 gap-2 lg:col-start-2">
-            {signedIn && <PillTabs<Progress> legend="Avancement" options={[['doing', 'En cours'], ['done', 'Terminés']]} value={progress} onChange={setProgress} allLabel="Tous" />}
-            <CatalogFilterSheet noun="cours" themes={themes} tags={tags} theme={theme?.slug} tag={tagId} onTheme={chooseTheme} onTag={chooseTag}
-              onClear={() => update({ theme: undefined, tag: undefined })} found={catalog.loading ? undefined : total} className="ml-auto lg:hidden" />
-          </div>
-          <ThemeChips themes={themes} theme={theme?.slug} onTheme={chooseTheme} className="lg:hidden" />
-          <aside aria-label="Filtres" className="hidden min-w-0 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:self-start">
-            <CatalogFilters themes={themes} tags={tags} theme={theme?.slug} tag={tagId} onTheme={chooseTheme} onTag={chooseTag} />
-          </aside>
-        </div>
-
-        <div className="min-w-0 lg:col-start-2">
-          {filtered && (
-            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-              {theme && <span className="rounded-full bg-card px-3 py-1 text-t2">{theme.name}</span>}
-              {tag && <span className="rounded-full bg-card px-3 py-1 text-t2">#{tag.name}</span>}
-              <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 px-2 text-t4 transition-colors hover:text-t1"><X className="h-3.5 w-3.5" aria-hidden="true" />Tout effacer</button>
+      <CatalogLayout noun="cours" plural="cours" themes={themes} tags={tags} theme={theme?.slug} tag={tagId} onTheme={chooseTheme} onTag={chooseTag}
+        onClear={clearAll} found={catalog.loading ? undefined : total}
+        toolbar={signedIn && (listed.length > 1 || progress) ? <PillTabs<Progress> legend="Avancement" options={[['doing', 'En cours'], ['done', 'Terminés']]} value={progress} onChange={setProgress} allLabel="Tous" /> : undefined}>
+        <div role="region" aria-label="Cours" aria-live="polite" aria-busy={catalog.loading}>
+          {catalog.loading && listed.length === 0 && (
+            <RowsLoading rows={3} label="Chargement des cours…" />
+          )}
+          {catalog.error && <ErrorState title="Les cours sont momentanément indisponibles." message={catalog.error.message} onRetry={catalog.reload} />}
+          {!catalog.loading && !catalog.error && courses.length === 0 && (
+            <EmptyState
+              title={progress ? (progress === 'done' ? 'Tu n’as pas encore terminé de cours.' : 'Aucun cours en cours.') : 'Aucun cours ne correspond.'}
+              description={progress ? 'Ouvre un cours et ses leçons s’y comptent au fil de tes réponses.' : 'Essaie une autre catégorie ou un autre tag.'}
+              action={<Button type="button" variant="secondary" onClick={clearAll}>Voir tous les cours</Button>}
+            />
+          )}
+          {courses.length > 0 && !catalog.error && (
+            <div className={cn('transition-opacity', catalog.loading && 'opacity-60')}>
+              <h2 className="sr-only">Liste des cours</h2>
+              <Stagger key={`${theme?.id}:${tagId}:${page}:${progress}`} className="border-t border-line-soft">
+                {courses.map((course) => <StaggerItem key={course.slug}><CourseRow course={course} /></StaggerItem>)}
+              </Stagger>
+              <Pager page={page} totalPages={catalog.data?.courses.totalPages ?? 0} onPageChange={(value) => update({ page: value > 1 ? String(value) : undefined })} />
             </div>
           )}
-
-          <div role="region" aria-label="Cours" aria-live="polite" aria-busy={catalog.loading}>
-            {catalog.loading && listed.length === 0 && (
-              <Loading label="Chargement des cours…" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {[0, 1, 2].map((index) => <Skeleton key={index} className="h-72" />)}
-              </Loading>
-            )}
-            {catalog.error && <ErrorState title="Les cours sont momentanément indisponibles." message={catalog.error.message} onRetry={catalog.reload} />}
-            {!catalog.loading && !catalog.error && courses.length === 0 && (
-              <EmptyState
-                title={progress ? (progress === 'done' ? 'Tu n’as pas encore terminé de cours.' : 'Aucun cours en cours.') : 'Aucun cours ne correspond.'}
-                description={progress ? 'Ouvre un cours et ses leçons s’y comptent au fil de tes réponses.' : 'Essaie une autre catégorie ou un autre tag.'}
-                action={<Button type="button" variant="secondary" onClick={clearAll}>Voir tous les cours</Button>}
-              />
-            )}
-            {courses.length > 0 && !catalog.error && (
-              <div className={cn('transition-opacity', catalog.loading && 'opacity-60')}>
-                <h2 className="sr-only">Liste des cours</h2>
-                <Stagger key={`${theme?.id}:${tagId}:${page}:${progress}`} className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-                  {courses.map((course) => <StaggerItem key={course.slug}><CourseCard course={course} /></StaggerItem>)}
-                </Stagger>
-                <Pager page={page} totalPages={catalog.data?.courses.totalPages ?? 0} onPageChange={(value) => update({ page: value > 1 ? String(value) : undefined })} />
-              </div>
-            )}
-          </div>
         </div>
-      </Container>
+      </CatalogLayout>
     </>
   );
 }

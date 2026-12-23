@@ -9,7 +9,7 @@ import { SpaceHeader } from '@/components/ui/space-header';
 import { COMMUNITY_URL, CONTACT_EMAIL } from '@/config/site';
 
 const WAYS = [
-  { title: 'Le blog', body: 'Des articles pour comprendre une notion, éviter un piège ou apprendre d’un retour d’expérience. Et bientôt, des cours complets.', to: '/blog' },
+  { title: 'Le blog', body: 'Des articles pour comprendre une notion, éviter un piège ou apprendre d’un retour d’expérience.', to: '/blog' },
   { title: 'Les rendez-vous', body: 'Ateliers, webinaires et conférences pour pratiquer en groupe et poser tes questions en direct.', to: '/rendez-vous' },
   { title: 'Les cours', body: 'Des parcours pas à pas, avec des leçons à lire, à pratiquer et des questions pour vérifier ce que tu retiens.', to: '/cours' },
   { title: 'Les examens', body: 'Un travail réel en temps limité, corrigé par l’équipe. Si tu réussis, tu reçois un certificat que n’importe qui peut vérifier.', to: '/examens' },
@@ -29,7 +29,7 @@ export default function About() {
         <div className="max-w-3xl">
           <img src="/images/about.webp" alt="Un groupe réuni autour d’un ordinateur portable" className="h-40 w-full rounded-card object-cover sm:h-56" />
 
-          <h2 className="mt-10 text-lg font-semibold tracking-tight">Quatre façons d’avancer</h2>
+          <h2 className="mt-10 text-lg font-semibold tracking-tight">Ce que tu trouves ici</h2>
           <ul className="mt-4 border-t border-line">
             {WAYS.map((way) => {
               const body = (

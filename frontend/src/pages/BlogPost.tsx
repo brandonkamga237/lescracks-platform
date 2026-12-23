@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle } from '@/components/icons';
+import { MessageCircle } from '@/components/icons';
 
 import ArticleCover from '@/components/blog/ArticleCover';
 import ArticleOutline from '@/components/blog/ArticleOutline';
@@ -14,6 +14,7 @@ import ReadMarker from '@/components/common/ReadMarker';
 import SEO from '@/components/common/SEO';
 import ShareButton from '@/components/common/ShareButton';
 import StickyActionBar from '@/components/common/StickyActionBar';
+import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
@@ -98,9 +99,7 @@ export default function BlogPost() {
       <SEO title={loaded?.title ?? (missing ? 'Article introuvable' : 'Article')} description={loaded?.description ?? 'Les articles du blog LesCracks.'} image={loaded?.coverImage || undefined} url={loaded ? articlePath(loaded) : '/blog'} />
       <Container className="pt-6 sm:pt-8">
         <div className="flex max-w-[46rem] flex-wrap items-center gap-3">
-          <Link to="/blog" className="group inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-t1">
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />Tous les articles
-          </Link>
+          <BackLink to="/blog" className="mb-0">Tous les articles</BackLink>
           {loaded && <ReadingSettings palette={palette} onPaletteChange={setPalette} size={textSize} onSizeChange={setTextSize} />}
         </div>
 

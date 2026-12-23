@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import type { EventSummary } from '@/services/types';
 
 /** The next rendez-vous, given the room of a headline above the rest of the agenda. */
-export default function EventFeature({ event }: { event: EventSummary }) {
+export default function EventFeature({ event, registered = false }: { event: EventSummary; registered?: boolean }) {
   const live = isLive(event);
   const count = attendanceLabel(event.registrationCount);
   return (
@@ -26,14 +26,14 @@ export default function EventFeature({ event }: { event: EventSummary }) {
         <div>
           <p className="flex items-center gap-2 text-sm font-medium text-gold-ink">{live && <PulseDot />}{live ? 'En direct' : 'Prochain rendez-vous'}</p>
           <p className="mt-2 text-xl font-semibold leading-tight tracking-tight transition-colors group-hover:text-gold-ink sm:text-2xl">{event.title}</p>
-          <p className="mt-2 text-sm text-t3">{TYPE_LABEL[event.type]} · {eventPlace(event)}{count && ` · ${count}`}</p>
+          <p className="mt-2 text-sm text-t3">{TYPE_LABEL[event.type]} · {eventPlace(event)}{count && ` · ${count}`}{registered && ' · Inscrit'}</p>
         </div>
         <div className="flex shrink-0 items-end gap-5">
           <time dateTime={event.startDate} className="leading-none">
             <span className="block text-4xl font-semibold tracking-tight text-gold-ink">{eventDay(event.startDate)}</span>
             <span className="mt-1.5 block text-xs text-t3">{eventMonth(event.startDate)} · {eventHour(event.startDate)}</span>
           </time>
-          <Button asChild><span>{live ? 'Rejoindre' : 'Voir et s’inscrire'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></Button>
+          <Button asChild><span>{live ? 'Rejoindre' : registered ? 'Voir le rendez-vous' : 'Voir et s’inscrire'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></Button>
         </div>
       </div>
     </Link>

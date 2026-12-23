@@ -7,7 +7,7 @@ const QUESTIONS: AccordionItem[] = [
   { title: 'Faut-il s’intéresser à l’IA pour venir ?', content: 'Non. Tous nos contenus ne parlent pas d’IA : réseaux, systèmes, bases de données, architecture, cloud et sécurité restent le socle. Tu apprends ce que tu veux.' },
   { title: 'Comment se passent les rendez-vous ?', content: 'Chaque rendez-vous a sa page. Tu t’inscris depuis ton compte et il apparaît dans ton espace.' },
   { title: 'À quoi sert une attestation ?', content: 'Elle prouve ta participation. Son code unique permet à n’importe qui de la vérifier en ligne.' },
-  { title: 'Quand arrivent les cours ?', content: 'Les premiers parcours sont en préparation, annoncés ici et dans la newsletter.' },
+  { title: 'Comment se suivent les cours ?', content: 'Tu ouvres les leçons dans l’ordre ou à la carte, et des questions te permettent de vérifier ce que tu retiens. Ta progression est gardée dans ton compte.' },
   { title: 'Comment proposer un sujet ou intervenir ?', content: 'Écris-nous sur le groupe WhatsApp : un atelier, un article, un cours à partager.' },
 ];
 

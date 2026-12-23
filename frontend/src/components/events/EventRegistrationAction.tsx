@@ -2,9 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { ArrowRight, Check, Loader2, Send, Users } from '@/components/icons';
 
-import ShareButton from '@/components/common/ShareButton';
 import { buttonVariants } from '@/components/ui/button-variants';
-import { eventPath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
 
 import type { EventRegistrationState } from '@/hooks/useEventRegistration';
@@ -13,7 +11,7 @@ import type { EventSummary } from '@/services/types';
 interface EventRegistrationActionProps {
   event: EventSummary;
   state: EventRegistrationState;
-  /** The block under the title, or the bar that follows the reader. */
+  /** The block of the practical card, or the bar that follows the reader. */
   variant: 'hero' | 'bar';
 }
 
@@ -30,7 +28,7 @@ function scrollToProject() {
 export default function EventRegistrationAction({ event, state, variant }: EventRegistrationActionProps) {
   const { pathname } = useLocation();
   const bar = variant === 'bar';
-  const primary = cn(buttonVariants({ size: bar ? 'md' : 'lg' }), 'font-semibold', bar ? 'shrink-0 max-[359px]:flex-1' : 'min-w-0 flex-1 shadow-[0_0_0_6px_rgba(212,175,55,0.15)] sm:flex-none');
+  const primary = cn(buttonVariants({ size: 'md' }), 'font-semibold', bar ? 'shrink-0 max-[359px]:flex-1' : 'w-full');
   const deadline = event.acceptsSubmissions && event.submissionsCloseAt ? `Projets jusqu’au ${dayFormat.format(new Date(event.submissionsCloseAt))}` : null;
   const people = state.count > 0 ? `${state.count.toLocaleString('fr-FR')} ${state.count > 1 ? 'inscrits' : 'inscrit'}` : null;
 
@@ -41,7 +39,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
     action = event.acceptsSubmissions ? (
       <button type="button" onClick={scrollToProject} className={primary}><Send className="h-4 w-4" aria-hidden />Soumettre mon projet</button>
     ) : (
-      <span className={cn('inline-flex h-11 items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/10 px-5 text-sm font-semibold text-gold-ink', bar && 'shrink-0 max-[359px]:flex-1 max-[359px]:justify-center')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
+      <span className={cn('inline-flex h-11 items-center gap-2 justify-center rounded-control border border-gold-400/40 bg-gold-400/10 px-5 text-sm font-semibold text-gold-ink', bar ? 'shrink-0 max-[359px]:flex-1' : 'w-full')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
     );
   } else if (state.member) {
     action = (
@@ -67,12 +65,8 @@ export default function EventRegistrationAction({ event, state, variant }: Event
   }
 
   return (
-    <div className="mt-7 space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-        <div className="flex items-center gap-3">
-          {action}
-          <ShareButton title={event.title} path={eventPath(event)} label="Partager le rendez-vous" iconOnly className="shrink-0" />
-        </div>
+    <div className="space-y-3">
+      {action}
         {(people || deadline) && (
           <p className="flex items-center gap-2 text-sm text-t2">
             {people && <><Users className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden />{people}</>}
@@ -80,7 +74,6 @@ export default function EventRegistrationAction({ event, state, variant }: Event
             {deadline}
           </p>
         )}
-      </div>
       {state.member && state.registered && (
         <p className="text-sm text-t3">
           {event.acceptsSubmissions && <span className="mr-2 inline-flex items-center gap-1.5 font-medium text-gold-ink"><Check className="h-4 w-4" aria-hidden />Inscription confirmée.</span>}

@@ -28,8 +28,8 @@ paths:
   the landing's own sections; the platform is entered through its calls to action
 - **The platform** (every other public or member page): one layout route, `SiteShell`, around
   all of them in `App.tsx`. The sidebar and the phone bars stay put, only the content changes.
-  A member gets Dashboard (`/`), the spaces and their account; a visitor gets the spaces and
-  a way to join. Pages render their content only, never a frame of their own. A space still
+  A member gets Dashboard (`/`) and the spaces, with their account under their name at the foot
+  of the sidebar; a visitor gets the spaces and a way to join. Pages render their content only, never a frame of their own. A space still
   marked `soon` stays out of the phone's bottom tabs and is linked from the footer
 - **The airlock** (sign-in, sign-up, password reset, welcome, links opened from an email):
   `AuthShell`, without any menu
@@ -52,6 +52,10 @@ paths:
   `quiet`); `.btn-primary` and `.btn-secondary` belong to the back office. Fields are `.input`
   or `TextField`. An empty list is an `EmptyState` (a true sentence and a way out, no icon), a
   failure an `ErrorState` with its retry, a wait a `Loading` of placeholders in the content's shape
+- Two shapes carry most pages: a catalogue is `catalog/CatalogLayout` around `CatalogRow` lines
+  (its filters appear only when they separate something), and a course, an exam or a rendez-vous
+  is a `layout/DetailLayout`, read on the left, act in the side card. The way back to a list is
+  `ui/back-link`, on a wide screen only: a phone has it in the top bar
 - Controls use `rounded-control`, cards `rounded-card`; `rounded-full` is for chips and avatars
 - Inside the platform, design for the phone first: compact page headers, a catalogue is a list
   of lines (`ArticleRow`), a card only for something browsed by sight, filters in a bottom sheet

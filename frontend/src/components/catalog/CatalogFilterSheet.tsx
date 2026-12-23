@@ -17,8 +17,10 @@ interface CatalogFilterSheetProps {
   onClear: () => void;
   /** What matches the current filters, shown on the button that closes the sheet. */
   found?: number;
-  /** What is being filtered, in the singular: "article", "tutoriel". */
+  /** What is being filtered, in the singular: "article", "examen". */
   noun: string;
+  /** Its plural, when an « s » does not make it: "cours". */
+  plural?: string;
   className?: string;
 }
 
@@ -27,7 +29,7 @@ interface CatalogFilterSheetProps {
  * themes with their counts and every tag, where a sliding row would hide most of them.
  * A choice applies at once; the sheet stays open to combine a theme and a tag.
  */
-export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, onTag, onClear, found, noun, className }: CatalogFilterSheetProps) {
+export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, onTag, onClear, found, noun, plural = `${noun}s`, className }: CatalogFilterSheetProps) {
   const [open, setOpen] = useState(false);
   const active = (theme ? 1 : 0) + (tag ? 1 : 0);
   const total = themes.reduce((sum, item) => sum + item.count, 0);
@@ -49,7 +51,7 @@ export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, 
         <DialogContent position="bottom" className="gap-0 rounded-t-3xl border-line bg-noir-900 p-0">
           <div aria-hidden="true" className="mx-auto mt-3 h-1 w-10 rounded-full bg-tint/20" />
           <div className="px-5 pb-2 pt-4">
-            <DialogTitle className="text-lg font-semibold">Filtrer les {noun}s</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">Filtrer les {plural}</DialogTitle>
             <DialogDescription className="mt-1 text-sm text-t3">Une catégorie, un tag, ou les deux.</DialogDescription>
           </div>
 
@@ -94,7 +96,7 @@ export default function CatalogFilterSheet({ themes, tags, theme, tag, onTheme, 
           <div className="sticky bottom-0 mt-6 flex gap-3 border-t border-line bg-noir-900 px-5 pb-1 pt-4">
             <Button type="button" variant="secondary" size="lg" disabled={active === 0} onClick={onClear} className="flex-1">Effacer</Button>
             <Button type="button" size="lg" onClick={() => setOpen(false)} className="flex-[2] font-semibold">
-              {found === undefined ? `Voir les ${noun}s` : `Voir ${found} ${noun}${found > 1 ? 's' : ''}`}
+              {found === undefined ? `Voir les ${plural}` : `Voir ${found} ${found > 1 ? plural : noun}`}
             </Button>
           </div>
         </DialogContent>

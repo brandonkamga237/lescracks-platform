@@ -10,6 +10,7 @@ import QuestionCard from '@/components/course/QuestionCard';
 import SameTheme from '@/components/course/SameTheme';
 import { QuestionRefContext } from '@/components/editor/questionRefContext';
 import RichText from '@/components/editor/RichText';
+import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
@@ -63,15 +64,15 @@ export default function CourseLesson() {
   return (
     <article>
       <SEO title={lesson ? `${lesson.title} · ${lesson.courseTitle}` : missing ? 'Leçon introuvable' : 'Leçon'} description={lesson?.objective || 'Une leçon des cours LesCracks.'} url={coursePath(slug, lessonSlug)} />
-      <Container className="pb-24 pt-6 sm:pt-8">
-        <Link to={coursePath(slug)} className="inline-flex min-h-11 items-center gap-2 text-sm text-t3 transition-colors hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{lesson?.courseTitle ?? 'Le cours'}</Link>
+      <Container className="pb-24 pt-4 lg:pt-8">
+        <BackLink to={coursePath(slug)}>{lesson?.courseTitle ?? 'Le cours'}</BackLink>
 
         {request.loading && !lesson && <Loading label="Chargement de la leçon…" className="mt-6 space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-64" /></Loading>}
         {missing && <div className="mt-6"><EmptyState title="Cette leçon n’existe pas." action={<Button asChild variant="secondary"><Link to={coursePath(slug)}>Voir le cours</Link></Button>} /></div>}
         {request.error && !missing && <div className="mt-6"><ErrorState title="Cette leçon est momentanément indisponible." message={request.error.message} onRetry={request.reload} /></div>}
 
         {lesson && (
-          <div className="mt-4 grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
             {lines.length > 0 && (
               <details className="rounded-card border border-line-soft bg-card lg:hidden">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm">
@@ -84,7 +85,7 @@ export default function CourseLesson() {
 
             <div className="min-w-0 max-w-[46rem]">
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-t3">
-                {position >= 0 && <span className="font-medium text-gold-ink">Leçon {position + 1} sur {lines.length}</span>}
+                {position >= 0 && <span className="hidden font-medium text-gold-ink lg:inline">Leçon {position + 1} sur {lines.length}</span>}
                 {line && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{formatMinutes(line.minutes)}</span>}
                 {lesson.questions.length > 0 && <span className="flex items-center gap-1"><HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />{plural(lesson.questions.length, 'question')}</span>}
                 {lesson.done && <span className="text-gold-ink">Terminée</span>}

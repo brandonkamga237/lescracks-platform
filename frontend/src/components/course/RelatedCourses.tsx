@@ -1,4 +1,4 @@
-import CourseCard from '@/components/course/CourseCard';
+import CourseRow from '@/components/course/CourseRow';
 import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
 
@@ -17,8 +17,8 @@ export default function RelatedCourses({ categoryId }: RelatedCoursesProps) {
   return (
     <section aria-labelledby="related-courses-title" className="mt-14 max-w-[46rem]">
       <h2 id="related-courses-title" className="text-xl font-semibold tracking-tight text-t1">Pour aller plus loin, en cours</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-        {courses.map((course) => <li key={course.slug}><CourseCard course={course} /></li>)}
+      <ul className="mt-2">
+        {courses.map((course) => <li key={course.slug}><CourseRow course={course} dense /></li>)}
       </ul>
     </section>
   );

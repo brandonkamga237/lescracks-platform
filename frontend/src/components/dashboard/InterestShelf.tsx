@@ -4,7 +4,7 @@ import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
 import type { BlogTheme } from '@/services/types';
 
-const SHOWN = 3;
+const SHOWN = 2;
 
 interface InterestShelfProps {
   theme: BlogTheme;
@@ -20,8 +20,8 @@ export default function InterestShelf({ theme, listed }: InterestShelfProps) {
   if (fresh.length === 0) return null;
 
   return (
-    <DashSection id={`interest-${theme.id}`} title={`Ton thème · ${theme.name}`} more={{ to: `/blog?theme=${theme.slug}`, label: `${theme.articleCount} article${theme.articleCount > 1 ? 's' : ''}` }}>
-      <ul className="border-t border-line">
+    <DashSection id={`interest-${theme.id}`} title={theme.name} more={{ to: `/blog?theme=${theme.slug}`, label: `${theme.articleCount} article${theme.articleCount > 1 ? 's' : ''}` }}>
+      <ul>
         {fresh.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}
       </ul>
     </DashSection>
