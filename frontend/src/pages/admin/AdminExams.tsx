@@ -22,7 +22,7 @@ export default function AdminExams() {
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = exams.data ?? [];
-  const todo = list.map((exam) => ({ exam, alerts: examAlerts(exam.activity, exam.publishedNumber !== null) })).filter((line) => line.alerts.length > 0);
+  const todo = list.map((exam) => ({ exam, alerts: examAlerts(exam.activity, exam.publishedNumber !== null && !exam.retired) })).filter((line) => line.alerts.length > 0);
 
   async function create() {
     setBusy(true);
@@ -71,13 +71,15 @@ export default function AdminExams() {
             <div className="min-w-0 flex-1">
               <h2 className="break-words text-base font-semibold leading-snug tracking-normal text-t1">{exam.title}</h2>
               <p className="mt-1 text-xs text-t3">
-                {exam.publishedNumber ? `Version ${exam.publishedNumber} publiée${exam.hasDraft ? ' · modifications en cours' : ''}` : 'Jamais publié'}
+                {exam.publishedNumber ? `Version ${exam.publishedNumber} ${exam.retired ? 'hors ligne' : 'publiée'}${exam.hasDraft ? ' · modifications en cours' : ''}` : 'Jamais publié'}
                 {' · '}modifié le {dateFormat.format(new Date(exam.updatedAt))}
               </p>
               {examFigures(exam.activity) && <p className="mt-1 text-xs text-t2">{examFigures(exam.activity)}</p>}
-              {examAlerts(exam.activity, exam.publishedNumber !== null).length > 0 && <p className="mt-1 text-xs font-medium text-gold-ink">{examAlerts(exam.activity, exam.publishedNumber !== null).join(' · ')}</p>}
+              {examAlerts(exam.activity, exam.publishedNumber !== null && !exam.retired).length > 0 && <p className="mt-1 text-xs font-medium text-gold-ink">{examAlerts(exam.activity, exam.publishedNumber !== null && !exam.retired).join(' · ')}</p>}
             </div>
-            <StatusBadge status={exam.publishedNumber ? 'PUBLISHED' : 'DRAFT'} />
+            {exam.retired
+              ? <span className="inline-flex shrink-0 rounded border border-line-soft bg-noir-800 px-3 py-1 text-xs font-medium text-t3">Hors ligne</span>
+              : <StatusBadge status={exam.publishedNumber ? 'PUBLISHED' : 'DRAFT'} />}
             <div className="flex gap-2" role="group" aria-label={`Actions pour ${exam.title}`}>
               <AdminAction icon={Pencil} label="Ouvrir" disabled={busy} onClick={() => navigate(`/admin/examens/${exam.id}`)} />
               {!exam.publishedNumber && <AdminAction icon={Trash2} label="Supprimer" danger disabled={busy} onClick={() => { setFailure(null); setPending(exam); }} />}

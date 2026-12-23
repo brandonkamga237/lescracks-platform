@@ -11,6 +11,8 @@ import com.brandonkamga.lescracks.exam.domain.port.ExamStore;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
+import java.time.Instant;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -26,6 +28,7 @@ class InMemoryExamStore implements ExamStore {
 
     private final Map<Long, Exam> exams = new LinkedHashMap<>();
     private final Map<Long, ExamVersion> versions = new LinkedHashMap<>();
+    private final Map<Long, Set<String>> withdrawn = new HashMap<>();
     private long nextId = 1;
 
     @Override
@@ -33,7 +36,7 @@ class InMemoryExamStore implements ExamStore {
         return exams.values().stream()
                 .map(exam -> new ExamSummary(exam.getId(), exam.getSlug(), exam.getTitle(),
                         findLatestPublished(exam.getId()).map(ExamVersion::getNumber).orElse(null),
-                        findDraft(exam.getId()).isPresent(), exam.getUpdatedAt(), ExamActivity.NONE))
+                        findDraft(exam.getId()).isPresent(), exam.getUpdatedAt(), exam.isRetired(), ExamActivity.NONE))
                 .toList();
     }
 
@@ -83,6 +86,16 @@ class InMemoryExamStore implements ExamStore {
     }
 
     @Override
+    public Set<String> withdrawnQuestions(Long versionId) {
+        return new HashSet<>(withdrawn.getOrDefault(versionId, Set.of()));
+    }
+
+    @Override
+    public void withdrawQuestion(Long versionId, String blockId, Instant at) {
+        withdrawn.computeIfAbsent(versionId, id -> new HashSet<>()).add(blockId);
+    }
+
+    @Override
     public ExamVersion saveVersion(ExamVersion version) {
         ExamVersion stored = version.toBuilder().id(version.getId() == null ? nextId++ : version.getId()).build();
         versions.put(stored.getId(), stored);
@@ -92,6 +105,7 @@ class InMemoryExamStore implements ExamStore {
     @Override
     public Paged<PublishedExam> searchPublished(ExamSearch search, PageQuery page) {
         List<PublishedExam> all = new ArrayList<>(exams.values().stream()
+                .filter(exam -> !exam.isRetired())
                 .filter(exam -> search.categoryId() == null || search.categoryId().equals(exam.getCategoryId()))
                 .filter(exam -> search.tagId() == null || exam.getTagIds().contains(search.tagId()))
                 .map(exam -> findLatestPublished(exam.getId()).map(version -> new PublishedExam(copy(exam), version)))
@@ -112,7 +126,7 @@ class InMemoryExamStore implements ExamStore {
     @Override
     public Map<Long, Long> countPublishedByCategory() {
         Map<Long, Long> counts = new HashMap<>();
-        exams.values().stream().filter(exam -> exam.getCategoryId() != null && findLatestPublished(exam.getId()).isPresent())
+        exams.values().stream().filter(exam -> !exam.isRetired() && exam.getCategoryId() != null && findLatestPublished(exam.getId()).isPresent())
                 .forEach(exam -> counts.merge(exam.getCategoryId(), 1L, Long::sum));
         return counts;
     }
@@ -120,7 +134,7 @@ class InMemoryExamStore implements ExamStore {
     @Override
     public Map<Long, Long> countPublishedByTag() {
         Map<Long, Long> counts = new HashMap<>();
-        exams.values().stream().filter(exam -> findLatestPublished(exam.getId()).isPresent())
+        exams.values().stream().filter(exam -> !exam.isRetired() && findLatestPublished(exam.getId()).isPresent())
                 .forEach(exam -> exam.getTagIds().forEach(tag -> counts.merge(tag, 1L, Long::sum)));
         return counts;
     }

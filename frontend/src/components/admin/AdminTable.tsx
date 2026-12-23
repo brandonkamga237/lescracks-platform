@@ -156,13 +156,14 @@ interface AdminConfirmProps {
   onCancel: () => void;
   onConfirm: () => void;
   label?: string;
+  cancelLabel?: string;
 }
 
-export function AdminConfirm({ open, title, description, busy, error, onCancel, onConfirm, label = 'Supprimer définitivement' }: AdminConfirmProps) {
+export function AdminConfirm({ open, title, description, busy, error, onCancel, onConfirm, label = 'Supprimer définitivement', cancelLabel = 'Garder cet élément' }: AdminConfirmProps) {
   return <AdminModal open={open} onClose={onCancel} title={title} description={description} busy={busy}>
     {error && <p role="alert" className="mb-5 rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-t1">{error}</p>}
     <div className="flex flex-wrap justify-end gap-3">
-      <button type="button" disabled={busy} onClick={onCancel} className="btn-secondary">Garder cet élément</button>
+      <button type="button" disabled={busy} onClick={onCancel} className="btn-secondary">{cancelLabel}</button>
       <button type="button" disabled={busy} onClick={onConfirm} className="btn-primary">{busy ? 'En cours…' : label}</button>
     </div>
   </AdminModal>;

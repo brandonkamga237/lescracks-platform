@@ -50,7 +50,7 @@ public class ExamCatalogServiceImpl implements ExamCatalogService {
 
     @Override
     public ExamPage requireExam(String slug) {
-        PublishedExam open = exams.findPublishedBySlug(slug).orElseThrow(() -> new NotFoundException("Examen", "slug", slug));
+        PublishedExam open = exams.findOpenBySlug(slug).orElseThrow(() -> new NotFoundException("Examen", "slug", slug));
         Long category = open.exam().getCategoryId();
         return new ExamPage(open, themeName(taxonomy.findCategories(category == null ? Set.of() : Set.of(category)), open.exam()),
                 tagNames(taxonomy.findTags(open.exam().getTagIds()), open.exam()),

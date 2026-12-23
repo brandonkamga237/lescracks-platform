@@ -86,9 +86,25 @@ public class ExamAuthoringServiceImpl implements ExamAuthoringService {
         Long theme = categoryId == null ? null : taxonomy.requireCategory(categoryId).getId();
         Set<Long> tags = taxonomy.requireTags(tagIds == null ? List.of() : tagIds).stream().map(Tag::getId).collect(Collectors.toSet());
         exam.classify(theme, tags, clock.instant());
-        Exam saved = exams.save(exam);
-        ExamVersion published = exams.findLatestPublished(id).orElse(null);
-        return new ExamDetail(saved, exams.findDraft(id).orElse(published), published == null ? null : published.getNumber());
+        exams.save(exam);
+        return require(id);
+    }
+
+    @Override
+    public ExamDetail retire(Long id) {
+        Exam exam = exam(id);
+        if (exams.findLatestPublished(id).isEmpty()) throw new ConflictException("Cet examen n’est pas en ligne.");
+        exam.retire(clock.instant());
+        exams.save(exam);
+        return require(id);
+    }
+
+    @Override
+    public ExamDetail reopen(Long id) {
+        Exam exam = exam(id);
+        exam.reopen();
+        exams.save(exam);
+        return require(id);
     }
 
     @Override

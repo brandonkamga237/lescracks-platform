@@ -33,7 +33,6 @@ import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ExamGradingServiceImpl implements ExamGradingService {
@@ -51,6 +50,7 @@ public class ExamGradingServiceImpl implements ExamGradingService {
     private final AccountDirectory accounts;
     private final Mailer mailer;
     private final ExamEvents events;
+    private final VariantPicker picker;
     private final Clock clock;
 
     public ExamGradingServiceImpl(ExamStore exams, ExamVariantStore variants, ExamRegistrationStore registrations, ExamAttemptStore attempts,
@@ -64,6 +64,7 @@ public class ExamGradingServiceImpl implements ExamGradingService {
         this.accounts = accounts;
         this.mailer = mailer;
         this.events = events;
+        this.picker = new VariantPicker(variants, registrations, attempts);
         this.clock = clock;
     }
 
@@ -73,14 +74,16 @@ public class ExamGradingServiceImpl implements ExamGradingService {
         List<ExamAttempt> all = attempts.listByExam(examId);
         List<Long> ids = all.stream().map(ExamAttempt::getId).toList();
         Map<Long, AccountSummary> members = accounts.findAll(all.stream().map(ExamAttempt::getAccountId).collect(Collectors.toSet()));
-        Map<Long, Long> graded = grades.countGraded(ids);
+        Map<Long, Map<String, ExamGrade>> given = grades.gradesOf(ids);
         Map<Long, ExamResult> published = results.findAll(ids);
-        Map<Long, Long> toGrade = new HashMap<>();
+        Map<Long, List<String>> scored = new HashMap<>();
         return all.stream().map(attempt -> {
             AccountSummary member = members.get(attempt.getAccountId());
-            long gradable = toGrade.computeIfAbsent(attempt.getVersionId(), id -> gradable(version(id)));
+            List<String> questions = scored.computeIfAbsent(attempt.getVersionId(), id -> version(id).scoredQuestions());
+            Map<String, ExamGrade> marks = given.getOrDefault(attempt.getId(), Map.of());
+            int graded = (int) questions.stream().filter(id -> marks.containsKey(id) && !marks.get(id).pending()).count();
             return new AttemptLine(attempt, member == null ? "" : name(member), member == null ? "" : member.getEmail(),
-                    graded.getOrDefault(attempt.getId(), 0L).intValue(), (int) gradable, published.get(attempt.getId()));
+                    graded, questions.size(), published.get(attempt.getId()));
         }).toList();
     }
 
@@ -93,7 +96,8 @@ public class ExamGradingServiceImpl implements ExamGradingService {
         Map<String, String> expected = attempt.getVariantId() == null ? Map.of()
                 : variants.find(examId, attempt.getVariantId()).map(ExamVariant::answers).orElse(Map.of());
         return new AttemptReview(attempt, name(member), member.getEmail(), version, attempts.answers(attemptId), given, expected,
-                attempts.signalCounts(attemptId), ExamResult.pending(version, given), results.find(attemptId).orElse(null));
+                attempts.signalCounts(attemptId), ExamResult.pending(version, given),
+                exams.withdrawnQuestions(version.getId()), results.find(attemptId).orElse(null));
     }
 
     @Override
@@ -122,10 +126,11 @@ public class ExamGradingServiceImpl implements ExamGradingService {
 
         Instant next = null;
         if (!result.passed()) {
-            next = now.plus(attempt.getNumber() == 1 ? FIRST_RETRY : LATER_RETRY);
+            next = now.plus(attempts.countStanding(attempt.getRegistrationId()) <= 1 ? FIRST_RETRY : LATER_RETRY);
             ExamRegistration registration = registrations.findInExam(examId, attempt.getRegistrationId())
                     .orElseThrow(() -> new NotFoundException("Inscription", "id", attempt.getRegistrationId()));
-            registration.reopen(anotherVariant(examId, attempt.getAccountId()), next, now);
+            // With no variant left they keep their own, rather than sit an exam without its file.
+            registration.reopen(picker.another(examId, attempt.getAccountId()).orElse(registration.getVariantId()), next, now);
             registrations.save(registration);
         }
         AccountSummary member = accounts.require(attempt.getAccountId());
@@ -134,14 +139,6 @@ public class ExamGradingServiceImpl implements ExamGradingService {
         events.resultPublished(new ExamResultPublished(attempt.getAccountId(), examId, exam.getTitle(), attemptId, result.passed(), result.distinction(),
                 result.percent(), now));
         return result;
-    }
-
-    /** A variant nobody holds and this candidate never sat; failing that, one nobody holds; failing that, none. */
-    private Long anotherVariant(Long examId, Long accountId) {
-        Set<Long> held = registrations.reservedVariants(examId);
-        Set<Long> sat = attempts.usedVariants(examId, accountId);
-        List<Long> free = variants.list(examId).stream().map(ExamVariant::id).filter(id -> !held.contains(id)).toList();
-        return free.stream().filter(id -> !sat.contains(id)).findFirst().or(() -> free.stream().findFirst()).orElse(null);
     }
 
     private void requireExam(Long examId) {
@@ -154,13 +151,9 @@ public class ExamGradingServiceImpl implements ExamGradingService {
                 .orElseThrow(() -> new NotFoundException("Tentative", "id", attemptId));
     }
 
+    /** The version as it is scored: its withdrawn questions take no points. */
     private ExamVersion version(Long id) {
-        return exams.findVersion(id).orElseThrow(() -> new NotFoundException("Version", "id", id));
-    }
-
-    private static long gradable(ExamVersion version) {
-        return version.getContent().steps().stream().flatMap(step -> step.blocks().stream())
-                .filter(block -> block.type().canScore() && block.points() > 0).count();
+        return exams.findVersion(id).orElseThrow(() -> new NotFoundException("Version", "id", id)).without(exams.withdrawnQuestions(id));
     }
 
     private static String name(AccountSummary member) {

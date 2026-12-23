@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -51,6 +52,7 @@ class JdbcExamStore implements ExamStore {
             .tagIds(new HashSet<>())
             .createdAt(instant(row, "created_at"))
             .updatedAt(instant(row, "updated_at"))
+            .retiredAt(instant(row, "retired_at"))
             .build();
 
     private final JdbcClient jdbc;
@@ -77,7 +79,7 @@ class JdbcExamStore implements ExamStore {
     @Override
     public List<ExamSummary> list() {
         return jdbc.sql("""
-                        SELECT e.id, e.slug, e.title, e.updated_at,
+                        SELECT e.id, e.slug, e.title, e.updated_at, e.retired_at IS NOT NULL AS retired,
                                max(v.number) FILTER (WHERE v.status = 'PUBLISHED') AS published_number,
                                coalesce(bool_or(v.status = 'DRAFT'), false) AS has_draft,
                                coalesce(r.waiting, 0) AS waiting, coalesce(r.open, 0) AS open, coalesce(r.sitting, 0) AS sitting,
@@ -105,7 +107,7 @@ class JdbcExamStore implements ExamStore {
                          ORDER BY e.updated_at DESC, e.id DESC""")
                 .query((row, number) -> new ExamSummary(row.getLong("id"), row.getString("slug"), row.getString("title"),
                         row.getObject("published_number", Integer.class), row.getBoolean("has_draft"),
-                        instant(row, "updated_at"),
+                        instant(row, "updated_at"), row.getBoolean("retired"),
                         new ExamActivity(row.getLong("waiting"), row.getLong("open"), row.getLong("sitting"), row.getLong("to_grade"),
                                 row.getLong("passed"), row.getLong("failed"), row.getLong("variants"), row.getLong("free_variants"))))
                 .list();
@@ -113,7 +115,7 @@ class JdbcExamStore implements ExamStore {
 
     @Override
     public Optional<Exam> findById(Long id) {
-        return jdbc.sql("SELECT id, slug, title, category_id, created_at, updated_at FROM exams WHERE id = :id")
+        return jdbc.sql("SELECT id, slug, title, category_id, created_at, updated_at, retired_at FROM exams WHERE id = :id")
                 .param("id", id).query(EXAM).optional().map(this::withTags);
     }
 
@@ -121,7 +123,7 @@ class JdbcExamStore implements ExamStore {
     public Map<Long, Exam> findAll(Collection<Long> ids) {
         if (ids.isEmpty()) return Map.of();
         Map<Long, Exam> found = new HashMap<>();
-        jdbc.sql("SELECT id, slug, title, category_id, created_at, updated_at FROM exams WHERE id IN (:ids)")
+        jdbc.sql("SELECT id, slug, title, category_id, created_at, updated_at, retired_at FROM exams WHERE id IN (:ids)")
                 .param("ids", ids).query(EXAM).list().forEach(exam -> found.put(exam.getId(), exam));
         return found;
     }
@@ -148,10 +150,11 @@ class JdbcExamStore implements ExamStore {
             saveTags(id, exam.getTagIds());
             return exam.toBuilder().id(id).tagIds(new HashSet<>(exam.getTagIds())).build();
         }
-        jdbc.sql("UPDATE exams SET title = :title, category_id = :category, updated_at = :updatedAt WHERE id = :id")
+        jdbc.sql("UPDATE exams SET title = :title, category_id = :category, updated_at = :updatedAt, retired_at = :retiredAt WHERE id = :id")
                 .param("title", exam.getTitle())
                 .param("category", exam.getCategoryId())
                 .param("updatedAt", at(exam.getUpdatedAt()))
+                .param("retiredAt", at(exam.getRetiredAt()))
                 .param("id", exam.getId())
                 .update();
         saveTags(exam.getId(), exam.getTagIds());
@@ -183,6 +186,18 @@ class JdbcExamStore implements ExamStore {
     public Optional<ExamVersion> findVersion(Long versionId) {
         return jdbc.sql("SELECT " + VERSION_COLUMNS + " FROM exam_versions WHERE id = :id")
                 .param("id", versionId).query(version).optional();
+    }
+
+    @Override
+    public Set<String> withdrawnQuestions(Long versionId) {
+        return new HashSet<>(jdbc.sql("SELECT block_id FROM exam_withdrawn_questions WHERE version_id = :version")
+                .param("version", versionId).query(String.class).list());
+    }
+
+    @Override
+    public void withdrawQuestion(Long versionId, String blockId, Instant when) {
+        jdbc.sql("INSERT INTO exam_withdrawn_questions (version_id, block_id, withdrawn_at) VALUES (:version, :block, :at) ON CONFLICT DO NOTHING")
+                .param("version", versionId).param("block", blockId).param("at", at(when)).update();
     }
 
     @Override
@@ -220,9 +235,10 @@ class JdbcExamStore implements ExamStore {
     public Paged<PublishedExam> searchPublished(ExamSearch search, PageQuery page) {
         List<Long> totals = new ArrayList<>();
         List<Exam> found = jdbc.sql("""
-                        SELECT e.id, e.slug, e.title, e.category_id, e.created_at, e.updated_at, count(*) OVER () AS total
+                        SELECT e.id, e.slug, e.title, e.category_id, e.created_at, e.updated_at, e.retired_at, count(*) OVER () AS total
                           FROM exams e
-                         WHERE EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED')
+                         WHERE e.retired_at IS NULL
+                           AND EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED')
                            AND (CAST(:category AS BIGINT) IS NULL OR e.category_id = :category)
                            AND (CAST(:tag AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM exam_tags t WHERE t.exam_id = e.id AND t.tag_id = :tag))
                          ORDER BY (SELECT min(v.published_at) FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED') DESC, e.id DESC
@@ -240,7 +256,7 @@ class JdbcExamStore implements ExamStore {
     @Override
     public Optional<PublishedExam> findPublishedBySlug(String slug) {
         List<Exam> found = jdbc.sql("""
-                        SELECT id, slug, title, category_id, created_at, updated_at FROM exams
+                        SELECT id, slug, title, category_id, created_at, updated_at, retired_at FROM exams
                          WHERE slug = :slug AND EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = exams.id AND v.status = 'PUBLISHED')""")
                 .param("slug", slug).query(EXAM).list();
         return published(found).stream().findFirst();
@@ -251,7 +267,7 @@ class JdbcExamStore implements ExamStore {
         Map<Long, Long> counts = new HashMap<>();
         jdbc.sql("""
                 SELECT e.category_id, count(*) AS total FROM exams e
-                 WHERE e.category_id IS NOT NULL AND EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED')
+                 WHERE e.category_id IS NOT NULL AND e.retired_at IS NULL AND EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = e.id AND v.status = 'PUBLISHED')
                  GROUP BY e.category_id""")
                 .query(row -> { counts.put(row.getLong("category_id"), row.getLong("total")); });
         return counts;
@@ -261,8 +277,8 @@ class JdbcExamStore implements ExamStore {
     public Map<Long, Long> countPublishedByTag() {
         Map<Long, Long> counts = new HashMap<>();
         jdbc.sql("""
-                SELECT t.tag_id, count(*) AS total FROM exam_tags t
-                 WHERE EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = t.exam_id AND v.status = 'PUBLISHED')
+                SELECT t.tag_id, count(*) AS total FROM exam_tags t JOIN exams e ON e.id = t.exam_id
+                 WHERE e.retired_at IS NULL AND EXISTS (SELECT 1 FROM exam_versions v WHERE v.exam_id = t.exam_id AND v.status = 'PUBLISHED')
                  GROUP BY t.tag_id""")
                 .query(row -> { counts.put(row.getLong("tag_id"), row.getLong("total")); });
         return counts;

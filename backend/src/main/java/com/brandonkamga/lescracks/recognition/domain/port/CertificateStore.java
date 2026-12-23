@@ -32,5 +32,8 @@ public interface CertificateStore {
     /** Whether this person holds a live (not revoked) certificate for the exam. */
     boolean existsLiveForExam(Long userId, Long examId);
 
+    /** The certificate an exam attempt earned, revoked or not. */
+    Optional<Certificate> findByAttempt(Long attemptId);
+
     void delete(Long id);
 }

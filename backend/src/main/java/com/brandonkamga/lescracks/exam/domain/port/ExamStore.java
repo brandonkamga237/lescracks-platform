@@ -8,10 +8,12 @@ import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
 import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ExamStore {
 
@@ -36,14 +38,25 @@ public interface ExamStore {
     /** A version by id, whatever its status: an attempt keeps reading the one it started with. */
     Optional<ExamVersion> findVersion(Long versionId);
 
+    /** The questions of a version set aside because they were wrong. */
+    Set<String> withdrawnQuestions(Long versionId);
+
+    void withdrawQuestion(Long versionId, String blockId, Instant at);
+
     ExamVersion saveVersion(ExamVersion version);
 
-    /** The exams that have a published version, the latest one, the most recently opened first. */
+    /** The exams open to anyone: a published version, the latest one, the most recently opened first. */
     Paged<PublishedExam> searchPublished(ExamSearch search, PageQuery page);
 
+    /** A published exam even once it is offline: whoever is sitting it, or sat it, still reaches it. */
     Optional<PublishedExam> findPublishedBySlug(String slug);
 
-    /** How many published exams each theme holds; themes with none are absent. */
+    /** A published exam that anyone may still read, sign up for and start. */
+    default Optional<PublishedExam> findOpenBySlug(String slug) {
+        return findPublishedBySlug(slug).filter(found -> !found.exam().isRetired());
+    }
+
+    /** How many open exams each theme holds; themes with none are absent. */
     Map<Long, Long> countPublishedByCategory();
 
     Map<Long, Long> countPublishedByTag();

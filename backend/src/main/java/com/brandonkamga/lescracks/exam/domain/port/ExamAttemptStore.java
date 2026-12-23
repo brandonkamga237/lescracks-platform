@@ -14,12 +14,11 @@ public interface ExamAttemptStore {
 
     Optional<ExamAttempt> find(Long id);
 
-    /** The latest attempt of a registration. */
+    /** The latest attempt of a registration that was not cancelled. */
     Optional<ExamAttempt> findByRegistration(Long registrationId);
 
     ExamAttempt save(ExamAttempt attempt);
 
-    /** Keeps the last answer sent for a block, whatever it was before. */
     /** Every attempt of an exam, the oldest first, started or sent. */
     List<ExamAttempt> listByExam(Long examId);
 
@@ -29,6 +28,13 @@ public interface ExamAttemptStore {
     /** How many different members sat each exam, one query for all of them; an exam nobody sat is absent. */
     Map<Long, Long> countParticipants(Collection<Long> examIds);
 
+    /** The number of the last attempt of a registration, cancelled ones included; zero before the first. */
+    int lastNumber(Long registrationId);
+
+    /** How many attempts of a registration count, the cancelled ones left out. */
+    int countStanding(Long registrationId);
+
+    /** Keeps the last answer sent for a block, whatever it was before. */
     void saveAnswer(Long attemptId, String blockId, String answer, Instant at);
 
     void deleteAnswer(Long attemptId, String blockId);

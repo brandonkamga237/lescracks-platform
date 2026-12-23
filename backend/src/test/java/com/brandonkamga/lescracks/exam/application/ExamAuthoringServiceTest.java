@@ -130,4 +130,20 @@ class ExamAuthoringServiceTest {
         assertThat(filed.exam().getTagIds()).isEmpty();
         assertThatThrownBy(() -> service.classify(99L, null, List.of())).isInstanceOf(NotFoundException.class);
     }
+
+    @Test
+    @DisplayName("only a published exam goes offline, and it comes back as it was")
+    void retireAndReopen() {
+        Long id = service.create("Hors ligne").exam().getId();
+        assertThatThrownBy(() -> service.retire(id)).isInstanceOf(ConflictException.class);
+
+        service.save(id, complete("Hors ligne", "Une question"));
+        service.publish(id);
+
+        assertThat(service.retire(id).exam().isRetired()).isTrue();
+        assertThat(store.findOpenBySlug("hors-ligne")).isEmpty();
+        assertThat(store.findPublishedBySlug("hors-ligne")).isPresent();
+        assertThat(service.reopen(id).exam().isRetired()).isFalse();
+        assertThat(store.findOpenBySlug("hors-ligne")).isPresent();
+    }
 }

@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 public class CertificateServiceImpl implements CertificateService {
     private static final Logger log = LoggerFactory.getLogger(CertificateServiceImpl.class);
@@ -113,6 +114,11 @@ public class CertificateServiceImpl implements CertificateService {
         }
         log.info("{} attestations issued", issued.size());
         return issued;
+    }
+
+    @Override
+    public Optional<Certificate> findForAttempt(Long attemptId) {
+        return certificates.findByAttempt(attemptId);
     }
 
     @Override

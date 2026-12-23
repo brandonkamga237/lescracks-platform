@@ -88,6 +88,12 @@ public class ExamAttempt {
         submittedOnTime = !timeIsUp(now);
     }
 
+    /** A problem on our side: the attempt no longer counts. */
+    public void cancel() {
+        if (status == AttemptStatus.CANCELLED) throw new ConflictException("Cette tentative est déjà annulée.");
+        status = AttemptStatus.CANCELLED;
+    }
+
     /** What is saved when the time ran out and the candidate did not send it themselves. */
     public void submitForTimeUp(Instant now) {
         if (!inProgress()) return;

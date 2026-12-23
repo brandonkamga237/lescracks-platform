@@ -53,13 +53,14 @@ class JdbcExamGradingStoresIT extends PostgresIT {
     }
 
     @Test
-    @DisplayName("a grade is replaced by the next one for the same question, and counted only once confirmed")
+    @DisplayName("a grade is replaced by the next one for the same question, and several attempts are read at once")
     void grades_() {
         Long attempt = attempt("grades", null).getId();
 
         grades.save(new ExamGrade(attempt, "b1", 2, GradeSource.SUGGESTED, "", NOW));
         grades.saveAll(List.of(new ExamGrade(attempt, "b2", 5, GradeSource.AUTO, "", NOW), new ExamGrade(attempt, "b3", 0, GradeSource.AUTO, "", NOW)));
-        assertThat(grades.countGraded(List.of(attempt))).containsEntry(attempt, 2L);
+        assertThat(grades.gradesOf(List.of(attempt, -1L))).containsOnlyKeys(attempt);
+        assertThat(grades.gradesOf(List.of(attempt)).get(attempt)).containsOnlyKeys("b1", "b2", "b3");
 
         grades.save(new ExamGrade(attempt, "b1", 4, GradeSource.MANUAL, "  bien vu ", NOW.plusSeconds(60)));
 
@@ -68,8 +69,7 @@ class JdbcExamGradingStoresIT extends PostgresIT {
         assertThat(stored.get("b1").points()).isEqualTo(4);
         assertThat(stored.get("b1").source()).isEqualTo(GradeSource.MANUAL);
         assertThat(stored.get("b1").comment()).isEqualTo("bien vu");
-        assertThat(grades.countGraded(List.of(attempt))).containsEntry(attempt, 3L);
-        assertThat(grades.countGraded(List.of())).isEmpty();
+        assertThat(grades.gradesOf(List.of())).isEmpty();
     }
 
     @Test
@@ -89,6 +89,36 @@ class JdbcExamGradingStoresIT extends PostgresIT {
         assertThat(stored.reviewRequestedAt()).isEqualTo(NOW.plusSeconds(60));
         assertThat(results.findAll(List.of(attempt, -1L))).containsOnlyKeys(attempt);
         assertThat(results.findAll(List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("results worked out again replace the published ones, and nothing else")
+    void replaced() {
+        Long attempt = attempt("replaced", null).getId();
+        ExamResult published = results.save(new ExamResult(attempt, 60, 100, 60, false, false, List.of(new StepResult("Explorer", 60, 100, false)), NOW, null));
+
+        results.replaceAll(List.of(new ExamResult(attempt, 60, 80, 75, true, false, List.of(new StepResult("Explorer", 60, 80, true)), NOW, null)));
+        results.replaceAll(List.of());
+
+        ExamResult stored = results.find(attempt).orElseThrow();
+        assertThat(stored.percent()).isEqualTo(75);
+        assertThat(stored.maxPoints()).isEqualTo(80);
+        assertThat(stored.passed()).isTrue();
+        assertThat(stored.steps()).containsExactly(new StepResult("Explorer", 60, 80, true));
+        assertThat(stored.publishedAt()).isEqualTo(published.publishedAt());
+    }
+
+    @Test
+    @DisplayName("a withdrawn question is kept for its version only, once")
+    void withdrawn() {
+        Long version = attempt("withdrawn", null).getVersionId();
+        Long other = attempt("withdrawn-other", null).getVersionId();
+
+        exams.withdrawQuestion(version, "b1", NOW);
+        exams.withdrawQuestion(version, "b1", NOW);
+
+        assertThat(exams.withdrawnQuestions(version)).containsExactly("b1");
+        assertThat(exams.withdrawnQuestions(other)).isEmpty();
     }
 
     @Test
