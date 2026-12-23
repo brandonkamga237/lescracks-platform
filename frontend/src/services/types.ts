@@ -690,6 +690,19 @@ export interface ExamSummary {
   publishedNumber: number | null;
   hasDraft: boolean;
   updatedAt: string;
+  activity: ExamActivity;
+}
+
+/** What goes on around an exam, for the team that runs it. */
+export interface ExamActivity {
+  waiting: number;
+  open: number;
+  sitting: number;
+  toGrade: number;
+  passed: number;
+  failed: number;
+  variants: number;
+  freeVariants: number;
 }
 
 export interface ExamVariant {
