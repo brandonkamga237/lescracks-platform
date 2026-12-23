@@ -20,6 +20,6 @@
   "shortcuts": [
     { "name": "Blog", "short_name": "Blog", "url": "/blog", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Rendez-vous", "short_name": "Rendez-vous", "url": "/rendez-vous", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Tutoriels", "short_name": "Tutoriels", "url": "/tutoriels", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "Cours", "short_name": "Cours", "url": "/cours", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
