@@ -77,6 +77,25 @@ class JdbcExamAttemptStoreIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("the admin list counts the access given, and the copies sent that wait for a grader")
+    void activity() {
+        ExamAttempt attempt = started("attempt-activity");
+        java.util.function.Supplier<com.brandonkamga.lescracks.exam.domain.model.ExamActivity> activity = () -> exams.list().stream()
+                .filter(line -> line.id().equals(attempt.getExamId())).findFirst().orElseThrow().activity();
+
+        assertThat(activity.get().open()).isEqualTo(1);
+        assertThat(activity.get().toGrade()).isZero();
+
+        ExamAttempt sent = attempts.find(attempt.getId()).orElseThrow();
+        sent.submit(false, null, NOW.plusSeconds(60));
+        attempts.save(sent);
+
+        assertThat(activity.get().toGrade()).isEqualTo(1);
+        assertThat(activity.get().passed()).isZero();
+        assertThat(activity.get().variants()).isZero();
+    }
+
+    @Test
     @DisplayName("a registration has one attempt per number")
     void once() {
         ExamAttempt first = started("attempt-once");
