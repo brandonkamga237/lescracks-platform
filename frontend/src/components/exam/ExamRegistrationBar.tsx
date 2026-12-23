@@ -76,7 +76,7 @@ export default function ExamRegistrationBar({ slug, durationMinutes, participant
       line = 'Confirme ton adresse e-mail pour passer cet examen : le lien de confirmation t’a été envoyé quand tu as créé ton compte.';
     } else {
       line = registration ? 'Tu avais renoncé à cet examen, mais tu peux le passer quand tu veux, sans attendre l’accord de personne.' : 'Tu as un compte LesCracks, donc tu peux passer cet examen dès maintenant, quand tu veux, sans attendre l’accord de personne.';
-      note = 'Si tu réussis, ton certificat a une page publique : toute personne qui en reçoit le lien y lit ton nom, l’examen et les compétences validées.';
+      note = 'Si tu réussis, ton certificat a une page publique où toute personne qui en reçoit le lien peut lire ton nom, l’examen et les compétences validées.';
       action = takeIt();
     }
   } else if (registration.status === 'PENDING') {
