@@ -4,6 +4,7 @@ import com.brandonkamga.lescracks.exam.application.AttemptLine;
 import com.brandonkamga.lescracks.exam.application.AttemptReview;
 import com.brandonkamga.lescracks.exam.application.ExamFilesService;
 import com.brandonkamga.lescracks.exam.application.ExamGradingService;
+import com.brandonkamga.lescracks.exam.application.ExamIncidentService;
 import com.brandonkamga.lescracks.exam.domain.model.AttemptStatus;
 import com.brandonkamga.lescracks.exam.domain.model.Block;
 import com.brandonkamga.lescracks.exam.domain.model.BlockType;
@@ -48,6 +49,7 @@ class AdminExamAttemptControllerTest {
     @Autowired private MockMvc mockMvc;
 
     @MockitoBean private ExamGradingService grading;
+    @MockitoBean private ExamIncidentService incidents;
     @MockitoBean private ExamFilesService files;
 
     private static ExamAttempt attempt() {
@@ -112,5 +114,21 @@ class AdminExamAttemptControllerTest {
 
         when(grading.publish(1L, 5L)).thenThrow(new ConflictException("Il reste des questions à noter avant de publier le résultat."));
         mockMvc.perform(post("/api/exams/admin/1/attempts/5/result")).andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("cancelling an attempt or withdrawing a question answers with the attempt as it stands")
+    void incidents() throws Exception {
+        Block written = new Block("w1", BlockType.WRITTEN, "Explique.", 0, List.of(), List.of(), "", "", List.of(), true);
+        ExamVersion version = ExamVersion.builder().id(9L).content(new ExamContent(List.of(new Step("Explorer", 0, List.of(written))))).build();
+        when(grading.requireAttempt(1L, 4L)).thenReturn(new AttemptReview(attempt(), "Awa", "awa@example.com", version, Map.of(), Map.of(), Map.of(), Map.of(), List.of(), Set.of("w1"), null));
+
+        mockMvc.perform(post("/api/exams/admin/1/attempts/4/questions/w1/withdraw"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.steps[0].blocks[0].withdrawn").value(true));
+        verify(incidents).withdrawQuestion(1L, 4L, "w1");
+
+        mockMvc.perform(post("/api/exams/admin/1/attempts/4/cancel")).andExpect(status().isOk());
+        verify(incidents).cancelAttempt(1L, 4L);
     }
 }

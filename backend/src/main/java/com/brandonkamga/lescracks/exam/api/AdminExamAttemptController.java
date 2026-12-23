@@ -6,6 +6,7 @@ import com.brandonkamga.lescracks.exam.api.dto.ExamResultBody;
 import com.brandonkamga.lescracks.exam.api.dto.GradeRequest;
 import com.brandonkamga.lescracks.exam.application.ExamFilesService;
 import com.brandonkamga.lescracks.exam.application.ExamGradingService;
+import com.brandonkamga.lescracks.exam.application.ExamIncidentService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -35,11 +36,13 @@ import java.util.List;
 public class AdminExamAttemptController {
 
     private final ExamGradingService grading;
+    private final ExamIncidentService incidents;
     private final ExamFilesService files;
     private final ObjectMapper json;
 
-    public AdminExamAttemptController(ExamGradingService grading, ExamFilesService files, ObjectMapper json) {
+    public AdminExamAttemptController(ExamGradingService grading, ExamIncidentService incidents, ExamFilesService files, ObjectMapper json) {
         this.grading = grading;
+        this.incidents = incidents;
         this.files = files;
         this.json = json;
     }
@@ -63,6 +66,19 @@ public class AdminExamAttemptController {
     @PostMapping("/{id}/result")
     public ExamResultBody publish(@PathVariable Long examId, @PathVariable Long id) {
         return ExamResultBody.of(grading.publish(examId, id));
+    }
+
+    @PostMapping("/{id}/cancel")
+    public AttemptReviewResponse cancel(@PathVariable Long examId, @PathVariable Long id) {
+        incidents.cancelAttempt(examId, id);
+        return AttemptReviewResponse.of(grading.requireAttempt(examId, id), json);
+    }
+
+    /** Sets the question aside for everyone who sat the same version. */
+    @PostMapping("/{id}/questions/{blockId}/withdraw")
+    public AttemptReviewResponse withdraw(@PathVariable Long examId, @PathVariable Long id, @PathVariable String blockId) {
+        incidents.withdrawQuestion(examId, id, blockId);
+        return AttemptReviewResponse.of(grading.requireAttempt(examId, id), json);
     }
 
     @GetMapping("/{id}/deposits/{blockId}")

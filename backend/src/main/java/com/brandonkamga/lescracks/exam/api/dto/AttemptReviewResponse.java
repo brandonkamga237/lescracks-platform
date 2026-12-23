@@ -30,7 +30,8 @@ public record AttemptReviewResponse(Long id, int number, String name, String ema
     }
 
     public record QuestionBody(String id, BlockType type, String prompt, int points, List<String> options, List<Integer> correct,
-                               String answerKey, String language, List<CodeFile> files, JsonNode answer, GradeBody grade, String expected) {
+                               String answerKey, String language, List<CodeFile> files, JsonNode answer, GradeBody grade, String expected,
+                               boolean withdrawn) {
     }
 
     public static AttemptReviewResponse of(AttemptReview review, ObjectMapper json) {
@@ -48,7 +49,8 @@ public record AttemptReviewResponse(Long id, int number, String name, String ema
         ExamGrade grade = review.grades().get(block.id());
         return new QuestionBody(block.id(), block.type(), block.prompt(), block.points(), block.options(), block.correct(), block.answerKey(),
                 block.language(), block.files(), answer(json, review.answers().get(block.id()), block.type() == BlockType.DEPOSIT),
-                grade == null ? null : new GradeBody(grade.points(), grade.source(), grade.comment()), review.expected().get(block.answerKey()));
+                grade == null ? null : new GradeBody(grade.points(), grade.source(), grade.comment()), review.expected().get(block.answerKey()),
+                review.withdrawn().contains(block.id()));
     }
 
     private static JsonNode answer(ObjectMapper json, String text, boolean deposit) {
