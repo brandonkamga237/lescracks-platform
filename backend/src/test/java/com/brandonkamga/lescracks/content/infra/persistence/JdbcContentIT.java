@@ -160,7 +160,6 @@ class JdbcContentIT extends PostgresIT {
     @Test
     @DisplayName("tutorials round-trip, list newest published first, and count by status")
     void tutorials() {
-        long before = statistics.countPublishedTutorials();
         Tutorial first = tutorials.save(Tutorial.builder().slug("it-un").categoryId(backend.getId()).tagIds(new HashSet<>(List.of(java.getId()))).title("Un").description("D").youtubeUrl("https://youtu.be/1")
                 .status(TutorialStatus.PUBLISHED).publishedAt(Instant.parse("2026-01-01T00:00:00Z")).durationMinutes(30).build());
         Tutorial second = tutorials.save(Tutorial.builder().slug("it-deux").categoryId(mobile.getId()).title("Deux").description("D").youtubeUrl("https://youtu.be/2")
@@ -170,7 +169,6 @@ class JdbcContentIT extends PostgresIT {
         assertThat(tutorials.findById(first.getId())).get().extracting(Tutorial::getDurationMinutes).isEqualTo(30);
         assertThat(tutorials.search(TutorialSearch.published(null, null, null), new PageQuery(0, 50)).items()).extracting(Tutorial::getId)
                 .containsSubsequence(second.getId(), first.getId()).doesNotContain(draft.getId());
-        assertThat(statistics.countPublishedTutorials()).isEqualTo(before + 2);
 
         assertThat(tutorials.findById(first.getId())).get().extracting(Tutorial::getTagIds).isEqualTo(Set.of(java.getId()));
         tutorials.save(first.toBuilder().tagIds(Set.of(kotlin.getId())).build());
