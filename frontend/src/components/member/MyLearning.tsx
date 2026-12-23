@@ -1,17 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, GraduationCap, Medal } from '@/components/icons';
 
 import CourseProgress from '@/components/course/CourseProgress';
 import DashSection from '@/components/member/DashSection';
 import { RowsLoading } from '@/components/ui/skeleton';
-import { useApi } from '@/hooks/useApi';
-import { useSession } from '@/hooks/useSession';
-import { api } from '@/services/api';
-import type { ExamRegistration } from '@/services/types';
-
-const COURSES_SHOWN = 2;
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+import type { Learning } from '@/hooks/useLearning';
 
 interface LearningLineProps {
   to: string;
@@ -37,49 +31,29 @@ function LearningLine({ to, icon, title, children, action }: LearningLineProps) 
   );
 }
 
-/** What the member can resume: a sitting in progress or an open access first, then the courses they started. */
-function examLine(registration: ExamRegistration, now: number) {
-  const to = `/examens/${encodeURIComponent(registration.examSlug)}`;
-  if (registration.status === 'SITTING') return { to: `${to}/epreuve`, text: 'Ton épreuve est commencée : le décompte continue.', action: 'Reprendre' };
-  if (registration.status === 'OPEN') {
-    if (registration.opensAt && now < Date.parse(registration.opensAt)) return { to, text: `Ta prochaine tentative s’ouvre le ${dayFormat.format(new Date(registration.opensAt))}.`, action: 'Voir' };
-    return { to, text: 'Ton accès est ouvert. Démarre quand tu es prêt.', action: 'Ouvrir' };
-  }
-  if (registration.status === 'PENDING') return { to, text: 'Ton inscription est à l’examen de l’équipe.', action: 'Voir' };
-  return null;
-}
-
-/** The dashboard's first block: where the member left off in the courses and the exams. Nothing at all when there is nothing to resume. */
 interface MyLearningProps {
+  learning: Learning;
+  /** How many lines the hero above already shows: they are not repeated here. */
+  skip?: number;
   className?: string;
 }
 
-export default function MyLearning({ className }: MyLearningProps) {
-  const { user } = useSession();
-  const [now] = useState(() => Date.now());
-  const courses = useApi((signal) => api.courses({ size: 50 }, signal), [], `my-courses:${user?.id}`);
-  const exams = useApi((signal) => api.myExamRegistrations(signal), [], `my-exams:${user?.id}`);
-
-  const started = (courses.data?.courses.content ?? [])
-    .filter((course) => course.done !== null && course.done > 0 && course.done < course.lessons)
-    .slice(0, COURSES_SHOWN);
-  const sittings = (exams.data ?? []).map((registration) => ({ registration, line: examLine(registration, now) }))
-    .filter((entry): entry is { registration: ExamRegistration; line: NonNullable<ReturnType<typeof examLine>> } => entry.line !== null);
-
-  const loading = (courses.loading && !courses.data) || (exams.loading && !exams.data);
-  if (!loading && started.length === 0 && sittings.length === 0) return null;
+/** What else the member can resume once the hero has taken the first line; nothing at all when nothing is left. */
+export default function MyLearning({ learning, skip = 0, className }: MyLearningProps) {
+  const lines = [
+    ...learning.exams.map((step) => ({ key: `exam-${step.registration.examSlug}`, step, course: null })),
+    ...learning.courses.map((course) => ({ key: `course-${course.slug}`, step: null, course })),
+  ].slice(skip, skip + 3);
+  if (!learning.loading && lines.length === 0) return null;
 
   return (
-    <DashSection id="learning-title" title="Reprendre" more={{ to: '/cours', label: 'Cours' }} className={className}>
-      {loading ? <RowsLoading rows={1} label="Chargement de ton parcours…" /> : (
+    <DashSection id="learning-title" title="Aussi en cours" more={{ to: '/cours', label: 'Cours' }} className={className}>
+      {learning.loading ? <RowsLoading rows={1} label="Chargement de ton parcours…" /> : (
         <ul className="border-t border-line">
-          {sittings.map(({ registration, line }) => (
-            <LearningLine key={registration.examSlug} to={line.to} icon={<Medal className="h-5 w-5" aria-hidden="true" />} title={registration.examTitle} action={line.action}>
-              {line.text}
-            </LearningLine>
-          ))}
-          {started.map((course) => (
-            <LearningLine key={course.slug} to={`/cours/${course.slug}`} icon={<GraduationCap className="h-5 w-5" aria-hidden="true" />} title={course.title} action="Continuer">
+          {lines.map(({ key, step, course }) => step ? (
+            <LearningLine key={key} to={step.to} icon={<Medal className="h-5 w-5" aria-hidden="true" />} title={step.registration.examTitle} action={step.action}>{step.text}</LearningLine>
+          ) : (
+            <LearningLine key={key} to={`/cours/${course.slug}`} icon={<GraduationCap className="h-5 w-5" aria-hidden="true" />} title={course.title} action="Continuer">
               <CourseProgress done={course.done as number} lessons={course.lessons} />
             </LearningLine>
           ))}
