@@ -64,6 +64,16 @@ public class ExamRegistration {
         decidedAt = now;
     }
 
+    /** A failure turned into a pass: the next attempt has no reason to stay open. False when another one already started. */
+    public boolean closeRetry(Instant now) {
+        if (status != RegistrationStatus.OPEN) return false;
+        status = RegistrationStatus.SITTING;
+        variantId = null;
+        opensAt = null;
+        decidedAt = now;
+        return true;
+    }
+
     public void refuse(Instant now) {
         if (status != RegistrationStatus.PENDING) throw new ConflictException("Seule une inscription en attente peut être refusée.");
         status = RegistrationStatus.REFUSED;
