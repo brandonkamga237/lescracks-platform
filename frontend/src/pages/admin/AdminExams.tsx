@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { AdminAction, AdminConfirm, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
 import { Pencil, Plus, Trash2 } from '@/components/icons';
 import { useApi } from '@/hooks/useApi';
+import { examAlerts, examFigures } from '@/lib/examActivity';
 import { afterSaves } from '@/lib/pendingSave';
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
@@ -21,6 +22,7 @@ export default function AdminExams() {
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = exams.data ?? [];
+  const todo = list.map((exam) => ({ exam, alerts: examAlerts(exam.activity, exam.publishedNumber !== null) })).filter((line) => line.alerts.length > 0);
 
   async function create() {
     setBusy(true);
@@ -46,6 +48,21 @@ export default function AdminExams() {
         <button type="submit" className="btn-primary" disabled={busy || !title.trim()}><Plus className="h-4 w-4" aria-hidden />Créer</button>
       </form>
 
+      {todo.length > 0 && (
+        <section aria-label="À faire" className="mb-6 rounded-lg border border-gold-400/40 bg-gold-400/10 p-4">
+          <h2 className="text-sm font-semibold text-t1">À faire</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {todo.map(({ exam, alerts }) => (
+              <li key={exam.id}>
+                <button type="button" className="text-left text-t2 hover:text-t1" onClick={() => navigate(`/admin/examens/${exam.id}`)}>
+                  <span className="font-medium text-t1">{exam.title}</span> : {alerts.join(', ')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {failure && !pending && <p role="alert" className="mb-5 rounded-lg border border-error/40 p-4 text-sm text-t1">{failure}</p>}
 
       <AdminState loading={exams.loading && !exams.data} error={exams.error} empty={!list.length} emptyMessage="Aucun examen. Donne un titre au premier." onRetry={exams.reload}>
@@ -57,6 +74,8 @@ export default function AdminExams() {
                 {exam.publishedNumber ? `Version ${exam.publishedNumber} publiée${exam.hasDraft ? ' · modifications en cours' : ''}` : 'Jamais publié'}
                 {' · '}modifié le {dateFormat.format(new Date(exam.updatedAt))}
               </p>
+              {examFigures(exam.activity) && <p className="mt-1 text-xs text-t2">{examFigures(exam.activity)}</p>}
+              {examAlerts(exam.activity, exam.publishedNumber !== null).length > 0 && <p className="mt-1 text-xs font-medium text-gold-ink">{examAlerts(exam.activity, exam.publishedNumber !== null).join(' · ')}</p>}
             </div>
             <StatusBadge status={exam.publishedNumber ? 'PUBLISHED' : 'DRAFT'} />
             <div className="flex gap-2" role="group" aria-label={`Actions pour ${exam.title}`}>
