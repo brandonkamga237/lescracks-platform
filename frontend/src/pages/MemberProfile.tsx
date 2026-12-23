@@ -1,10 +1,10 @@
-import { Link, useParams } from 'react-router-dom';
-import { Award, ExternalLink, MapPin } from '@/components/icons';
+import { useParams } from 'react-router-dom';
+import { ExternalLink, MapPin } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import MemberAvatar from '@/components/community/MemberAvatar';
 import BadgeList from '@/components/recognition/BadgeList';
-import { ArrowCircle } from '@/components/ui/arrow-circle';
+import CertificateList from '@/components/recognition/CertificateList';
 import { Container } from '@/components/ui/container';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -12,7 +12,6 @@ import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
 
 const sinceFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 
 /** A member's public page: what they chose to show, their badges and their attestations. */
 export default function MemberProfile() {
@@ -22,9 +21,9 @@ export default function MemberProfile() {
   const data = profile.data;
 
   return (
-    <Container className="pb-16 pt-8 sm:pt-10">
+    <Container className="pb-16 pt-5 lg:pt-10">
       <SEO title={data?.name ?? 'Membre'} url={`/membres/${id}`} noindex description="Un membre de la communauté LesCracks." />
-      <div className="mx-auto max-w-3xl">
+      <div className="max-w-3xl">
         {profile.loading && <Loading label="Chargement du profil…"><Skeleton className="h-48" /></Loading>}
         {profile.error?.status === 404 && <EmptyState title="Ce profil n’existe pas." description="Le membre a peut-être quitté LesCracks." />}
         {profile.error && profile.error.status !== 404 && <ErrorState title="Le profil est momentanément indisponible." message={profile.error.message} onRetry={profile.reload} />}
@@ -48,29 +47,16 @@ export default function MemberProfile() {
             )}
 
             {data.badges.length > 0 && (
-              <section aria-labelledby="badges-title" className="mt-10">
+              <section aria-labelledby="badges-title" className="mt-8">
                 <h2 id="badges-title" className="mb-3 text-lg font-semibold tracking-tight">Badges</h2>
                 <BadgeList badges={data.badges} />
               </section>
             )}
 
             {data.certificates.length > 0 && (
-              <section aria-labelledby="certificates-title" className="mt-10">
+              <section aria-labelledby="certificates-title" className="mt-8">
                 <h2 id="certificates-title" className="mb-3 text-lg font-semibold tracking-tight">Attestations</h2>
-                <ul className="border-t border-line">
-                  {data.certificates.map((certificate) => (
-                    <li key={certificate.code} className="border-b border-line">
-                      <Link to={`/attestations/${certificate.code}`} className="group flex items-center gap-4 py-4">
-                        <Award className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-medium first-letter:uppercase group-hover:text-gold-ink">{certificate.title}</span>
-                          <span className="mt-1 block text-sm text-t3">Délivrée le {dateFormat.format(new Date(certificate.issuedAt))}</span>
-                        </span>
-                        <ArrowCircle />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <CertificateList certificates={data.certificates} />
               </section>
             )}
           </>
