@@ -102,15 +102,15 @@ class JdbcEngagementIT extends PostgresIT {
     @Test
     @DisplayName("a leaving member's likes come off each counter, in one statement, and nobody else's")
     void releasesALeavingMembersLikes() {
-        Target tutorial = new Target(TargetType.TUTORIAL, 77L);
+        Target lesson = new Target(TargetType.LESSON, 77L);
         reactions.addLike(ARTICLE, awa);
         reactions.addLike(ARTICLE, kofi);
-        reactions.addLike(tutorial, awa);
+        reactions.addLike(lesson, awa);
 
         reactions.releaseLikesOf(awa);
 
         assertThat(reactions.counts(ARTICLE).likes()).isEqualTo(1);
-        assertThat(reactions.counts(tutorial).likes()).isZero();
+        assertThat(reactions.counts(lesson).likes()).isZero();
     }
 
     @Test
