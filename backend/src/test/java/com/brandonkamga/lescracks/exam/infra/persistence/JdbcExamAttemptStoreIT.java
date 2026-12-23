@@ -66,6 +66,17 @@ class JdbcExamAttemptStoreIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("participants are counted per exam, once per member, and a cancelled attempt does not count")
+    void participants() {
+        ExamAttempt first = started("attempt-participants");
+        ExamAttempt other = started("attempt-participants-other");
+        attempts.save(other.toBuilder().status(AttemptStatus.CANCELLED).build());
+
+        assertThat(attempts.countParticipants(java.util.List.of(first.getExamId(), other.getExamId()))).containsOnly(java.util.Map.entry(first.getExamId(), 1L));
+        assertThat(attempts.countParticipants(java.util.List.of())).isEmpty();
+    }
+
+    @Test
     @DisplayName("a registration has one attempt per number")
     void once() {
         ExamAttempt first = started("attempt-once");
