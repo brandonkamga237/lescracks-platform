@@ -17,6 +17,15 @@ import com.brandonkamga.lescracks.content.domain.model.TutorialStatus;
 import com.brandonkamga.lescracks.content.domain.model.Article;
 import com.brandonkamga.lescracks.content.domain.model.ArticleStatus;
 import com.brandonkamga.lescracks.engagement.domain.model.Counts;
+import com.brandonkamga.lescracks.exam.application.ExamCatalogService;
+import com.brandonkamga.lescracks.exam.application.ExamPage;
+import com.brandonkamga.lescracks.exam.domain.model.Exam;
+import com.brandonkamga.lescracks.exam.domain.model.ExamContent;
+import com.brandonkamga.lescracks.exam.domain.model.ExamRules;
+import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
+import com.brandonkamga.lescracks.exam.domain.model.Presentation;
+import com.brandonkamga.lescracks.exam.domain.model.PublishedExam;
+import com.brandonkamga.lescracks.exam.domain.model.Step;
 import com.brandonkamga.lescracks.event.application.EventCatalog;
 import com.brandonkamga.lescracks.event.application.EventView;
 import com.brandonkamga.lescracks.event.domain.model.Event;
@@ -59,6 +68,7 @@ class SeoControllerTest {
     @MockitoBean private EventCatalog events;
     @MockitoBean private TutorialService tutorials;
     @MockitoBean private CourseReadingService courses;
+    @MockitoBean private ExamCatalogService exams;
 
     @Test
     @DisplayName("the home page a crawler gets carries the brand, the favicon, the main sections and the site's identity")
@@ -206,5 +216,30 @@ class SeoControllerTest {
                         containsString("Le stash met de côté."),
                         containsString("\"@type\":\"LearningResource\""),
                         not(containsString("stash1")))));
+    }
+
+    private ExamPage linuxExam() {
+        Exam exam = Exam.builder().id(3L).slug("linux").title("Linux").build();
+        ExamVersion version = ExamVersion.builder().examId(3L).number(1)
+                .presentation(new Presentation("Explorer un système et le réparer.", List.of("Trier des journaux", "Réparer un service"), "Un terminal", "", "", "", ""))
+                .rules(new ExamRules(180, 70, 85, 7))
+                .content(new ExamContent(List.of(new Step("Explorer", 0, List.of())))).build();
+        return new ExamPage(new PublishedExam(exam, version), "Systèmes", List.of("Linux"));
+    }
+
+    @Test
+    @DisplayName("an exam snapshot describes what is asked and how long it lasts, never a question")
+    void examSnapshot() throws Exception {
+        when(exams.requireExam("linux")).thenReturn(linuxExam());
+
+        mockMvc.perform(get("/seo/examens/linux"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("<title>Linux · Examen · LesCracks</title>"),
+                        containsString("/examens/linux\""),
+                        containsString("180 minutes"),
+                        containsString("Trier des journaux ; Réparer un service"),
+                        containsString("\"learningResourceType\":\"Examen\""),
+                        containsString("\"timeRequired\":\"PT180M\""))));
     }
 }
