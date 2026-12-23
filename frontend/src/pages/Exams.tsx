@@ -1,12 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom';
 
-import { BadgeCheck, Sparkles, Target, X, type IconType } from '@/components/icons';
+import { X } from '@/components/icons';
 
 import CatalogFilterSheet from '@/components/catalog/CatalogFilterSheet';
 import CatalogFilters from '@/components/catalog/CatalogFilters';
 import ThemeChips from '@/components/catalog/ThemeChips';
 import SEO from '@/components/common/SEO';
 import ExamCard from '@/components/exam/ExamCard';
+import ExamPrinciples from '@/components/exam/ExamPrinciples';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
@@ -18,12 +19,6 @@ import { useApi } from '@/hooks/useApi';
 import { LIST_PAGE_SIZE } from '@/lib/filters';
 import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
-
-const PRINCIPLES: Array<[IconType, string, string]> = [
-  [Target, 'Un objectif précis', 'Chaque examen vise une seule chose et la dit d’avance : ce que tu vas prouver, ce qu’il faut savoir avant, comment préparer ton poste.'],
-  [Sparkles, 'L’IA n’est pas interdite', 'Si tu t’en sers, dis où et comment. Certaines questions portent sur ce que tu as rendu, et là, seul ce que tu as compris compte.'],
-  [BadgeCheck, 'Un certificat qui se vérifie', 'Il a son lien et son code. Un recruteur, un proche ou un ami l’ouvre, voit qu’il est authentique et lit aussi les preuves : ce que tu as trouvé, ce que tu as raté, les remarques du correcteur.'],
-];
 
 function positive(value: string | null): number | undefined {
   if (!value || !/^[1-9]\d{0,9}$/.test(value)) return undefined;
@@ -72,22 +67,9 @@ export default function Exams() {
   return (
     <>
       <SEO title="Examens" description="Des examens en temps limité sur un travail réel, et un certificat que n’importe qui peut vérifier." url="/examens" />
-      <SpaceHeader title="Examens" meta={!catalog.loading && !catalog.error && !nothingYet ? `${total} examen${total > 1 ? 's' : ''}` : undefined}
-        lead="Un examen te demande de faire quelque chose de réel, en temps limité. Si tu réussis, tu reçois un certificat que n’importe qui peut vérifier." />
+      <SpaceHeader title="Examens" meta={!catalog.loading && !catalog.error && !nothingYet ? `${total} examen${total > 1 ? 's' : ''}` : undefined} />
 
-      <Container className="pb-4">
-        <ul className="grid gap-x-8 gap-y-4 border-y border-line-soft py-5 md:grid-cols-3">
-          {PRINCIPLES.map(([Icon, title, text]) => (
-            <li key={title} className="flex gap-3">
-              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
-              <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-t1">{title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-t3">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Container>
+      <ExamPrinciples />
 
       <Container className="grid gap-x-10 gap-y-5 pb-20 pt-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         {!nothingYet && (
