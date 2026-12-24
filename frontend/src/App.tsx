@@ -60,6 +60,8 @@ const AdminCourseWorkspace = lazy(() => import('@/pages/admin/AdminCourseWorkspa
 const AdminExams = lazy(() => import('@/pages/admin/AdminExams'));
 const AdminCourses = lazy(() => import('@/pages/admin/AdminCourses'));
 const AdminExamPreview = lazy(() => import('@/pages/admin/AdminExamPreview'));
+const AdminSurprise = lazy(() => import('@/pages/admin/AdminSurprise'));
+const AdminSurprisePreview = lazy(() => import('@/pages/admin/AdminSurprisePreview'));
 const AdminLessonEditor = lazy(() => import('@/pages/admin/AdminLessonEditor'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const ArticleStudio = lazy(() => import('@/pages/admin/ArticleStudio'));
@@ -208,6 +210,7 @@ function AppRoutes() {
         <Route path="/admin/articles/nouveau" element={<ArticleStudio />} />
         <Route path="/admin/articles/:id" element={<ArticleStudio />} />
         <Route path="/admin/examens/:id/apercu" element={<AdminExamPreview />} />
+        <Route path="/admin/surprise/apercu" element={<AdminSurprisePreview />} />
       </Route>
       <Route path="/admin" element={<AdminRoute />}>
         <Route index element={<AdminHome />} />
@@ -225,6 +228,7 @@ function AppRoutes() {
         <Route path="newsletter/:section?" element={<AdminNewsletter />} />
         <Route path="statistiques/:view?" element={<AdminStatistics />} />
         <Route path="liens" element={<AdminShareLinks />} />
+        <Route path="surprise" element={<AdminSurprise />} />
         <Route path="themes" element={<AdminTaxonomy />} />
         <Route path="administrateurs" element={<AdminAdmins />} />
         {Object.entries(MOVED_ADMIN_PAGES).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
