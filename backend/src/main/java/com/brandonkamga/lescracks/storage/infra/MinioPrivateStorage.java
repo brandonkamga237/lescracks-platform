@@ -7,6 +7,7 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.io.InputStream;
 import java.util.Optional;
 
 /** A second bucket beside the public one, so that no public route can name what is kept here. */
@@ -30,6 +31,16 @@ public class MinioPrivateStorage implements PrivateStorage {
     @Override
     public String store(String originalName, byte[] content, String contentType) {
         return files.store(originalName, content, contentType);
+    }
+
+    @Override
+    public String store(String originalName, InputStream content, long size, String contentType) {
+        return files.store(originalName, content, size, contentType);
+    }
+
+    @Override
+    public boolean exists(String key) {
+        return files.exists(key);
     }
 
     @Override

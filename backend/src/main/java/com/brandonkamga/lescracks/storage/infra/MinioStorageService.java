@@ -10,6 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,16 +47,31 @@ public class MinioStorageService implements StorageService {
 
     @Override
     public String store(String originalName, byte[] content, String contentType) {
+        return store(originalName, new ByteArrayInputStream(content), content.length, contentType);
+    }
+
+    String store(String originalName, InputStream content, long size, String contentType) {
         String key = UUID.randomUUID() + extensionOf(originalName);
         try {
             client.putObject(PutObjectArgs.builder()
                     .bucket(bucket).object(key)
-                    .data(content, content.length)
+                    .stream(content, size, -1L)
                     .contentType(contentType != null ? contentType : "application/octet-stream")
                     .build());
             return key;
         } catch (Exception failed) {
             throw new IllegalStateException("Could not store " + originalName, failed);
+        }
+    }
+
+    boolean exists(String key) {
+        try {
+            client.statObject(StatObjectArgs.builder().bucket(bucket).object(key).build());
+            return true;
+        } catch (ErrorResponseException missing) {
+            return false;
+        } catch (Exception failed) {
+            throw new IllegalStateException("Could not check " + key, failed);
         }
     }
 

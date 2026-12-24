@@ -21,6 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -47,6 +48,16 @@ class ExamVariantServiceTest {
             String key = UUID.randomUUID().toString();
             files.put(key, content);
             return key;
+        }
+
+        @Override
+        public String store(String originalName, InputStream content, long size, String contentType) {
+            throw new UnsupportedOperationException("the exams send their files whole");
+        }
+
+        @Override
+        public boolean exists(String key) {
+            return files.containsKey(key);
         }
 
         @Override
