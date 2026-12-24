@@ -37,6 +37,8 @@ const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
 const Exams = lazy(() => import('@/pages/Exams'));
 const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
 const Surprise = lazy(() => import('@/pages/Surprise'));
+// After the page itself: it is an extra, never a reason to wait.
+const SurpriseTeaser = lazy(() => import('@/components/surprise/SurpriseTeaser'));
 const ExamSitting = lazy(() => import('@/pages/ExamSitting'));
 
 // The back office is never part of a visitor's first load: it ships as its own chunk.
@@ -292,6 +294,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ThemeSync />
       <div className="min-h-screen bg-background text-foreground">
+        <ErrorBoundary silent resetKey="surprise"><Suspense fallback={null}><SurpriseTeaser /></Suspense></ErrorBoundary>
         <AppRoutes />
       </div>
     </MotionConfig>
