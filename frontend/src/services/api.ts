@@ -2,7 +2,7 @@ import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
   NewsletterStatus, ResourceLikeStatus, Tag, UserIdentity, UserProfile,
-  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, ExamSitting, LessonReading, QuestionAnswer, ReviewSession,
+  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, ExamSitting, LessonReading, PublicFigures, QuestionAnswer, ReviewSession,
   SurpriseItem,
   SurpriseStatus,
 } from '@/services/types';
@@ -61,6 +61,8 @@ export const api = {
   submitProject: (id: number, draft: ProjectDraft) => http.put<Project>(`/events/${id}/submission`, draft),
   recordEventView: (id: number, visitorId: string) =>
     http.post<{ viewCount: number }>(`/events/${id}/views`, { visitorId }),
+  /** The size of the school: members rounded down to the ten, and what is published. */
+  figures: (signal?: AbortSignal) => http.get<PublicFigures>('/figures', undefined, signal),
   courses: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
     http.get<CourseListing>('/courses', filters, signal),
   exams: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
