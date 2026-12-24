@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { AdminModal } from '@/components/admin/AdminTable';
 import ShareLinks from '@/components/admin/ShareLinks';
-import { percent } from '@/lib/dashboardNotes';
+import { percent } from '@/lib/weekly';
 import type { ArticlePerformance } from '@/services/types';
 
 interface ArticleSheetProps {

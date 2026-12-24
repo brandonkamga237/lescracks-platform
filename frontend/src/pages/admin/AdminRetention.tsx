@@ -1,7 +1,7 @@
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { Panel } from '@/components/admin/viz';
 import { useApi } from '@/hooks/useApi';
-import { percent } from '@/lib/dashboardNotes';
+import { percent } from '@/lib/weekly';
 import { adminApi } from '@/services/adminApi';
 
 const WINDOWS: Record<number, string> = {
@@ -18,7 +18,7 @@ export default function AdminRetention() {
   const weeks = Math.max(0, ...cohorts.map((cohort) => cohort.returned.length));
 
   return (
-    <AdminSection title="Rétention" description="Combien de membres reviennent après leur inscription.">
+    <AdminSection title="Les membres qui reviennent">
       <AdminState loading={returns.loading} error={returns.error} empty={!data} emptyMessage="Indisponible." onRetry={returns.reload}>
         {data && (
           <>
@@ -34,7 +34,7 @@ export default function AdminRetention() {
               ))}
             </div>
             <div className="mt-4">
-              <Panel title="Semaine d’inscription par semaine d’inscription" subtitle="Part des inscrits d’une semaine revenus chacune des semaines suivantes">
+              <Panel title="Selon la semaine d’inscription" subtitle="Part des inscrits revenus une, deux, trois semaines plus tard">
                 {cohorts.length === 0 ? (
                   <p className="py-8 text-center text-sm text-t3">Le tableau se remplit deux semaines après les premières inscriptions mesurées.</p>
                 ) : (
