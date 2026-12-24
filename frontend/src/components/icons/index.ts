@@ -58,6 +58,7 @@ export {
   Key as KeyRound,
   ViewGrid as LayoutDashboard,
   LightBulb as Lightbulb,
+  Menu,
   Link as Link2,
   Refresh as Loader2,
   Lock,

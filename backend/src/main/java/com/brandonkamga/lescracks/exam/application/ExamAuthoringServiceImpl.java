@@ -107,15 +107,6 @@ public class ExamAuthoringServiceImpl implements ExamAuthoringService {
         return require(id);
     }
 
-    @Override
-    public void delete(Long id) {
-        exam(id);
-        if (exams.findLatestPublished(id).isPresent()) {
-            throw new ConflictException("Un examen publié ne se supprime pas.");
-        }
-        exams.delete(id);
-    }
-
     private Exam exam(Long id) {
         return exams.findById(id).orElseThrow(() -> new NotFoundException("Examen", "id", id));
     }

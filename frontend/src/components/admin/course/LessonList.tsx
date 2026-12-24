@@ -1,52 +1,54 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { AdminAction, AdminConfirm, AdminModal } from '@/components/admin/AdminTable';
+import { AdminConfirm } from '@/components/admin/AdminTable';
+import CourseFileDialog from '@/components/admin/course/CourseFileDialog';
+import CreateDialog from '@/components/admin/kit/CreateDialog';
+import RowMenu from '@/components/admin/kit/RowMenu';
 import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from '@/components/icons';
 import { moved } from '@/lib/courseLessons';
+import { cn } from '@/lib/utils';
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
 import type { CourseLesson } from '@/services/types';
+
+const MAX_LESSONS = 30;
 
 interface LessonListProps {
   courseId: number;
   lessons: CourseLesson[];
   onChange: (lessons: CourseLesson[]) => void;
+  onImported: () => Promise<void>;
 }
 
-const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
-
-/** The lessons of a course, in reading order: added at the end, renamed, moved, removed. */
-export default function LessonList({ courseId, lessons, onChange }: LessonListProps) {
-  const [title, setTitle] = useState('');
-  const [editing, setEditing] = useState<CourseLesson | null>(null);
-  const [editTitle, setEditTitle] = useState('');
+/** The lessons in reading order: opened on a click, moved by dragging or from their menu. */
+export default function LessonList({ courseId, lessons, onChange, onImported }: LessonListProps) {
+  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [removing, setRemoving] = useState<CourseLesson | null>(null);
+  const [dragged, setDragged] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const page = (lesson: CourseLesson) => `/admin/cours/${courseId}/lecons/${lesson.id}`;
 
   async function run(work: () => Promise<void>) {
     setBusy(true);
     setFailure(null);
-    try { await work(); } catch (error) { setFailure(messageOf(error)); } finally { setBusy(false); }
+    try { await work(); } catch (error) { setFailure(error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.'); } finally { setBusy(false); }
   }
 
-  const add = () => run(async () => {
-    const added = await adminApi.addCourseLesson(courseId, { title: title.trim() });
-    onChange([...lessons, added]);
-    setTitle('');
-  });
-
-  const move = (from: number, to: number) => run(async () => {
-    onChange(await adminApi.reorderCourseLessons(courseId, moved(lessons, from, to).map((lesson) => lesson.id)));
-  });
-
-  const save = () => run(async () => {
-    if (!editing) return;
-    const updated = await adminApi.updateCourseLesson(courseId, editing.id, { title: editTitle.trim() });
-    onChange(lessons.map((lesson) => (lesson.id === updated.id ? updated : lesson)));
-    setEditing(null);
-  });
+  function move(from: number, to: number) {
+    const next = moved(lessons, from, to);
+    if (next === lessons) return;
+    // Shown in its new place at once, put back if the server refuses.
+    onChange(next);
+    void run(async () => {
+      try { onChange(await adminApi.reorderCourseLessons(courseId, next.map((lesson) => lesson.id))); }
+      catch (error) { onChange(lessons); throw error; }
+    });
+  }
 
   const remove = () => run(async () => {
     if (!removing) return;
@@ -55,65 +57,45 @@ export default function LessonList({ courseId, lessons, onChange }: LessonListPr
     setRemoving(null);
   });
 
-  return (
-    <section aria-labelledby="lessons-title" className="space-y-4">
-      <div>
-        <h2 id="lessons-title" className="text-base font-semibold text-t1">Leçons</h2>
-        <p className="mt-1 text-sm text-t3">Dans l’ordre de lecture, trente au plus. Un grand sujet se découpe en plusieurs cours, chacun renvoyant au suivant.</p>
-      </div>
+  const full = lessons.length >= MAX_LESSONS;
 
-      {failure && !editing && !removing && <p role="alert" className="rounded-lg border border-error/40 p-4 text-sm text-t1">{failure}</p>}
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <p className="mr-auto text-sm text-t3">{lessons.length === 0 ? 'Aucune leçon pour le moment.' : `${lessons.length} leçon${lessons.length > 1 ? 's' : ''} sur ${MAX_LESSONS} au plus.${lessons.length > 1 ? ' Glisse une ligne pour la déplacer.' : ''}`}</p>
+        <button type="button" className="btn-secondary" onClick={() => setImporting(true)}>Importer un fichier</button>
+        <button type="button" className="btn-primary" disabled={full} onClick={() => setAdding(true)}><Plus className="h-4 w-4" aria-hidden />Nouvelle leçon</button>
+      </div>
+      {failure && !removing && <p role="alert" className="mb-3 text-sm text-error-ink">{failure}</p>}
 
       {lessons.length > 0 && (
-        <ol className="divide-y divide-line-soft rounded-lg border border-line-soft bg-card">
+        <ol className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line-soft bg-card">
           {lessons.map((lesson, index) => (
-            <li key={lesson.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <li key={lesson.id} draggable={!busy}
+              onDragStart={(event) => { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', lesson.title); setDragged(index); }}
+              onDragOver={(event) => { if (dragged === null) return; event.preventDefault(); setOver(index); }}
+              onDrop={(event) => { event.preventDefault(); if (dragged !== null) move(dragged, index); setDragged(null); setOver(null); }}
+              onDragEnd={() => { setDragged(null); setOver(null); }}
+              className={cn('relative flex items-center gap-3 py-1.5 pl-4 pr-2 transition-colors hover:bg-noir-800/60 sm:cursor-grab', dragged === index && 'opacity-40', over === index && dragged !== index && 'bg-gold-400/10')}>
               <span className="w-6 shrink-0 text-sm tabular-nums text-t4">{index + 1}</span>
-              <div className="min-w-0 flex-1">
-                <Link to={`/admin/cours/${courseId}/lecons/${lesson.id}`} className="break-words text-sm font-semibold text-t1 hover:text-gold-ink hover:underline">{lesson.title}</Link>
-                <p className="text-xs text-t3"><Link to={`/admin/cours/${courseId}/lecons/${lesson.id}`} className="hover:text-t1 hover:underline">Écrire la page</Link></p>
-              </div>
-              <div className="flex gap-2" role="group" aria-label={`Actions pour ${lesson.title}`}>
-                <AdminAction icon={ChevronUp} label="Monter" disabled={busy || index === 0} onClick={() => void move(index, index - 1)} />
-                <AdminAction icon={ChevronDown} label="Descendre" disabled={busy || index === lessons.length - 1} onClick={() => void move(index, index + 1)} />
-                <AdminAction icon={Pencil} label="Modifier" disabled={busy} onClick={() => { setFailure(null); setEditTitle(lesson.title); setEditing(lesson); }} />
-                <AdminAction icon={Trash2} label="Retirer" danger disabled={busy} onClick={() => { setFailure(null); setRemoving(lesson); }} />
-              </div>
+              <Link to={page(lesson)} draggable={false} className="flex min-h-11 min-w-0 flex-1 items-center text-sm font-medium text-t1 [overflow-wrap:anywhere] after:absolute after:inset-0 hover:text-gold-ink focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-gold-400">{lesson.title}</Link>
+              <RowMenu label={lesson.title} items={[
+                { label: 'Écrire', icon: Pencil, onSelect: () => navigate(page(lesson)) },
+                { label: 'Monter', icon: ChevronUp, disabled: busy || index === 0, onSelect: () => move(index, index - 1) },
+                { label: 'Descendre', icon: ChevronDown, disabled: busy || index === lessons.length - 1, onSelect: () => move(index, index + 1) },
+                { label: 'Supprimer', icon: Trash2, danger: true, disabled: busy, onSelect: () => { setFailure(null); setRemoving(lesson); } },
+              ]} />
             </li>
           ))}
         </ol>
       )}
 
-      <form onSubmit={(event) => { event.preventDefault(); if (title.trim() && !busy) void add(); }} className="flex flex-wrap items-end gap-3">
-        <label className="min-w-56 flex-1 text-sm text-t2">Nouvelle leçon
-          <input maxLength={160} value={title} placeholder="Ex. Mettre son travail de côté" className="input mt-2" onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <button type="submit" className="btn-secondary" disabled={busy || !title.trim()}><Plus className="h-4 w-4" aria-hidden />Ajouter</button>
-      </form>
-
-      <AdminModal open={!!editing} onClose={() => setEditing(null)} title="Modifier la leçon" description="Son adresse ne change pas." busy={busy}>
-        <form onSubmit={(event) => { event.preventDefault(); if (editTitle.trim() && !busy) void save(); }} className="space-y-4">
-          <label className="block text-sm text-t2">Titre
-            <input maxLength={160} value={editTitle} className="input mt-2" onChange={(event) => setEditTitle(event.target.value)} />
-          </label>
-          {failure && <p role="alert" className="text-sm text-error-ink">{failure}</p>}
-          <div className="flex flex-wrap justify-end gap-3">
-            <button type="button" className="btn-secondary" disabled={busy} onClick={() => setEditing(null)}>Annuler</button>
-            <button type="submit" className="btn-primary" disabled={busy || !editTitle.trim()}>{busy ? 'En cours…' : 'Enregistrer'}</button>
-          </div>
-        </form>
-      </AdminModal>
-
-      <AdminConfirm
-        open={!!removing}
-        title="Retirer cette leçon ?"
-        description={removing ? `« ${removing.title} » et son contenu seront supprimés. Cette action est définitive.` : ''}
-        label="Retirer la leçon"
-        busy={busy}
-        error={failure}
-        onCancel={() => { setRemoving(null); setFailure(null); }}
-        onConfirm={() => void remove()}
-      />
-    </section>
+      <CreateDialog open={adding} title="Nouvelle leçon" description="Elle s’ajoute à la fin du cours et s’ouvre pour que tu l’écrives." placeholder="Ex. Mettre son travail de côté" maxLength={160}
+        onClose={() => setAdding(false)} onCreate={async (title) => { const added = await adminApi.addCourseLesson(courseId, { title }); onChange([...lessons, added]); navigate(page(added)); }} />
+      <CourseFileDialog courseId={courseId} open={importing} onClose={() => setImporting(false)} onImported={onImported} />
+      <AdminConfirm open={removing !== null} title="Supprimer cette leçon ?" busy={busy} error={failure}
+        description={removing ? `« ${removing.title} » part avec son texte et ses questions. C’est définitif.` : ''}
+        onCancel={() => { setRemoving(null); setFailure(null); }} onConfirm={() => void remove()} />
+    </div>
   );
 }

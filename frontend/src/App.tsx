@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import ThemeSync from '@/components/common/ThemeSync';
 import { rememberArrival } from '@/lib/arrival';
 import { useSession } from '@/hooks/useSession';
@@ -38,12 +39,6 @@ const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
 const ExamSitting = lazy(() => import('@/pages/ExamSitting'));
 
 // The back office is never part of a visitor's first load: it ships as its own chunk.
-const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
-const AdminAudience = lazy(() => import('@/pages/admin/AdminAudience'));
-const AdminAcquisition = lazy(() => import('@/pages/admin/AdminAcquisition'));
-const AdminParticipation = lazy(() => import('@/pages/admin/AdminParticipation'));
-const AdminMemberPortrait = lazy(() => import('@/pages/admin/AdminMemberPortrait'));
-const AdminCategories = lazy(() => import('@/pages/admin/AdminCategories'));
 const AdminEvents = lazy(() => import('@/pages/admin/AdminEvents'));
 const AdminEventParticipants = lazy(() => import('@/pages/admin/AdminEventParticipants'));
 const AdminBadges = lazy(() => import('@/pages/admin/AdminBadges'));
@@ -51,22 +46,17 @@ const AdminComments = lazy(() => import('@/pages/admin/AdminComments'));
 const Attestation = lazy(() => import('@/pages/Attestation'));
 const MemberProfile = lazy(() => import('@/pages/MemberProfile'));
 const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
-const AdminPerformance = lazy(() => import('@/pages/admin/AdminPerformance'));
-const AdminRetention = lazy(() => import('@/pages/admin/AdminRetention'));
-const AdminActivation = lazy(() => import('@/pages/admin/AdminActivation'));
-const AdminOpportunities = lazy(() => import('@/pages/admin/AdminOpportunities'));
-const AdminQuality = lazy(() => import('@/pages/admin/AdminQuality'));
 const AdminShareLinks = lazy(() => import('@/pages/admin/AdminShareLinks'));
-const AdminSegments = lazy(() => import('@/pages/admin/AdminSegments'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
-const AdminTags = lazy(() => import('@/pages/admin/AdminTags'));
+const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
+const AdminStatistics = lazy(() => import('@/pages/admin/AdminStatistics'));
+const AdminTaxonomy = lazy(() => import('@/pages/admin/AdminTaxonomy'));
+const AdminExamWorkspace = lazy(() => import('@/pages/admin/AdminExamWorkspace'));
+const AdminCourseWorkspace = lazy(() => import('@/pages/admin/AdminCourseWorkspace'));
 const AdminExams = lazy(() => import('@/pages/admin/AdminExams'));
 const AdminCourses = lazy(() => import('@/pages/admin/AdminCourses'));
 const AdminExamPreview = lazy(() => import('@/pages/admin/AdminExamPreview'));
-const AdminExamEditor = lazy(() => import('@/pages/admin/AdminExamEditor'));
-const AdminCourseEditor = lazy(() => import('@/pages/admin/AdminCourseEditor'));
-const AdminCourseStatistics = lazy(() => import('@/pages/admin/AdminCourseStatistics'));
 const AdminLessonEditor = lazy(() => import('@/pages/admin/AdminLessonEditor'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const ArticleStudio = lazy(() => import('@/pages/admin/ArticleStudio'));
@@ -132,7 +122,7 @@ function AdminRoute({ bare = false }: AdminRouteProps) {
   if (!isSignedIn) return <Navigate to={`/admin/connexion?retour=${encodeURIComponent(`${location.pathname}${location.search}${location.hash}`)}`} replace />;
   if (!isAdmin) return <Navigate to="/blog" replace />;
   if (bare) return <Suspense fallback={<Waiting />}><Outlet /></Suspense>;
-  return <AdminLayout><Suspense fallback={<Waiting />}><Outlet /></Suspense></AdminLayout>;
+  return <AdminLayout><ErrorBoundary resetKey={location.pathname}><Suspense fallback={<Waiting />}><Outlet /></Suspense></ErrorBoundary></AdminLayout>;
 }
 
 /** One address, two doors: a visitor gets the landing, a member their dashboard. */
@@ -209,43 +199,30 @@ function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      <Route path="/admin/articles" element={<AdminRoute bare />}>
-        <Route path="nouveau" element={<ArticleStudio />} />
-        <Route path=":id" element={<ArticleStudio />} />
-      </Route>
-      <Route path="/admin/examens/:id/apercu" element={<AdminRoute bare />}>
-        <Route index element={<AdminExamPreview />} />
+      {/* Full screen, without the menu. No path of its own: /admin/articles is the list below. */}
+      <Route element={<AdminRoute bare />}>
+        <Route path="/admin/articles/nouveau" element={<ArticleStudio />} />
+        <Route path="/admin/articles/:id" element={<ArticleStudio />} />
+        <Route path="/admin/examens/:id/apercu" element={<AdminExamPreview />} />
       </Route>
       <Route path="/admin" element={<AdminRoute />}>
-        <Route index element={<AdminDashboard />} />
-        <Route path="croissance" element={<AdminAcquisition />} />
-        <Route path="croissance/audience" element={<AdminAudience />} />
-        <Route path="croissance/activation" element={<AdminActivation />} />
-        <Route path="croissance/retention" element={<AdminRetention />} />
-        <Route path="contenus" element={<AdminBlog />} />
-        <Route path="contenus/tutoriels" element={<Navigate to="/admin/contenus" replace />} />
-        <Route path="contenus/performance" element={<AdminPerformance />} />
-        <Route path="contenus/opportunites" element={<AdminOpportunities />} />
-        <Route path="contenus/commentaires" element={<AdminComments />} />
+        <Route index element={<AdminHome />} />
+        <Route path="articles" element={<AdminBlog />} />
         <Route path="cours" element={<AdminCourses />} />
-        <Route path="cours/:id" element={<AdminCourseEditor />} />
-        <Route path="cours/:id/statistiques" element={<AdminCourseStatistics />} />
-        <Route path="cours/:id/lecons/:lessonId" element={<AdminLessonEditor />} />
+        <Route path="cours/:id/:section?" element={<AdminCourseWorkspace />} />
+        <Route path="cours/:id/lecons/:lessonId/:view?" element={<AdminLessonEditor />} />
         <Route path="examens" element={<AdminExams />} />
-        <Route path="examens/:id" element={<AdminExamEditor />} />
+        <Route path="examens/:id/:section?/:item?" element={<AdminExamWorkspace />} />
         <Route path="rendez-vous" element={<AdminEvents />} />
-        <Route path="rendez-vous/participation" element={<AdminParticipation />} />
-        <Route path="rendez-vous/:id" element={<AdminEventParticipants />} />
+        <Route path="rendez-vous/:id/:section?" element={<AdminEventParticipants />} />
         <Route path="membres" element={<AdminUsers />} />
-        <Route path="membres/segments" element={<AdminSegments />} />
-        <Route path="membres/portrait" element={<AdminMemberPortrait />} />
-        <Route path="membres/badges" element={<AdminBadges />} />
-        <Route path="diffusion" element={<AdminNewsletter />} />
-        <Route path="diffusion/liens" element={<AdminShareLinks />} />
-        <Route path="reglages" element={<AdminCategories />} />
-        <Route path="reglages/tags" element={<AdminTags />} />
-        <Route path="reglages/admins" element={<AdminAdmins />} />
-        <Route path="reglages/donnees" element={<AdminQuality />} />
+        <Route path="commentaires" element={<AdminComments />} />
+        <Route path="badges" element={<AdminBadges />} />
+        <Route path="newsletter/:section?" element={<AdminNewsletter />} />
+        <Route path="statistiques/:view?" element={<AdminStatistics />} />
+        <Route path="liens" element={<AdminShareLinks />} />
+        <Route path="themes" element={<AdminTaxonomy />} />
+        <Route path="administrateurs" element={<AdminAdmins />} />
         {Object.entries(MOVED_ADMIN_PAGES).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
         <Route path="evenements/:id" element={<LegacyAdminEvent />} />
       </Route>
@@ -255,20 +232,36 @@ function AppRoutes() {
   );
 }
 
-/** Where the back office pages lived before they were arranged in sections: bookmarks still work. */
+/** Where the back office pages lived before: bookmarks and the links the API still sends keep working. */
 const MOVED_ADMIN_PAGES: Record<string, string> = {
-  audience: '/admin/croissance/audience',
-  blog: '/admin/contenus',
-  ressources: '/admin/contenus',
-  tutoriels: '/admin/contenus',
-  commentaires: '/admin/contenus/commentaires',
+  audience: '/admin/statistiques/visites',
+  croissance: '/admin/statistiques/inscriptions',
+  'croissance/audience': '/admin/statistiques/visites',
+  'croissance/activation': '/admin/statistiques/inscriptions',
+  'croissance/retention': '/admin/statistiques/fidelite',
+  blog: '/admin/articles',
+  ressources: '/admin/articles',
+  tutoriels: '/admin/articles',
+  contenus: '/admin/articles',
+  'contenus/tutoriels': '/admin/articles',
+  'contenus/performance': '/admin/statistiques/articles',
+  'contenus/opportunites': '/admin/statistiques/articles',
+  'contenus/commentaires': '/admin/commentaires',
   evenements: '/admin/rendez-vous',
+  'rendez-vous/participation': '/admin/statistiques/rendez-vous',
   utilisateurs: '/admin/membres',
-  badges: '/admin/membres/badges',
-  newsletter: '/admin/diffusion',
-  categories: '/admin/reglages',
-  tags: '/admin/reglages/tags',
-  admins: '/admin/reglages/admins',
+  'membres/segments': '/admin/statistiques/fidelite',
+  'membres/portrait': '/admin/statistiques/profils',
+  'membres/badges': '/admin/badges',
+  diffusion: '/admin/newsletter',
+  'diffusion/liens': '/admin/liens',
+  categories: '/admin/themes',
+  tags: '/admin/themes',
+  reglages: '/admin/themes',
+  'reglages/tags': '/admin/themes',
+  'reglages/admins': '/admin/administrateurs',
+  'reglages/donnees': '/admin/statistiques/fiabilite',
+  admins: '/admin/administrateurs',
 };
 
 function LegacyAdminEvent() {

@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Check, EyeOff, ExternalLink, RotateCcw, Trash2 } from '@/components/icons';
+import { EyeOff, ExternalLink, RotateCcw, Trash2 } from '@/components/icons';
 
-import { AdminAction, AdminConfirm, AdminPagination, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
-import { SEGMENT, Segmented } from '@/components/admin/viz';
+import { AdminConfirm, AdminPagination, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import ListToolbar from '@/components/admin/kit/ListToolbar';
+import RowMenu from '@/components/admin/kit/RowMenu';
+import StateDot from '@/components/admin/kit/StateDot';
+import type { StateTone } from '@/components/admin/kit/StateDot';
 import { useApi } from '@/hooks/useApi';
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
@@ -10,10 +13,10 @@ import type { AdminComment, CommentStatus } from '@/services/types';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 
-const STATUS: Record<CommentStatus, { label: string; style: string }> = {
-  VISIBLE: { label: 'Visible', style: 'border-line text-t3' },
-  HIDDEN: { label: 'Masqué', style: 'border-error/30 text-error-ink' },
-  DELETED: { label: 'Supprimé par l’auteur', style: 'border-line text-t4' },
+const STATUS: Record<CommentStatus, { label: string; tone: StateTone }> = {
+  VISIBLE: { label: 'Visible', tone: 'online' },
+  HIDDEN: { label: 'Masqué', tone: 'off' },
+  DELETED: { label: 'Supprimé par son auteur', tone: 'off' },
 };
 
 /**
@@ -59,54 +62,54 @@ export default function AdminComments() {
   }
 
   return (
-    <AdminSection title="Commentaires" description="Publiés tout de suite, relus ici. Trois signalements masquent un commentaire en attendant ta décision.">
-      <div className="mb-5">
-        <Segmented label="Filtre">
-          {([[true, 'Signalés'], [false, 'Tous les commentaires']] as const).map(([value, label]) => (
-            <button key={label} type="button" aria-pressed={reported === value} onClick={() => { setReported(value); setPage(0); }}
-              className={`${SEGMENT} ${reported === value ? 'bg-gold-400 text-black' : 'text-t3 hover:text-t1'}`}>{label}</button>
-          ))}
-        </Segmented>
-      </div>
-      {failure && !erasing && <p role="alert" className="mb-4 text-sm text-error-ink">{failure}</p>}
+    <AdminSection title="Commentaires">
+      <ListToolbar filter={reported ? 'reported' : 'all'} onFilter={(key) => { setReported(key === 'reported'); setPage(0); }}
+        filters={[{ key: 'reported', label: 'Signalés' }, { key: 'all', label: 'Tous' }]} />
+      {failure && !erasing && <p role="alert" className="mb-3 text-sm text-error-ink">{failure}</p>}
 
-      <AdminState loading={list.loading} error={list.error} empty={!comments.length} onRetry={list.reload}
-        emptyMessage={reported ? 'Aucun commentaire signalé. Tout va bien.' : 'Aucun commentaire pour l’instant.'}>
-        {comments.map((comment) => (
-          <AdminRow key={comment.id}>
-            <div className="min-w-0 flex-1 basis-64">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                <span className="font-medium text-t1">{comment.author?.name || comment.author?.email || 'Membre supprimé'}</span>
-                {comment.author?.email && <span className="truncate text-xs text-t4">{comment.author.email}</span>}
-                <span className={`rounded border px-1.5 py-0.5 text-[11px] ${STATUS[comment.status].style}`}>{STATUS[comment.status].label}</span>
-                {comment.reportCount > 0 && <span className="rounded bg-error/10 px-1.5 py-0.5 text-[11px] font-medium text-error-ink">{comment.reportCount} signalement{comment.reportCount > 1 ? 's' : ''}</span>}
-              </p>
-              <p className="mt-2 line-clamp-4 whitespace-pre-line break-words text-sm text-t2">{comment.body}</p>
-              {comment.reasons.length > 0 && (
-                <ul className="mt-2 space-y-0.5 text-xs text-t3" aria-label="Motifs des signalements">
-                  {comment.reasons.map((reason, index) => <li key={index}>« {reason} »</li>)}
-                </ul>
-              )}
-              <p className="mt-2 text-xs text-t4">
-                {comment.parentId ? 'Réponse' : 'Commentaire'} sur « {comment.target?.title ?? 'un contenu supprimé'} » · {dateFormat.format(new Date(comment.createdAt))}{comment.editedAt ? ' · modifié' : ''}
-              </p>
-            </div>
-            <div className="flex items-center gap-2" role="group" aria-label="Actions de modération">
-              {comment.target && <AdminAction icon={ExternalLink} label="Voir" onClick={() => window.open(`${comment.target?.path}#commentaire-${comment.id}`, '_blank', 'noopener')} />}
-              {comment.status === 'HIDDEN' && <AdminAction icon={RotateCcw} label="Rétablir" disabled={busy === comment.id} onClick={() => void moderate(comment, 'VISIBLE')} />}
-              {comment.status === 'VISIBLE' && comment.reportCount > 0 && <AdminAction icon={Check} label="Garder" disabled={busy === comment.id} onClick={() => void moderate(comment, 'VISIBLE')} />}
-              {comment.status === 'VISIBLE' && <AdminAction icon={EyeOff} label="Masquer" danger disabled={busy === comment.id} onClick={() => void moderate(comment, 'HIDDEN')} />}
-              <AdminAction icon={Trash2} label="Supprimer" danger disabled={busy === comment.id} onClick={() => setErasing(comment)} />
-            </div>
-          </AdminRow>
-        ))}
+      <AdminState loading={list.loading && !list.data} error={list.error} empty={!comments.length} onRetry={list.reload}
+        emptyMessage={reported ? 'Aucun commentaire signalé.' : 'Aucun commentaire pour le moment.'}>
+        <ul className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line-soft bg-card">
+          {comments.map((comment) => (
+            <li key={comment.id} className="flex items-start gap-3 p-4">
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span className="font-medium text-t1">{comment.author?.name || comment.author?.email || 'Membre supprimé'}</span>
+                  <StateDot tone={STATUS[comment.status].tone}>{STATUS[comment.status].label}</StateDot>
+                  {comment.reportCount > 0 && <StateDot tone="todo">{comment.reportCount} signalement{comment.reportCount > 1 ? 's' : ''}</StateDot>}
+                </p>
+                <p className="mt-2 line-clamp-6 whitespace-pre-line text-sm text-t2 [overflow-wrap:anywhere]">{comment.body}</p>
+                {comment.reasons.length > 0 && (
+                  <ul className="mt-3 space-y-1 border-l-2 border-gold-400/50 pl-3 text-sm text-t3" aria-label="Motifs des signalements">
+                    {comment.reasons.map((reason, index) => <li key={index}>{reason}</li>)}
+                  </ul>
+                )}
+                <p className="mt-2 text-xs text-t4">
+                  {comment.parentId ? 'Réponse' : 'Commentaire'} sur « {comment.target?.title ?? 'un contenu supprimé'} », {dateFormat.format(new Date(comment.createdAt))}{comment.editedAt ? ', modifié' : ''}
+                </p>
+                {comment.reportCount > 0 && comment.status !== 'DELETED' && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" className="btn-secondary" disabled={busy === comment.id} onClick={() => void moderate(comment, 'VISIBLE')}>{comment.status === 'HIDDEN' ? 'Rétablir' : 'Garder'}</button>
+                    {comment.status === 'VISIBLE' && <button type="button" className="btn-secondary" disabled={busy === comment.id} onClick={() => void moderate(comment, 'HIDDEN')}>Masquer</button>}
+                  </div>
+                )}
+              </div>
+              <RowMenu label={`Commentaire de ${comment.author?.name || 'un membre supprimé'}`} items={[
+                ...(comment.target ? [{ label: 'Voir sur le site', icon: ExternalLink, onSelect: () => void window.open(`${comment.target?.path}#commentaire-${comment.id}`, '_blank', 'noopener') }] : []),
+                ...(comment.status === 'HIDDEN' ? [{ label: 'Rétablir', icon: RotateCcw, disabled: busy === comment.id, onSelect: () => void moderate(comment, 'VISIBLE') }] : []),
+                ...(comment.status === 'VISIBLE' ? [{ label: 'Masquer', icon: EyeOff, disabled: busy === comment.id, onSelect: () => void moderate(comment, 'HIDDEN') }] : []),
+                { label: 'Supprimer', icon: Trash2, danger: true, disabled: busy === comment.id, onSelect: () => { setFailure(null); setErasing(comment); } },
+              ]} />
+            </li>
+          ))}
+        </ul>
         {list.data && list.data.totalPages > 1 && (
           <AdminPagination page={page} totalPages={list.data.totalPages} totalElements={list.data.totalElements} busy={list.loading} onChange={setPage} />
         )}
       </AdminState>
 
       <AdminConfirm open={Boolean(erasing)} busy={busy === erasing?.id} error={failure} onCancel={() => { setErasing(null); setFailure(null); }} onConfirm={() => void erase()}
-        title="Supprimer définitivement ce commentaire ?" description={erasing?.parentId ? 'La réponse disparaît.' : 'Le commentaire et ses réponses disparaissent. Masquer suffit souvent.'} />
+        title="Supprimer ce commentaire ?" description={erasing?.parentId ? 'La réponse est supprimée pour de bon.' : 'Le commentaire et ses réponses sont supprimés pour de bon. Le masquer suffit souvent.'} />
     </AdminSection>
   );
 }

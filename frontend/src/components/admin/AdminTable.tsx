@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { CalendarClock, ChevronLeft, ChevronRight, X } from '@/components/icons';
+import StateDot from '@/components/admin/kit/StateDot';
 import type { IconType } from '@/components/icons';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { formatScheduleLong, formatScheduleShort } from '@/lib/schedule';
@@ -9,19 +10,29 @@ import type { EventStatus, ResourceStatus } from '@/services/types';
 
 interface AdminSectionProps {
   title: string;
+  /** Only what cannot be guessed from the page itself. */
   description?: string;
   action?: React.ReactNode;
   children: React.ReactNode;
 }
 
-/** One heading, one optional action, so every back-office screen opens the same way. */
+/** Under this, sections are parts of a page that has its own heading. */
+const InsidePage = createContext(false);
+
+export const PageParts = ({ children }: { children: React.ReactNode }) => (
+  <InsidePage.Provider value><div className="space-y-12">{children}</div></InsidePage.Provider>
+);
+
+/** One heading, one main action, so every back-office screen opens the same way. */
 export function AdminSection({ title, description, action, children }: AdminSectionProps) {
+  const inside = useContext(InsidePage);
+  const Heading = inside ? 'h2' : 'h1';
   return (
     <section>
       {/* Compact on purpose: a working space, where the figures matter more than the heading. */}
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <header className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-3 ${inside ? 'mb-4' : 'mb-5'}`}>
         <div className="min-w-0">
-          <h1 className="break-words font-display text-2xl font-bold leading-tight tracking-tight text-t1">{title}</h1>
+          <Heading className={`break-words font-display font-bold leading-tight tracking-tight text-t1 ${inside ? 'text-lg' : 'text-2xl'}`}>{title}</Heading>
           {description && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-t3">{description}</p>}
         </div>
         {action && <div className="flex flex-wrap items-center gap-3">{action}</div>}
@@ -76,7 +87,7 @@ interface AdminRowProps { children: React.ReactNode }
 
 export function AdminRow({ children }: AdminRowProps) {
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line-soft bg-card p-4 transition-[border-color] duration-200 hover:border-line sm:p-5">
+    <div className="-mt-px flex flex-wrap items-center gap-x-4 gap-y-3 border border-line-soft bg-card px-4 py-3 first:rounded-t-lg last:rounded-b-lg">
       {children}
     </div>
   );
@@ -107,12 +118,12 @@ export function AdminAction({ icon: Icon, label, onClick, disabled = false, dang
   );
 }
 
-interface StatusBadgeProps { status: ResourceStatus | EventStatus; resource?: boolean; scheduledAt?: string }
+interface StatusBadgeProps { status: ResourceStatus | EventStatus; scheduledAt?: string }
 
-export function StatusBadge({ status, resource = false, scheduledAt }: StatusBadgeProps) {
-  if (status === 'DRAFT' && scheduledAt) return <ScheduledBadge scheduledAt={scheduledAt} feminine={resource} />;
-  const labels = { DRAFT: 'Brouillon', PUBLISHED: resource ? 'Publiée' : 'Publié', ARCHIVED: 'Archivée', CANCELLED: 'Annulé', COMPLETED: 'Terminé' };
-  return <span className={`inline-flex shrink-0 rounded border px-3 py-1 text-xs font-medium ${status === 'PUBLISHED' ? 'border-gold-400/30 bg-gold-400/10 text-gold-ink' : 'border-line-soft bg-noir-800 text-t3'}`}>{labels[status]}</span>;
+export function StatusBadge({ status, scheduledAt }: StatusBadgeProps) {
+  if (status === 'DRAFT' && scheduledAt) return <ScheduledBadge scheduledAt={scheduledAt} />;
+  const labels = { DRAFT: 'Brouillon', PUBLISHED: 'En ligne', ARCHIVED: 'Archivé', CANCELLED: 'Annulé', COMPLETED: 'Terminé' };
+  return <StateDot tone={status === 'PUBLISHED' ? 'online' : status === 'DRAFT' ? 'draft' : 'off'}>{labels[status]}</StateDot>;
 }
 
 interface AdminModalProps {
@@ -138,8 +149,8 @@ export function AdminModal({ open, onClose, title, description, busy = false, wi
         // On a phone a form is a sheet anchored to the bottom edge: full width for typing, actions near the thumb.
         className={`fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] w-full overflow-y-auto rounded-t-lg border border-line-soft bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-t1 shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90dvh] sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-8 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
       >
-        <Dialog.Title className="pr-10 font-display text-2xl font-semibold">{title}</Dialog.Title>
-        <Dialog.Description className="mb-6 mt-2 text-sm leading-relaxed text-t3">{description}</Dialog.Description>
+        <Dialog.Title className="pr-10 font-display text-xl font-semibold">{title}</Dialog.Title>
+        <Dialog.Description className="mb-6 mt-2 whitespace-pre-line text-sm leading-relaxed text-t3">{description}</Dialog.Description>
         {children}
         <Dialog.Close disabled={busy} aria-label="Fermer" className="absolute right-4 top-4 rounded p-2 text-t3 hover:bg-noir-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-400 disabled:opacity-40"><X className="h-5 w-5" aria-hidden /></Dialog.Close>
       </Dialog.Content>
@@ -157,14 +168,25 @@ interface AdminConfirmProps {
   onConfirm: () => void;
   label?: string;
   cancelLabel?: string;
+  /** Loses something for good; the default, as this dialog mostly deletes. */
+  danger?: boolean;
+  /** Asked for when much is lost at once: the name has to be typed. */
+  typed?: string;
 }
 
-export function AdminConfirm({ open, title, description, busy, error, onCancel, onConfirm, label = 'Supprimer définitivement', cancelLabel = 'Garder cet élément' }: AdminConfirmProps) {
+export function AdminConfirm({ open, title, description, busy, error, onCancel, onConfirm, label, cancelLabel = 'Annuler', danger = !label, typed }: AdminConfirmProps) {
+  const [answer, setAnswer] = useState('');
+  useEffect(() => { if (!open) setAnswer(''); }, [open]);
   return <AdminModal open={open} onClose={onCancel} title={title} description={description} busy={busy}>
     {error && <p role="alert" className="mb-5 rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-t1">{error}</p>}
+    {typed && (
+      <label className="mb-6 block text-sm text-t2">Pour confirmer, écris <strong className="font-semibold text-t1">{typed}</strong>
+        <input value={answer} autoComplete="off" spellCheck={false} disabled={busy} onChange={(event) => setAnswer(event.target.value)} className="input mt-2" />
+      </label>
+    )}
     <div className="flex flex-wrap justify-end gap-3">
       <button type="button" disabled={busy} onClick={onCancel} className="btn-secondary">{cancelLabel}</button>
-      <button type="button" disabled={busy} onClick={onConfirm} className="btn-primary">{busy ? 'En cours…' : label}</button>
+      <button type="button" disabled={busy || (typed !== undefined && answer.trim() !== typed.trim())} onClick={onConfirm} className={danger ? 'btn-danger' : 'btn-primary'}>{busy ? 'En cours…' : label ?? 'Supprimer définitivement'}</button>
     </div>
   </AdminModal>;
 }
@@ -188,11 +210,10 @@ export function AdminPagination({ page, totalPages, totalElements, busy, onChang
 }
 
 /** A draft waiting for its publication date. */
-export function ScheduledBadge({ scheduledAt, feminine = false }: { scheduledAt: string; feminine?: boolean }) {
+export function ScheduledBadge({ scheduledAt }: { scheduledAt: string }) {
   return (
-    <span title={`Publication automatique le ${formatScheduleLong(scheduledAt)}`}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded border border-dashed border-gold-400/50 px-3 py-1 text-xs font-medium text-gold-ink">
-      <CalendarClock className="h-3.5 w-3.5" aria-hidden />{feminine ? 'Programmée' : 'Programmé'} · {formatScheduleShort(scheduledAt)}
+    <span title={`Publication automatique le ${formatScheduleLong(scheduledAt)}`} className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-gold-ink">
+      <CalendarClock className="h-4 w-4" aria-hidden />{formatScheduleShort(scheduledAt)}
     </span>
   );
 }

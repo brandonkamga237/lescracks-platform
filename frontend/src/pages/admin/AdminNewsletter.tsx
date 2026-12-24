@@ -1,14 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { Clock, Download, Mail, Send, User } from '@/components/icons';
+import { Link, Navigate, useParams } from 'react-router-dom';
 
-import { AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import { AdminConfirm, AdminSection, AdminState } from '@/components/admin/AdminTable';
 import BlockEditor, { type BlockEditorHandle } from '@/components/admin/BlockEditor';
-
+import ListToolbar from '@/components/admin/kit/ListToolbar';
+import StateDot from '@/components/admin/kit/StateDot';
+import type { StateTone } from '@/components/admin/kit/StateDot';
+import { Download } from '@/components/icons';
 import { useApi } from '@/hooks/useApi';
+import { matches } from '@/lib/matches';
+import { cn } from '@/lib/utils';
 import { adminApi } from '@/services/adminApi';
 import type { AdminSubscriber, ArticleBlock } from '@/services/types';
 
-const statusLabels = { PENDING: 'En attente de confirmation', SUBSCRIBED: 'Abonné', UNSUBSCRIBED: 'Désabonné' };
+const STATUS: Record<AdminSubscriber['status'], { label: string; tone: StateTone }> = {
+  SUBSCRIBED: { label: 'Abonné', tone: 'online' },
+  PENDING: { label: 'À confirmer', tone: 'todo' },
+  UNSUBSCRIBED: { label: 'Désabonné', tone: 'off' },
+};
+
+const TABS = [{ path: '', label: 'Écrire' }, { path: 'abonnes', label: 'Abonnés' }, { path: 'envois', label: 'Envois' }];
+const dayTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function hasBody(blocks: ArticleBlock[]) {
   return blocks.some((block) => {
@@ -19,16 +31,17 @@ function hasBody(blocks: ArticleBlock[]) {
 }
 
 export default function AdminNewsletter() {
-  const [filter, setFilter] = useState<'' | 'PENDING' | 'SUBSCRIBED' | 'UNSUBSCRIBED'>('');
+  const { section = '' } = useParams();
+  const [filter, setFilter] = useState<'all' | AdminSubscriber['status']>('all');
+  const [search, setSearch] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
   const [busyBroadcast, setBusyBroadcast] = useState(false);
-  // Sending to every subscriber cannot be undone: the first click only asks for confirmation.
+  // Sending to every subscriber cannot be undone: it is asked again.
   const [confirming, setConfirming] = useState(false);
   const [testEmail, setTestEmail] = useState('');
   const [busyTest, setBusyTest] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [showAll, setShowAll] = useState(false);
   const [subject, setSubject] = useState('');
   const [blocks, setBlocks] = useState<ArticleBlock[]>([{ type: 'paragraph', text: '' }]);
   const editorRef = useRef<BlockEditorHandle>(null);
@@ -47,7 +60,7 @@ export default function AdminNewsletter() {
   }, [subject, blocks]);
 
   const stats = useApi((signal) => adminApi.newsletterStats(signal), []);
-  const subscriptions = useApi((signal) => adminApi.newsletterSubscriptions(filter, signal), [filter]);
+  const subscriptions = useApi((signal) => adminApi.newsletterSubscriptions('', signal), []);
   const campaigns = useApi((signal) => adminApi.newsletterCampaigns(signal), []);
 
   async function toggle(subscriber: AdminSubscriber) {
@@ -90,7 +103,7 @@ export default function AdminNewsletter() {
     }
   }
 
-  async function broadcast(event: React.FormEvent) {
+  function askToSend(event: React.FormEvent) {
     event.preventDefault();
     setError('');
     setNotice('');
@@ -98,11 +111,10 @@ export default function AdminNewsletter() {
       setError('Renseigne un objet et un message.');
       return;
     }
-    if (!confirming) {
-      setConfirming(true);
-      return;
-    }
-    setConfirming(false);
+    setConfirming(true);
+  }
+
+  async function send() {
     setBusyBroadcast(true);
     try {
       const count = await adminApi.newsletterBroadcast(subject.trim(), blocks);
@@ -114,184 +126,102 @@ export default function AdminNewsletter() {
       setError(cause instanceof Error ? cause.message : 'L’envoi a échoué.');
     } finally {
       setBusyBroadcast(false);
+      setConfirming(false);
     }
   }
 
-  const list = subscriptions.data ?? [];
-  // The whole subscriber list made the page ten phone screens long: ten first, the rest on demand.
-  const shown = showAll ? list : list.slice(0, 10);
+  const all = subscriptions.data ?? [];
+  const shown = all.filter((row) => (filter === 'all' || row.status === filter) && matches(search, row.email, row.firstName ?? '', row.lastName ?? ''));
+  const subscribed = stats.data?.subscribed;
+  const people = subscribed === undefined ? 'tous les abonnés' : `${subscribed.toLocaleString('fr-FR')} abonné${subscribed > 1 ? 's' : ''}`;
 
+  if (!TABS.some((tab) => tab.path === section)) return <Navigate to="/admin/newsletter" replace />;
   return (
-    <AdminSection
-      title="Newsletter"
-      description="Abonnés, désabonnements et campagnes personnalisées."
-      action={
-        <button
-          type="button"
-          onClick={() => void adminApi.exportNewsletter()}
-          className="btn-secondary inline-flex items-center gap-2"
-        >
-          <Download className="h-4 w-4" aria-hidden /> Export CSV
-        </button>
-      }
-    >
-      {error && <p role="alert" className="mb-5 rounded-lg border border-error/25 bg-error/5 p-3 text-sm text-error-ink">{error}</p>}
-      {notice && <p role="status" className="mb-5 rounded-lg border border-success/25 bg-success/5 p-3 text-sm text-success-ink">{notice}</p>}
+    <AdminSection title="Newsletter" action={section === 'abonnes' && <button type="button" onClick={() => void adminApi.exportNewsletter().catch(() => setError('Le téléchargement a échoué. Réessaie.'))} className="btn-secondary"><Download className="h-4 w-4" aria-hidden />Exporter</button>}>
+      <nav aria-label="Newsletter" className="-mt-2 mb-6 border-b border-line-soft">
+        <ul className="flex">
+          {TABS.map((tab) => (
+            <li key={tab.path}>
+              <Link to={`/admin/newsletter${tab.path && `/${tab.path}`}`} aria-current={tab.path === section ? 'page' : undefined}
+                className={cn('inline-flex min-h-11 items-center border-b-2 px-3 text-sm transition-colors', tab.path === section ? 'border-gold-400 font-semibold text-t1' : 'border-transparent text-t3 hover:text-t1')}>{tab.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {error && <p role="alert" className="mb-4 text-sm text-error-ink">{error}</p>}
+      {notice && <p role="status" className="mb-4 text-sm text-success-ink">{notice}</p>}
 
-      <div className="mb-6 grid grid-cols-3 gap-2 sm:mb-8 sm:gap-4">
-        <div className="rounded-lg border border-line-soft bg-card p-3 sm:p-5">
-          <p className="truncate text-xs tracking-wide text-t4">Abonnés</p>
-          <p className="mt-1.5 font-display text-xl font-semibold tabular-nums text-t1 sm:mt-2 sm:text-2xl">{stats.data?.subscribed ?? '…'}</p>
-          {Boolean(stats.data?.pending) && <p className="mt-1 text-xs text-t4">+ {stats.data?.pending} en attente de confirmation</p>}
-        </div>
-        <div className="rounded-lg border border-line-soft bg-card p-3 sm:p-5">
-          <p className="truncate text-xs tracking-wide text-t4">Désabonnés</p>
-          <p className="mt-1.5 font-display text-xl font-semibold tabular-nums text-t1 sm:mt-2 sm:text-2xl">{stats.data?.unsubscribed ?? '…'}</p>
-        </div>
-        <div className="rounded-lg border border-line-soft bg-card p-3 sm:p-5">
-          <p className="truncate text-xs tracking-wide text-t4">Campagnes envoyées</p>
-          <p className="mt-1.5 font-display text-xl font-semibold tabular-nums text-t1 sm:mt-2 sm:text-2xl">{campaigns.data?.length ?? '…'}</p>
-        </div>
-      </div>
-
-      <form onSubmit={broadcast} className="mb-8 rounded-lg border border-line-soft bg-card p-4 sm:mb-10 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-t1">Envoyer une campagne</h2>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-t4">
-              Tu écris seulement le corps du message. L’en-tête LesCracks, le pied de page et le lien
-              de désabonnement de chaque abonné sont ajoutés automatiquement.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {confirming && <button type="button" onClick={() => setConfirming(false)} className="btn-secondary">Annuler</button>}
-            <button type="submit" disabled={busyBroadcast} className="btn-primary">
-              {busyBroadcast ? 'Envoi…' : confirming
-                ? `Confirmer l’envoi à ${stats.data?.subscribed ?? 'tous les'} abonné${(stats.data?.subscribed ?? 2) > 1 ? 's' : ''}`
-                : <><Send className="h-4 w-4" aria-hidden /> Envoyer aux abonnés</>}
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <label htmlFor="broadcast-subject" className="text-sm font-medium text-t2">Objet de l’email</label>
-          <input id="broadcast-subject" value={subject} onChange={(event) => setSubject(event.target.value)} required maxLength={200} className="input mt-2" placeholder="Le sujet que les abonnés verront dans leur boîte" />
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-end gap-3 rounded border border-line-soft p-4">
-          <div className="min-w-0 flex-1">
-            <label htmlFor="broadcast-test" className="text-sm font-medium text-t2">Envoyer un test à</label>
-            <input id="broadcast-test" type="email" value={testEmail} onChange={(event) => setTestEmail(event.target.value)} className="input mt-2" placeholder="ton.adresse@exemple.com" />
-          </div>
-          <button type="button" onClick={() => void sendTest()} disabled={busyTest} className="btn-secondary">
-            {busyTest ? 'Envoi du test…' : 'Envoyer le test'}
-          </button>
-        </div>
-
-        <div className="mt-6 grid gap-6 xl:grid-cols-2">
-          <div>
-            <p className="mb-3 text-sm font-medium text-t2">Corps du message</p>
-            <BlockEditor ref={editorRef} value={blocks} onChange={setBlocks} />
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-t4">Insérer une variable :</span>
-              {[
-                { token: '{{firstName}}', label: 'Prénom', icon: User },
-                { token: '{{lastName}}', label: 'Nom', icon: User },
-                { token: '{{email}}', label: 'Email', icon: Mail },
-              ].map(({ token, label, icon: Icon }) => (
-                <button key={token} type="button" onClick={() => insertVariable(token)}
-                  className="inline-flex items-center gap-1 rounded border border-line-soft bg-noir-950 px-3 py-1.5 text-xs font-medium text-t3 transition-colors hover:border-gold-400/30 hover:text-gold-ink">
-                  <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
-                </button>
-              ))}
+      {section === '' && (
+        <form onSubmit={askToSend} className="grid items-start gap-6 xl:grid-cols-2">
+          <div className="space-y-5">
+            <label className="block text-sm text-t2">Objet de l’e-mail
+              <input value={subject} onChange={(event) => setSubject(event.target.value)} required maxLength={200} className="input mt-2" />
+            </label>
+            <div>
+              <p className="mb-2 text-sm text-t2">Message</p>
+              <BlockEditor ref={editorRef} value={blocks} onChange={setBlocks} />
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-xs text-t3">Insérer :</span>
+                {[['{{firstName}}', 'Prénom'], ['{{lastName}}', 'Nom'], ['{{email}}', 'E-mail']].map(([token, label]) => (
+                  <button key={token} type="button" onClick={() => insertVariable(token)} className="min-h-9 rounded border border-line px-3 text-xs text-t2 transition-colors hover:border-gold-400/40 hover:text-gold-ink">{label}</button>
+                ))}
+              </div>
             </div>
+            <div className="flex flex-wrap items-end gap-3 border-t border-line-soft pt-5">
+              <label className="min-w-0 flex-1 basis-56 text-sm text-t2">Recevoir un test
+                <input type="email" value={testEmail} onChange={(event) => setTestEmail(event.target.value)} className="input mt-2" placeholder="ton.adresse@exemple.com" />
+              </label>
+              <button type="button" onClick={() => void sendTest()} disabled={busyTest} className="btn-secondary">{busyTest ? 'Envoi…' : 'Envoyer le test'}</button>
+            </div>
+            <button type="submit" disabled={busyBroadcast} className="btn-primary w-full sm:w-auto">Envoyer à {people}</button>
           </div>
-
-          <div aria-label="Aperçu de l’email">
-            <p className="mb-3 text-sm font-medium text-t2">Aperçu <span className="font-normal text-t4">tel que reçu, avec un abonné fictif</span></p>
+          <div>
+            <p className="mb-2 text-sm text-t2">Aperçu avec un abonné fictif</p>
             {previewHtml
-              ? <iframe title="Aperçu de l’email" srcDoc={previewHtml} sandbox="" className="h-[760px] w-full rounded border border-line bg-[#f4f4f2]" />
-              : <p className="rounded border border-line py-16 text-center text-sm text-t4">Préparation de l’aperçu…</p>}
+              // The page of an email client is light whatever the theme: the frame shows it as received.
+              ? <iframe title="Aperçu de l’e-mail" srcDoc={previewHtml} sandbox="" className="h-[760px] w-full rounded border border-line bg-white" />
+              : <p className="rounded border border-line py-16 text-center text-sm text-t3">Préparation de l’aperçu…</p>}
           </div>
-        </div>
-      </form>
+        </form>
+      )}
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <h2 className="font-display text-lg font-semibold text-t1">Abonnements</h2>
-            <select
-              value={filter}
-              onChange={(event) => setFilter(event.target.value as typeof filter)}
-              className="input w-auto"
-            >
-              <option value="">Tous</option>
-              <option value="SUBSCRIBED">Abonnés</option>
-              <option value="PENDING">En attente de confirmation</option>
-              <option value="UNSUBSCRIBED">Désabonnés</option>
-            </select>
-          </div>
-
-          <AdminState
-            loading={subscriptions.loading}
-            error={subscriptions.error}
-            empty={!list.length}
-            emptyMessage="Aucun abonnement."
-            onRetry={subscriptions.reload}
-          >
-            {shown.map((s) => (
-              <AdminRow key={s.id}>
-                <div className="min-w-0 flex-1">
-                  <p className="break-words font-display font-medium text-t1">{s.email}</p>
-                  <p className="mt-1 text-xs text-t3">{[s.firstName, s.lastName].filter(Boolean).join(' ')}</p>
-                </div>
-                <span
-                  className={`inline-flex shrink-0 rounded border px-2.5 py-1 text-xs font-medium ${s.status === 'SUBSCRIBED' ? 'border-success/30 bg-success/10 text-success-ink' : 'border-line bg-noir-800 text-t3'}`}
-                >
-                  {statusLabels[s.status]}
-                </span>
-                <button
-                  type="button"
-                  disabled={busyId === s.id}
-                  onClick={() => void toggle(s)}
-                  className={`inline-flex min-h-11 items-center rounded border px-3 text-xs font-medium transition-colors disabled:opacity-50 sm:min-h-9 ${s.status === 'SUBSCRIBED' ? 'border-error/30 text-error-ink hover:bg-error/10' : 'border-success/30 text-success-ink hover:bg-success/10'}`}
-                >
-                  {s.status === 'SUBSCRIBED' ? 'Désabonner' : 'Réabonner'}
-                </button>
-              </AdminRow>
-            ))}
-            {list.length > shown.length && (
-              <button type="button" onClick={() => setShowAll(true)} className="btn-secondary mt-2 w-full">
-                Afficher les {list.length.toLocaleString('fr-FR')} abonnements
-              </button>
-            )}
+      {section === 'abonnes' && (
+        <>
+          <ListToolbar search={{ value: search, onChange: setSearch, label: 'Nom ou e-mail' }} filter={filter} onFilter={setFilter}
+            filters={([['all', 'Tous'], ['SUBSCRIBED', 'Abonnés'], ['PENDING', 'À confirmer'], ['UNSUBSCRIBED', 'Désabonnés']] as const).map(([key, label]) => ({ key, label, count: key === 'all' ? all.length : all.filter((row) => row.status === key).length }))} />
+          <AdminState loading={subscriptions.loading && !subscriptions.data} error={subscriptions.error} empty={!shown.length} emptyMessage={all.length === 0 ? 'Aucun abonné pour le moment.' : 'Personne ne correspond.'} onRetry={subscriptions.reload}>
+            <ul className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line-soft bg-card">
+              {shown.map((row) => (
+                <li key={row.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 text-sm">
+                  <div className="min-w-0 flex-1 basis-56">
+                    <p className="truncate text-sm font-medium text-t1">{row.email}</p>
+                    {(row.firstName || row.lastName) && <p className="truncate text-xs text-t3">{[row.firstName, row.lastName].filter(Boolean).join(' ')}</p>}
+                  </div>
+                  <div className="w-32"><StateDot tone={STATUS[row.status].tone}>{STATUS[row.status].label}</StateDot></div>
+                  <button type="button" disabled={busyId === row.id} onClick={() => void toggle(row)} className="ml-auto min-h-10 w-28 text-right text-sm text-t3 underline-offset-4 hover:text-t1 hover:underline disabled:opacity-40">{row.status === 'SUBSCRIBED' ? 'Désabonner' : 'Abonner'}</button>
+                </li>
+              ))}
+            </ul>
           </AdminState>
-        </div>
+        </>
+      )}
 
-        <div>
-          <h2 className="mb-4 font-display text-lg font-semibold text-t1">Historique des campagnes</h2>
-          <AdminState
-            loading={campaigns.loading}
-            error={campaigns.error}
-            empty={!(campaigns.data ?? []).length}
-            emptyMessage="Aucune campagne envoyée pour le moment."
-            onRetry={campaigns.reload}
-          >
-            {(campaigns.data ?? []).map((c) => (
-              <AdminRow key={c.id}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-noir-800 text-gold-ink">
-                  <Clock className="h-5 w-5" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="break-words font-display font-medium text-t1">{c.subject}</p>
-                  <p className="mt-1 text-xs text-t3">{new Date(c.sentAt).toLocaleString('fr-FR')}</p>
-                </div>
-                <span className="text-sm text-t3">{c.recipientCount} destinataire{c.recipientCount > 1 ? 's' : ''}</span>
-              </AdminRow>
+      {section === 'envois' && (
+        <AdminState loading={campaigns.loading && !campaigns.data} error={campaigns.error} empty={!campaigns.data?.length} emptyMessage="Aucun envoi pour le moment." onRetry={campaigns.reload}>
+          <ul className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line-soft bg-card">
+            {campaigns.data?.map((campaign) => (
+              <li key={campaign.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 text-sm">
+                <span className="min-w-0 flex-1 basis-56 font-medium text-t1 [overflow-wrap:anywhere]">{campaign.subject}</span>
+                <span className="text-t3">{dayTime.format(new Date(campaign.sentAt))}</span>
+                <span className="w-32 text-right tabular-nums text-t2">{campaign.recipientCount} destinataire{campaign.recipientCount > 1 ? 's' : ''}</span>
+              </li>
             ))}
-          </AdminState>
-        </div>
-      </div>
+          </ul>
+        </AdminState>
+      )}
+
+      <AdminConfirm open={confirming} busy={busyBroadcast} error={null} title="Envoyer cette newsletter ?" label="Envoyer" description={`« ${subject.trim()} » part à ${people}. Un envoi ne se rattrape pas.`}
+        onCancel={() => setConfirming(false)} onConfirm={() => void send()} />
     </AdminSection>
   );
 }

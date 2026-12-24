@@ -1,57 +1,43 @@
-import { BookOpen, BookStack, CalendarDays, Globe2, GraduationCap, LayoutDashboard, Mail, Settings2, Users, type IconType } from '@/components/icons';
+import { Award, BookOpen, BookStack, CalendarDays, GraduationCap, LayoutDashboard, Link2, Mail, MessageCircle, Shield, Tags, Target, Users, type IconType } from '@/components/icons';
 
-export interface AdminTab {
-  /** Relative to the section; empty for the one the section opens on. */
-  path: string;
-  label: string;
-}
-
-export interface AdminNavSection {
+export interface AdminNavEntry {
   to: string;
   label: string;
-  /** For the phone bar, where the full label does not fit. */
-  short?: string;
   icon: IconType;
-  tabs: AdminTab[];
 }
 
-/** The back office, by subject: nine sections, each with its own specialised views. */
-export const ADMIN_SECTIONS: AdminNavSection[] = [
-  { to: '/admin', label: 'Tableau de bord', short: 'Tableau', icon: LayoutDashboard, tabs: [] },
-  { to: '/admin/croissance', label: 'Croissance', icon: Globe2, tabs: [
-    { path: '', label: 'Acquisition' },
-    { path: 'activation', label: 'Activation' },
-    { path: 'retention', label: 'Rétention' },
-    { path: 'audience', label: 'Audience' },
+export interface AdminNavGroup {
+  /** Absent for the entry every other one comes back to. */
+  label?: string;
+  entries: AdminNavEntry[];
+}
+
+/** The back office in one glance: every page is an entry, grouped by what one comes to do. */
+export const ADMIN_NAV: AdminNavGroup[] = [
+  { entries: [{ to: '/admin', label: 'Accueil', icon: LayoutDashboard }] },
+  { label: 'Contenus', entries: [
+    { to: '/admin/articles', label: 'Articles', icon: BookOpen },
+    { to: '/admin/cours', label: 'Cours', icon: BookStack },
+    { to: '/admin/examens', label: 'Examens', icon: GraduationCap },
+    { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarDays },
   ] },
-  { to: '/admin/contenus', label: 'Contenus', icon: BookOpen, tabs: [
-    { path: '', label: 'Articles' },
-    { path: 'performance', label: 'Performance' },
-    { path: 'opportunites', label: 'Opportunités' },
-    { path: 'commentaires', label: 'Commentaires' },
+  { label: 'Communauté', entries: [
+    { to: '/admin/membres', label: 'Membres', icon: Users },
+    { to: '/admin/commentaires', label: 'Commentaires', icon: MessageCircle },
+    { to: '/admin/badges', label: 'Badges', icon: Award },
+    { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   ] },
-  { to: '/admin/cours', label: 'Cours', icon: BookStack, tabs: [] },
-  { to: '/admin/examens', label: 'Examens', icon: GraduationCap, tabs: [] },
-  { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarDays, tabs: [
-    { path: '', label: 'Agenda' },
-    { path: 'participation', label: 'Participation' },
-  ] },
-  { to: '/admin/membres', label: 'Membres', icon: Users, tabs: [
-    { path: '', label: 'Liste' },
-    { path: 'segments', label: 'Segments' },
-    { path: 'portrait', label: 'Portrait' },
-    { path: 'badges', label: 'Badges' },
-  ] },
-  { to: '/admin/diffusion', label: 'Diffusion', icon: Mail, tabs: [
-    { path: '', label: 'Newsletter' },
-    { path: 'liens', label: 'Liens à partager' },
-  ] },
-  { to: '/admin/reglages', label: 'Réglages', icon: Settings2, tabs: [
-    { path: '', label: 'Thèmes' },
-    { path: 'tags', label: 'Tags' },
-    { path: 'admins', label: 'Administrateurs' },
-    { path: 'donnees', label: 'Qualité des données' },
+  { label: 'Pilotage', entries: [
+    { to: '/admin/statistiques', label: 'Statistiques', icon: Target },
+    { to: '/admin/liens', label: 'Liens à partager', icon: Link2 },
+    { to: '/admin/themes', label: 'Thèmes et tags', icon: Tags },
+    { to: '/admin/administrateurs', label: 'Administrateurs', icon: Shield },
   ] },
 ];
 
-export const tabPath = (section: AdminNavSection, tab: AdminTab) => (tab.path ? `${section.to}/${tab.path}` : section.to);
+const ENTRIES = ADMIN_NAV.flatMap((group) => group.entries);
+
+/** The entry a page belongs to: the deepest address that contains it. */
+export function currentEntry(pathname: string): AdminNavEntry {
+  return ENTRIES.find((entry) => entry.to !== '/admin' && (pathname === entry.to || pathname.startsWith(`${entry.to}/`))) ?? ENTRIES[0];
+}

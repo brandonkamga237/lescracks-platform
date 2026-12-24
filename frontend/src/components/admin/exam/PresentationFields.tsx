@@ -21,18 +21,18 @@ export default function PresentationFields({ value, onChange, uploadImage }: Pre
     </div>
   );
   return (
-    <div className="max-w-3xl space-y-5 [--editor-top:3.75rem]">
+    <div className="space-y-6">
       <CoverField value={value.cover} onChange={(cover) => onChange({ ...value, cover })}
-        hint="L’image qui annonce l’examen. Format 16:9, idéalement 1600 × 900. Sans image, un dessin la remplace." />
+        hint="Format 16:9, idéalement 1600 × 900. Sans image, un dessin la remplace." />
       {rich('summary', 'Résumé', 4000)}
-      <label className="block text-sm text-t2">Compétences testées, une par ligne (elles figureront sur le certificat)
+      <label className="block text-sm text-t2">Compétences testées, une par ligne. Elles figurent sur le certificat.
         {/* Blank lines are kept while typing; the server drops them. */}
         <textarea rows={5} maxLength={4000} value={value.skills.join('\n')} className={field} onChange={(event) => onChange({ ...value, skills: event.target.value === '' ? [] : event.target.value.split('\n') })} />
       </label>
       {rich('prerequisites', 'Prérequis', 8000)}
-      {rich('references', 'À lire avant (articles, cours, liens)', 8000)}
+      {rich('references', 'À lire avant', 8000)}
       {rich('environment', 'Environnement de travail', 4000)}
-      <label className="block text-sm text-t2">Vérification du poste (commandes à lancer avant de commencer)
+      <label className="block text-sm text-t2">Commandes pour vérifier son poste avant de commencer
         <textarea rows={3} maxLength={2000} spellCheck={false} value={value.setupCheck} className={`${field} font-mono text-xs`} onChange={(event) => onChange({ ...value, setupCheck: event.target.value })} />
       </label>
     </div>

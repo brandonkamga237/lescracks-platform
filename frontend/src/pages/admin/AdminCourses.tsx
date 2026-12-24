@@ -1,56 +1,84 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { AdminAction, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
-import { Pencil, Plus } from '@/components/icons';
+import { AdminConfirm, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
+import { courseDeletionText } from '@/components/admin/course/courseActions';
+import CreateDialog from '@/components/admin/kit/CreateDialog';
+import ListToolbar from '@/components/admin/kit/ListToolbar';
+import RecordTable from '@/components/admin/kit/RecordTable';
+import { Download, ExternalLink, EyeOff, Pencil, Plus, Send, Trash2 } from '@/components/icons';
 import { useApi } from '@/hooks/useApi';
+import { matches } from '@/lib/matches';
+import { afterSaves } from '@/lib/pendingSave';
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
+import type { CourseRow } from '@/services/types';
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+type Filter = 'all' | 'PUBLISHED' | 'DRAFT';
+const LABELS: Array<[Filter, string]> = [['all', 'Tous'], ['PUBLISHED', 'En ligne'], ['DRAFT', 'Brouillons']];
+const is = (filter: Filter) => (course: CourseRow) => filter === 'all' || course.status === filter;
 
 export default function AdminCourses() {
-  const courses = useApi((signal) => adminApi.courses(signal), []);
+  const courses = useApi((signal) => afterSaves(() => adminApi.courses(signal)), []);
   const navigate = useNavigate();
-  const [title, setTitle] = useState('');
+  const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [removing, setRemoving] = useState<CourseRow | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const list = courses.data?.content ?? [];
+  const all = courses.data?.content ?? [];
+  const shown = all.filter((course) => is(filter)(course) && matches(search, course.title, course.theme ?? ''));
 
-  async function create() {
+  async function run(work: () => Promise<unknown>, done: string) {
     setBusy(true);
     setFailure(null);
-    try { navigate(`/admin/cours/${(await adminApi.createCourse(title.trim())).id}`); }
-    catch (error) { setFailure(error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.'); setBusy(false); }
+    setNotice('');
+    try { await work(); setNotice(done); setRemoving(null); courses.reload(); }
+    catch (error) { setFailure(error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.'); }
+    finally { setBusy(false); }
   }
 
+  const base = (course: CourseRow) => `/admin/cours/${course.id}`;
+
   return (
-    <AdminSection title="Cours" description="Des leçons à lire, à regarder ou à pratiquer, classées par thème. Un cours apprend et fait s’entraîner : il ne note pas.">
-      <form onSubmit={(event) => { event.preventDefault(); if (title.trim() && !busy) void create(); }} className="mb-6 flex flex-wrap items-end gap-3 rounded-lg border border-line-soft bg-card p-5">
-        <label className="min-w-64 flex-1 text-sm text-t2">Titre du nouveau cours
-          <input maxLength={160} value={title} placeholder="Ex. Git, les bases" className="input mt-2" onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <button type="submit" className="btn-primary" disabled={busy || !title.trim()}><Plus className="h-4 w-4" aria-hidden />Créer</button>
-      </form>
+    <AdminSection title="Cours" action={<button type="button" className="btn-primary" onClick={() => setParams({ nouveau: '1' })}><Plus className="h-4 w-4" aria-hidden />Nouveau cours</button>}>
+      {all.length > 0 && (
+        <ListToolbar search={{ value: search, onChange: setSearch, label: 'Chercher un cours' }} filter={filter} onFilter={setFilter}
+          filters={LABELS.map(([key, label]) => ({ key, label, count: all.filter(is(key)).length }))} />
+      )}
+      {notice && <p role="status" className="mb-3 text-sm text-success-ink">{notice}</p>}
+      {failure && !removing && <p role="alert" className="mb-3 whitespace-pre-line text-sm text-error-ink">{failure}</p>}
 
-      {failure && <p role="alert" className="mb-5 rounded-lg border border-error/40 p-4 text-sm text-t1">{failure}</p>}
-
-      <AdminState loading={courses.loading && !courses.data} error={courses.error} empty={!list.length} emptyMessage="Aucun cours. Donne un titre au premier." onRetry={courses.reload}>
-        {list.map((course) => (
-          <AdminRow key={course.id}>
-            <div className="min-w-0 flex-1">
-              <h2 className="break-words text-base font-semibold leading-snug tracking-normal text-t1">{course.title}</h2>
-              <p className="mt-1 text-xs text-t3">
-                {course.theme ?? 'Sans thème'} · {course.lessons} leçon{course.lessons > 1 ? 's' : ''} · modifié le {dateFormat.format(new Date(course.updatedAt))}
-              </p>
-            </div>
-            <StatusBadge status={course.status} />
-            <div className="flex gap-2" role="group" aria-label={`Actions pour ${course.title}`}>
-              <AdminAction icon={Pencil} label="Ouvrir" onClick={() => navigate(`/admin/cours/${course.id}`)} />
-            </div>
-          </AdminRow>
-        ))}
+      <AdminState loading={courses.loading && !courses.data} error={courses.error} empty={shown.length === 0} onRetry={courses.reload}
+        emptyMessage={all.length === 0 ? 'Aucun cours pour le moment.' : 'Aucun cours ne correspond.'}>
+        <RecordTable label="Cours" nameHeader="Cours" rows={shown} rowKey={(course) => course.id} name={(course) => course.title} open={base}
+          state={(course) => <StatusBadge status={course.status} />}
+          columns={[
+            { header: 'Thème', from: 'lg', cell: (course) => course.theme ?? <span className="text-t4">Aucun</span> },
+            { header: 'Leçons', numeric: true, cell: (course) => course.lessons },
+            { header: 'Modifié', from: 'lg', cell: (course) => day.format(new Date(course.updatedAt)) },
+          ]}
+          menu={(course) => [
+            { label: 'Modifier', icon: Pencil, onSelect: () => navigate(base(course)) },
+            ...(course.status === 'PUBLISHED' ? [
+              { label: 'Voir sur le site', icon: ExternalLink, onSelect: () => void window.open(`/cours/${course.slug}`, '_blank', 'noopener') },
+              { label: 'Mettre hors ligne', icon: EyeOff, disabled: busy, onSelect: () => void run(() => adminApi.unpublishCourse(course.id), `« ${course.title} » est hors ligne.`) },
+            ] : [{ label: 'Publier', icon: Send, disabled: busy, onSelect: () => void run(() => adminApi.publishCourse(course.id), `« ${course.title} » est en ligne.`) }]),
+            { label: 'Télécharger une copie', icon: Download, disabled: busy, onSelect: () => void run(() => adminApi.exportCourse(course.id, `${course.slug}.md`), 'La copie est téléchargée.') },
+            { label: 'Supprimer', icon: Trash2, danger: true, disabled: busy, onSelect: () => { setFailure(null); setRemoving(course); } },
+          ]} />
       </AdminState>
+
+      <CreateDialog open={params.has('nouveau')} title="Nouveau cours" description="Il commence en brouillon : personne ne le voit avant que tu le publies." placeholder="Ex. Git, les bases" maxLength={160}
+        onClose={() => setParams({})} onCreate={async (title) => { const created = await adminApi.createCourse(title); navigate(`/admin/cours/${created.id}/lecons`); }} />
+      <AdminConfirm open={removing !== null} title="Supprimer ce cours ?" busy={busy} error={failure} typed={removing?.status === 'PUBLISHED' ? removing.title : undefined}
+        description={removing ? courseDeletionText(removing.title, removing.lessons) : ''}
+        onCancel={() => { setRemoving(null); setFailure(null); }}
+        onConfirm={() => { if (removing) void run(() => adminApi.deleteCourse(removing.id), `« ${removing.title} » est supprimé.`); }} />
     </AdminSection>
   );
 }

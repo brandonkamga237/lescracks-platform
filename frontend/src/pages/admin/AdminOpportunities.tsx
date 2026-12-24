@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';
-import { percent } from '@/lib/dashboardNotes';
+import { percent } from '@/lib/weekly';
 import { adminApi } from '@/services/adminApi';
 
 /** What to write next: the themes members ask for, the least covered first. */
@@ -11,8 +11,8 @@ export default function AdminOpportunities() {
   const data = opportunities.data;
 
   return (
-    <AdminSection title="Opportunités" description="Les thèmes que les membres disent suivre, classés par ce qu’il y manque."
-      action={<Link to="/admin/articles/nouveau" className="btn-primary">Écrire un article</Link>}>
+    <AdminSection title="Quoi écrire ensuite" description="Les thèmes que les membres suivent, ceux qui ont le moins d’articles en premier."
+      action={<Link to="/admin/articles/nouveau" className="btn-secondary">Écrire un article</Link>}>
       <AdminState loading={opportunities.loading} error={opportunities.error} empty={!data?.themes.length}
         emptyMessage="Aucun membre n’a encore choisi de thème." onRetry={opportunities.reload}>
         {data && (

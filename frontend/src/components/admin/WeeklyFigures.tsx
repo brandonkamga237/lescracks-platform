@@ -1,18 +1,17 @@
-import { usualText } from '@/lib/dashboardNotes';
+import { usualText } from '@/lib/weekly';
 import { cn } from '@/lib/utils';
-import type { Verdict, WeeklyMetric } from '@/services/types';
+import type { WeeklyMetric } from '@/services/types';
 
-const VERDICT: Record<Verdict, { label: string; style: string }> = {
-  ABOVE: { label: 'En hausse nette', style: 'border-success/40 text-success-ink' },
-  BELOW: { label: 'En baisse nette', style: 'border-error/40 text-error-ink' },
-  NORMAL: { label: 'Dans la normale', style: 'border-line text-t3' },
-  TOO_EARLY: { label: 'Pas assez d’historique', style: 'border-line-soft text-t4' },
+const VERDICT: Record<WeeklyMetric['verdict'], { label: string; style: string }> = {
+  ABOVE: { label: 'En hausse', style: 'text-success-ink' },
+  BELOW: { label: 'En baisse', style: 'text-error-ink' },
+  NORMAL: { label: 'Comme d’habitude', style: 'text-t3' },
+  TOO_EARLY: { label: '', style: 'text-t4' },
 };
 
-const count = (value: number) => value.toLocaleString('fr-FR');
-
-export function VerdictChip({ verdict }: { verdict: Verdict }) {
-  return <span className={cn('inline-block whitespace-nowrap rounded border px-2 py-0.5 text-xs', VERDICT[verdict].style)}>{VERDICT[verdict].label}</span>;
+/** Whether the week is ordinary, in plain words; nothing while it is too early to tell. */
+export function Verdict({ metric }: { metric: WeeklyMetric }) {
+  return <span className={cn('text-xs font-medium', VERDICT[metric.verdict].style)}>{VERDICT[metric.verdict].label}</span>;
 }
 
 /** One bar a week, the current one in amber; an unmeasured week is a mark on the baseline, not a zero. */
@@ -29,22 +28,15 @@ export function WeekBars({ metric, label, className }: { metric: WeeklyMetric; l
   );
 }
 
-interface HeadlineProps {
-  label: string;
-  metric: WeeklyMetric;
-  /** Said under the figure while there is nothing to compare it with. */
-  waiting: string;
-}
-
-export function Headline({ label, metric, waiting }: HeadlineProps) {
+export function Headline({ label, metric }: { label: string; metric: WeeklyMetric }) {
   return (
     <section className="rounded-lg border border-line-soft bg-card p-4 sm:p-5">
-      <h2 className="text-sm font-normal tracking-normal text-t3">{label}</h2>
+      <h3 className="text-sm font-normal tracking-normal text-t3">{label}</h3>
       <p className="mt-1 flex flex-wrap items-baseline gap-3">
-        <span className="font-display text-4xl font-bold tabular-nums text-t1">{metric.current === null ? '—' : count(metric.current)}</span>
-        <VerdictChip verdict={metric.verdict} />
+        <span className="font-display text-3xl font-bold tabular-nums text-t1">{metric.current?.toLocaleString('fr-FR') ?? '—'}</span>
+        <Verdict metric={metric} />
       </p>
-      <p className="mt-1 text-xs text-t4">{metric.verdict === 'TOO_EARLY' ? waiting : `Habituellement ${usualText(metric)}`}</p>
+      <p className="mt-1 text-xs text-t4">{metric.verdict === 'TOO_EARLY' ? 'Comparaison possible après quatre semaines.' : `D’habitude ${usualText(metric)}`}</p>
       <WeekBars metric={metric} label={label} className="mt-3" />
     </section>
   );

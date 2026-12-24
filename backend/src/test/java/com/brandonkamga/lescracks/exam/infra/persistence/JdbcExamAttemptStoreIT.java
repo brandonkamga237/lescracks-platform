@@ -118,6 +118,32 @@ class JdbcExamAttemptStoreIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("the files deposited for an exam are found, and a code file named key is not taken for one")
+    void depositKeys() {
+        ExamAttempt attempt = started("attempt-deposits");
+        ExamAttempt other = started("attempt-deposits-other");
+        attempts.saveAnswer(attempt.getId(), "d1", "{\"key\":\"abc.zip\",\"name\":\"rendu.zip\",\"size\":12}", NOW);
+        attempts.saveAnswer(attempt.getId(), "c1", "{\"key\":\"print(1)\",\"size\":\"print(2)\"}", NOW);
+        attempts.saveAnswer(attempt.getId(), "w1", "\"du texte\"", NOW);
+        attempts.saveAnswer(other.getId(), "d1", "{\"key\":\"other.zip\",\"name\":\"o.zip\",\"size\":3}", NOW);
+
+        assertThat(attempts.depositKeys(attempt.getExamId())).containsExactly("abc.zip");
+    }
+
+    @Test
+    @DisplayName("deleting an exam someone sat takes its versions, registrations and copies along")
+    void deletedWithItsExam() {
+        ExamAttempt attempt = started("attempt-deleted");
+        attempts.saveAnswer(attempt.getId(), "b1", "[0]", NOW);
+
+        exams.delete(attempt.getExamId());
+
+        assertThat(attempts.find(attempt.getId())).isEmpty();
+        assertThat(attempts.answers(attempt.getId())).isEmpty();
+        assertThat(exams.findVersion(attempt.getVersionId())).isEmpty();
+    }
+
+    @Test
     @DisplayName("signals are counted by kind")
     void signals() {
         Long attempt = started("attempt-signals").getId();

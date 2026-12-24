@@ -1,7 +1,7 @@
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { Panel } from '@/components/admin/viz';
 import { useApi } from '@/hooks/useApi';
-import { percent } from '@/lib/dashboardNotes';
+import { percent } from '@/lib/weekly';
 import { adminApi } from '@/services/adminApi';
 import type { DataQuality } from '@/services/types';
 
@@ -41,7 +41,7 @@ export default function AdminQuality() {
   const data = quality.data;
 
   return (
-    <AdminSection title="Qualité des données" description="Les mesures arrivent-elles, et les prévisions se sont-elles vérifiées ?">
+    <AdminSection title="Fiabilité des mesures">
       <AdminState loading={quality.loading} error={quality.error} empty={!data} emptyMessage="Indisponible." onRetry={quality.reload}>
         {data && (
           <div className="grid gap-4">

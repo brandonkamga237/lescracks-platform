@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Plus, Shield, Trash2 } from '@/components/icons';
 
-import { AdminAction, AdminConfirm, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import { AdminConfirm, AdminModal, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import RowMenu from '@/components/admin/kit/RowMenu';
+import { Eye, EyeOff, Plus, Trash2 } from '@/components/icons';
 import { useApi } from '@/hooks/useApi';
 import { adminApi } from '@/services/adminApi';
 import type { AdminSummary } from '@/services/types';
@@ -9,6 +10,7 @@ import type { AdminSummary } from '@/services/types';
 export default function AdminAdmins() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [creating, setCreating] = useState(false);
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +32,8 @@ export default function AdminAdmins() {
     setBusy(true);
     try {
       await adminApi.createAdmin(username, password);
-      setNotice(`Admin ${username} créé.`);
+      setNotice(`${username} peut maintenant se connecter.`);
+      setCreating(false);
       setUsername('');
       setPassword('');
       await admins.reload();
@@ -47,7 +50,7 @@ export default function AdminAdmins() {
     setBusy(true);
     try {
       await adminApi.deleteAdmin(deletePending.id);
-      setNotice('Admin supprimé.');
+      setNotice('Le compte est supprimé.');
       setDeletePending(null);
       await admins.reload();
     } catch (cause) {
@@ -58,26 +61,9 @@ export default function AdminAdmins() {
   }
 
   return (
-    <AdminSection title="Administrateurs" description="Créer et gérer les accès au tableau de bord.">
-      {error && <p role="alert" className="mb-5 rounded-lg border border-error/25 bg-error/5 p-3 text-sm text-error-ink">{error}</p>}
-      {notice && <p role="status" className="mb-5 rounded-lg border border-success/25 bg-success/5 p-3 text-sm text-success-ink">{notice}</p>}
-
-      <form onSubmit={create} className="mb-6 rounded-lg border border-line-soft bg-card p-6">
-        <h2 className="font-display text-lg font-semibold text-t1">Nouvel administrateur</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="admin-username" className="text-sm font-medium text-t2">Nom d’utilisateur</label>
-            <input id="admin-username" value={username} onChange={(event) => setUsername(event.target.value)} required minLength={3} className="input mt-2" />
-          </div>
-          <div className="relative">
-            <label htmlFor="admin-password" className="text-sm font-medium text-t2">Mot de passe</label>
-            <input id="admin-password" type={show ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={10} className="input mt-2 pr-10" />
-            <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-2 top-2.5 flex h-9 w-9 items-center justify-center rounded-full text-t4 transition hover:text-t1" aria-label={show ? 'Masquer' : 'Afficher'}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
-          </div>
-        </div>
-        <button type="submit" disabled={busy} className="btn-primary mt-5"><Plus className="h-4 w-4" aria-hidden /> {busy ? 'Création…' : 'Créer l’admin'}</button>
-      </form>
-
+    <AdminSection title="Administrateurs"
+      action={<button type="button" onClick={() => { setError(''); setCreating(true); }} className="btn-primary"><Plus className="h-4 w-4" aria-hidden />Nouvel administrateur</button>}>
+      {notice && <p role="status" className="mb-3 text-sm text-success-ink">{notice}</p>}
       <AdminState
         loading={admins.loading}
         error={admins.error}
@@ -85,19 +71,32 @@ export default function AdminAdmins() {
         emptyMessage="Aucun administrateur."
         onRetry={admins.reload}
       >
-        {list.map((admin) => (
-          <AdminRow key={admin.id}>
-            <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded bg-noir-800 text-gold-ink sm:flex">
-              <Shield className="h-5 w-5" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="break-words font-display font-medium text-t1">{admin.username}</p>
-              <p className="text-xs text-t3">{admin.role}</p>
-            </div>
-            <AdminAction icon={Trash2} label="Supprimer" danger onClick={() => { setDeleteError(''); setDeletePending(admin); }} />
-          </AdminRow>
-        ))}
+        <ul className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line-soft bg-card">
+          {list.map((admin) => (
+            <li key={admin.id} className="flex items-center gap-3 py-1.5 pl-4 pr-2 text-sm">
+              <span className="min-w-0 flex-1 font-medium text-t1 [overflow-wrap:anywhere]">{admin.username}</span>
+              <RowMenu label={admin.username} items={[{ label: 'Supprimer', icon: Trash2, danger: true, onSelect: () => { setDeleteError(''); setDeletePending(admin); } }]} />
+            </li>
+          ))}
+        </ul>
       </AdminState>
+
+      <AdminModal open={creating} onClose={() => { setCreating(false); setUsername(''); setPassword(''); setError(''); }} busy={busy} title="Nouvel administrateur" description="Il aura accès à toute l’administration.">
+        <form onSubmit={create} className="space-y-5">
+          <label className="block text-sm text-t2">Nom d’utilisateur
+            <input value={username} autoComplete="off" onChange={(event) => setUsername(event.target.value)} required minLength={3} className="input mt-2" />
+          </label>
+          <div>
+            <label htmlFor="admin-password" className="text-sm text-t2">Mot de passe, 10 caractères au moins</label>
+            <div className="relative mt-2">
+              <input id="admin-password" type={show ? 'text' : 'password'} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={10} className="input pr-12" />
+              <button type="button" onClick={() => setShow((value) => !value)} className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded text-t4 transition-colors hover:text-t1" aria-label={show ? 'Masquer' : 'Afficher'}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+            </div>
+          </div>
+          {error && <p role="alert" className="text-sm text-error-ink">{error}</p>}
+          <div className="flex justify-end"><button type="submit" disabled={busy} className="btn-primary">{busy ? 'Création…' : 'Créer'}</button></div>
+        </form>
+      </AdminModal>
 
       <AdminConfirm
         open={!!deletePending}

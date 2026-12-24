@@ -36,7 +36,7 @@ export default function AdminParticipation() {
   const data = conversions.data;
 
   return (
-    <AdminSection title="Participation" description="Des vues à la présence, rendez-vous par rendez-vous.">
+    <AdminSection title="Participation aux rendez-vous">
       <AdminState loading={conversions.loading} error={conversions.error} empty={!data} emptyMessage="Indisponible." onRetry={conversions.reload}>
         {data && (
           <Panel title="De la vue à la participation" subtitle="Personnes qui ont ouvert la page, se sont inscrites, puis sont venues ou ont rendu un projet">

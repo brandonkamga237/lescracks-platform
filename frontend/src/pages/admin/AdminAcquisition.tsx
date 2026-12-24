@@ -13,19 +13,19 @@ export default function AdminAcquisition() {
   const signups = data?.signupsBySource.reduce((sum, item) => sum + item.count, 0) ?? 0;
 
   return (
-    <AdminSection title="Acquisition" description="Par où arrivent les nouveaux membres, et quelle page les décide."
+    <AdminSection title="D’où viennent les inscriptions"
       action={<PeriodSelect value={days} onChange={setDays} />}>
       <AdminState loading={conversions.loading} error={conversions.error} empty={!data} emptyMessage="Indisponible." onRetry={conversions.reload}>
         {data && (
           <>
             <p className="mb-4 text-sm text-t3">{signups.toLocaleString('fr-FR')} inscription{signups > 1 ? 's' : ''} sur la période.</p>
             <div className="grid gap-4 lg:grid-cols-2">
-              <Panel title="Par où ils sont arrivés" subtitle="Le canal qui a amené chaque nouveau membre">
+              <Panel title="Canal">
                 {data.signupsBySource.length ? <BarList items={data.signupsBySource} /> : (
                   <p className="py-8 text-center text-sm text-t3">Aucune inscription sur la période.</p>
                 )}
               </Panel>
-              <Panel title="Les pages qui font s’inscrire" subtitle="Première page vue par les nouveaux membres">
+              <Panel title="Première page vue">
                 {data.signupsByLandingPage.length ? <BarList items={data.signupsByLandingPage} format={(path) => path === '/' ? 'Accueil' : path} /> : (
                   <p className="py-8 text-center text-sm text-t3">Pas encore de donnée.</p>
                 )}

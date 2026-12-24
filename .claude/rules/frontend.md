@@ -37,6 +37,8 @@ paths:
 
 ## Building pages
 
+- Back office screens are built from `components/admin/kit/`: `RecordTable` for a list, `RowMenu`
+  for its actions, `Workspace` for one item and its parts. A big deletion asks for the name
 - Compose pages from shared layers, never from page-local copies:
   - `components/ui/`: design primitives without domain knowledge, variants with `cva`
     (`Button`, `Badge`, `ArrowCircle`, `ListRow`, `SectionHeading`, `SpaceHeader`,
