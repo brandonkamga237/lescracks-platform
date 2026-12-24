@@ -14,7 +14,11 @@ export const PINNED_COUNTRIES: CountryOption[] = PINNED.map(option);
 export const OTHER_COUNTRIES: CountryOption[] = getCountries().filter((code) => !PINNED.includes(code)).map(option)
   .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 
-export const countryName = (code?: string) => (code ? names.of(code) ?? code : '');
+/** The audience counter also reports visits without a country, under a name that is no code: the browser would throw on it. */
+export function countryName(code?: string): string {
+  if (!code) return '';
+  return /^[A-Za-z]{2}$/.test(code) ? names.of(code.toUpperCase()) ?? code : 'Pays inconnu';
+}
 
 /**
  * A sensible default country: the time zone first, because many browsers in Africa report

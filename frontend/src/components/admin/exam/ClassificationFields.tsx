@@ -35,9 +35,8 @@ export default function ClassificationFields({ examId, categoryId, tagIds, onSav
   }
 
   return (
-    <fieldset disabled={busy} className="space-y-4 rounded-lg border border-line-soft p-4">
-      <legend className="px-1 text-sm font-medium text-t1">Classement</legend>
-      <p className="text-xs text-t4">Le thème et les étiquettes filtrent la liste des examens, comme pour le blog. Ils s’enregistrent tout de suite, sans nouvelle version.</p>
+    <fieldset disabled={busy} className="space-y-4">
+      <legend className="sr-only">Thème et tags</legend>
       <label className="block text-sm text-t2">Thème
         <select value={categoryId ?? ''} className="input mt-2" onChange={(event) => void file(event.target.value ? Number(event.target.value) : null, tagIds)}>
           <option value="">Choisir un thème</option>
@@ -45,7 +44,7 @@ export default function ClassificationFields({ examId, categoryId, tagIds, onSav
         </select>
       </label>
       <TagPicker tags={tags.data ?? []} selected={tagIds} onChange={(next) => void file(categoryId, next)} onCreated={tags.reload} />
-      {failure && <p role="alert" className="text-sm text-error">{failure}</p>}
+      {failure && <p role="alert" className="text-sm text-error-ink">{failure}</p>}
     </fieldset>
   );
 }

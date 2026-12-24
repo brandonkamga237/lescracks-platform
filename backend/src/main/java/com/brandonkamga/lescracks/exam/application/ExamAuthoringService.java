@@ -27,7 +27,4 @@ public interface ExamAuthoringService {
 
     /** Puts an exam taken offline back in the list. */
     ExamDetail reopen(Long id);
-
-    /** Only an exam that was never published: someone may have sat a published one. */
-    void delete(Long id);
 }

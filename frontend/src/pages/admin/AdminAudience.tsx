@@ -19,8 +19,7 @@ export default function AdminAudience() {
 
   return (
     <AdminSection
-      title="Audience"
-      description="Qui visite LesCracks, d’où ils viennent et ce qu’ils regardent."
+      title="Visites"
       action={<PeriodSelect value={days} onChange={setDays} />}
     >
       <AdminState loading={audience.loading} error={audience.error}
@@ -30,7 +29,7 @@ export default function AdminAudience() {
             <Globe2 className="mx-auto h-8 w-8 text-t4" aria-hidden />
             <h2 className="mt-4 font-display text-lg font-semibold text-t1">L’audience n’est pas encore mesurée</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-t3">
-              La mesure de fréquentation vient d’être activée — les chiffres remonteront au fil des prochaines visites.
+              Les chiffres arriveront avec les prochaines visites.
             </p>
           </div>
         )}
@@ -51,7 +50,7 @@ export default function AdminAudience() {
                 hint={data.bounceRate != null ? `${data.bounceRate.toLocaleString('fr-FR')} % repartent après une page` : undefined} />
             </div>
 
-            <Panel className="mt-6" title="Fréquentation" subtitle="Visites et pages vues, jour par jour.">
+            <Panel className="mt-6" title="Jour par jour">
               <TrendChart
                 className="h-44 sm:h-72"
                 data={data.series.map((p) => ({ date: p.date, visits: p.visits, pageviews: p.pageviews }))}
@@ -62,7 +61,7 @@ export default function AdminAudience() {
               />
             </Panel>
 
-            <Panel className="mt-6" title="Ce qu’ils font" subtitle="Les actions comptées sur le site pendant la période.">
+            <Panel className="mt-6" title="Actions sur le site">
               {data.events?.length ? (
                 <BarList items={data.events} />
               ) : (
@@ -71,17 +70,17 @@ export default function AdminAudience() {
             </Panel>
 
             <div className="mt-6 grid gap-4 lg:grid-cols-3">
-              <Panel title="D’où viennent-ils" subtitle="Sites qui envoient des visiteurs">
+              <Panel title="Sites d’où ils viennent">
                 {data.sources.length ? (
                   <BarList items={data.sources} format={formatSource} />
                 ) : (
                   <p className="py-8 text-center text-sm text-t3">Presque tout le trafic arrive en direct pour l’instant.</p>
                 )}
               </Panel>
-              <Panel title="Ce qu’ils regardent" subtitle="Pages les plus consultées">
+              <Panel title="Pages les plus vues">
                 <BarList items={data.topPages} format={(p) => p === '/' ? 'Accueil' : p} />
               </Panel>
-              <Panel title="D’où ils sont" subtitle="Pays des visiteurs">
+              <Panel title="Pays">
                 {data.countries.length ? (
                   <BarList items={data.countries} format={countryName} />
                 ) : (

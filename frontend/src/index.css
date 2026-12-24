@@ -363,6 +363,15 @@
            disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  /* What deletes for good is never mistaken for the main action. */
+  .btn-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded border border-error/60 bg-error/10
+           px-5 py-2.5 text-sm font-semibold text-error-ink transition-[background-color,border-color] duration-150 ease-out
+           hover:border-error hover:bg-error/20
+           focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
   /* ========== INPUTS ========== */
   /* The one field. 16px under a finger, or iOS zooms into the page on focus. */
   .input {

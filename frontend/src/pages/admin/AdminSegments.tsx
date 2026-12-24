@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';
-import { percent } from '@/lib/dashboardNotes';
+import { percent } from '@/lib/weekly';
 import { adminApi } from '@/services/adminApi';
 import type { MemberState } from '@/services/types';
 
@@ -10,7 +10,7 @@ const STATES: Array<{ state: MemberState; label: string; rule: string }> = [
   { state: 'NEW', label: 'Nouveaux', rule: 'Inscrits depuis moins de 7 jours.' },
   { state: 'REGULAR', label: 'Réguliers', rule: 'Venus au moins 4 jours sur les 30 derniers, dont un dans les 14 derniers.' },
   { state: 'ACTIVE', label: 'Actifs', rule: 'Venus dans les 14 derniers jours.' },
-  { state: 'SLIPPING', label: 'En perte', rule: 'Absents depuis 15 à 60 jours : c’est le moment de les relancer.' },
+  { state: 'SLIPPING', label: 'Qui décrochent', rule: 'Absents depuis 15 à 60 jours.' },
   { state: 'DORMANT', label: 'Endormis', rule: 'Absents depuis plus de 60 jours.' },
   { state: 'NEVER_RETURNED', label: 'Jamais revenus', rule: 'Pas revenus depuis le jour de leur inscription.' },
   { state: 'UNKNOWN', label: 'Pas encore mesurés', rule: 'Inscrits avant le début de la mesure et pas revus depuis.' },
@@ -29,7 +29,7 @@ export default function AdminSegments() {
   const members = data?.members.filter((member) => member.state === state) ?? [];
 
   return (
-    <AdminSection title="Segments" description="Chaque membre à sa place, selon sa dernière visite et la fréquence de ses visites.">
+    <AdminSection title="Où en est chaque membre">
       <AdminState loading={segments.loading} error={segments.error} empty={!data?.members.length} emptyMessage="Aucun membre pour le moment." onRetry={segments.reload}>
         {data && (
           <>
@@ -37,7 +37,7 @@ export default function AdminSegments() {
               {data.measuredSince ? `Visites mesurées depuis le ${day(data.measuredSince)}.` : 'Aucune visite n’est encore mesurée.'}
               {!data.predicting && ' La probabilité d’être toujours là apparaîtra quand assez de membres auront été suivis.'}
             </p>
-            <div role="group" aria-label="Segment" className="mb-3 flex flex-wrap gap-2">
+            <div role="group" aria-label="Groupe" className="mb-3 flex flex-wrap gap-2">
               {STATES.map((item) => (
                 <button key={item.state} type="button" aria-pressed={state === item.state} onClick={() => setChosen(item.state)}
                   className={`min-h-9 rounded border px-3 text-xs font-medium transition-colors ${state === item.state ? 'border-gold-400/40 bg-gold-400/10 text-gold-ink' : 'border-line text-t3 hover:text-t1'}`}>
@@ -47,7 +47,7 @@ export default function AdminSegments() {
             </div>
             <p className="mb-3 text-xs text-t3">{STATES.find((item) => item.state === state)!.rule}</p>
             {members.length === 0 ? (
-              <p className="rounded-lg border border-line-soft bg-card px-5 py-10 text-center text-sm text-t3">Personne dans ce segment.</p>
+              <p className="rounded-lg border border-line-soft bg-card px-5 py-10 text-center text-sm text-t3">Personne dans ce groupe.</p>
             ) : (
               <ul className="overflow-hidden rounded-lg border border-line-soft bg-card">
                 {members.map((member) => (

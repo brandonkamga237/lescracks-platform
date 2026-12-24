@@ -1,102 +1,112 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { AdminAction, AdminConfirm, AdminRow, AdminSection, AdminState, StatusBadge } from '@/components/admin/AdminTable';
-import { Pencil, Plus, Trash2 } from '@/components/icons';
+import { AdminConfirm, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import { deletionText, hasCandidates } from '@/components/admin/exam/examActions';
+import CreateDialog from '@/components/admin/kit/CreateDialog';
+import ListToolbar from '@/components/admin/kit/ListToolbar';
+import RecordTable from '@/components/admin/kit/RecordTable';
+import StateDot from '@/components/admin/kit/StateDot';
+import { Eye, ExternalLink, EyeOff, Pencil, Plus, Send, Trash2 } from '@/components/icons';
 import { useApi } from '@/hooks/useApi';
-import { examAlerts, examFigures } from '@/lib/examActivity';
+import { matches } from '@/lib/matches';
 import { afterSaves } from '@/lib/pendingSave';
 import { adminApi } from '@/services/adminApi';
 import { ApiError } from '@/services/http';
 import type { ExamSummary } from '@/services/types';
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
+const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.');
+type Filter = 'all' | 'todo' | 'online' | 'draft' | 'off';
+
+const waiting = (exam: ExamSummary) => exam.activity.toGrade + exam.activity.waiting;
+const online = (exam: ExamSummary) => exam.publishedNumber !== null && !exam.retired;
+const IS: Record<Filter, (exam: ExamSummary) => boolean> = {
+  all: () => true,
+  todo: (exam) => waiting(exam) > 0,
+  online,
+  draft: (exam) => exam.publishedNumber === null,
+  off: (exam) => exam.retired,
+};
+const LABELS: Array<[Filter, string]> = [['all', 'Tous'], ['todo', 'À traiter'], ['online', 'En ligne'], ['draft', 'Brouillons'], ['off', 'Hors ligne']];
+
+function ExamState({ exam }: { exam: ExamSummary }) {
+  if (exam.retired) return <StateDot tone="off">Hors ligne</StateDot>;
+  return exam.publishedNumber === null ? <StateDot tone="draft">Brouillon</StateDot> : <StateDot tone="online">En ligne</StateDot>;
+}
+
+function Waiting({ exam }: { exam: ExamSummary }) {
+  const { toGrade, waiting: people } = exam.activity;
+  if (toGrade + people === 0) return <span className="text-t4">Rien</span>;
+  return (
+    <span className="text-gold-ink">
+      {[toGrade > 0 && `${toGrade} copie${toGrade > 1 ? 's' : ''}`, people > 0 && `${people} inscription${people > 1 ? 's' : ''}`].filter(Boolean).join(', ')}
+    </span>
+  );
+}
 
 export default function AdminExams() {
   const exams = useApi((signal) => afterSaves(() => adminApi.exams(signal)), []);
   const navigate = useNavigate();
-  const [title, setTitle] = useState('');
-  const [pending, setPending] = useState<ExamSummary | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [removing, setRemoving] = useState<ExamSummary | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const list = exams.data ?? [];
-  const todo = list.map((exam) => ({ exam, alerts: examAlerts(exam.activity, exam.publishedNumber !== null && !exam.retired) })).filter((line) => line.alerts.length > 0);
+  const all = exams.data ?? [];
+  const shown = all.filter((exam) => IS[filter](exam) && matches(search, exam.title));
 
-  async function create() {
+  async function run(work: () => Promise<unknown>, done: string) {
     setBusy(true);
     setFailure(null);
-    try { navigate(`/admin/examens/${(await adminApi.createExam(title.trim())).id}`); }
-    catch (error) { setFailure(messageOf(error)); setBusy(false); }
-  }
-
-  async function remove(id: number) {
-    setBusy(true);
-    setFailure(null);
-    try { await adminApi.deleteExam(id); setPending(null); exams.reload(); }
-    catch (error) { setFailure(messageOf(error)); }
+    setNotice('');
+    try { await work(); setNotice(done); setRemoving(null); exams.reload(); }
+    catch (error) { setFailure(error instanceof ApiError ? error.message : 'L’action a échoué. Réessaie.'); }
     finally { setBusy(false); }
   }
 
+  const base = (exam: ExamSummary) => `/admin/examens/${exam.id}`;
+
   return (
-    <AdminSection title="Examens" description="Compose une épreuve, publie une version, puis elle pourra être passée et certifiée.">
-      <form onSubmit={(event) => { event.preventDefault(); if (title.trim() && !busy) void create(); }} className="mb-6 flex flex-wrap items-end gap-3 rounded-lg border border-line-soft bg-card p-5">
-        <label className="min-w-64 flex-1 text-sm text-t2">Titre du nouvel examen
-          <input maxLength={200} value={title} placeholder="Ex. Maîtriser la manipulation des fichiers sous Linux" className="input mt-2" onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <button type="submit" className="btn-primary" disabled={busy || !title.trim()}><Plus className="h-4 w-4" aria-hidden />Créer</button>
-      </form>
-
-      {todo.length > 0 && (
-        <section aria-label="À faire" className="mb-6 rounded-lg border border-gold-400/40 bg-gold-400/10 p-4">
-          <h2 className="text-sm font-semibold text-t1">À faire</h2>
-          <ul className="mt-2 space-y-1 text-sm">
-            {todo.map(({ exam, alerts }) => (
-              <li key={exam.id}>
-                <button type="button" className="text-left text-t2 hover:text-t1" onClick={() => navigate(`/admin/examens/${exam.id}`)}>
-                  <span className="font-medium text-t1">{exam.title}</span> : {alerts.join(', ')}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+    <AdminSection title="Examens" action={<button type="button" className="btn-primary" onClick={() => setParams({ nouveau: '1' })}><Plus className="h-4 w-4" aria-hidden />Nouvel examen</button>}>
+      {all.length > 0 && (
+        <ListToolbar search={{ value: search, onChange: setSearch, label: 'Chercher un examen' }} filter={filter} onFilter={setFilter}
+          filters={LABELS.map(([key, label]) => ({ key, label, count: all.filter(IS[key]).length }))} />
       )}
+      {notice && <p role="status" className="mb-3 text-sm text-success-ink">{notice}</p>}
+      {failure && !removing && <p role="alert" className="mb-3 text-sm text-error-ink">{failure}</p>}
 
-      {failure && !pending && <p role="alert" className="mb-5 rounded-lg border border-error/40 p-4 text-sm text-t1">{failure}</p>}
-
-      <AdminState loading={exams.loading && !exams.data} error={exams.error} empty={!list.length} emptyMessage="Aucun examen. Donne un titre au premier." onRetry={exams.reload}>
-        {list.map((exam) => (
-          <AdminRow key={exam.id}>
-            <div className="min-w-0 flex-1">
-              <h2 className="break-words text-base font-semibold leading-snug tracking-normal text-t1">{exam.title}</h2>
-              <p className="mt-1 text-xs text-t3">
-                {exam.publishedNumber ? `Version ${exam.publishedNumber} ${exam.retired ? 'hors ligne' : 'publiée'}${exam.hasDraft ? ' · modifications en cours' : ''}` : 'Jamais publié'}
-                {' · '}modifié le {dateFormat.format(new Date(exam.updatedAt))}
-              </p>
-              {examFigures(exam.activity) && <p className="mt-1 text-xs text-t2">{examFigures(exam.activity)}</p>}
-              {examAlerts(exam.activity, exam.publishedNumber !== null && !exam.retired).length > 0 && <p className="mt-1 text-xs font-medium text-gold-ink">{examAlerts(exam.activity, exam.publishedNumber !== null && !exam.retired).join(' · ')}</p>}
-            </div>
-            {exam.retired
-              ? <span className="inline-flex shrink-0 rounded border border-line-soft bg-noir-800 px-3 py-1 text-xs font-medium text-t3">Hors ligne</span>
-              : <StatusBadge status={exam.publishedNumber ? 'PUBLISHED' : 'DRAFT'} />}
-            <div className="flex gap-2" role="group" aria-label={`Actions pour ${exam.title}`}>
-              <AdminAction icon={Pencil} label="Ouvrir" disabled={busy} onClick={() => navigate(`/admin/examens/${exam.id}`)} />
-              {!exam.publishedNumber && <AdminAction icon={Trash2} label="Supprimer" danger disabled={busy} onClick={() => { setFailure(null); setPending(exam); }} />}
-            </div>
-          </AdminRow>
-        ))}
+      <AdminState loading={exams.loading && !exams.data} error={exams.error} empty={shown.length === 0} onRetry={exams.reload}
+        emptyMessage={all.length === 0 ? 'Aucun examen pour le moment.' : 'Aucun examen ne correspond.'}>
+        <RecordTable label="Examens" nameHeader="Examen" rows={shown} rowKey={(exam) => exam.id} name={(exam) => exam.title} open={base}
+          detail={(exam) => `Modifié le ${day.format(new Date(exam.updatedAt))}${exam.hasDraft && exam.publishedNumber ? ', changements non publiés' : ''}`}
+          state={(exam) => <ExamState exam={exam} />} brief={(exam) => exam.activity.toGrade + exam.activity.waiting > 0 && <Waiting exam={exam} />}
+          columns={[
+            { header: 'À traiter', cell: (exam) => <Waiting exam={exam} /> },
+            { header: 'En cours', from: 'xl', numeric: true, cell: (exam) => exam.activity.sitting },
+            { header: 'Réussis', from: 'lg', numeric: true, cell: ({ activity }) => (activity.passed + activity.failed === 0 ? '—' : `${activity.passed} sur ${activity.passed + activity.failed}`) },
+            { header: 'Variantes libres', from: 'lg', numeric: true, cell: ({ activity }) => (activity.variants === 0 ? '—' : `${activity.freeVariants} sur ${activity.variants}`) },
+          ]}
+          menu={(exam) => [
+            { label: 'Modifier', icon: Pencil, onSelect: () => navigate(base(exam)) },
+            { label: 'Voir comme un candidat', icon: Eye, onSelect: () => navigate(`${base(exam)}/apercu`) },
+            ...(online(exam) ? [
+              { label: 'Voir sur le site', icon: ExternalLink, onSelect: () => void window.open(`/examens/${exam.slug}`, '_blank', 'noopener') },
+              { label: 'Mettre hors ligne', icon: EyeOff, disabled: busy, onSelect: () => void run(() => adminApi.retireExam(exam.id), `« ${exam.title} » est hors ligne.`) },
+            ] : []),
+            ...(exam.retired ? [{ label: 'Remettre en ligne', icon: Send, disabled: busy, onSelect: () => void run(() => adminApi.reopenExam(exam.id), `« ${exam.title} » est de nouveau en ligne.`) }] : []),
+            { label: 'Supprimer', icon: Trash2, danger: true, disabled: busy, onSelect: () => { setFailure(null); setRemoving(exam); } },
+          ]} />
       </AdminState>
 
-      <AdminConfirm
-        open={!!pending}
-        title="Supprimer cet examen ?"
-        description={pending ? `« ${pending.title} » et son brouillon seront perdus.` : ''}
-        busy={busy}
-        error={failure}
-        onCancel={() => { setPending(null); setFailure(null); }}
-        onConfirm={() => { if (pending) void remove(pending.id); }}
-      />
+      <CreateDialog open={params.has('nouveau')} title="Nouvel examen" description="Il commence en brouillon : personne ne le voit avant que tu le publies." placeholder="Ex. Les commandes Linux au quotidien" maxLength={200}
+        onClose={() => setParams({})} onCreate={async (title) => { const created = await adminApi.createExam(title); navigate(`/admin/examens/${created.id}/questions`); }} />
+      <AdminConfirm open={removing !== null} title="Supprimer cet examen ?" busy={busy} error={failure}
+        description={removing ? deletionText(removing.title, removing.activity) : ''} typed={removing && hasCandidates(removing.activity) ? removing.title : undefined}
+        onCancel={() => { setRemoving(null); setFailure(null); }}
+        onConfirm={() => { if (removing) void run(() => adminApi.deleteExam(removing.id), `« ${removing.title} » est supprimé.`); }} />
     </AdminSection>
   );
 }

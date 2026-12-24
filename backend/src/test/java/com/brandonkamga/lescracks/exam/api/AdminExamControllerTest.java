@@ -3,6 +3,7 @@ package com.brandonkamga.lescracks.exam.api;
 import com.brandonkamga.lescracks.exam.application.ExamAuthoringService;
 import com.brandonkamga.lescracks.exam.application.ExamDetail;
 import com.brandonkamga.lescracks.exam.application.ExamDraft;
+import com.brandonkamga.lescracks.exam.application.ExamRemovalService;
 import com.brandonkamga.lescracks.exam.domain.model.BlockType;
 import com.brandonkamga.lescracks.exam.domain.model.Exam;
 import com.brandonkamga.lescracks.exam.domain.model.ExamVersion;
@@ -37,6 +38,7 @@ class AdminExamControllerTest {
     @Autowired private MockMvc mockMvc;
 
     @MockitoBean private ExamAuthoringService exams;
+    @MockitoBean private ExamRemovalService removal;
 
     private static ExamDetail detail() {
         Instant now = Instant.parse("2026-12-17T10:00:00Z");
@@ -108,6 +110,14 @@ class AdminExamControllerTest {
         mockMvc.perform(post("/api/exams/admin/4/publish"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Une étape est vide.\nAucune compétence."));
+    }
+
+    @Test
+    @DisplayName("deleting an exam answers 204")
+    void delete() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/exams/admin/4")).andExpect(status().isNoContent());
+
+        verify(removal).remove(4L);
     }
 
     @Test

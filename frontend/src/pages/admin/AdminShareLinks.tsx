@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { AdminPagination, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import ListToolbar from '@/components/admin/kit/ListToolbar';
 import ShareLinks from '@/components/admin/ShareLinks';
 import { BarList, Panel } from '@/components/admin/viz';
 import { useApi } from '@/hooks/useApi';
@@ -20,7 +21,7 @@ async function published(kind: Kind, page: number, signal: AbortSignal) {
     const result = await adminApi.articles({ page, status: 'PUBLISHED' }, signal);
     return { ...result, content: result.content.map((article) => ({ key: article.id, title: article.title, path: articlePath(article) })) };
   }
-  const result = await adminApi.events(page, signal);
+  const result = await adminApi.events(page, 12, signal);
   return { ...result, content: result.content.filter((event) => event.status === 'PUBLISHED').map((event) => ({ key: event.id, title: event.title, path: eventPath(event) })) };
 }
 
@@ -33,25 +34,8 @@ export default function AdminShareLinks() {
   const conversions = useApi((signal) => adminApi.conversions(90, signal), []);
 
   return (
-    <AdminSection title="Liens à partager" description="Copie le lien du réseau où tu publies : les inscriptions qu’il amène lui sont attribuées.">
-      {conversions.data && (conversions.data.signupsBySource.length > 0 || conversions.data.signupsByLandingPage.length > 0) && (
-        <div className="mb-4 grid gap-4 lg:grid-cols-2">
-          <Panel title="Ce que chaque réseau ramène" subtitle="Inscriptions des 90 derniers jours">
-            <BarList items={conversions.data.signupsBySource} />
-          </Panel>
-          <Panel title="Les pages qui font s’inscrire" subtitle="Inscriptions des 90 derniers jours">
-            <BarList items={conversions.data.signupsByLandingPage} format={(path) => path === '/' ? 'Accueil' : path} />
-          </Panel>
-        </div>
-      )}
-      <div role="group" aria-label="Contenu" className="mb-3 flex flex-wrap gap-2">
-        {KINDS.map((item) => (
-          <button key={item.key} type="button" aria-pressed={kind === item.key} onClick={() => { setKind(item.key); setPage(0); setOpen(null); }}
-            className={`min-h-9 rounded border px-3 text-xs font-medium transition-colors ${kind === item.key ? 'border-gold-400/40 bg-gold-400/10 text-gold-ink' : 'border-line text-t3 hover:text-t1'}`}>
-            {item.label}
-          </button>
-        ))}
-      </div>
+    <AdminSection title="Liens à partager" description="Prends le lien du réseau où tu publies pour savoir combien d’inscriptions il amène.">
+      <ListToolbar filters={[...KINDS]} filter={kind} onFilter={(key) => { setKind(key); setPage(0); setOpen(null); }} />
       <AdminState loading={list.loading} error={list.error} empty={!list.data?.content.length} emptyMessage="Rien de publié à partager ici." onRetry={list.reload}>
         <ul className="overflow-hidden rounded-lg border border-line-soft bg-card">
           {list.data?.content.map((item) => (
@@ -71,6 +55,16 @@ export default function AdminShareLinks() {
       </AdminState>
       {list.data && list.data.totalPages > 1 && (
         <AdminPagination page={page} totalPages={list.data.totalPages} totalElements={list.data.totalElements} busy={list.loading} onChange={(next) => { setPage(next); setOpen(null); }} />
+      )}
+      {conversions.data && (conversions.data.signupsBySource.length > 0 || conversions.data.signupsByLandingPage.length > 0) && (
+        <div className="mt-8 grid gap-4 lg:grid-cols-2">
+          <Panel title="Ce que chaque réseau ramène" subtitle="Inscriptions des 90 derniers jours">
+            <BarList items={conversions.data.signupsBySource} />
+          </Panel>
+          <Panel title="Les pages qui font s’inscrire" subtitle="Inscriptions des 90 derniers jours">
+            <BarList items={conversions.data.signupsByLandingPage} format={(path) => path === '/' ? 'Accueil' : path} />
+          </Panel>
+        </div>
       )}
     </AdminSection>
   );

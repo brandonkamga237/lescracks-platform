@@ -42,6 +42,9 @@ public interface ExamAttemptStore {
     /** The answers of an attempt by block id, in one query. */
     Map<String, String> answers(Long attemptId);
 
+    /** Where the files deposited for an exam are kept, all its attempts together. */
+    List<String> depositKeys(Long examId);
+
     void addSignal(Long attemptId, SignalKind kind, Instant at);
 
     /** How many times each kind of signal was recorded. */

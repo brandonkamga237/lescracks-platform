@@ -3,7 +3,7 @@ import { useState } from 'react';
 import ArticleSheet from '@/components/admin/ArticleSheet';
 import { AdminSection, AdminState } from '@/components/admin/AdminTable';
 import { useApi } from '@/hooks/useApi';
-import { percent } from '@/lib/dashboardNotes';
+import { percent } from '@/lib/weekly';
 import { adminApi } from '@/services/adminApi';
 import type { ArticlePerformance } from '@/services/types';
 
@@ -27,7 +27,7 @@ export default function AdminPerformance() {
   const articles = [...(data?.articles ?? [])].sort((a, b) => column.value(b) - column.value(a));
 
   return (
-    <AdminSection title="Performance" description="Les articles selon leur capacité à être lus jusqu’au bout, sur les 90 derniers jours.">
+    <AdminSection title="Articles les mieux lus" description="Sur les 90 derniers jours.">
       <AdminState loading={performance.loading} error={performance.error} empty={!data || (data.audienceAvailable && !data.articles.length)}
         emptyMessage="Aucun article publié." onRetry={performance.reload}>
         {data && !data.audienceAvailable && (

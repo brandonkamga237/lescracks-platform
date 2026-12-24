@@ -151,6 +151,16 @@ class JdbcExamAttemptStore implements ExamAttemptStore {
     }
 
     @Override
+    public List<String> depositKeys(Long examId) {
+        // A code answer is an object too, but of texts: only a deposit carries a size that is a number.
+        return jdbc.sql("""
+                        SELECT w.answer::json ->> 'key'
+                          FROM exam_answers w JOIN exam_attempts a ON a.id = w.attempt_id
+                         WHERE a.exam_id = :exam AND w.answer LIKE '{%' AND json_typeof(w.answer::json -> 'size') = 'number'""")
+                .param("exam", examId).query(String.class).list();
+    }
+
+    @Override
     public void addSignal(Long attemptId, SignalKind kind, Instant when) {
         jdbc.sql("INSERT INTO exam_signals (attempt_id, kind, occurred_at) VALUES (:attempt, :kind, :at)")
                 .param("attempt", attemptId).param("kind", kind.name()).param("at", at(when)).update();

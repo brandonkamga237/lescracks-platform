@@ -152,7 +152,7 @@ export const adminApi = {
   articles: (filters: AdminArticleFilters = {}, signal?: AbortSignal) =>
     http.get<PageResponse<AdminArticle>>('/resources/admin', { size: 12, sort: 'createdAt,desc', ...filters, kind: 'ARTICLE' }, signal),
   deleteArticle: (id: number) => http.delete<void>(`/resources/admin/${id}`),
-  events: (page = 0, signal?: AbortSignal) => http.get<PageResponse<EventSummary>>('/events/admin', { page, size: 12, sort: 'startDate,desc' }, signal),
+  events: (page = 0, size = 12, signal?: AbortSignal) => http.get<PageResponse<EventSummary>>('/events/admin', { page, size, sort: 'startDate,desc' }, signal),
   createEvent: async (body: EventRequest, coverImageFile: File) => http.postForm<EventSummary>('/events/admin', eventForm(body, await cover(coverImageFile))),
   updateEvent: async (id: number, body: EventRequest, coverImageFile?: File) => http.putForm<EventSummary>(`/events/admin/${id}`, eventForm(body, await cover(coverImageFile))),
   deleteEvent: (id: number) => http.delete<void>(`/events/admin/${id}`),

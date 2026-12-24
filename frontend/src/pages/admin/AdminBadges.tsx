@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Gift, Pencil, Plus, Trash2, Users } from '@/components/icons';
 
-import { AdminAction, AdminConfirm, AdminModal, AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import { AdminConfirm, AdminModal, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import RecordTable from '@/components/admin/kit/RecordTable';
 import BadgeIcon from '@/components/recognition/BadgeIcon';
 import { useApi } from '@/hooks/useApi';
 import { BADGE_ICONS } from '@/lib/badgeIcons';
@@ -14,7 +15,6 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 /** How rare a badge is: a share of members rounded so a handful never reads as 0 %. */
 function rarity(holders: number, members: number) {
   const share = (holders / members) * 100;
-  if (holders === 0) return 'personne encore';
   return share < 1 ? 'moins de 1 % des membres' : `${Math.round(share)} % des membres`;
 }
 
@@ -96,7 +96,7 @@ function AwardForm({ badge, onDone, onCancel }: AwardFormProps) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
-  const events = useApi((signal) => audience === 'event' ? adminApi.events(0, signal) : Promise.resolve(null), [audience]);
+  const events = useApi((signal) => audience === 'event' ? adminApi.events(0, 100, signal) : Promise.resolve(null), [audience]);
   const list = emails.split(/[\s,;]+/).map((email) => email.trim()).filter(Boolean);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -147,7 +147,7 @@ function AwardForm({ badge, onDone, onCancel }: AwardFormProps) {
                 </select>
               </label>
               <label className="flex items-center gap-2 text-sm text-t2">
-                <input type="checkbox" checked={presentOnly} onChange={(event) => setPresentOnly(event.target.checked)} className="h-4 w-4 accent-[#d4af37]" />
+                <input type="checkbox" checked={presentOnly} onChange={(event) => setPresentOnly(event.target.checked)} className="h-4 w-4 accent-gold-400" />
                 Seulement les personnes pointées « Présent »
               </label>
             </div>
@@ -182,7 +182,7 @@ function Holders({ badge, onClose, onChanged }: { badge: AdminBadge; onClose: ()
   }
 
   return (
-    <AdminModal open onClose={onClose} title={`« ${badge.name} »`} description={`${badge.holders} membre${badge.holders > 1 ? 's' : ''} le portent.`} wide>
+    <AdminModal open onClose={onClose} title={`« ${badge.name} »`} description={`${badge.holders} membre${badge.holders > 1 ? 's le portent' : ' le porte'}.`} wide>
       <AdminState loading={holders.loading} error={holders.error} empty={!holders.data?.length} emptyMessage="Personne ne porte encore ce badge." onRetry={holders.reload}>
         <ul className="divide-y divide-line-soft">
           {holders.data?.map((holder) => (
@@ -201,7 +201,6 @@ function Holders({ badge, onClose, onChanged }: { badge: AdminBadge; onClose: ()
   );
 }
 
-/** The badge catalogue: system badges come from rules, custom ones are created and awarded here. */
 function describe(result: BulkAwardResult) {
   const parts = [`${result.awarded} membre${result.awarded > 1 ? 's ont' : ' a'} reçu le badge (email envoyé)`];
   if (result.alreadyHeld) parts.push(`${result.alreadyHeld} l’avai${result.alreadyHeld > 1 ? 'ent' : 't'} déjà`);
@@ -209,6 +208,7 @@ function describe(result: BulkAwardResult) {
   return `${parts.join(' · ')}.`;
 }
 
+/** The badge catalogue: system badges come from rules, custom ones are created and awarded here. */
 export default function AdminBadges() {
   const badges = useApi((signal) => adminApi.badges(signal), []);
   const overview = useApi((signal) => adminApi.overview(signal), []);
@@ -237,32 +237,25 @@ export default function AdminBadges() {
   }
 
   return (
-    <AdminSection title="Badges" description="Ce qui s’affiche sur les profils. Les badges système viennent des attestations ; les autres, tu les crées et les attribues."
+    <AdminSection title="Badges"
       action={<button type="button" onClick={() => setEditing('new')} className="btn-primary inline-flex items-center gap-2"><Plus className="h-4 w-4" aria-hidden />Nouveau badge</button>}>
-      {notice && <p role="status" className="mb-4 text-sm text-gold-ink">{notice}</p>}
+      {notice && <p role="status" className="mb-4 text-sm text-success-ink">{notice}</p>}
       <AdminState loading={badges.loading} error={badges.error} empty={!badges.data?.length} emptyMessage="Aucun badge." onRetry={badges.reload}>
-        {badges.data?.map((badge) => (
-          <AdminRow key={badge.id}>
-            <BadgeIcon icon={badge.icon} />
-            <div className="min-w-0 flex-1 basis-48">
-              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-t1">
-                {badge.name}
-                {badge.system && <span className="rounded border border-line px-1.5 py-0.5 text-[11px] font-normal text-t4">Système</span>}
-              </p>
-              <p className="mt-0.5 text-xs text-t3">{badge.description}</p>
-              <p className="mt-1 text-xs text-t4">
-                {badge.holders.toLocaleString('fr-FR')} membre{badge.holders > 1 ? 's' : ''}
-                {members > 0 && <span className="ml-1.5 text-gold-ink">· {rarity(badge.holders, members)}</span>}
-              </p>
-            </div>
-            <div className="flex items-center gap-2" role="group" aria-label={`Actions pour ${badge.name}`}>
-              <AdminAction icon={Gift} label="Attribuer" onClick={() => setAwarding(badge)} />
-              <AdminAction icon={Users} label="Membres" onClick={() => setViewing(badge)} />
-              {!badge.system && <AdminAction icon={Pencil} label="Modifier" onClick={() => setEditing(badge)} />}
-              {!badge.system && <AdminAction icon={Trash2} label="Supprimer" danger onClick={() => setRemoving(badge)} />}
-            </div>
-          </AdminRow>
-        ))}
+        <RecordTable label="Badges" nameHeader="Badge" rows={badges.data ?? []} rowKey={(badge) => badge.id} name={(badge) => badge.name} open={(badge) => () => setViewing(badge)}
+          detail={(badge) => badge.description}
+          columns={[
+            { header: 'Icône', cell: (badge) => <BadgeIcon icon={badge.icon} /> },
+            { header: 'Attribution', from: 'lg', cell: (badge) => (badge.system ? 'Automatique' : 'À la main') },
+            { header: 'Membres', numeric: true, cell: (badge) => <>{badge.holders.toLocaleString('fr-FR')}{members > 0 && badge.holders > 0 && <span className="block text-xs text-t4">{rarity(badge.holders, members)}</span>}</> },
+          ]}
+          menu={(badge) => [
+            { label: 'Attribuer', icon: Gift, onSelect: () => setAwarding(badge) },
+            { label: 'Voir les membres', icon: Users, onSelect: () => setViewing(badge) },
+            ...(badge.system ? [] : [
+              { label: 'Modifier', icon: Pencil, onSelect: () => setEditing(badge) },
+              { label: 'Supprimer', icon: Trash2, danger: true, onSelect: () => setRemoving(badge) },
+            ]),
+          ]} />
       </AdminState>
 
       {editing && <BadgeForm initial={editing === 'new' ? undefined : editing} onCancel={() => setEditing(null)}
