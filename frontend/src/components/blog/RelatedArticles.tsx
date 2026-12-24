@@ -25,7 +25,7 @@ export default function RelatedArticles({ article }: { article: ArticleSummary }
         <>
           <h2 id="related-title" className="text-xl font-semibold tracking-tight text-t1">{related.data.title}</h2>
           <ul className="mt-2">
-            {related.data.items.map((item) => <li key={item.id}><ArticleRow article={item} dense /></li>)}
+            {related.data.items.map((item) => <li key={item.id}><ArticleRow article={item} /></li>)}
           </ul>
         </>
       )}

@@ -20,11 +20,11 @@ interface BeforeStartProps {
   access: ReactNode;
 }
 
-const HEADING = 'font-display text-lg font-semibold tracking-tight text-t1 sm:text-xl';
+const HEADING = 'font-display text-xl font-semibold tracking-tight text-t1 sm:text-2xl';
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 border-t border-line-soft pt-6">
+    <section className="space-y-5">
       <div>
         <h2 className={HEADING}>{title}</h2>
         {hint && <p className="mt-1 text-sm text-t3">{hint}</p>}
@@ -38,14 +38,14 @@ function SetupCommand({ command }: { command: string }) {
   const [copied, setCopied] = useState(false);
   const copy = () => navigator.clipboard.writeText(command).then(() => setCopied(true)).catch(() => undefined);
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-noir-900">
-      <div className="flex items-center justify-between gap-3 border-b border-line-soft py-1 pl-4 pr-1">
+    <div className="overflow-hidden rounded-card bg-card">
+      <div className="flex items-center justify-between gap-3 py-1 pl-4 pr-1">
         <span className="label">À lancer avant de commencer</span>
         <button type="button" onClick={copy} className="inline-flex min-h-9 items-center gap-1.5 rounded px-2.5 text-xs font-medium text-t3 hover:text-t1">
           {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}{copied ? 'Copié' : 'Copier'}
         </button>
       </div>
-      <pre className="whitespace-pre-wrap p-4 font-mono [overflow-wrap:anywhere] text-sm leading-relaxed text-t1">{command}</pre>
+      <pre className="whitespace-pre-wrap px-4 pb-4 font-mono [overflow-wrap:anywhere] text-sm leading-relaxed text-t1">{command}</pre>
     </div>
   );
 }
@@ -78,10 +78,10 @@ export default function BeforeStart({ title, presentation, rules, steps, resolve
       aside={(
         <div className="space-y-5 p-5">
           <FactList facts={facts} />
-          <div className="border-t border-line-soft pt-5">{access}</div>
+          {access}
         </div>
       )}>
-        <div className="reading-text min-w-0 space-y-7">
+        <div className="reading-text min-w-0 space-y-14">
           {presentation.summary.trim() && <div className="text-t1">{text(presentation.summary)}</div>}
 
           {skills.length > 0 && (
@@ -122,11 +122,11 @@ export default function BeforeStart({ title, presentation, rules, steps, resolve
           <Section title="Ce que tu obtiens">
             <div className="grid items-center gap-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8">
               {/* A sketch of the certificate, not the real one: it shows what is at stake. */}
-              <div aria-hidden="true" className="rounded-lg border-4 border-double border-gold-400/60 px-4 py-5 text-center">
+              <div aria-hidden="true" className="rounded-card bg-card px-4 py-6 text-center">
                 <Medal className="mx-auto h-7 w-7 text-gold-ink" />
                 <p className="mt-2 text-xs text-t3">Certificat LesCracks</p>
                 <p className="mt-1.5 text-sm font-semibold leading-snug text-t1 [overflow-wrap:anywhere]">{title}</p>
-                <p className="mt-3 border-b border-line pb-1 text-sm italic text-t3">Ton nom ici</p>
+                <p className="mt-3 text-sm italic text-t3">Ton nom ici</p>
               </div>
               <ul className="space-y-2.5 text-sm leading-relaxed text-t2">
                 {['Un certificat avec son propre lien, que n’importe qui peut ouvrir pour vérifier qu’il est authentique.', 'Les preuves qui vont avec : ce que tu as trouvé, ce que tu as raté et les remarques du correcteur.', `La mention « avec distinction » à partir de ${rules.distinctionPercent}\u00a0% des points.`].map((line) => (

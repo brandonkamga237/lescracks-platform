@@ -15,7 +15,7 @@ export function SpaceTopBar({ member }: { member: boolean }) {
   const { name, user, isAdmin } = useSession();
   const parent = spaceParent(pathname);
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line-soft bg-page/90 px-4 backdrop-blur-xl lg:hidden">
+    <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-page/90 px-4 backdrop-blur-xl lg:hidden">
       {/* Deeper than a tab, the thumb needs a way back more than a logo: the logo returns on every tab. */}
       {parent
         ? <Link to={parent.to} className="-ml-2 flex min-h-11 items-center gap-1 rounded-full pl-1 pr-3 text-sm font-medium text-t2 transition-colors active:text-t1"><ChevronLeft className="h-5 w-5" aria-hidden="true" />{parent.label}</Link>
@@ -36,7 +36,7 @@ export default function SpaceTabBar({ member }: { member: boolean }) {
   const typing = useTyping();
   if (typing) return null;
   return (
-    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-page/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
       <ul className="grid auto-cols-fr grid-flow-col">
         {tabs.map((tab) => {
           const active = isTabActive(tab, pathname);

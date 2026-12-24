@@ -15,9 +15,9 @@ export default function AuthCard({ title, lead, children, wide = false }: AuthCa
   return (
     <section
       aria-labelledby="auth-title"
-      className={cn('w-full sm:rounded-card sm:border sm:border-line sm:bg-card sm:p-8', wide && 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10')}
+      className={cn('w-full sm:rounded-card sm:bg-card sm:p-8', wide && 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10')}
     >
-      <div className={cn(wide && 'lg:flex lg:flex-col lg:justify-center lg:border-r lg:border-line-soft lg:pr-10')}>
+      <div className={cn(wide && 'lg:flex lg:flex-col lg:justify-center')}>
         <h1 id="auth-title" className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-t3">{lead}</p>
       </div>

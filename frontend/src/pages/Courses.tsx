@@ -98,7 +98,7 @@ export default function Courses() {
           {courses.length > 0 && !catalog.error && (
             <div className={cn('transition-opacity', catalog.loading && 'opacity-60')}>
               <h2 className="sr-only">Liste des cours</h2>
-              <Stagger key={`${theme?.id}:${tagId}:${page}:${progress}`} className="border-t border-line-soft">
+              <Stagger key={`${theme?.id}:${tagId}:${page}:${progress}`} className="space-y-5">
                 {courses.map((course) => <StaggerItem key={course.slug}><CourseRow course={course} /></StaggerItem>)}
               </Stagger>
               <Pager page={page} totalPages={catalog.data?.courses.totalPages ?? 0} onPageChange={(value) => update({ page: value > 1 ? String(value) : undefined })} />

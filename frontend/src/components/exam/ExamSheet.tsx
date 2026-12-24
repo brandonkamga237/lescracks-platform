@@ -117,7 +117,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
 
   return (
     <div data-text-size={textSize} className="min-h-[100dvh] bg-page text-t2 [--editor-top:3.5rem]">
-      <header className="sticky top-0 z-30 border-b border-line-soft bg-page">
+      <header className="sticky top-0 z-30 bg-page">
         {/* One slim line: every pixel of it is taken from the questions. */}
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-1.5 px-3 py-1.5 sm:gap-x-3 sm:px-4">
           <p className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-t1 max-sm:sr-only">
@@ -130,7 +130,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
             <Clock className="h-4 w-4" aria-hidden />{formatRemaining(remaining)}
           </p>
           {!live && <button type="button" onClick={() => setEnd((current) => current - 30 * 60_000)} className="h-9 rounded-control px-2 text-xs text-t4 underline underline-offset-4 hover:text-t1 max-sm:hidden" title="Pour essayer les rappels">− 30 min</button>}
-          <Button variant="quiet" size="sm" className="border border-line px-3 lg:hidden" onClick={() => setPlanOpen((open) => !open)} aria-expanded={planOpen} aria-label={`Plan de l’examen, ${answered.length} sur ${questions.length} répondues`}>
+          <Button variant="quiet" size="sm" className="bg-tint/[0.08] px-3 lg:hidden" onClick={() => setPlanOpen((open) => !open)} aria-expanded={planOpen} aria-label={`Plan de l’examen, ${answered.length} sur ${questions.length} répondues`}>
             <ListTodo className="h-4 w-4 max-[359px]:hidden" aria-hidden />{answered.length}/{questions.length}
           </Button>
           <Button variant="secondary" size="sm" className="px-3" onClick={() => setFinishing(true)}>Terminer</Button>
@@ -139,9 +139,9 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
         <div aria-hidden className="h-0.5 bg-tint/5">
           <div className="h-full bg-gold-400 transition-[width]" style={{ width: `${questions.length ? (answered.length / questions.length) * 100 : 0}%` }} />
         </div>
-        {planOpen && <div className="max-h-[60dvh] overflow-y-auto border-t border-line-soft px-4 py-4 lg:hidden">{plan}</div>}
+        {planOpen && <div className="max-h-[60dvh] overflow-y-auto px-4 py-4 lg:hidden">{plan}</div>}
         {live && over && (
-          <div role="alert" className="border-t border-gold-400/40 bg-gold-400/10">
+          <div role="alert" className="bg-gold-400/10">
             <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-2 text-sm text-t1">
               <span className="flex-1">Le temps est écoulé. Les réponses ne bougent plus ; un fichier peut encore être déposé quelques minutes.</span>
               <Button size="sm" onClick={() => setFinishing(true)}>Envoyer</Button>
@@ -149,7 +149,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
           </div>
         )}
         {reminder && (
-          <div role="alert" className="border-t border-gold-400/40 bg-gold-400/10">
+          <div role="alert" className="bg-gold-400/10">
             <p className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 text-sm text-t1">
               <Bell className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden />
               <span className="flex-1">Il te reste {reminder} minutes. {reminderText}</span>
@@ -160,7 +160,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
       </header>
 
       <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-6 sm:py-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <div className="hidden max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-card border border-line-soft bg-card p-4 lg:sticky lg:top-16 lg:block">{plan}</div>
+        <div className="hidden max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-card bg-card p-4 lg:sticky lg:top-16 lg:block">{plan}</div>
         <main className="reading-text mx-auto w-full min-w-0 max-w-[48rem] space-y-10">
           <div className="relative isolate overflow-hidden rounded-card bg-ink">
             <ExamCover src={cover} className="absolute inset-0 -z-10" />
@@ -175,7 +175,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
             const count = step.blocks.filter(asksAnswer).length;
             return (
               <section key={index} aria-labelledby={`step-title-${index}`} className="space-y-5">
-                <header className="border-b border-line pb-3">
+                <header>
                   <p className="label text-gold-ink">Étape {index + 1} sur {steps.length}</p>
                   <h2 id={`step-title-${index}`} className="mt-1 font-display text-2xl font-bold tracking-tight text-t1 [overflow-wrap:anywhere] sm:text-3xl">{step.title}</h2>
                   <p className="mt-1 text-sm text-t3">{count} question{count > 1 ? 's' : ''} · {stepPoints(step)} points</p>
@@ -203,7 +203,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
                     <div key={block.id} id={anchor(block.id)} className="scroll-mt-20 space-y-4 px-1">
                       <RichText value={block.prompt} resolveImage={resolveImage} />
                       {block.type === 'FILE' && (workFile ? (
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-control px-4 py-4 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-card px-4 py-4 text-sm">
                           <span className="min-w-0 break-all text-t2">{workFile.name}</span>
                           <Button variant="secondary" onClick={workFile.onDownload}>Télécharger</Button>
                         </div>
@@ -217,7 +217,7 @@ export default function ExamSheet({ title, cover, steps, durationMinutes, resolv
             );
           })}
 
-          <div className="space-y-3 rounded-card border border-gold-400/40 bg-gold-400/10 p-6 text-center">
+          <div className="space-y-3 rounded-card bg-gold-400/10 p-6 text-center">
             <p className="font-display text-lg font-semibold text-t1">Tu es arrivé au bout. Prends une minute pour relire.</p>
             <Button size="lg" onClick={() => setFinishing(true)}>Terminer l’examen</Button>
           </div>

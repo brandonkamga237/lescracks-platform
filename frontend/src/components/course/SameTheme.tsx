@@ -21,7 +21,7 @@ export default function SameTheme({ categoryId }: SameThemeProps) {
   return (
     <section aria-labelledby="same-theme-title" className="mt-14">
       <h2 id="same-theme-title" className="text-xl font-semibold tracking-tight text-t1">Dans le même thème</h2>
-      <ul className="mt-2">{articles.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}</ul>
+      <ul className="mt-2">{articles.map((article) => <li key={article.id}><ArticleRow article={article} /></li>)}</ul>
     </section>
   );
 }

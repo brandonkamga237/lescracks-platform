@@ -28,7 +28,7 @@ export default function ExamPlan({ steps, numbers, answers, flagged, onSelect }:
                 <li key={block.id}>
                   <button type="button" onClick={() => onSelect(block.id)}
                     aria-label={`Question ${numbers.get(block.id)}${answered ? ', répondue' : ', sans réponse'}${marked ? ', à revoir' : ''}`}
-                    className={`relative flex h-10 w-10 items-center justify-center rounded-full border font-mono text-xs ${answered ? 'border-gold-400 bg-gold-400 font-bold text-black' : 'border-control text-t2 hover:text-t1'}`}>
+                    className={`relative flex h-10 w-10 items-center justify-center rounded-full font-mono text-xs ${answered ? 'bg-gold-400 font-bold text-black' : 'bg-tint/[0.08] text-t2 hover:text-t1'}`}>
                     {numbers.get(block.id)}
                     {marked && <Flag className="absolute -right-1 -top-1 h-4 w-4 text-tone-warning" aria-hidden />}
                   </button>

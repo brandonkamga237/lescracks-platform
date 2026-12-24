@@ -117,7 +117,7 @@ export default function EvenementDetail() {
                     { Icon: place ? MapPin : Radio, label: 'Lieu', value: [FORMAT_LABEL[loaded.format], place].filter(Boolean).join(' · ') },
                   ]} />
                   {isOpen && <div ref={inPage}><EventRegistrationAction event={loaded} state={registration} variant="hero" /></div>}
-                  <div className="space-y-2 border-t border-line-soft pt-4">
+                  <div className="space-y-2">
                     <ShareButton title={loaded.title} path={eventPath(loaded)} label="Partager" />
                     {isOpen && (
                       <div className="grid grid-cols-2 [&>*]:px-1">
@@ -129,7 +129,7 @@ export default function EvenementDetail() {
                 </div>
               </>
             )}>
-            {cancelled && <p role="status" className="mb-6 rounded-card border border-line-soft bg-card px-4 py-3 text-sm text-t2">Ce rendez-vous a été annulé. Les informations restent là pour référence.</p>}
+            {cancelled && <p role="status" className="mb-6 rounded-card bg-card px-4 py-3 text-sm text-t2">Ce rendez-vous a été annulé. Les informations restent là pour référence.</p>}
             {over && <p className="mb-6 text-sm text-t3">Ce rendez-vous est terminé. <Link to="/rendez-vous" className="text-gold-ink underline-offset-4 hover:underline">Voir les prochains</Link></p>}
             {loaded.acceptsSubmissions && <HackathonSteps event={loaded} />}
             <section aria-labelledby="programme-title">

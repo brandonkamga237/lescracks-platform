@@ -64,7 +64,7 @@ export default function CourseReview() {
           )}
 
           {finished && questions.length > 0 && (
-            <div className="rounded-card border border-line-soft bg-card px-6 py-10 text-center">
+            <div className="rounded-card bg-card px-6 py-10 text-center">
               <p className="text-lg font-semibold tracking-tight">Séance terminée.</p>
               <p className="mt-2 text-sm text-t3">{right} réponse{right > 1 ? 's' : ''} juste{right > 1 ? 's' : ''} du premier coup sur {questions.length}.</p>
               {(session.data?.due ?? 0) > questions.length && <p className="mt-2 text-sm text-t3">Il en reste {(session.data?.due ?? 0) - questions.length} pour une autre séance.</p>}

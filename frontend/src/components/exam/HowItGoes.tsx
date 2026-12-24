@@ -24,10 +24,10 @@ export default function HowItGoes({ rules, steps }: { rules: ExamRules; steps: E
     ...(typed ? [{ Icon: Pencil, title: 'Certaines réponses se tapent', text: 'Le collage est désactivé sur certaines questions, tu y écris donc ta réponse avec tes propres mots.' }] : []),
   ];
   return (
-    <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+    <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
       {points.map(({ Icon, title, text }) => (
         <li key={title} className="flex gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-400/15 text-gold-ink"><Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden /></span>
+          <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" aria-hidden />
           <span className="min-w-0">
             <span className="block font-semibold text-t1">{title}</span>
             <span className="mt-1 block text-sm leading-relaxed text-t3">{text}</span>

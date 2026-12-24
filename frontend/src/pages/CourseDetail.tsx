@@ -64,15 +64,15 @@ export default function CourseDetail() {
               </>
             )}>
               {course.prerequisites && (
-                <p className="rounded-card border border-line-soft bg-card mb-8 px-4 py-3 text-sm text-t2"><strong className="font-semibold text-t1">Avant de commencer : </strong>{course.prerequisites}</p>
+                <p className="rounded-card bg-card mb-8 px-4 py-3 text-sm text-t2"><strong className="font-semibold text-t1">Avant de commencer : </strong>{course.prerequisites}</p>
               )}
 
-              <h2 className="text-lg font-semibold tracking-tight">Au programme</h2>
-              <ol className="mt-3 border-t border-line">
+              <h2 className="text-xl font-semibold tracking-tight">Au programme</h2>
+              <ol className="-mx-3 mt-3 space-y-1">
                 {course.lessons.map((lesson, index) => (
-                  <li key={lesson.slug} className="border-b border-line">
-                    <Link to={coursePath(course.slug, lesson.slug)} className="group flex min-h-16 items-center gap-4 py-3.5">
-                      <span aria-hidden="true" className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full border text-sm tabular-nums', lesson.done ? 'border-gold-400 bg-gold-400 text-black' : 'border-line-strong text-t3')}>
+                  <li key={lesson.slug}>
+                    <Link to={coursePath(course.slug, lesson.slug)} className="group flex min-h-16 items-center gap-4 rounded-card px-3 py-3 transition-colors hover:bg-tint/[0.05]">
+                      <span aria-hidden="true" className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm tabular-nums', lesson.done ? 'bg-gold-400 text-black' : 'bg-tint/[0.07] text-t2')}>
                         {lesson.done ? <Check className="h-4 w-4" /> : index + 1}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -89,10 +89,10 @@ export default function CourseDetail() {
                 ))}
               </ol>
 
-              {course.tags.length > 0 && <p className="mt-6 flex flex-wrap gap-2 text-xs text-t3">{course.tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1">#{tag}</span>)}</p>}
+              {course.tags.length > 0 && <p className="mt-6 flex flex-wrap gap-2 text-xs text-t3">{course.tags.map((tag) => <span key={tag} className="rounded-full bg-tint/[0.06] px-2.5 py-1">#{tag}</span>)}</p>}
 
               {course.next && (
-                <p className="mt-8 rounded-card border border-line-soft bg-card p-4 text-sm text-t2">
+                <p className="mt-8 rounded-card bg-card p-4 text-sm text-t2">
                   La suite conseillée : <Link to={coursePath(course.next.slug)} className="font-medium text-gold-ink underline">{course.next.title}</Link>
                 </p>
               )}

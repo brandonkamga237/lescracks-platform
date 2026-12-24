@@ -34,7 +34,7 @@ export default function ReportQuestion({ questionId }: ReportQuestionProps) {
   if (step === 'sent') return <p role="status" className="mt-3 text-xs text-t3">Merci, l’équipe va relire cette question.</p>;
   if (step === 'idle') return <button type="button" onClick={() => setStep('writing')} className="mt-3 min-h-11 text-xs text-t4 underline-offset-2 hover:text-t2 hover:underline">Signaler un problème avec cette question</button>;
   return (
-    <div className="mt-3 space-y-3 border-t border-line-soft pt-3">
+    <div className="mt-4 space-y-3">
       <label htmlFor={field} className="block text-xs text-t3">Qu’est-ce qui ne va pas ? (facultatif)</label>
       <textarea id={field} rows={2} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className={cn(fieldClass, 'h-auto py-2 text-sm')} />
       {failure && <p role="alert" className="text-sm text-t1">{failure}</p>}

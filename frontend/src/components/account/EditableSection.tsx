@@ -52,7 +52,7 @@ export default function EditableSection({ id, title, description, summary, child
   }
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-b border-line py-4">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-card bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h2 id={`${id}-title`} className="text-base font-semibold tracking-tight">{title}</h2>
@@ -61,7 +61,7 @@ export default function EditableSection({ id, title, description, summary, child
             : <p className="mt-0.5 truncate text-sm text-t3">{summary}</p>}
         </div>
         {!editing && (
-          <Button type="button" size="sm" variant="quiet" aria-label={`Modifier : ${title}`} onClick={() => { setEditing(true); setSaved(false); }} className="shrink-0">Modifier</Button>
+          <Button type="button" size="sm" variant="secondary" aria-label={`Modifier : ${title}`} onClick={() => { setEditing(true); setSaved(false); }} className="shrink-0">Modifier</Button>
         )}
       </div>
       {saved && !editing && <p role="status" className="mt-2 text-sm text-gold-ink">Enregistré.</p>}

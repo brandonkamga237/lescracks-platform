@@ -36,9 +36,9 @@ interface QuestionCardProps {
 /** One question in its own card: what it asks, what it is worth, then the place to answer. */
 export default function QuestionCard({ id, block, number, answer, answered, flagged, closed, resolveImage, onAnswer, onToggleFlag, onPasteRefused, deposit }: QuestionCardProps) {
   return (
-    <article id={id} aria-label={`Question ${number}`} className={`scroll-mt-20 rounded-card border bg-card p-4 transition-colors sm:p-7 ${answered ? 'border-gold-400/60' : 'border-line-soft'}`}>
+    <article id={id} aria-label={`Question ${number}`} className={`scroll-mt-20 rounded-card bg-card p-4 sm:p-7`}>
       <header className="flex items-center gap-3">
-        <span aria-hidden className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${answered ? 'bg-gold-400 text-black' : 'border border-line-strong text-t1'}`}>
+        <span aria-hidden className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${answered ? 'bg-gold-400 text-black' : 'bg-tint/[0.08] text-t1'}`}>
           {answered ? <Check className="h-5 w-5" /> : number}
         </span>
         <p className="min-w-0 flex-1">
@@ -52,7 +52,7 @@ export default function QuestionCard({ id, block, number, answer, answered, flag
       </header>
       <div className="mt-4 text-t1"><RichText value={block.prompt} resolveImage={resolveImage} /></div>
       {(!closed || (deposit && block.type === 'DEPOSIT')) && (
-        <div className="mt-5 border-t border-line-soft pt-5">
+        <div className="mt-6">
           <AnswerField block={block} answer={answer} onChange={onAnswer} onPasteRefused={onPasteRefused} deposit={deposit} />
         </div>
       )}

@@ -56,7 +56,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
   const linkNames = Object.keys(user.socialLinks ?? {}).map((name) => name.charAt(0).toUpperCase() + name.slice(1)).join(', ');
 
   return (
-    <div className="border-t border-line">
+    <div className="space-y-3">
       <EditableSection id="informations" title="Identité" description="Ton nom tel qu’il apparaît sur LesCracks."
         onCancel={reset}
         onSave={() => {
@@ -98,7 +98,7 @@ export default function ProfileDetails({ user, onSaved }: ProfileDetailsProps) {
               const on = about.interestIds.includes(category.id);
               return <button key={category.id} type="button" aria-pressed={on} disabled={!on && about.interestIds.length >= 10}
                 onClick={() => setAbout({ ...about, interestIds: on ? about.interestIds.filter((id) => id !== category.id) : [...about.interestIds, category.id] })}
-                className={`min-h-9 rounded-full border px-3.5 text-sm transition-colors disabled:opacity-40 ${on ? 'border-gold-400 bg-gold-400 font-medium text-black' : 'border-line-strong text-t2 hover:text-t1'}`}>{category.name}</button>;
+                className={`min-h-9 rounded-full px-3.5 text-sm transition-colors disabled:opacity-40 ${on ? 'bg-gold-400 font-medium text-black' : 'bg-tint/[0.06] text-t2 hover:bg-tint/[0.12] hover:text-t1'}`}>{category.name}</button>;
             })}
           </div>
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { X } from '@/components/icons';
 
-import ArticleRow from '@/components/blog/ArticleRow';
+import ArticleCard from '@/components/blog/ArticleCard';
 import CatalogFilterSheet from '@/components/catalog/CatalogFilterSheet';
 import CatalogFilters from '@/components/catalog/CatalogFilters';
 import ThemeChips from '@/components/catalog/ThemeChips';
@@ -77,10 +77,10 @@ export default function Blog() {
       <SpaceHeader title="Blog" meta={!blog.loading && !blog.error ? `${total} article${total > 1 ? 's' : ''}${filtered ? ' trouvé' + (total > 1 ? 's' : '') : ''}` : undefined} />
 
       {/* One grid: a phone stacks search, filters, results; a wide screen keeps the filters in their own column. */}
-      <Container className="grid gap-x-10 gap-y-5 pb-20 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <Container className="grid gap-x-12 gap-y-6 pb-20 lg:grid-cols-[13rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         {/* On a phone, search and filters stay pinned under the top bar while the list scrolls;
             from a laptop the wrapper dissolves and each part takes its grid place. */}
-        <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-page/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
+        <div className="sticky top-16 z-30 -mx-4 space-y-3 bg-page/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:contents lg:space-y-0">
           <div className="flex min-w-0 gap-2 lg:col-start-2">
             <SearchField value={typed} onChange={setTyped} label="Rechercher un article" className="min-w-0 flex-1" />
             <CatalogFilterSheet
@@ -134,8 +134,12 @@ export default function Blog() {
             )}
             {articles.length > 0 && !blog.error && (
               <div className={cn('transition-opacity', blog.loading && 'opacity-60')}>
-                <ul className="border-t border-line-soft">
-                  {articles.map((article) => <li key={article.id}><ArticleRow article={article} /></li>)}
+                <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:gap-y-12">
+                  {articles.map((article, index) => {
+                    // The latest one opens the page; a search or a later page is read as a plain list.
+                    const lead = index === 0 && page === 1 && !filtered;
+                    return <li key={article.id} className={cn(lead && 'sm:col-span-2')}><ArticleCard article={article} lead={lead} /></li>;
+                  })}
                 </ul>
                 <Pager page={page} totalPages={blog.data?.totalPages ?? 0} onPageChange={(value) => update({ page: value > 1 ? String(value) : undefined })} />
               </div>

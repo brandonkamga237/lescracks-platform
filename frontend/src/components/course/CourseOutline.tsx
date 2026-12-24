@@ -32,8 +32,8 @@ export default function CourseOutline({ courseSlug, lessons, current = null, pro
           return (
             <li key={lesson.slug}>
               <Link to={coursePath(courseSlug, lesson.slug)} aria-current={here ? 'page' : undefined}
-                className={cn('flex min-h-11 items-center gap-3 rounded-control px-2.5 py-2 text-sm transition-colors', here ? 'bg-gold-400/[0.1] text-t1' : 'text-t2 hover:bg-tint/[0.05] hover:text-t1')}>
-                <span aria-hidden="true" className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] tabular-nums', lesson.done ? 'border-gold-400 bg-gold-400 text-black' : here ? 'border-gold-400 text-gold-ink' : 'border-line-strong text-t3')}>
+                className={cn('flex min-h-11 items-center gap-3 rounded-control px-2.5 py-2 text-sm transition-colors', here ? 'bg-tint/[0.07] font-medium text-t1' : 'text-t2 hover:bg-tint/[0.05] hover:text-t1')}>
+                <span aria-hidden="true" className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] tabular-nums', lesson.done ? 'bg-gold-400 text-black' : here ? 'bg-gold-400/20 text-gold-ink' : 'bg-tint/[0.07] text-t3')}>
                   {lesson.done ? <Check className="h-3.5 w-3.5" /> : index + 1}
                 </span>
                 <span className={cn('min-w-0 flex-1 leading-snug', here && 'font-medium')}>{lesson.title}</span>

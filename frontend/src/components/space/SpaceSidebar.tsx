@@ -23,7 +23,7 @@ function SidebarFoot({ member }: { member: boolean }) {
   // An admin reading the site keeps a way back to the back office.
   if (isAdmin) {
     return (
-      <div className="rounded-card border border-line-soft bg-card p-4">
+      <div className="rounded-card bg-card p-4">
         <p className="text-sm font-medium text-t1">Connecté en administrateur</p>
         <p className="mt-1 truncate text-xs text-t3">{name}</p>
         <Button asChild size="sm" className="mt-4 w-full"><Link to="/admin">Administration</Link></Button>
@@ -33,7 +33,7 @@ function SidebarFoot({ member }: { member: boolean }) {
 
   if (!member) {
     return (
-      <div className="rounded-card border border-line-soft bg-card p-4">
+      <div className="rounded-card bg-card p-4">
         <p className="text-sm font-medium text-t1">Ton espace t’attend.</p>
         <p className="mt-1.5 text-xs leading-relaxed text-t3">Inscris-toi aux rendez-vous et garde tes attestations au même endroit.</p>
         <Button asChild size="sm" className="mt-4 w-full"><Link to={`/inscription${back}`}>Rejoindre</Link></Button>
@@ -79,7 +79,7 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
   const { pathname } = useLocation();
 
   return (
-    <aside className="hidden border-r border-line-soft lg:block">
+    <aside className="hidden bg-tint/[0.025] lg:block">
       <div className="sticky top-0 flex h-screen flex-col overflow-y-auto px-4 pb-4 pt-7">
         <Link to="/" aria-label={member ? 'LesCracks, mon espace' : 'LesCracks, accueil'} className="px-3"><LesCracksLogo height={34} className="w-auto" /></Link>
 
@@ -90,7 +90,7 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
               return (
                 <li key={tab.to}>
                   <Link to={tab.to} aria-current={active ? 'page' : undefined}
-                    className={cn(ITEM, active ? 'bg-gold-400/10 font-semibold text-t1' : 'text-t2 hover:bg-tint/[0.05] hover:text-t1')}>
+                    className={cn(ITEM, active ? 'bg-tint/[0.07] font-semibold text-t1' : 'text-t2 hover:bg-tint/[0.05] hover:text-t1')}>
                     <tab.Icon className={cn('h-5 w-5 shrink-0', active ? 'text-gold-ink' : 'text-t4 group-hover:text-t2')} aria-hidden="true" />
                     {tab.label}
                     {tab.soon && <span className="ml-auto rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-ink">Bientôt</span>}
@@ -107,7 +107,7 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
             Groupe WhatsApp
             <ArrowUpRight className="ml-auto h-4 w-4 text-t4" aria-hidden="true" />
           </a>
-          <div className="border-t border-line-soft pt-3"><SidebarFoot member={member} /></div>
+          <div className="pt-1"><SidebarFoot member={member} /></div>
         </div>
       </div>
     </aside>

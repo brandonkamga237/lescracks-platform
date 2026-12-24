@@ -21,7 +21,7 @@ export default function MemberProfile() {
   const data = profile.data;
 
   return (
-    <Container className="pb-16 pt-5 lg:pt-10">
+    <Container className="pb-20 pt-6 lg:pt-12">
       <SEO title={data?.name ?? 'Membre'} url={`/membres/${id}`} noindex description="Un membre de la communauté LesCracks." />
       <div className="max-w-3xl">
         {profile.loading && <Loading label="Chargement du profil…"><Skeleton className="h-48" /></Loading>}
@@ -41,20 +41,20 @@ export default function MemberProfile() {
             {data.links && (
               <ul className="mt-6 flex flex-wrap gap-2">
                 {Object.entries(data.links).map(([platform, url]) => (
-                  <li key={platform}><a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line-strong px-4 text-sm capitalize text-t2 transition-colors hover:border-control hover:text-t1">{platform}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a></li>
+                  <li key={platform}><a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-tint/[0.06] px-4 text-sm capitalize text-t2 transition-colors hover:bg-tint/[0.12] hover:text-t1">{platform}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a></li>
                 ))}
               </ul>
             )}
 
             {data.badges.length > 0 && (
-              <section aria-labelledby="badges-title" className="mt-8">
+              <section aria-labelledby="badges-title" className="mt-12">
                 <h2 id="badges-title" className="mb-3 text-lg font-semibold tracking-tight">Badges</h2>
                 <BadgeList badges={data.badges} />
               </section>
             )}
 
             {data.certificates.length > 0 && (
-              <section aria-labelledby="certificates-title" className="mt-8">
+              <section aria-labelledby="certificates-title" className="mt-12">
                 <h2 id="certificates-title" className="mb-3 text-lg font-semibold tracking-tight">Attestations</h2>
                 <CertificateList certificates={data.certificates} />
               </section>

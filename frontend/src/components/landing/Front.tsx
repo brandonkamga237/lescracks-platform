@@ -70,7 +70,7 @@ export default function Front({ article, loading, nextEvent, isSignedIn }: Front
         {nextEvent && (
           <div>
             <p className="mb-1 text-sm text-t3">Prochain rendez-vous</p>
-            <ul className="border-t border-line"><li><EventRow event={nextEvent} dense /></li></ul>
+            <EventRow event={nextEvent} />
           </div>
         )}
       </div>

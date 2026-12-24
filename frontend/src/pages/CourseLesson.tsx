@@ -74,12 +74,12 @@ export default function CourseLesson() {
         {lesson && (
           <div className="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
             {lines.length > 0 && (
-              <details className="rounded-card border border-line-soft bg-card lg:hidden">
+              <details className="rounded-card bg-card lg:hidden">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm">
                   <span className="font-medium">Leçon {position + 1} sur {lines.length}</span>
                   <span className="flex items-center gap-2 text-t3">{done} terminée{done > 1 ? 's' : ''}<ChevronDown className="h-4 w-4" aria-hidden="true" /></span>
                 </summary>
-                <div className="border-t border-line-soft p-2"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} /></div>
+                <div className="p-2 pt-0"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} /></div>
               </details>
             )}
 
@@ -97,12 +97,12 @@ export default function CourseLesson() {
                 <RichText value={lesson.body} className="mt-8" />
               </QuestionRefContext.Provider>
 
-              {failure && <p role="alert" className="mt-6 rounded-card border border-error/40 p-4 text-sm text-t1">{failure}</p>}
+              {failure && <p role="alert" className="mt-6 rounded-card bg-error/10 p-4 text-sm text-t1">{failure}</p>}
 
-              <nav aria-label="Navigation du cours" className="mt-12 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+              <nav aria-label="Navigation du cours" className="mt-16 grid gap-4 sm:grid-cols-2">
                 {lesson.previous
                   ? (
-                    <Link to={coursePath(slug, lesson.previous.slug)} className="group rounded-card border border-line-soft bg-card p-4 transition-colors hover:border-gold-400/40">
+                    <Link to={coursePath(slug, lesson.previous.slug)} className="group rounded-card bg-card p-4 transition-colors hover:bg-tint/[0.08]">
                       <span className="flex items-center gap-1.5 text-xs text-t4"><ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />Précédente</span>
                       <span className="mt-1 block font-medium leading-snug transition-colors group-hover:text-gold-ink">{lesson.previous.title}</span>
                     </Link>
@@ -110,20 +110,20 @@ export default function CourseLesson() {
                   : <span className="hidden sm:block" />}
                 {canFinish
                   ? (
-                    <div className="flex flex-col justify-center rounded-card border border-gold-400/40 bg-gold-400/[0.06] p-4">
+                    <div className="flex flex-col justify-center rounded-card bg-gold-400/10 p-4">
                       <Button type="button" size="lg" disabled={finishing} onClick={() => void finish()}>{lesson.next ? 'Terminer et continuer' : 'Terminer la leçon'}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
                       {lesson.next && <span className="mt-2 text-center text-xs text-t3">Suivante : {lesson.next.title}</span>}
                     </div>
                   )
                   : lesson.next
                     ? (
-                      <Link to={coursePath(slug, lesson.next.slug)} className={`group rounded-card border p-4 text-right transition-colors hover:border-gold-400/60 ${lesson.done || lesson.questions.length === 0 ? 'border-gold-400/40 bg-gold-400/[0.06]' : 'border-line-soft bg-card'}`}>
+                      <Link to={coursePath(slug, lesson.next.slug)} className={`group rounded-card p-4 text-right transition-colors ${lesson.done || lesson.questions.length === 0 ? 'bg-gold-400/10 hover:bg-gold-400/20' : 'bg-card hover:bg-tint/[0.08]'}`}>
                         <span className="flex items-center justify-end gap-1.5 text-xs text-t4">Suivante<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
                         <span className="mt-1 block font-medium leading-snug transition-colors group-hover:text-gold-ink">{lesson.next.title}</span>
                       </Link>
                     )
                     : (
-                      <Link to={coursePath(slug)} className="group rounded-card border border-line-soft bg-card p-4 text-right transition-colors hover:border-gold-400/40">
+                      <Link to={coursePath(slug)} className="group rounded-card bg-card p-4 text-right transition-colors hover:bg-tint/[0.08]">
                         <span className="text-xs text-t4">Fin du cours</span>
                         <span className="mt-1 block font-medium leading-snug transition-colors group-hover:text-gold-ink">Retour au cours</span>
                       </Link>
