@@ -65,7 +65,7 @@ export default function SiteShell() {
           <Suspense fallback={<ContentLoading />}><Outlet /></Suspense>
         </main>
         {!member && <SignupNudge />}
-        <footer className="border-t border-line-soft px-4 py-2 text-t4 sm:px-8 lg:py-3">
+        <footer className="px-4 py-4 text-t4 sm:px-8 lg:py-5">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p className="flex flex-wrap items-center gap-x-3 text-xs sm:gap-x-6 sm:text-[13px]">
             <span>© {new Date().getFullYear()} LesCracks</span>
