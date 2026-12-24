@@ -29,21 +29,20 @@ export default function Surprise() {
     if (next) track('Surprise, entrée');
     remember(next);
     setInside(next);
-    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   return (
     <>
       <SEO title="Une surprise" description="Une porte, un veilleur, et une heure à attendre." url="/surprise" noindex />
-      <main id="main-content" className="min-h-[100dvh] bg-yule-night">
+      <main id="main-content" className="h-[100dvh] overflow-hidden bg-yule-night">
         {!moment && failed && (
-          <div role="alert" className="flex min-h-[100dvh] flex-col items-center justify-center px-6 text-center font-geist text-yule-snow">
+          <div role="alert" className="flex h-full flex-col items-center justify-center px-6 text-center font-geist text-yule-snow">
             <p className="text-lg font-semibold">La porte ne répond pas pour le moment.</p>
             <Button type="button" className="mt-6" onClick={refresh}>Réessayer</Button>
           </div>
         )}
         {moment && (moment.phase === 'OPEN' && inside
-          ? <Suspense fallback={<div role="status" aria-label="Chargement" className="min-h-[100dvh] bg-yule-night" />}><Collection source={EVENT_SOURCE} moment={moment} onReplay={() => go(false)} /></Suspense>
+          ? <Suspense fallback={<div role="status" aria-label="Chargement" className="h-full bg-yule-night" />}><Collection source={EVENT_SOURCE} moment={moment} onReplay={() => go(false)} /></Suspense>
           : <DoorScene moment={moment} onEnter={() => go(true)} />)}
       </main>
     </>
