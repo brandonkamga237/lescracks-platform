@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { AdminModal } from '@/components/admin/AdminTable';
+
 const EXAMPLE = `? Que fait git stash ?
 - Supprime les modifications
 + Les met de côté, sans commit

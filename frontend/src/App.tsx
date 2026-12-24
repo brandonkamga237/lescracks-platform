@@ -66,8 +66,7 @@ const AdminExams = lazy(() => import('@/pages/admin/AdminExams'));
 const AdminCourses = lazy(() => import('@/pages/admin/AdminCourses'));
 const AdminExamPreview = lazy(() => import('@/pages/admin/AdminExamPreview'));
 const AdminExamWorkspace = lazy(() => import('@/pages/admin/AdminExamWorkspace'));
-const AdminCourseEditor = lazy(() => import('@/pages/admin/AdminCourseEditor'));
-const AdminCourseStatistics = lazy(() => import('@/pages/admin/AdminCourseStatistics'));
+const AdminCourseWorkspace = lazy(() => import('@/pages/admin/AdminCourseWorkspace'));
 const AdminLessonEditor = lazy(() => import('@/pages/admin/AdminLessonEditor'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const ArticleStudio = lazy(() => import('@/pages/admin/ArticleStudio'));
@@ -229,8 +228,7 @@ function AppRoutes() {
         <Route path="contenus/opportunites" element={<AdminOpportunities />} />
         <Route path="contenus/commentaires" element={<AdminComments />} />
         <Route path="cours" element={<AdminCourses />} />
-        <Route path="cours/:id" element={<AdminCourseEditor />} />
-        <Route path="cours/:id/statistiques" element={<AdminCourseStatistics />} />
+        <Route path="cours/:id/:section?" element={<AdminCourseWorkspace />} />
         <Route path="cours/:id/lecons/:lessonId" element={<AdminLessonEditor />} />
         <Route path="examens" element={<AdminExams />} />
         <Route path="examens/:id/:section?/:item?" element={<AdminExamWorkspace />} />
