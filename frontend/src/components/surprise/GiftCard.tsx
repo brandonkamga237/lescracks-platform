@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 
 import { Check, Download } from '@/components/icons';
@@ -15,10 +14,8 @@ const PAPERS = [
 ];
 
 /** The paper around a gift, torn open down the middle the first time it is seen. */
-function Wrapping({ turn }: { turn: number }) {
-  const [gone, setGone] = useState(false);
+function Wrapping({ turn, onTorn }: { turn: number; onTorn: () => void }) {
   const { paper, ribbon, bow } = PAPERS[turn % PAPERS.length];
-  if (gone) return null;
   const delay = 0.35 + (turn % 5) * 0.12;
   const half = (side: 'left' | 'right') => (
     <motion.span variants={{ wrapped: { x: 0, rotate: 0 }, open: { x: side === 'left' ? '-108%' : '108%', rotate: side === 'left' ? -9 : 9, transition: { duration: 0.85, delay, ease: [0.6, 0, 0.3, 1] } } }}
@@ -29,7 +26,7 @@ function Wrapping({ turn }: { turn: number }) {
     </motion.span>
   );
   return (
-    <motion.span aria-hidden="true" className="absolute inset-0 motion-reduce:hidden" initial="wrapped" whileInView="open" viewport={{ once: true, amount: 0.35 }} onAnimationComplete={(name) => { if (name === 'open') setGone(true); }}>
+    <motion.span aria-hidden="true" className="absolute inset-0 z-20 motion-reduce:hidden" initial="wrapped" whileInView="open" viewport={{ once: true, amount: 0.35 }} onAnimationComplete={(name) => { if (name === 'open') onTorn(); }}>
       {half('left')}
       {half('right')}
       {/* Centred by its parent: the motion writes its own transform. */}
@@ -49,30 +46,28 @@ interface GiftCardProps {
   cover: string;
   /** Its place on the page: neighbours are wrapped differently, and open one after the other. */
   turn: number;
+  wrapped: boolean;
+  onTorn: () => void;
   taken: boolean;
   onOpen: () => void;
   onTake: () => void;
 }
 
-export default function GiftCard({ item, cover, turn, taken, onOpen, onTake }: GiftCardProps) {
+export default function GiftCard({ item, cover, turn, wrapped, onTorn, taken, onOpen, onTake }: GiftCardProps) {
   return (
     <article className="group relative flex flex-col">
       <div className="relative aspect-[3/4] overflow-hidden rounded-card shadow-float transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
         <GiftCover item={item} src={cover} />
-        <Wrapping turn={turn} />
-      </div>
-      <div className="mt-3.5 flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-semibold leading-snug tracking-normal text-yule-snow sm:text-base">
-            <button type="button" onClick={onOpen} className="line-clamp-3 text-left [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-card focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-gold-400">{item.title}</button>
-          </h3>
-          <p className="mt-1 text-[13px] text-yule-frost">{taken ? 'Déjà pris' : `${KIND_LABELS[item.kind]} · ${fileSize(item.size)}`}</p>
-        </div>
         <button type="button" onClick={onTake} aria-label={`Télécharger ${item.title}`} title="Télécharger"
-          className={cn('relative z-10 -mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors [@media(pointer:fine)]:h-9 [@media(pointer:fine)]:w-9', taken ? 'text-yule-lamp hover:bg-yule-snow/10' : 'bg-yule-snow/10 text-yule-snow hover:bg-gold-400 hover:text-black')}>
+          className={cn('absolute bottom-1.5 right-1.5 z-10 grid h-9 w-9 place-items-center rounded-full bg-yule-night/85 transition-colors before:absolute before:-inset-1.5 hover:bg-gold-400 hover:text-black sm:h-10 sm:w-10', taken ? 'text-yule-lamp' : 'text-yule-snow')}>
           {taken ? <Check className="h-5 w-5" aria-hidden /> : <Download className="h-[18px] w-[18px]" aria-hidden />}
         </button>
+        {wrapped && <Wrapping turn={turn} onTorn={onTorn} />}
       </div>
+      <h3 className="mt-2 text-[13px] font-semibold leading-[1.3] tracking-normal text-yule-snow sm:mt-2.5 sm:text-[15px]">
+        <button type="button" onClick={onOpen} className="line-clamp-2 text-left [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-card focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-gold-400">{item.title}</button>
+      </h3>
+      <p className="mt-0.5 truncate text-xs text-yule-frost sm:text-[13px]">{taken ? 'Déjà pris' : `${KIND_LABELS[item.kind]} · ${fileSize(item.size)}`}</p>
     </article>
   );
 }
