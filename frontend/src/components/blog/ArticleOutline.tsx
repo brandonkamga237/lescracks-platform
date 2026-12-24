@@ -45,12 +45,12 @@ export default function ArticleOutline({ body, placement }: ArticleOutlineProps)
   }
 
   return (
-    <details className="group mb-8 rounded-card border border-line xl:hidden">
+    <details className="group mb-8 rounded-card bg-card xl:hidden">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium text-t1 [&::-webkit-details-marker]:hidden">
         Au sommaire ({titles.length} parties)
         <ChevronDown className="h-4 w-4 shrink-0 text-t4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
       </summary>
-      <SectionLinks titles={titles} className="border-t border-line-soft px-4 py-2" />
+      <SectionLinks titles={titles} className="px-4 pb-3" />
     </details>
   );
 }

@@ -47,7 +47,7 @@ export default function Unsubscribe() {
               {state === 'busy' ? 'Désabonnement…' : 'Me désabonner'}
             </Button>
           )}
-          <p className="mt-8 border-t border-line pt-6 text-center text-sm"><Link to="/blog" className="font-medium text-gold-ink underline-offset-4 hover:underline">Lire le blog</Link></p>
+          <p className="mt-8 text-center text-sm"><Link to="/blog" className="font-medium text-gold-ink underline-offset-4 hover:underline">Lire le blog</Link></p>
         </AuthCard>
       </div>
     </AuthShell>

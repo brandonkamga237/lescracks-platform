@@ -94,7 +94,7 @@ function CommentItem({ comment, canInteract, onReply, onChanged }: CommentItemPr
   const [error, setError] = useState('');
 
   if (comment.removed || !comment.author) {
-    return <p id={`commentaire-${comment.id}`} className="rounded-lg border border-dashed border-line-soft px-4 py-3 text-sm italic text-t4">Ce commentaire a été retiré.</p>;
+    return <p id={`commentaire-${comment.id}`} className="rounded-card bg-tint/[0.04] px-4 py-3 text-sm italic text-t4">Ce commentaire a été retiré.</p>;
   }
   const author = comment.author;
 
@@ -149,7 +149,7 @@ function CommentItem({ comment, canInteract, onReply, onChanged }: CommentItemPr
         )}
 
         {mode === 'delete' && (
-          <div role="group" aria-label="Confirmer la suppression" className="mt-2 flex flex-wrap items-center gap-3 rounded-lg border border-line-soft bg-noir-900 p-3 text-sm text-t2">
+          <div role="group" aria-label="Confirmer la suppression" className="mt-2 flex flex-wrap items-center gap-3 rounded-card bg-tint/[0.05] p-3 text-sm text-t2">
             Supprimer ce commentaire ?
             <button type="button" disabled={busy} onClick={() => void run(() => api.deleteComment(comment.id), 'view', 'La suppression a échoué.')}
               className="font-medium text-error-ink underline-offset-4 hover:underline disabled:opacity-50">Supprimer</button>
@@ -159,7 +159,7 @@ function CommentItem({ comment, canInteract, onReply, onChanged }: CommentItemPr
 
         {mode === 'report' && (
           <form onSubmit={(event) => { event.preventDefault(); void run(() => api.reportComment(comment.id, reason.trim() || undefined), 'reported', 'Le signalement a échoué.'); }}
-            className="mt-2 space-y-3 rounded-lg border border-line-soft bg-noir-900 p-3">
+            className="mt-2 space-y-3 rounded-card bg-tint/[0.05] p-3">
             <label className="block text-sm text-t2">Pourquoi le signaler ? <span className="text-t4">(facultatif)</span>
               <input maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Spam, propos blessants, hors sujet…" className="input mt-2" />
             </label>
@@ -226,7 +226,7 @@ export default function ArticleComments({ resourceId, returnPath, articleSlug, k
         ) : isAdmin ? (
           <p className="text-sm text-t3">Les commentaires se modèrent depuis l’administration.</p>
         ) : (
-          <div className="rounded-lg border border-line-soft bg-card p-5">
+          <div className="rounded-card bg-card p-5">
             <p className="text-sm text-t2">Connecte-toi pour poser une question ou partager ton expérience.</p>
             <Button type="button" onClick={() => signIn(returnPath)} className="mt-4">Se connecter pour commenter</Button>
           </div>
@@ -248,7 +248,7 @@ export default function ArticleComments({ resourceId, returnPath, articleSlug, k
                 <li key={comment.id}>
                   <CommentItem comment={comment} canInteract={member} onReply={answer} onChanged={threads.reload} />
                   {(replies.length > 0 || replyingTo === comment.id) && (
-                    <ol className="ml-[18px] mt-4 space-y-5 border-l border-line-soft pl-5 sm:pl-7">
+                    <ol className="ml-[18px] mt-4 space-y-5 pl-5 sm:pl-7">
                       {replies.map((reply) => (
                         <li key={reply.id}><CommentItem comment={reply} canInteract={member} onReply={answer} onChanged={threads.reload} /></li>
                       ))}

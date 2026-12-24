@@ -9,7 +9,7 @@ export const THEME_LABELS: Record<ThemePreference, string> = { system: 'Appareil
 export const THEME_KEY = 'lc:ui:theme';
 export const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
-const PAGE_COLOUR: Record<Theme, string> = { dark: '#15171c', light: '#fafaf8' };
+const PAGE_COLOUR: Record<Theme, string> = { dark: '#15171c', light: '#f3f3ef' };
 
 /** Screens a candidate sees, previewed from the back office: they follow the reader like the public pages. */
 const CANDIDATE_SCREEN = /^\/admin\/examens\/\d+\/apercu\/?$/;

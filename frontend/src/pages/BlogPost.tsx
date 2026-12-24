@@ -42,7 +42,7 @@ function Heart({ filled }: { filled: boolean }) {
 
 const COUNT = 'rounded-full bg-tint/10 px-2 py-0.5 text-xs tabular-nums text-t2';
 // One of the three equal buttons of the phone bar: icon and short label on one line, never wider than its cell.
-const BAR_BUTTON = 'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border px-2 text-[13px] font-medium transition-colors disabled:opacity-50';
+const BAR_BUTTON = 'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-control px-2 text-[13px] font-medium transition-colors disabled:opacity-50';
 
 /** An article: title and reading time up front, the text in a reading column, reactions beside it. */
 export default function BlogPost() {
@@ -119,7 +119,7 @@ export default function BlogPost() {
           <ReadingProgress target={sheet} />
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
             {/* Edge to edge on a phone: a margin around the sheet would narrow the line for nothing. */}
-            <div ref={sheet} data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-card sm:border sm:border-line-soft sm:px-8 sm:py-8">
+            <div ref={sheet} data-palette={palette} data-text-size={textSize} className="-mx-4 min-w-0 px-4 py-5 sm:mx-0 sm:max-w-[46rem] sm:rounded-card sm:px-8 sm:py-8">
               <header className="pb-6">
                 {loaded.categoryName && <p className="text-sm font-medium text-gold-ink">{loaded.categoryName}</p>}
                 <h1 className="mt-2 break-words text-[1.75rem] font-bold leading-tight tracking-tight text-t1 sm:text-4xl">{loaded.title}</h1>
@@ -135,22 +135,22 @@ export default function BlogPost() {
                   : <ArticleCover size="spotlight" />}
               </div>
               <p className="mt-8 whitespace-pre-line break-words text-lg font-medium leading-relaxed text-t1">{loaded.description}</p>
-              <hr className="my-8 border-line" />
+              <div className="h-8" />
               <ArticleOutline body={loaded.body} placement="column" />
               <ArticleRenderer article={loaded} />
               <ReadMarker event="Article lu en entier" data={{ article: loaded.slug ?? String(loaded.id) }} />
               {loaded.tags.length > 0 && (
                 <ul aria-label="Sujets abordés" className="mt-12 flex flex-wrap gap-2">
-                  {loaded.tags.map((tag) => <li key={tag} className="rounded-full border border-line px-3 py-1.5 text-sm text-t3">{tag}</li>)}
+                  {loaded.tags.map((tag) => <li key={tag} className="rounded-full bg-tint/[0.06] px-3 py-1.5 text-sm text-t3">{tag}</li>)}
                 </ul>
               )}
             </div>
 
             <div className="space-y-8 lg:sticky lg:top-6">
             <ArticleOutline body={loaded.body} placement="margin" />
-            <aside ref={actions} aria-label="Réagir à l’article" className="rounded-card border border-line-soft bg-card p-5">
+            <aside ref={actions} aria-label="Réagir à l’article" className="rounded-card bg-card p-5">
               <p className="text-sm leading-relaxed text-t3">Cet article t’a aidé ? Fais-le savoir, ou envoie-le à quelqu’un qui en a besoin.</p>
-              <Button type="button" variant="secondary" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'border-gold-400/50 bg-gold-400/10 text-t1')}>
+              <Button type="button" variant="secondary" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked} className={cn('mt-5 w-full', liked && 'bg-gold-400/20 text-t1')}>
                 <Heart filled={liked} />{liked ? 'Coup de cœur envoyé' : 'Coup de cœur'}{likeCount > 0 && <span className={COUNT}>{likeCount}</span>}
               </Button>
               <Button type="button" variant="secondary" onClick={goToDiscussion} className="mt-3 w-full">
@@ -170,10 +170,10 @@ export default function BlogPost() {
           <StickyActionBar anchor={actions} startAfter={cover} label="Réagir à l’article" phoneOnly yieldsWhileReading>
             <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
               <button type="button" onClick={() => void toggleLike()} disabled={liking} aria-pressed={liked}
-                className={cn(BAR_BUTTON, liked ? 'border-gold-400/40 bg-gold-400/15 text-t1' : 'border-line bg-tint/[0.04] text-t1 hover:text-t1')}>
+                className={cn(BAR_BUTTON, liked ? 'bg-gold-400/20 text-t1' : 'bg-tint/[0.07] text-t1')}>
                 <Heart filled={liked} /><span className="truncate">{likeCount > 0 ? likeCount : 'J’aime'}</span><span className="sr-only"> coup de cœur</span>
               </button>
-              <button type="button" onClick={goToDiscussion} className={cn(BAR_BUTTON, 'border-line bg-tint/[0.04] text-t1 hover:text-t1')}>
+              <button type="button" onClick={goToDiscussion} className={cn(BAR_BUTTON, 'bg-tint/[0.07] text-t1')}>
                 <MessageCircle className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" /><span className="truncate">{commentCount > 0 ? commentCount : 'Avis'}</span><span className="sr-only">{commentCount > 0 ? ' commentaires' : ' : commenter'}</span>
               </button>
               <ShareButton title={loaded.title} path={articlePath(loaded)} label="Partager" variant="primary" className="min-w-0 [&>button]:min-h-11 [&>button]:px-2 [&>button]:text-[13px]" />

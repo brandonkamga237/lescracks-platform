@@ -92,14 +92,14 @@
   :root[data-theme='light'] {
     color-scheme: light;
 
-    --page: 250 250 248;
+    --page: 243 243 239;
     --tint: 23 25 28;
     --shadow-float: 0 16px 40px -18px rgb(23 25 28 / 0.22);
     --scrim: rgb(23 25 28 / 0.45);
-    --background: #fafaf8;
+    --background: #f3f3ef;
     --foreground: #17191c;
     --popover: #ffffff;
-    --muted: #f0f0ec;
+    --muted: #e9e9e4;
 
     --success-ink: #126948;
     --error-ink: #b02418;
@@ -119,11 +119,11 @@
     --line-strong: #c9c9c1;
     --control-border: #868c94;
 
-    --surface-0: #fafaf8;
+    --surface-0: #f3f3ef;
     --surface-1: #ffffff;
     --surface-2: #ffffff;
-    --surface-3: #f0f0ec;
-    --surface-4: #e3e3de;
+    --surface-3: #e9e9e4;
+    --surface-4: #dddcd6;
     --card: #ffffff;
 
     --tone-note: 29 90 160;

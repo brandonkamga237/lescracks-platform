@@ -46,7 +46,7 @@ export default function Formations() {
       <SpaceHeader title="Cours" meta={<TypeTag kind="course">Bientôt</TypeTag>} lead="Les cours sont en préparation : des parcours complets, leçon après leçon." />
 
       <Container className="pb-24">
-        <div className="max-w-md border-t border-line pt-6">
+        <div className="max-w-md">
           <h2 className="text-lg font-semibold tracking-tight">Sois prévenu à leur ouverture.</h2>
           {state === 'done' && <Notice tone="info" className="mt-5">{isSignedIn ? 'C’est noté : tu recevras l’annonce par email.' : 'Presque fini : confirme ton adresse avec le lien reçu par email.'}</Notice>}
           {state !== 'done' && isAdmin && <p className="mt-4 text-sm text-t3">L’annonce partira par la newsletter.</p>}

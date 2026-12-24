@@ -8,7 +8,6 @@ import type { ExamCardItem } from '@/services/types';
 
 interface ExamRowProps {
   exam: ExamCardItem;
-  dense?: boolean;
   /** Says « Examen » above the title, for a list that mixes kinds. */
   mixed?: boolean;
 }
@@ -16,10 +15,10 @@ interface ExamRowProps {
 const FACT = 'inline-flex items-center gap-1.5 tabular-nums';
 
 /** An exam in a list: what it asks you to prove, how long it lasts, what passes it and who already sat it. */
-export default function ExamRow({ exam, dense, mixed = false }: ExamRowProps) {
+export default function ExamRow({ exam, mixed = false }: ExamRowProps) {
   const people = participantsLabel(exam.participants);
   return (
-    <CatalogRow to={examPath(exam.slug)} title={exam.title} summary={exam.summary} dense={dense}
+    <CatalogRow to={examPath(exam.slug)} title={exam.title} summary={exam.summary}
       label={mixed ? ['Examen', exam.theme].filter(Boolean).join(' · ') : exam.theme}
       cover={<ExamCover src={exam.cover} />}
       facts={(

@@ -18,8 +18,8 @@ const PROVIDER_LABEL = { LOCAL: 'Email et mot de passe', GOOGLE: 'Google', GITHU
 type IdentityProvider = Exclude<AuthProvider, 'LOCAL'>;
 const IDENTITY_PROVIDERS: IdentityProvider[] = ['GOOGLE', 'GITHUB'];
 
-const PART = 'border-b border-line py-5';
-const ROW = 'flex items-center justify-between gap-4 min-h-12 border-t border-line-soft';
+const PART = 'rounded-card bg-card p-4 sm:p-5';
+const ROW = 'flex items-center justify-between gap-4 min-h-12';
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
 function Heading({ id, title, text }: { id: string; title: string; text: string }) {
@@ -117,8 +117,8 @@ export default function Security() {
       <SEO title="Sécurité" description="Ton mot de passe et tes méthodes de connexion LesCracks." url="/profil/securite" />
       <AccountHeader />
 
-      <Container className="pb-16">
-        <div className="max-w-3xl">
+      <Container className="pb-20 pt-6">
+        <div className="max-w-3xl space-y-3">
         <section aria-labelledby="password-title" className={PART}>
           <div className="flex items-start justify-between gap-4">
             <Heading id="password-title" title="Mot de passe" text={local ? 'Change-le quand tu le souhaites.' : 'Ton compte est lié à un fournisseur externe : le mot de passe se gère chez lui.'} />

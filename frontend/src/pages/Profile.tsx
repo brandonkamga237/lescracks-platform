@@ -67,10 +67,10 @@ export default function Profile() {
       </AccountHeader>
 
       {/* On a phone: what to edit, what was earned, then the settings. On a wide screen the proofs stand beside. */}
-      <Container className="grid gap-x-12 gap-y-8 pb-16 pt-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+      <Container className="grid gap-x-12 gap-y-3 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0">
           {user && user.completion < 100 && user.missing.length > 0 && (
-            <div className="mb-3">
+            <div className="mb-6">
               <p className="text-sm text-t3">
                 Profil complété à {user.completion} %. Il manque : {user.missing.map((field) => FIELD_LABEL[field].toLocaleLowerCase('fr')).join(', ')}.{' '}
                 <a href={`#${SECTION_OF[user.missing[0]] ?? 'informations'}`} className="inline-flex items-center gap-1 text-gold-ink underline-offset-4 hover:underline">Compléter<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></a>
@@ -79,7 +79,7 @@ export default function Profile() {
             </div>
           )}
             {user ? <ProfileDetails user={user} onSaved={refresh} /> : (
-            <section className="border-y border-line py-4">
+            <section className="rounded-card bg-card p-5">
               <div className="flex items-start gap-3 text-sm leading-relaxed text-t3">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
                 <p>{isAdmin ? 'Tu utilises un compte administrateur. La gestion des contenus se fait dans l’administration.' : 'Tu es connecté avec un fournisseur externe. Ton identité se gère chez lui.'}</p>
@@ -90,16 +90,16 @@ export default function Profile() {
         </div>
 
         <aside id="preuves" aria-label="Ce que tu as obtenu" className="grid min-w-0 scroll-mt-24 content-start gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          {issued.length > 0 && <DashSection panel id="certificates-title" title="Mes attestations"><div className="-mb-2 mt-1"><CertificateList certificates={issued} /></div></DashSection>}
+          {issued.length > 0 && <DashSection panel id="certificates-title" title="Mes attestations"><div><CertificateList certificates={issued} /></div></DashSection>}
           {!!badges.data?.length && <DashSection panel id="badges-title" title="Mes badges"><div className="mt-3"><BadgeList badges={badges.data} /></div></DashSection>}
-          {past.length > 0 && <DashSection panel id="past-title" title="Tes rendez-vous passés"><ul className="-mb-2 mt-1 [&>li:last-child>a]:border-b-0">{past.map((event) => <li key={event.id}><MyEventRow event={event} tense="past" /></li>)}</ul></DashSection>}
+          {past.length > 0 && <DashSection panel id="past-title" title="Tes rendez-vous passés"><ul>{past.map((event) => <li key={event.id}><MyEventRow event={event} tense="past" /></li>)}</ul></DashSection>}
           {user && mine.data && certificates.data && badges.data && issued.length + badges.data.length + past.length === 0 && (
-            <p className="rounded-card border border-line-soft bg-card p-4 text-sm leading-relaxed text-t3">Tes certificats, tes attestations et tes badges s’afficheront ici.</p>
+            <p className="rounded-card bg-card p-4 text-sm leading-relaxed text-t3">Tes certificats, tes attestations et tes badges s’afficheront ici.</p>
           )}
         </aside>
 
-        <section aria-label="Réglages" className="min-w-0 space-y-4 lg:col-start-1">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <section aria-label="Réglages" className="min-w-0 space-y-3 lg:col-start-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-card p-4 sm:p-5">
             <h2 className="text-base font-semibold tracking-tight">Thème</h2>
             <ThemeChoice />
           </div>

@@ -54,15 +54,23 @@ paths:
   `quiet`); `.btn-primary` and `.btn-secondary` belong to the back office. Fields are `.input`
   or `TextField`. An empty list is an `EmptyState` (a true sentence and a way out, no icon), a
   failure an `ErrorState` with its retry, a wait a `Loading` of placeholders in the content's shape
-- Two shapes carry most pages: a catalogue is `catalog/CatalogLayout` around `CatalogRow` lines
+- Two shapes carry most pages: a catalogue is `catalog/CatalogLayout` around `CatalogRow` cards
   (its filters appear only when they separate something), and a course, an exam or a rendez-vous
   is a `layout/DetailLayout`, read on the left, act in the side card. The way back to a list is
   `ui/back-link`, on a wide screen only: a phone has it in the top bar
 - Controls use `rounded-control`, cards `rounded-card`; `rounded-full` is for chips and avatars
-- Inside the platform, design for the phone first: compact page headers, a catalogue is a list
-  of lines (`ArticleRow`), a card only for something browsed by sight, filters in a bottom sheet
-  rather than a row that hides most of them, a sticky search, and data keyed in `useApi` so a
-  page comes back at once
+- Inside the platform, design for the phone first: compact page headers, filters in a bottom
+  sheet rather than a row that hides most of them, a sticky search, and data keyed in `useApi` so
+  a page comes back at once. Articles are browsed by their covers (`ArticleCard`); `ArticleRow` is
+  for a short list beside something else
+- No decorative line in the platform: no divider between rows, no outline around a card. Blocks
+  are told apart by space and by their ground (`bg-card`, `bg-tint/N`). A border is kept for what
+  it says: a field, a chosen answer, a table or a figure inside an article
+- `ui/lead-panel`, the gold block joined to a dark panel like the logo, holds the one thing that
+  matters on a screen: once per screen
+- What announces or suggests (a reminder, a course to try, a notice) carries a `DismissButton` and
+  `useSnooze`: it goes away for a few days, never for good. What is under way for the member (an
+  open exam, a course begun, a registration) has no cross
 - The site installs as an app (PWA): `public/site.webmanifest`, and `public/sw.js`, which only
   answers failed page loads with `offline.html` and must never cache the bundles. Phones still in
   the browser are invited to install by `components/install/` (`InstallAppBanner`,

@@ -31,7 +31,7 @@ function Quiz({ block, answer, onChange }: AnswerFieldProps) {
     <fieldset className="space-y-2">
       <legend className="mb-2 text-sm text-t3">{single ? 'Une seule bonne réponse.' : 'Plusieurs réponses possibles : coche tout ce qui te semble juste.'}</legend>
       {block.options.map((option, index) => (
-        <label key={index} className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 transition-colors ${chosen.includes(index) ? 'border-gold-400 bg-gold-400/10' : 'border-line-strong hover:border-control'}`}>
+        <label key={index} className={`flex cursor-pointer items-center gap-3 rounded-control border px-3.5 py-3 transition-colors ${chosen.includes(index) ? 'border-gold-400 bg-gold-400/10' : 'border-transparent bg-tint/[0.05] hover:bg-tint/[0.09]'}`}>
           <input type={single ? 'radio' : 'checkbox'} name={block.id} checked={chosen.includes(index)} className="h-4 w-4 shrink-0 accent-gold-400"
             onChange={() => onChange(single ? [index] : chosen.includes(index) ? chosen.filter((other) => other !== index) : [...chosen, index])} />
           <span className="min-w-0 text-t1 [overflow-wrap:anywhere]">{option}</span>
@@ -68,7 +68,7 @@ function Order({ block, answer, onChange }: AnswerFieldProps) {
       <p className="text-sm text-t3">Range les étapes avec les flèches, de la première à la dernière.</p>
       <ol className="space-y-2">
         {order.map((position, index) => (
-          <li key={position} className="flex items-center gap-3 rounded-lg border border-line px-3.5 py-2">
+          <li key={position} className="flex items-center gap-3 rounded-control bg-tint/[0.05] px-3.5 py-2">
             <span className="w-5 shrink-0 font-mono text-sm text-t4">{index + 1}</span>
             <span className="min-w-0 flex-1 text-t1 [overflow-wrap:anywhere]">{block.options[position]}</span>
             <button type="button" className={small} disabled={index === 0} onClick={() => onChange(moved(order, index, -1))} aria-label={`Monter « ${block.options[position]} »`}><ChevronUp className="h-4 w-4" aria-hidden /></button>

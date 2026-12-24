@@ -18,5 +18,5 @@ export default function MyProofs() {
     held > 0 ? `${held} certificat${held > 1 ? 's' : ''}` : null,
     earned > 0 ? `${earned} badge${earned > 1 ? 's' : ''}` : null,
   ].filter(Boolean).join(' et ');
-  return <PanelLink to="/profil#preuves" Icon={Award} title={title}>Retrouve-les et partage leur lien.</PanelLink>;
+  return <PanelLink to="/profil#preuves" Icon={Award} title={title} snooze={{ name: `proofs-${held}-${earned}` }}>Retrouve-les et partage leur lien.</PanelLink>;
 }

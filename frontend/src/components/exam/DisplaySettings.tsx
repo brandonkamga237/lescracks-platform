@@ -10,7 +10,7 @@ interface DisplaySettingsProps {
   className?: string;
 }
 
-const STEP = 'flex h-10 w-11 items-center justify-center rounded-control border border-line text-t2 transition-colors hover:text-t1 disabled:opacity-40';
+const STEP = 'flex h-10 w-11 items-center justify-center rounded-control bg-tint/[0.06] text-t2 transition-colors hover:text-t1 disabled:opacity-40';
 
 /** Theme and text size behind one button. The open panel is a full-width row of the wrapping bar it sits in. */
 export default function DisplaySettings({ size, onSizeChange, className }: DisplaySettingsProps) {
@@ -19,7 +19,7 @@ export default function DisplaySettings({ size, onSizeChange, className }: Displ
   return (
     <>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Affichage : thème et taille du texte"
-        className={cn('flex h-11 min-w-11 items-center justify-center rounded-control border border-line text-sm font-medium text-t2 transition-colors hover:text-t1 [@media(pointer:fine)]:h-9 [@media(pointer:fine)]:min-w-9', className)}>
+        className={cn('flex h-11 min-w-11 items-center justify-center rounded-control bg-tint/[0.06] text-sm font-medium text-t2 transition-colors hover:text-t1 [@media(pointer:fine)]:h-9 [@media(pointer:fine)]:min-w-9', className)}>
         Aa
       </button>
       {open && (

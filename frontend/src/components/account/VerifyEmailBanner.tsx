@@ -45,7 +45,7 @@ export default function VerifyEmailBanner() {
 
   // One line on a phone: the address is already known to the member, the action is what matters.
   return (
-    <div role="status" className="border-b border-gold-400/20 bg-gold-400/[0.06] px-4 py-2 text-sm text-t2 sm:px-8">
+    <div role="status" className="bg-gold-400/10 px-4 py-2 text-sm text-t2 sm:px-8">
       <div className="flex items-center gap-3">
         <MailCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-ink" />
         <p className="min-w-0 flex-1 sm:truncate">

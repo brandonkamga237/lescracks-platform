@@ -25,7 +25,7 @@ export default function HackathonSteps({ event }: HackathonStepsProps) {
   ];
 
   return (
-    <section aria-labelledby="hackathon-principle" className="mt-8 rounded-lg border border-gold-400/30 bg-gold-400/5 p-5 sm:p-6">
+    <section aria-labelledby="hackathon-principle" className="mt-8 rounded-card bg-gold-400/10 p-5 sm:p-6">
       <h2 id="hackathon-principle" className="font-display text-xl font-bold text-t1 sm:text-2xl">Le principe : tu développes une application</h2>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-t2 sm:text-base">
         Un hackathon LesCracks est un défi de code : à partir d’un sujet, tu construis une vraie application, tu la rends sur la plateforme, puis un jury l’évalue.

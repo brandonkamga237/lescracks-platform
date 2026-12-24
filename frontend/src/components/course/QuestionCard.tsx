@@ -76,7 +76,7 @@ export default function QuestionCard({ question, onCorrect, onSettled, check: se
   }
 
   return (
-    <section aria-label="Question" className="rounded-card border border-line bg-card p-4 sm:p-5">
+    <section aria-label="Question" className="rounded-card bg-card p-5 sm:p-7">
       <RichText value={question.stem} className="font-medium text-t1" />
       <p className="mt-2 text-xs text-t4">
         {multiple ? 'Plusieurs réponses sont possibles.' : 'Une seule réponse est bonne.'}
@@ -90,7 +90,7 @@ export default function QuestionCard({ question, onCorrect, onSettled, check: se
           const isMiss = closed && picked && !right.includes(index);
           return (
             <label key={index} className={cn('flex min-h-11 cursor-pointer items-start gap-3 rounded-control border px-3 py-2.5 text-sm transition-colors',
-              isRight ? 'border-gold-400 bg-gold-400/10 text-t1' : isMiss ? 'border-error/50 text-t2' : picked ? 'border-gold-400/70 text-t1' : 'border-line-soft text-t2 hover:border-t4',
+              isRight ? 'border-gold-400 bg-gold-400/10 text-t1' : isMiss ? 'border-error/50 text-t2' : picked ? 'border-gold-400/70 text-t1' : 'border-transparent bg-tint/[0.05] text-t2 hover:bg-tint/[0.09]',
               closed && 'cursor-default')}>
               <input type={multiple ? 'checkbox' : 'radio'} name={name} checked={picked} disabled={closed || busy} onChange={() => toggle(index)} className="mt-0.5 h-4 w-4 shrink-0 accent-gold-400" />
               <span className="min-w-0 flex-1 break-words"><InlineCode text={question.options[index]} /></span>
@@ -108,7 +108,7 @@ export default function QuestionCard({ question, onCorrect, onSettled, check: se
         {failure && <p className="text-t1">{failure}</p>}
       </div>
 
-      {closed && answer?.explanation && <RichText value={answer.explanation} className="mt-3 border-t border-line-soft pt-3 text-sm text-t2" />}
+      {closed && answer?.explanation && <RichText value={answer.explanation} className="mt-4 text-sm text-t2" />}
 
       <div className="mt-4 flex flex-wrap gap-3">
         {!closed && <Button type="button" variant="secondary" disabled={busy || chosen.length === 0} onClick={() => void check()}>{busy ? 'Vérification…' : 'Vérifier'}</Button>}

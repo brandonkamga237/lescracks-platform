@@ -26,8 +26,8 @@ export function Loading({ label, className, children }: LoadingProps) {
 /** Placeholder lines while a list loads, at the height of the rows they stand for. */
 export function RowsLoading({ rows = 3, label }: { rows?: number; label: string }) {
   return (
-    <Loading label={label} className="border-t border-line-soft">
-      {Array.from({ length: rows }, (_, index) => <Skeleton key={index} className="h-[73px] rounded-none border-b border-line-soft" />)}
+    <Loading label={label} className="space-y-3">
+      {Array.from({ length: rows }, (_, index) => <Skeleton key={index} className="h-20" />)}
     </Loading>
   );
 }

@@ -39,7 +39,7 @@ export default function EventRegistrationAction({ event, state, variant }: Event
     action = event.acceptsSubmissions ? (
       <button type="button" onClick={scrollToProject} className={primary}><Send className="h-4 w-4" aria-hidden />Soumettre mon projet</button>
     ) : (
-      <span className={cn('inline-flex h-11 items-center gap-2 justify-center rounded-control border border-gold-400/40 bg-gold-400/10 px-5 text-sm font-semibold text-gold-ink', bar ? 'shrink-0 max-[359px]:flex-1' : 'w-full')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
+      <span className={cn('inline-flex h-11 items-center gap-2 justify-center rounded-control bg-gold-400/15 px-5 text-sm font-semibold text-gold-ink', bar ? 'shrink-0 max-[359px]:flex-1' : 'w-full')}><Check className="h-4 w-4" aria-hidden />Tu participes</span>
     );
   } else if (state.member) {
     action = (

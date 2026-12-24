@@ -37,13 +37,13 @@ export default function ExamResultCard({ sitting, onChange }: ExamResultCardProp
   }
 
   return (
-    <section aria-label="Ton résultat" className="w-full space-y-5 rounded-card border border-line-soft bg-card p-5 sm:p-6">
+    <section aria-label="Ton résultat" className="w-full space-y-5 rounded-card bg-card p-5 sm:p-6">
       <header>
         <p className="label text-gold-ink">{result.passed ? (result.distinction ? 'Réussi avec distinction' : 'Réussi') : 'Pas cette fois'}</p>
         <p className="mt-1 font-display text-4xl font-bold tabular-nums text-t1">{result.percent} %</p>
         <p className="text-sm text-t3">{result.points} points sur {result.maxPoints}</p>
       </header>
-      <ul className="divide-y divide-line-soft rounded-lg border border-line-soft">
+      <ul className="space-y-1 rounded-card bg-tint/[0.04] py-1">
         {result.steps.map((step) => (
           <li key={step.title} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
             <span className="min-w-0 text-t1 [overflow-wrap:anywhere]">{step.title}</span>

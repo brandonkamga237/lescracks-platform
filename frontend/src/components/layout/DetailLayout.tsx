@@ -15,9 +15,9 @@ interface DetailLayoutProps {
  */
 export default function DetailLayout({ header, aside, asideLabel, children }: DetailLayoutProps) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-10">
       <header className="min-w-0">{header}</header>
-      <aside aria-label={asideLabel} className="min-w-0 self-start rounded-card border border-line-soft bg-card lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">{aside}</aside>
+      <aside aria-label={asideLabel} className="min-w-0 self-start rounded-card bg-card lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">{aside}</aside>
       <div className="min-w-0 max-w-[46rem]">{children}</div>
     </div>
   );

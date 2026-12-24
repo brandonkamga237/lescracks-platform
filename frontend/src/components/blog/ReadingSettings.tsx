@@ -11,7 +11,7 @@ interface ReadingSettingsProps {
   onSizeChange: (size: TextSize) => void;
 }
 
-const STEP = 'flex h-11 w-11 items-center justify-center rounded-control border border-line text-t2 transition-colors hover:text-t1 disabled:opacity-40';
+const STEP = 'flex h-11 w-11 items-center justify-center rounded-control bg-tint/[0.07] text-t2 transition-colors hover:text-t1 disabled:opacity-40';
 
 /** The reading colours and the text size, behind one button: the title comes before the settings. */
 export default function ReadingSettings({ palette, onPaletteChange, size, onSizeChange }: ReadingSettingsProps) {
@@ -21,11 +21,11 @@ export default function ReadingSettings({ palette, onPaletteChange, size, onSize
   return (
     <>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="reading-settings" aria-label="Réglages de lecture"
-        className="ml-auto flex h-11 min-w-11 items-center justify-center rounded-control border border-line px-3 text-[15px] font-medium text-t2 transition-colors hover:text-t1">
+        className="ml-auto flex h-11 min-w-11 items-center justify-center rounded-control bg-tint/[0.07] px-3 text-[15px] font-medium text-t2 transition-colors hover:text-t1">
         Aa
       </button>
       {open && (
-        <div id="reading-settings" className="flex w-full flex-wrap items-center justify-between gap-3 rounded-card border border-line-soft bg-card p-3">
+        <div id="reading-settings" className="flex w-full flex-wrap items-center justify-between gap-3 rounded-card bg-card p-3">
           <div role="group" aria-label="Couleur de lecture" className="flex gap-1.5">
             {/* Each button wears its own palette: it shows what it will do. */}
             {PALETTES.map((option) => (
