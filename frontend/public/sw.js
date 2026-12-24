@@ -1,7 +1,7 @@
 // The installed app's service worker. It caches the offline page and its icon, and answers only page
 // navigations that fail. Every other request goes to the network as if it were not there, so a
 // deployment is never hidden behind an old cached bundle.
-const CACHE = 'lescracks-offline-v1';
+const CACHE = 'lescracks-offline-v2';
 const OFFLINE_URL = '/offline.html';
 const OFFLINE_ICON = '/icon-192.png';
 
