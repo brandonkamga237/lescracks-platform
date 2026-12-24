@@ -229,7 +229,7 @@ function AppRoutes() {
         <Route path="contenus/commentaires" element={<AdminComments />} />
         <Route path="cours" element={<AdminCourses />} />
         <Route path="cours/:id/:section?" element={<AdminCourseWorkspace />} />
-        <Route path="cours/:id/lecons/:lessonId" element={<AdminLessonEditor />} />
+        <Route path="cours/:id/lecons/:lessonId/:view?" element={<AdminLessonEditor />} />
         <Route path="examens" element={<AdminExams />} />
         <Route path="examens/:id/:section?/:item?" element={<AdminExamWorkspace />} />
         <Route path="rendez-vous" element={<AdminEvents />} />
