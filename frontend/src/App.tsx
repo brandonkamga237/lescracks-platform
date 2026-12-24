@@ -5,12 +5,12 @@ import { MotionConfig } from 'framer-motion';
 
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import ThemeSync from '@/components/common/ThemeSync';
+import { isTeamBrowser } from '@/lib/analytics';
 import { rememberArrival } from '@/lib/arrival';
 import { useSession } from '@/hooks/useSession';
 import AdminLayout from '@/components/layout/AdminLayout';
 import AuthCallback from '@/pages/AuthCallback';
 import AuthPage, { ResetPasswordPage } from '@/pages/AuthPage';
-import AdminLogin from '@/pages/AdminLogin';
 import Landing from '@/pages/Landing';
 import NotFound from '@/pages/NotFound';
 import SiteShell from '@/components/site/SiteShell';
@@ -110,10 +110,6 @@ function MemberRoute({ children }: MemberRouteProps) {
   return <>{children}</>;
 }
 
-/**
- * A non-admin lands on the catalogue rather than on a refusal: they did nothing wrong,
- * they simply followed a link that was not for them.
- */
 interface AdminRouteProps {
   /** Full-screen tools (the writing studio) bring their own chrome. */
   bare?: boolean;
@@ -124,7 +120,7 @@ function AdminRoute({ bare = false }: AdminRouteProps) {
   const location = useLocation();
   if (isLoading) return <Waiting />;
   if (error) return <SessionFailure />;
-  if (!isSignedIn) return <Navigate to={`/admin/connexion?retour=${encodeURIComponent(`${location.pathname}${location.search}${location.hash}`)}`} replace />;
+  if (!isSignedIn) return <Navigate to={`/connexion?retour=${encodeURIComponent(`${location.pathname}${location.search}${location.hash}`)}`} state={{ expired: true }} replace />;
   if (!isAdmin) return <Navigate to="/blog" replace />;
   if (bare) return <Suspense fallback={<Waiting />}><Outlet /></Suspense>;
   return <AdminLayout><ErrorBoundary resetKey={location.pathname}><Suspense fallback={<Waiting />}><Outlet /></Suspense></ErrorBoundary></AdminLayout>;
@@ -137,11 +133,14 @@ function Home() {
 }
 
 // Pages where the welcome questions must not interrupt: signing in, legal reading, the welcome itself.
-const WELCOME_EXEMPT = ['/bienvenue', '/surprise', '/desabonnement', '/newsletter/confirmer', '/auth/callback', '/connexion', '/inscription', '/reinitialiser', '/verifier-email', '/conditions-utilisation', '/politique-confidentialite', '/admin'];
+const WELCOME_EXEMPT = ['/bienvenue', '/surprise', '/desabonnement', '/newsletter/confirmer', '/auth/callback', '/connexion', '/inscription', '/reinitialiser', '/verifier-email', '/conditions-utilisation', '/politique-confidentialite'];
 
 function AppRoutes() {
   const location = useLocation();
   const { isSignedIn, isAdmin, user } = useSession();
+  // To anyone else the back office does not exist: its addresses answer like any unknown page. A
+  // browser that already ran it keeps them, to be sent to sign in again once its session expired.
+  const backOffice = isAdmin || isTeamBrowser();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -164,7 +163,6 @@ function AppRoutes() {
       <Route path="/verifier-email" element={<VerifyEmail />} />
       <Route path="/desabonnement" element={<Unsubscribe />} />
       <Route path="/newsletter/confirmer" element={<NewsletterConfirm />} />
-      <Route path="/admin/connexion" element={<AdminLogin />} />
 
       <Route path="/formations" element={<Navigate to="/cours" replace />} />
       {/* The library became the blog: links already shared keep working. */}
@@ -205,36 +203,37 @@ function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      {/* Full screen, without the menu. No path of its own: /admin/articles is the list below. */}
-      <Route element={<AdminRoute bare />}>
-        <Route path="/admin/articles/nouveau" element={<ArticleStudio />} />
-        <Route path="/admin/articles/:id" element={<ArticleStudio />} />
-        <Route path="/admin/examens/:id/apercu" element={<AdminExamPreview />} />
-        <Route path="/admin/surprise/apercu" element={<AdminSurprisePreview />} />
-      </Route>
-      <Route path="/admin" element={<AdminRoute />}>
-        <Route index element={<AdminHome />} />
-        <Route path="articles" element={<AdminBlog />} />
-        <Route path="cours" element={<AdminCourses />} />
-        <Route path="cours/:id/:section?" element={<AdminCourseWorkspace />} />
-        <Route path="cours/:id/lecons/:lessonId/:view?" element={<AdminLessonEditor />} />
-        <Route path="examens" element={<AdminExams />} />
-        <Route path="examens/:id/:section?/:item?" element={<AdminExamWorkspace />} />
-        <Route path="rendez-vous" element={<AdminEvents />} />
-        <Route path="rendez-vous/:id/:section?" element={<AdminEventParticipants />} />
-        <Route path="membres" element={<AdminUsers />} />
-        <Route path="commentaires" element={<AdminComments />} />
-        <Route path="badges" element={<AdminBadges />} />
-        <Route path="newsletter/:section?" element={<AdminNewsletter />} />
-        <Route path="statistiques/:view?" element={<AdminStatistics />} />
-        <Route path="liens" element={<AdminShareLinks />} />
-        <Route path="surprise" element={<AdminSurprise />} />
-        <Route path="themes" element={<AdminTaxonomy />} />
-        <Route path="administrateurs" element={<AdminAdmins />} />
-        {Object.entries(MOVED_ADMIN_PAGES).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
-        <Route path="evenements/:id" element={<LegacyAdminEvent />} />
-      </Route>
-
+      {backOffice && <>
+        {/* Full screen, without the menu. No path of its own: /admin/articles is the list below. */}
+        <Route element={<AdminRoute bare />}>
+          <Route path="/admin/articles/nouveau" element={<ArticleStudio />} />
+          <Route path="/admin/articles/:id" element={<ArticleStudio />} />
+          <Route path="/admin/examens/:id/apercu" element={<AdminExamPreview />} />
+          <Route path="/admin/surprise/apercu" element={<AdminSurprisePreview />} />
+        </Route>
+        <Route path="/admin" element={<AdminRoute />}>
+          <Route index element={<AdminHome />} />
+          <Route path="articles" element={<AdminBlog />} />
+          <Route path="cours" element={<AdminCourses />} />
+          <Route path="cours/:id/:section?" element={<AdminCourseWorkspace />} />
+          <Route path="cours/:id/lecons/:lessonId/:view?" element={<AdminLessonEditor />} />
+          <Route path="examens" element={<AdminExams />} />
+          <Route path="examens/:id/:section?/:item?" element={<AdminExamWorkspace />} />
+          <Route path="rendez-vous" element={<AdminEvents />} />
+          <Route path="rendez-vous/:id/:section?" element={<AdminEventParticipants />} />
+          <Route path="membres" element={<AdminUsers />} />
+          <Route path="commentaires" element={<AdminComments />} />
+          <Route path="badges" element={<AdminBadges />} />
+          <Route path="newsletter/:section?" element={<AdminNewsletter />} />
+          <Route path="statistiques/:view?" element={<AdminStatistics />} />
+          <Route path="liens" element={<AdminShareLinks />} />
+          <Route path="surprise" element={<AdminSurprise />} />
+          <Route path="themes" element={<AdminTaxonomy />} />
+          <Route path="administrateurs" element={<AdminAdmins />} />
+          {Object.entries(MOVED_ADMIN_PAGES).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
+          <Route path="evenements/:id" element={<LegacyAdminEvent />} />
+        </Route>
+      </>}
     </Routes>
     </Suspense>
   );

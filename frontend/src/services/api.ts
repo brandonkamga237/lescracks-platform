@@ -7,6 +7,10 @@ import type {
   SurpriseStatus,
 } from '@/services/types';
 
+export interface SessionOwner {
+  name: string;
+  role: 'ADMIN' | 'MEMBER';
+}
 
 export interface RegisterRequest {
   email: string;
@@ -20,7 +24,9 @@ export interface RegisterRequest {
 }
 
 export const api = {
-  login: (email: string, password: string) => http.post('/auth/login', { email, password }),
+  login: (email: string, password: string) => http.post<SessionOwner>('/auth/login', { email, password }),
+  /** Who the session belongs to; a 401 when nobody is signed in. */
+  session: () => http.get<SessionOwner>('/auth/session'),
   register: (body: RegisterRequest) => http.post('/auth/register', body),
   forgotPassword: (email: string) => http.post<void>('/auth/forgot-password', { email }),
   resetPassword: (token: string, password: string) => http.post<void>('/auth/reset-password', { token, password }),

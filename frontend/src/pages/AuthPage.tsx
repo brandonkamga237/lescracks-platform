@@ -94,7 +94,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [newsletter, setNewsletter] = useState(false);
   const state = location.state as { from?: string; expired?: boolean } | null;
-  const returnTo = safeReturnPath(new URLSearchParams(location.search).get('retour') ?? state?.from, isAdmin ? '/admin' : '/');
+  const returnTo = safeReturnPath(new URLSearchParams(location.search).get('retour') ?? state?.from);
+  // Whoever runs the back office goes there, unless they were stopped on one of its pages.
+  const landing = (admin: boolean) => (admin && !/^\/admin(?:\/|$)/.test(returnTo) ? '/admin' : returnTo);
   const registering = mode === 'register';
 
   function report(cause: unknown) {
@@ -109,14 +111,15 @@ export default function AuthPage({ mode }: AuthPageProps) {
     setNotice('');
     setFields({});
     try {
+      let admin = false;
       if (registering) {
         // Signed in straight away: the welcome questions come next, and confirming the
         // address is asked by a banner instead of blocking the way in.
         await createAccount({ ...form, email: form.email.trim(), firstName: form.firstName.trim(), lastName: form.lastName.trim(), newsletter, context: signupContext() });
       } else {
-        await login(form.email.trim(), form.password);
+        admin = await login(form.email.trim(), form.password);
       }
-      navigate(returnTo, { replace: true });
+      navigate(landing(admin), { replace: true });
     } catch (cause) {
       report(cause);
     } finally {
@@ -151,7 +154,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
     }
   }
 
-  if (!isLoading && isSignedIn && !sessionError && !busy) return <Navigate to={returnTo} replace />;
+  if (!isLoading && isSignedIn && !sessionError && !busy) return <Navigate to={landing(isAdmin)} replace />;
 
   const query = `?retour=${encodeURIComponent(returnTo)}`;
   const long = form.password.length >= PASSWORD_LENGTH;
