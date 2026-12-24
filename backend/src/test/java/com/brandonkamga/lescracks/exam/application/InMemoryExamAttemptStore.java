@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Copies in and out like a database, so a forgotten save fails the test. */
@@ -25,6 +27,7 @@ class InMemoryExamAttemptStore implements ExamAttemptStore {
     private final Map<Long, ExamAttempt> rows = new LinkedHashMap<>();
     private final Map<Long, Map<String, String>> answers = new HashMap<>();
     final List<Object[]> signals = new ArrayList<>();
+    private static final Pattern DEPOSIT_KEY = Pattern.compile("\"key\":\"([^\"]+)\"");
     private long nextId = 1;
 
     @Override
@@ -86,6 +89,13 @@ class InMemoryExamAttemptStore implements ExamAttemptStore {
     @Override
     public Map<String, String> answers(Long attemptId) {
         return new HashMap<>(answers.getOrDefault(attemptId, Map.of()));
+    }
+
+    @Override
+    public List<String> depositKeys(Long examId) {
+        return rows.values().stream().filter(row -> row.getExamId().equals(examId))
+                .flatMap(row -> answers.getOrDefault(row.getId(), Map.of()).values().stream())
+                .map(DEPOSIT_KEY::matcher).filter(Matcher::find).map(match -> match.group(1)).toList();
     }
 
     @Override
