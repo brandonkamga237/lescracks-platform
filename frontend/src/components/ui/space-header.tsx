@@ -19,14 +19,14 @@ interface SpaceHeaderProps {
 /** A page's opening inside the platform: short, so the content starts above the fold. */
 export function SpaceHeader({ title, meta, lead, action, children, className }: SpaceHeaderProps) {
   return (
-    <Container className={cn('pb-4 pt-5 sm:pb-6 lg:pt-10', className)}>
+    <Container className={cn('pb-6 pt-6 sm:pb-8 lg:pt-12', className)}>
       <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="flex flex-wrap items-baseline gap-x-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             {title}
             {meta && <span className="text-sm font-normal tabular-nums text-t4">{meta}</span>}
           </h1>
-          {lead && <p className="mt-1.5 max-w-2xl text-sm text-t3">{lead}</p>}
+          {lead && <p className="mt-2 max-w-2xl text-base text-t3">{lead}</p>}
         </div>
         {action && <div className="w-full shrink-0 sm:w-auto">{action}</div>}
       </div>
