@@ -95,4 +95,6 @@ paths:
 - The seasonal event (`components/surprise/`, route `/surprise`) opens and closes on the server's
   clock alone: `useSurprise` asks `/api/surprise` and only measures the time since. `SurpriseTeaser`
   (countdown bar, keeper) is mounted once in `App.tsx`, outside the routes, and what is behind the
-  door is a lazy chunk never fetched before it opens. Its night colours are the `yule-*` tokens
+  door is a lazy chunk never fetched before it opens. Its night colours are the `yule-*` tokens.
+  `/surprise` never scrolls: `shelfPage` works out how many gifts fit and the rest is on the next
+  page; the `short:` variant lays the scenes out for a phone held sideways
