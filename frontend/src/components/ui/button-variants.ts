@@ -7,7 +7,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-gold-400 text-black hover:bg-gold-300 active:bg-gold-500',
-        secondary: 'border border-control text-t1 hover:border-t3',
+        secondary: 'bg-tint/[0.08] text-t1 hover:bg-tint/[0.13]',
         quiet: 'text-t2 hover:text-t1',
       },
       // 44px under a finger; a mouse is precise enough for 36px. `lg` is for forms and the showcase.
