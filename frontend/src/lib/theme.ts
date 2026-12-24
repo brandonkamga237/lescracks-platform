@@ -17,10 +17,13 @@ const CANDIDATE_SCREEN = /^\/admin\/examens\/\d+\/apercu\/?$/;
 /** The seasonal page takes place at night. */
 const NIGHT_SCREEN = /^\/surprise\/?$/;
 
-/** The back office is designed for the dark page only. */
-export function resolveTheme(preference: ThemePreference, deviceIsLight: boolean, pathname: string): Theme {
+/**
+ * The back office is designed for the dark page only. Where it is closed, its addresses are unknown
+ * pages like any other and follow the reader.
+ */
+export function resolveTheme(preference: ThemePreference, deviceIsLight: boolean, pathname: string, backOfficeOpen: boolean): Theme {
   if (NIGHT_SCREEN.test(pathname)) return 'dark';
-  if (pathname.startsWith('/admin') && !CANDIDATE_SCREEN.test(pathname)) return 'dark';
+  if (backOfficeOpen && pathname.startsWith('/admin') && !CANDIDATE_SCREEN.test(pathname)) return 'dark';
   if (preference === 'system') return deviceIsLight ? 'light' : 'dark';
   return preference;
 }

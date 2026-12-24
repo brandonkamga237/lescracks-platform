@@ -49,7 +49,6 @@ public class SecurityConfig {
                     .accessDeniedHandler(errors))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health", "/actuator/prometheus", "/error").permitAll()
-                .requestMatchers("/api/admin/auth/login", "/api/admin/auth/logout").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/seo/**", "/api/sitemap.xml").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()

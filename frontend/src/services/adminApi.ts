@@ -136,9 +136,6 @@ function downloadText(text: string, filename: string) {
 }
 
 export const adminApi = {
-  login: (username: string, password: string) => http.post('/admin/auth/login', { username, password }),
-  me: () => http.get<{ username: string; role: string }>('/admin/auth/me'),
-  logout: () => http.post<void>('/admin/auth/logout'),
   dashboard: (signal?: AbortSignal) => http.get<Dashboard>('/admin/stats/dashboard', undefined, signal),
   contentPerformance: (signal?: AbortSignal) => http.get<ContentPerformance>('/admin/stats/content-performance', undefined, signal),
   segments: (signal?: AbortSignal) => http.get<Segments>('/admin/stats/segments', undefined, signal),

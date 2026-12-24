@@ -18,7 +18,8 @@ description: Create or change a page or component in the LesCracks frontend (Rea
 The route is declared in `src/App.tsx`: the page is imported with `React.lazy`, so it ships as
 its own chunk, then gets its `<Route>`. Admin pages sit under
 the admin layout and are guarded client-side by the `AdminRoute` wrapper in `App.tsx`,
-which reads `isAdmin` from `useSession()`.
+which reads `isAdmin` from `useSession()`. There is no admin sign-in page: admins use `/connexion`,
+and to anyone else every `/admin` address is an unknown page.
 
 ## Non-negotiable conventions
 

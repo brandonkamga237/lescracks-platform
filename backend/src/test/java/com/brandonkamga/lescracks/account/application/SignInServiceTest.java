@@ -15,6 +15,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -29,6 +31,7 @@ class SignInServiceTest {
 
     @BeforeEach
     void setUp() {
+        when(passwords.hash(anyString())).thenReturn("decoy");
         service = new SignInServiceImpl(accounts, passwords, metrics);
     }
 
@@ -56,6 +59,28 @@ class SignInServiceTest {
                 .isInstanceOf(BadRequestException.class).hasMessage("Email ou mot de passe incorrect.");
         assertThatThrownBy(() -> service.authenticate(new Credentials("nobody@example.com", "nope")))
                 .isInstanceOf(BadRequestException.class).hasMessage("Email ou mot de passe incorrect.");
+    }
+
+    @Test
+    @DisplayName("an unknown address and an account without a password still check one, so they take as long")
+    void refusalsTakeAsLong() {
+        accounts.save(Account.builder().email("google@example.com").status(AccountStatus.ACTIVE).build());
+
+        assertThatThrownBy(() -> service.authenticate(new Credentials("nobody@example.com", "nope")))
+                .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> service.authenticate(new Credentials("google@example.com", "nope")))
+                .isInstanceOf(BadRequestException.class);
+        verify(passwords, times(2)).matches("nope", "decoy");
+    }
+
+    @Test
+    @DisplayName("an account without a password never signs in with one")
+    void noPasswordNoSignIn() {
+        accounts.save(Account.builder().email("google@example.com").status(AccountStatus.ACTIVE).build());
+        when(passwords.matches("nope", "decoy")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.authenticate(new Credentials("google@example.com", "nope")))
+                .isInstanceOf(BadRequestException.class);
     }
 
     @Test

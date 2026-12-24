@@ -25,13 +25,13 @@ export default function AdminAdmins() {
     event.preventDefault();
     setError('');
     setNotice('');
-    if (username.length < 3 || password.length < 10) {
-      setError('Le nom doit faire au moins 3 caractères et le mot de passe au moins 10.');
+    if (password.length < 10) {
+      setError('Le mot de passe doit faire au moins 10 caractères.');
       return;
     }
     setBusy(true);
     try {
-      await adminApi.createAdmin(username, password);
+      await adminApi.createAdmin(username.trim(), password);
       setNotice(`${username} peut maintenant se connecter.`);
       setCreating(false);
       setUsername('');
@@ -81,10 +81,10 @@ export default function AdminAdmins() {
         </ul>
       </AdminState>
 
-      <AdminModal open={creating} onClose={() => { setCreating(false); setUsername(''); setPassword(''); setError(''); }} busy={busy} title="Nouvel administrateur" description="Il aura accès à toute l’administration.">
+      <AdminModal open={creating} onClose={() => { setCreating(false); setUsername(''); setPassword(''); setError(''); }} busy={busy} title="Nouvel administrateur" description="Il se connecte sur la page de connexion du site, avec cette adresse et ce mot de passe.">
         <form onSubmit={create} className="space-y-5">
-          <label className="block text-sm text-t2">Nom d’utilisateur
-            <input value={username} autoComplete="off" onChange={(event) => setUsername(event.target.value)} required minLength={3} className="input mt-2" />
+          <label className="block text-sm text-t2">Adresse email
+            <input type="email" value={username} autoComplete="off" onChange={(event) => setUsername(event.target.value)} required maxLength={80} className="input mt-2" />
           </label>
           <div>
             <label htmlFor="admin-password" className="text-sm text-t2">Mot de passe, 10 caractères au moins</label>

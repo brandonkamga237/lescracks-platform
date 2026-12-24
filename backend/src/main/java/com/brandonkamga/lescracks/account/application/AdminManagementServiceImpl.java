@@ -27,7 +27,7 @@ public class AdminManagementServiceImpl implements AdminManagementService {
     @Override
     public Admin create(String username, String password) {
         if (admins.findByUsername(username).isPresent()) {
-            throw new BadRequestException("Ce nom d’utilisateur est déjà utilisé.");
+            throw new BadRequestException("Un administrateur utilise déjà cette adresse.");
         }
         return admins.save(Admin.builder()
                 .username(username.trim().toLowerCase())

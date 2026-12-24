@@ -44,6 +44,15 @@ export function excludeTeamBrowser() {
   }
 }
 
+/** Whether someone already ran the back office from this browser. */
+export function isTeamBrowser() {
+  try {
+    return localStorage.getItem('umami.disabled') === '1';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * One listener for the links worth counting, so a new sign-up button or WhatsApp link is
  * counted without extra markup: WhatsApp, the sign-up page, and any link leaving the site
