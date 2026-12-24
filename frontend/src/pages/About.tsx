@@ -16,7 +16,7 @@ const WAYS = [
   { title: 'La communauté', body: 'Apprendre seul, c’est difficile. La conversation continue sur WhatsApp, entre personnes qui partagent le même objectif.', href: COMMUNITY_URL },
 ] as const;
 
-const ROW = 'group flex items-center gap-4 border-b border-line py-5';
+const ROW = 'group flex items-center gap-4 py-4';
 
 /** About the work, not the founder: the promise, the ways in, then who to write to. */
 export default function About() {
@@ -30,7 +30,7 @@ export default function About() {
           <img src="/images/about.webp" alt="Un groupe réuni autour d’un ordinateur portable" className="h-40 w-full rounded-card object-cover sm:h-56" />
 
           <h2 className="mt-10 text-lg font-semibold tracking-tight">Ce que tu trouves ici</h2>
-          <ul className="mt-4 border-t border-line">
+          <ul className="mt-4">
             {WAYS.map((way) => {
               const body = (
                 <>
@@ -51,7 +51,7 @@ export default function About() {
             })}
           </ul>
 
-          <div className="mt-10 flex flex-col gap-5 rounded-card border border-line p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-5 rounded-card bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-5">
               <img src="/images/photo-brandon.jpeg" alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" loading="lazy" />
               <div className="min-w-0">
