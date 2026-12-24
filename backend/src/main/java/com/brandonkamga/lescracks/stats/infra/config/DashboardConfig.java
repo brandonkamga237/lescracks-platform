@@ -2,8 +2,10 @@ package com.brandonkamga.lescracks.stats.infra.config;
 
 import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountStatistics;
+import com.brandonkamga.lescracks.course.application.CourseReadingService;
 import com.brandonkamga.lescracks.engagement.application.EngagementStatistics;
 import com.brandonkamga.lescracks.content.application.ContentStatistics;
+import com.brandonkamga.lescracks.exam.application.ExamCatalogService;
 import com.brandonkamga.lescracks.event.application.EventStatistics;
 import com.brandonkamga.lescracks.member.application.MemberStatistics;
 import com.brandonkamga.lescracks.newsletter.application.NewsletterStatistics;
@@ -19,6 +21,8 @@ import com.brandonkamga.lescracks.stats.application.DashboardService;
 import com.brandonkamga.lescracks.stats.application.DashboardServiceImpl;
 import com.brandonkamga.lescracks.stats.application.MemberLifecycleService;
 import com.brandonkamga.lescracks.stats.application.MemberLifecycleServiceImpl;
+import com.brandonkamga.lescracks.stats.application.PublicFiguresService;
+import com.brandonkamga.lescracks.stats.application.PublicFiguresServiceImpl;
 import com.brandonkamga.lescracks.stats.domain.port.AudienceHistory;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 
@@ -66,5 +70,11 @@ public class DashboardConfig {
                                       EventStatistics events, NewsletterStatistics newsletter, TaxonomyService taxonomy,
                                       AudienceHistory audience) {
         return new DashboardServiceImpl(accounts, members, content, events, newsletter, taxonomy, audience, Clock.systemUTC());
+    }
+
+    @Bean
+    PublicFiguresService publicFiguresService(AccountStatistics accounts, ContentStatistics content, CourseReadingService courses,
+                                              ExamCatalogService exams) {
+        return new PublicFiguresServiceImpl(accounts, content, courses, exams);
     }
 }

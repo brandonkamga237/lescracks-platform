@@ -1088,3 +1088,10 @@ export interface PreparedSurpriseItem extends SurpriseItem {
   downloads: number;
   updatedAt: string;
 }
+
+export interface PublicFigures {
+  members: number;
+  articles: number;
+  courses: number;
+  exams: number;
+}

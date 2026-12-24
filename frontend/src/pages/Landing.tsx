@@ -26,6 +26,7 @@ export default function Landing() {
   const { isSignedIn, isAdmin } = useSession();
   const upcoming = useApi((signal) => api.upcomingEvents(0, 6, signal), []);
   const recent = useApi((signal) => api.articles(0, 4, signal), []);
+  const figures = useApi((signal) => api.figures(signal), []);
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
 
   const events = withoutHackathons(upcoming.data?.content ?? []).slice(0, 4);
@@ -37,7 +38,7 @@ export default function Landing() {
       <a href="#main-content" className="sr-only z-[60] rounded-full bg-gold-400 px-5 py-3 font-medium text-black focus:not-sr-only focus:fixed focus:left-5 focus:top-3">Aller au contenu</a>
       <SiteHeader items={NAV_ITEMS} isSignedIn={isSignedIn} nextEvent={events[0]} />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
-        <Front article={articles[0]} loading={recent.loading} nextEvent={events[0]} isSignedIn={isSignedIn} />
+        <Front article={articles[0]} loading={recent.loading} nextEvent={events[0]} figures={figures.data ?? undefined} figuresFailed={!figures.data && !figures.loading} isSignedIn={isSignedIn} />
         <News articles={articles.slice(1)} themes={themes.data ?? []} events={events.slice(1)} eventsLoading={upcoming.loading} hasNextEvent={events.length > 0} />
         <Platform />
         <Faq />

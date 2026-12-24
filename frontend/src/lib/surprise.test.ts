@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { SurpriseItem } from '@/services/types';
 
-import { fileSize, filterItems, shelvesOf, spokenTimeLeft, timeLeft, untilNextPhase, waitingLine } from './surprise';
+import { fileSize, filterItems, shelvesOf, spokenTimeLeft, timeLeft, untilNextPhase, waitingLine, shelfPage } from './surprise';
 
 const HOURS = { opensAt: '2026-12-24T23:00:00Z', closesAt: '2026-12-25T23:00:00Z' };
 
@@ -62,5 +62,20 @@ describe('fileSize', () => {
     expect(fileSize(300 * 1024)).toBe('300 Ko');
     expect(fileSize(2.5 * 1024 * 1024)).toBe('2,5 Mo');
     expect(fileSize(1.5 * 1024 ** 3)).toBe('1,5 Go');
+  });
+});
+
+describe('shelfPage', () => {
+  const height = ({ rows, card, gap }: ReturnType<typeof shelfPage>, caption: number) => rows * ((card * 4) / 3 + caption) + (rows - 1) * gap;
+
+  it.each([[335, 340], [350, 520], [600, 180], [704, 700], [1184, 400], [1440, 760]])('never needs more room than %i × %i', (width, room) => {
+    const page = shelfPage(width, room, 40);
+    expect(height(page, width < 640 ? 58 : 70)).toBeLessThanOrEqual(room);
+    expect(page.columns * page.card + (page.columns - 1) * page.gap).toBeLessThanOrEqual(width);
+  });
+
+  it('gives a small collection one row of large covers', () => {
+    expect(shelfPage(1184, 760, 4).rows).toBe(1);
+    expect(shelfPage(1184, 760, 40).rows).toBeGreaterThan(1);
   });
 });

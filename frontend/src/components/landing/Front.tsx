@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from '@/components/icons';
 
 import EventRow from '@/components/events/EventRow';
+import Figures from '@/components/landing/Figures';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useBootDone } from '@/hooks/useBootDone';
 import { articlePath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
-import type { ArticleSummary, EventSummary } from '@/services/types';
+import type { ArticleSummary, EventSummary, PublicFigures } from '@/services/types';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -17,6 +18,8 @@ interface FrontProps {
   article?: ArticleSummary;
   loading: boolean;
   nextEvent?: EventSummary;
+  figures?: PublicFigures;
+  figuresFailed: boolean;
   isSignedIn: boolean;
 }
 
@@ -44,7 +47,7 @@ function FeaturedArticle({ article }: { article: ArticleSummary }) {
 }
 
 /** The front page: what LesCracks is in a few words, beside what can be read and attended now. */
-export default function Front({ article, loading, nextEvent, isSignedIn }: FrontProps) {
+export default function Front({ article, loading, nextEvent, figures, figuresFailed, isSignedIn }: FrontProps) {
   return (
     <section aria-labelledby="front-title" className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 pb-10 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:pb-20 lg:pt-32">
       <div className="lg:pt-4">
@@ -63,6 +66,7 @@ export default function Front({ article, loading, nextEvent, isSignedIn }: Front
           </Button>
           <Button asChild size="lg" variant="secondary"><Link to="/blog">Lire le blog</Link></Button>
         </div>
+        {!figuresFailed && <div className="mt-8 lg:mt-12"><Figures figures={figures} /></div>}
       </div>
 
       <div className="min-w-0 space-y-6">

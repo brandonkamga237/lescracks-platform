@@ -27,7 +27,7 @@ export default function GiftCover({ item, src, className }: GiftCoverProps) {
       <span className="flex min-w-0 flex-1 flex-col p-[9cqw]">
         <span className="text-[6.5cqw] font-medium text-yule-frost">{KIND_LABELS[item.kind]}</span>
         <span className="mt-[7cqw] line-clamp-6 font-display text-[11.5cqw] font-bold leading-[1.08] tracking-tight text-yule-snow [overflow-wrap:anywhere]">{item.title}</span>
-        {item.author && <span className="mt-auto line-clamp-2 pt-[5cqw] text-[6.5cqw] text-yule-frost">{item.author}</span>}
+        {item.author && <span className="mt-auto line-clamp-2 pr-[30cqw] pt-[5cqw] text-[6.5cqw] text-yule-frost">{item.author}</span>}
       </span>
     </span>
   );
