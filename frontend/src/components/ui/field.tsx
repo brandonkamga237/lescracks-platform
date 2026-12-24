@@ -14,18 +14,21 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   help?: string;
   /** Inside the field, at the right: a toggle, a unit. */
   trailing?: ReactNode;
+  /** Facing the label: a way out for someone who cannot fill it. It comes after the field for the keyboard. */
+  aside?: ReactNode;
 }
 
 /** A labelled input with its help or error under it, wired for screen readers. */
-export function TextField({ id, label, error, help, trailing, className, ...input }: TextFieldProps) {
+export function TextField({ id, label, error, help, trailing, aside, className, ...input }: TextFieldProps) {
   const note = error ?? help;
   return (
-    <div>
+    <div className="relative">
       <label htmlFor={id} className="text-sm font-medium text-t1">{label}</label>
       <div className="relative">
         <input id={id} aria-invalid={Boolean(error)} aria-describedby={note ? `${id}-note` : undefined} className={cn(fieldClass, trailing ? 'pr-14' : undefined, className)} {...input} />
         {trailing && <div className="absolute inset-y-0 right-2 flex items-center">{trailing}</div>}
       </div>
+      {aside && <div className="absolute -top-2.5 right-0">{aside}</div>}
       {note && <p id={`${id}-note`} className={cn('mt-2 text-xs', error ? 'text-error-ink' : 'text-t4')}>{note}</p>}
     </div>
   );

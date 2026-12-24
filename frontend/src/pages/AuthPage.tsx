@@ -4,14 +4,15 @@ import { ArrowRight, Loader2 } from '@/components/icons';
 
 import SEO from '@/components/common/SEO';
 import { GitHubIcon } from '@/components/icons/BrandIcons';
-import AuthCard from '@/components/site/AuthCard';
-import AuthShell from '@/components/site/AuthShell';
+import AuthSplit from '@/components/site/AuthSplit';
+import InsideNow from '@/components/site/InsideNow';
 import { Button } from '@/components/ui/button';
 import { Notice, PasswordField, TextField } from '@/components/ui/field';
 import { useSession } from '@/hooks/useSession';
 import { signupContext } from '@/lib/arrival';
 import { api } from '@/services/api';
 import { safeReturnPath } from '@/services/auth';
+import { cn } from '@/lib/utils';
 import { ApiError } from '@/services/http';
 
 function GoogleIcon() {
@@ -56,29 +57,27 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthShell>
+    <AuthSplit title="Nouveau mot de passe." lead="Choisis-le bien, il te rouvre ton compte.">
       <SEO title="Nouveau mot de passe" description="Choisis un nouveau mot de passe pour ton compte LesCracks." url="/reinitialiser" />
-      <div className="w-full max-w-md">
-        <AuthCard title="Nouveau mot de passe" lead="Choisis-le pour retrouver ton compte.">
-          {done && <Notice tone="info" className="mt-7">Ton mot de passe a été mis à jour. Tu peux maintenant te connecter.</Notice>}
-          {!done && !token && <Notice tone="error" className="mt-7">Ce lien est incomplet. Retourne à la connexion pour demander un nouveau lien.</Notice>}
-          {!done && token && (
-            <form onSubmit={submit} className="mt-8" aria-busy={busy}>
-              <fieldset disabled={busy} className="space-y-5">
-                <legend className="sr-only">Nouveau mot de passe</legend>
-                <PasswordField id="reset-password" label="Nouveau mot de passe" help="Au moins 10 caractères." autoComplete="new-password" required minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} />
-                <PasswordField id="reset-confirmation" label="Confirme ton mot de passe" autoComplete="new-password" required minLength={10} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
-                {error && <Notice tone="error">{error}</Notice>}
-                <Button type="submit" size="lg" className="w-full font-semibold">{busy ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Enregistrement…</> : 'Enregistrer mon mot de passe'}</Button>
-              </fieldset>
-            </form>
-          )}
-          <p className="mt-8 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-ink underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
-        </AuthCard>
-      </div>
-    </AuthShell>
+      {done && <Notice tone="info">Ton mot de passe a été mis à jour. Tu peux maintenant te connecter.</Notice>}
+      {!done && !token && <Notice tone="error">Ce lien est incomplet. Retourne à la connexion pour demander un nouveau lien.</Notice>}
+      {!done && token && (
+        <form onSubmit={submit} aria-busy={busy}>
+          <fieldset disabled={busy} className="space-y-5">
+            <legend className="sr-only">Nouveau mot de passe</legend>
+            <PasswordField id="reset-password" label="Nouveau mot de passe" help="Au moins 10 caractères." autoComplete="new-password" required minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} />
+            <PasswordField id="reset-confirmation" label="Confirme ton mot de passe" autoComplete="new-password" required minLength={10} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+            {error && <Notice tone="error">{error}</Notice>}
+            <Button type="submit" size="lg" className="w-full font-semibold">{busy ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Enregistrement…</> : 'Enregistrer mon mot de passe'}</Button>
+          </fieldset>
+        </form>
+      )}
+      <p className="mt-8 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-ink underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
+    </AuthSplit>
   );
 }
+
+const PASSWORD_LENGTH = 10;
 
 interface AuthPageProps {
   mode: 'login' | 'register';
@@ -154,67 +153,63 @@ export default function AuthPage({ mode }: AuthPageProps) {
 
   if (!isLoading && isSignedIn && !sessionError && !busy) return <Navigate to={returnTo} replace />;
 
-  const other = `${registering ? '/connexion' : '/inscription'}?retour=${encodeURIComponent(returnTo)}`;
+  const query = `?retour=${encodeURIComponent(returnTo)}`;
+  const long = form.password.length >= PASSWORD_LENGTH;
 
   return (
-    <AuthShell>
+    <AuthSplit
+      title={registering ? 'Installe-toi.' : 'Te revoilà.'}
+      lead={registering ? 'Un compte pour réserver ta place aux rendez-vous, passer les examens et garder tes attestations.' : 'Tes rendez-vous, tes examens et tes attestations sont là où tu les as laissés.'}
+      aside={<InsideNow />}
+    >
       <SEO title={registering ? 'Créer ton compte' : 'Connexion'} description="Retrouve ton espace LesCracks et continue à apprendre la tech." url={registering ? '/inscription' : '/connexion'} />
-      <div className="w-full max-w-md lg:max-w-5xl">
-        <AuthCard
-          wide
-          title={registering ? 'Crée ton compte.' : 'Connecte-toi.'}
-          lead={registering ? 'Inscris-toi aux rendez-vous, garde tes attestations et suis les nouveaux articles.' : 'Ton tableau de bord, tes rendez-vous et tes attestations t’attendent.'}
-        >
-          {state?.expired && <Notice tone="info" className="mt-6">Connecte-toi pour accéder à cette page. Si ta session a expiré, tu reprendras là où tu en étais.</Notice>}
-          {sessionError && <Notice tone="error" className="mt-6">{sessionError.message}</Notice>}
 
-          <div className="mt-7 grid grid-cols-2 gap-3 lg:mt-0">
-            <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('google')}><GoogleIcon />{busy === 'google' ? 'Redirection…' : 'Google'}</Button>
-            <Button type="button" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('github')}><GitHubIcon className="h-4 w-4" />{busy === 'github' ? 'Redirection…' : 'GitHub'}</Button>
-          </div>
-          <div className="my-4 flex items-center gap-3 text-xs text-t4"><span className="h-px flex-1 bg-line" />ou avec ton email<span className="h-px flex-1 bg-line" /></div>
+      <nav aria-label="Connexion ou inscription" className="mb-7 grid grid-cols-2 rounded-card bg-tint/[0.06] p-1">
+        {([['login', '/connexion', 'Se connecter'], ['register', '/inscription', 'Créer un compte']] as const).map(([key, to, label]) => (
+          <Link key={key} to={`${to}${query}`} replace aria-current={mode === key ? 'page' : undefined}
+            className={cn('flex min-h-11 items-center justify-center rounded-control text-[15px] font-medium transition-colors', mode === key ? 'bg-t1 text-page' : 'text-t3 hover:text-t1')}>{label}</Link>
+        ))}
+      </nav>
 
-          <form onSubmit={submit} aria-busy={Boolean(busy)}>
-            <fieldset disabled={Boolean(busy)} className="space-y-4">
-              <legend className="sr-only">Tes identifiants</legend>
-              {registering && (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  <TextField id="auth-firstName" label="Prénom" autoComplete="given-name" required value={form.firstName} error={fields.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} />
-                  <TextField id="auth-lastName" label="Nom" autoComplete="family-name" required value={form.lastName} error={fields.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} />
-                </div>
-              )}
-              <div className={registering ? 'grid gap-4 sm:grid-cols-2' : 'space-y-4'}>
-              <TextField id="auth-email" label="Adresse email" type="email" autoComplete="email" required value={form.email} error={fields.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-              <div>
-                <PasswordField id="auth-password" label="Mot de passe" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 10 : undefined} value={form.password} error={fields.password} help={registering ? 'Au moins 10 caractères.' : undefined} onChange={(event) => setForm({ ...form, password: event.target.value })} />
-                {!registering && <button type="button" onClick={() => void forgot()} className="mt-2 min-h-10 text-sm text-t3 underline-offset-4 transition-colors hover:text-gold-ink hover:underline">{busy === 'forgot' ? 'Envoi du lien…' : 'Mot de passe oublié ?'}</button>}
-              </div>
-              </div>
-              {registering && (
-                <label className="flex items-start gap-3 text-sm leading-relaxed text-t3">
-                  <input type="checkbox" checked={newsletter} onChange={(event) => setNewsletter(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" />
-                  <span>Recevoir la newsletter : les nouveaux articles et les prochains ateliers, par email. Tu peux te désabonner à tout moment.</span>
-                </label>
-              )}
-              {error && <Notice tone="error">{error}</Notice>}
-              {notice && <Notice tone="info">{notice}</Notice>}
-              <Button type="submit" size="lg" className="w-full font-semibold">
-                {busy === 'submit'
-                  ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />{registering ? 'Création de ton compte…' : 'Connexion en cours…'}</>
-                  : <>{registering ? 'Créer mon compte' : 'Me connecter'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></>}
-              </Button>
-            </fieldset>
-          </form>
+      {state?.expired && <Notice tone="info" className="mb-6">Connecte-toi pour accéder à cette page. Si ta session a expiré, tu reprendras là où tu en étais.</Notice>}
+      {sessionError && <Notice tone="error" className="mb-6">{sessionError.message}</Notice>}
 
-          <p className="mt-8 text-center text-sm text-t3">
-            {registering ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
-            <Link to={other} className="font-medium text-gold-ink underline-offset-4 hover:underline">{registering ? 'Connecte-toi' : 'Crée-le en une minute'}</Link>
-          </p>
-        </AuthCard>
-        <p className="mt-6 text-center text-sm text-t4">
-          Tu veux juste lire ? <Link to="/blog" className="text-t2 underline-offset-4 hover:text-t1 hover:underline">Le blog est ouvert à tous</Link>
-        </p>
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" size="lg" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('google')} aria-label="Continuer avec Google" className="px-4 text-[15px]"><GoogleIcon />{busy === 'google' ? 'Redirection…' : 'Google'}</Button>
+        <Button type="button" size="lg" variant="secondary" disabled={Boolean(busy) || isLoading} onClick={() => void social('github')} aria-label="Continuer avec GitHub" className="px-4 text-[15px]"><GitHubIcon className="h-4 w-4" />{busy === 'github' ? 'Redirection…' : 'GitHub'}</Button>
       </div>
+      <p className="my-6 text-center text-sm text-t4">ou avec ton adresse email</p>
+
+      <form onSubmit={submit} aria-busy={Boolean(busy)}>
+        <fieldset disabled={Boolean(busy)} className="space-y-5">
+          <legend className="sr-only">Tes identifiants</legend>
+          {registering && (
+            <div className="grid grid-cols-2 gap-3">
+              <TextField id="auth-firstName" label="Prénom" autoComplete="given-name" required value={form.firstName} error={fields.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} />
+              <TextField id="auth-lastName" label="Nom" autoComplete="family-name" required value={form.lastName} error={fields.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} />
+            </div>
+          )}
+          <TextField id="auth-email" label="Adresse email" type="email" autoComplete="email" required value={form.email} error={fields.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+          <PasswordField id="auth-password" label="Mot de passe" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? PASSWORD_LENGTH : undefined} value={form.password} error={fields.password}
+            help={!registering ? undefined : long ? 'C’est bon, il est assez long.' : `Au moins ${PASSWORD_LENGTH} caractères${form.password ? `, encore ${PASSWORD_LENGTH - form.password.length}` : ''}.`}
+            aside={registering ? undefined : <button type="button" onClick={() => void forgot()} className="min-h-10 text-sm text-t3 underline-offset-4 transition-colors hover:text-gold-ink hover:underline">{busy === 'forgot' ? 'Envoi du lien…' : 'Mot de passe oublié ?'}</button>}
+            onChange={(event) => setForm({ ...form, password: event.target.value })} />
+          {registering && (
+            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-t3">
+              <input type="checkbox" checked={newsletter} onChange={(event) => setNewsletter(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-gold-400" />
+              <span>M’envoyer les nouveaux articles et les prochains ateliers par email. Je peux arrêter quand je veux.</span>
+            </label>
+          )}
+          {error && <Notice tone="error">{error}</Notice>}
+          {notice && <Notice tone="info">{notice}</Notice>}
+          <Button type="submit" size="lg" className="w-full font-semibold">
+            {busy === 'submit'
+              ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />{registering ? 'Création de ton compte…' : 'Connexion en cours…'}</>
+              : <>{registering ? 'Créer mon compte' : 'Me connecter'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></>}
+          </Button>
+        </fieldset>
+      </form>
+      <p className="mt-6 text-center text-sm text-t4">Pour lire, pas besoin de compte. <Link to="/blog" className="font-medium text-t2 underline-offset-4 hover:text-t1 hover:underline">Va sur le blog</Link></p>
 
       {(busy === 'google' || busy === 'github') && (
         <div role="status" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-page/95">
@@ -225,6 +220,6 @@ export default function AuthPage({ mode }: AuthPageProps) {
           </div>
         </div>
       )}
-    </AuthShell>
+    </AuthSplit>
   );
 }

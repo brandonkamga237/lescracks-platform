@@ -32,7 +32,8 @@ paths:
   of the sidebar; a visitor gets the spaces and a way to join. Pages render their content only, never a frame of their own. A space still
   marked `soon` stays out of the phone's bottom tabs and is linked from the footer
 - **The airlock** (sign-in, sign-up, password reset, welcome, links opened from an email):
-  `AuthShell`, without any menu
+  without any menu. Signing in, signing up and a new password use `AuthSplit`, the gold block of
+  the logo joined to the form; the others use `AuthShell`
 - The back office keeps `AdminLayout`
 
 ## Building pages
