@@ -9,7 +9,7 @@ Vite, TypeScript, Tailwind).
 
 - `backend/src/main/java/com/brandonkamga/lescracks/<module>/`: one package per business
   capability (`account`, `member`, `newsletter`, `taxonomy`, `content`, `event`, `engagement`,
-  `recognition`, `exam`, plus `community`, `stats`, `mail`, `seo`, `storage` not yet on the module
+  `recognition`, `exam`, `surprise`, plus `community`, `stats`, `mail`, `seo`, `storage` not yet on the module
   skeleton). `shared/` holds cross-cutting code only
 - `backend/src/main/resources/db/migration/`: Flyway migrations `V{n}__description.sql`
 - `frontend/src/`: `pages/` (public), `pages/admin/` (back office), `components/`, `services/`

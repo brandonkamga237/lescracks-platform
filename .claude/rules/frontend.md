@@ -91,3 +91,7 @@ paths:
   `lib/theme.ts`); the back office stays dark. Public screens take their colours from role tokens
   (`bg-page`, `bg-tint/N`, `text-t1`, `border-line`, `text-gold-ink`, `shadow-float`), never from
   `white` or `black`, which are kept for text on gold and for veils over images and videos
+- The seasonal event (`components/surprise/`, route `/surprise`) opens and closes on the server's
+  clock alone: `useSurprise` asks `/api/surprise` and only measures the time since. `SurpriseTeaser`
+  (countdown bar, keeper) is mounted once in `App.tsx`, outside the routes, and what is behind the
+  door is a lazy chunk never fetched before it opens. Its night colours are the `yule-*` tokens
