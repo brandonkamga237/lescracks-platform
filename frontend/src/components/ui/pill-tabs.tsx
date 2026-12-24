@@ -13,7 +13,7 @@ interface PillTabsProps<T extends string> {
 export function PillTabs<T extends string>({ legend, options, value, onChange, allLabel = 'Tout' }: PillTabsProps<T>) {
   const entries: Array<[T | undefined, string]> = [[undefined, allLabel], ...options];
   return (
-    <fieldset className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+    <fieldset className="-mx-4 min-w-0 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
       <legend className="sr-only">{legend}</legend>
       <div className="flex w-max gap-2">
         {entries.map(([key, label]) => {
