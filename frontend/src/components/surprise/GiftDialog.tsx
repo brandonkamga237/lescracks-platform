@@ -1,5 +1,6 @@
 import { Download } from '@/components/icons';
 import GiftCover from '@/components/surprise/GiftCover';
+import PagedText from '@/components/surprise/PagedText';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { fileSize, KIND_LABELS, LANGUAGE_LABELS } from '@/lib/surprise';
@@ -16,26 +17,26 @@ interface GiftDialogProps {
 /** One gift seen up close: what it is, who made it, and the way to keep it. */
 export default function GiftDialog({ item, cover, failure, onTake, onClose }: GiftDialogProps) {
   const facts = item ? [
-    ['Domaine', item.domain],
-    ['Type', KIND_LABELS[item.kind]],
-    ['Pages', item.pages?.toLocaleString('fr-FR')],
-    ['Langue', item.language && LANGUAGE_LABELS[item.language]],
-    ['Fichier', `${item.format}, ${fileSize(item.size)}`],
-  ].filter((fact): fact is [string, string] => Boolean(fact[1])) : [];
+    item.domain,
+    KIND_LABELS[item.kind],
+    item.pages && `${item.pages.toLocaleString('fr-FR')} page${item.pages > 1 ? 's' : ''}`,
+    item.language && LANGUAGE_LABELS[item.language],
+    `${item.format}, ${fileSize(item.size)}`,
+  ].filter(Boolean) : [];
   return (
     <Dialog open={item !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
       {item && (
-        <DialogContent className="max-h-[92dvh] max-w-3xl gap-6 overflow-y-auto rounded-card border-0 bg-yule-dusk p-5 font-geist text-yule-snow sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-9 sm:p-8">
-          <div className="mx-auto aspect-[3/4] w-40 overflow-hidden rounded-card shadow-float sm:w-full"><GiftCover item={item} src={cover(item.id)} /></div>
-          <div className="flex min-w-0 flex-col">
-            <DialogTitle className="text-2xl font-bold leading-tight sm:pr-8 sm:text-[1.75rem]">{item.title}</DialogTitle>
-            {item.author && <p className="mt-2 text-yule-frost">{item.author}</p>}
-            <DialogDescription className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-yule-snow/90">{item.description || 'Ouvre-le, tu verras bien.'}</DialogDescription>
-            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-              {facts.map(([label, value]) => <div key={label}><dt className="text-yule-frost">{label}</dt><dd className="mt-0.5 font-medium">{value}</dd></div>)}
-            </dl>
-            <div className="mt-auto pt-7">
-              <Button type="button" size="lg" className="w-full sm:w-auto" onClick={() => onTake(item)}><Download className="h-5 w-5" aria-hidden />Télécharger</Button>
+        <DialogContent className="max-h-[92dvh] max-w-3xl grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-4 overflow-y-auto rounded-card border-0 bg-yule-dusk p-5 font-geist text-yule-snow sm:grid-cols-[15rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-9 sm:p-8 short:gap-y-1 short:p-4 short:sm:grid-cols-[9rem_minmax(0,1fr)]">
+          <div className="aspect-[3/4] w-full self-start overflow-hidden rounded-card shadow-float sm:row-span-2"><GiftCover item={item} src={cover(item.id)} /></div>
+          <div className="min-w-0">
+            <DialogTitle className="line-clamp-4 pr-7 text-lg font-bold leading-tight [overflow-wrap:anywhere] sm:line-clamp-3 sm:text-[1.75rem] short:sm:line-clamp-2 short:sm:text-xl">{item.title}</DialogTitle>
+            {item.author && <p className="mt-1.5 truncate text-sm text-yule-frost sm:text-base">{item.author}</p>}
+          </div>
+          <div className="col-span-2 flex min-w-0 flex-col sm:col-span-1">
+            <DialogDescription asChild><div><PagedText key={item.id} text={item.description || 'Ouvre-le, tu verras bien.'} /></div></DialogDescription>
+            <p className="mt-4 text-sm text-yule-frost short:mt-2">{facts.join(' · ')}</p>
+            <div className="mt-auto pt-5 short:pt-3">
+              <Button type="button" size="lg" className="w-full sm:w-auto short:h-10" onClick={() => onTake(item)}><Download className="h-5 w-5" aria-hidden />Télécharger</Button>
               {failure && <p role="alert" className="mt-3 text-sm text-error-ink">{failure}</p>}
             </div>
           </div>
