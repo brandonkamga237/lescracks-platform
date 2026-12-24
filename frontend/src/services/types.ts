@@ -1044,3 +1044,47 @@ export interface CourseStatistics {
     successPercent: number | null; ambiguous: boolean; wrongOption: string | null; reports: number;
   }>;
 }
+
+export type SurprisePhase = 'BEFORE' | 'OPEN' | 'AFTER';
+
+/** Where the seasonal event stands. `now` is the server's clock, the only one that counts. */
+export interface SurpriseStatus {
+  phase: SurprisePhase;
+  now: string;
+  opensAt: string;
+  closesAt: string;
+}
+
+export type SurpriseKind = 'BOOK' | 'GUIDE' | 'DOCUMENT' | 'COURSE_MATERIAL' | 'OTHER';
+
+export interface SurpriseItem {
+  id: number;
+  title: string;
+  description: string;
+  author: string;
+  kind: SurpriseKind;
+  /** The theme it is filed under; an item being prepared may have none yet. */
+  domain?: string | null;
+  pages?: number | null;
+  language?: 'fr' | 'en' | null;
+  format: string;
+  size: number;
+  cover: boolean;
+}
+
+export interface SurpriseItemDetails {
+  title: string;
+  description: string;
+  author: string;
+  kind: SurpriseKind;
+  categoryId: number | null;
+  pages: number | null;
+  language: 'fr' | 'en' | null;
+}
+
+export interface PreparedSurpriseItem extends SurpriseItem {
+  categoryId?: number | null;
+  published: boolean;
+  downloads: number;
+  updatedAt: string;
+}
