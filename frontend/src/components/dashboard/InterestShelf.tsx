@@ -1,4 +1,4 @@
-import ArticleRow from '@/components/blog/ArticleRow';
+import ArticleCard from '@/components/blog/ArticleCard';
 import DashSection from '@/components/member/DashSection';
 import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
@@ -21,8 +21,8 @@ export default function InterestShelf({ theme, listed }: InterestShelfProps) {
 
   return (
     <DashSection id={`interest-${theme.id}`} title={theme.name} more={{ to: `/blog?theme=${theme.slug}`, label: `${theme.articleCount} article${theme.articleCount > 1 ? 's' : ''}` }}>
-      <ul>
-        {fresh.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}
+      <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
+        {fresh.map((article) => <li key={article.id}><ArticleCard article={article} /></li>)}
       </ul>
     </DashSection>
   );
