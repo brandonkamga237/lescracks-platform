@@ -55,7 +55,8 @@ not on the skeleton yet; new code in them follows the steps below as closely as 
 
 ## Conventions
 
-- Admins sign in locally (`admins` table) and get `ROLE_ADMIN`; members sign in locally or with
+- Admins (`admins` table, their username is an email) sign in through `POST /api/auth/login` like
+  members and get `ROLE_ADMIN`; the refusal never tells them apart. Members sign in locally or with
   a Keycloak token for Google/GitHub. In Spring, `hasRole("ADMIN")`.
 - Text shown to users (emails, error messages) stays in French; everything else is English.
 - Logging: `slf4j`, INFO for business actions, DEBUG for technical detail. Never log a
