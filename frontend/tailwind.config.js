@@ -277,5 +277,10 @@ export default {
     }
   }
  },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // A phone held sideways, or a page zoomed in: full-screen scenes that never scroll lie down.
+    // A variant and not a screen, which would switch every max-* variant off.
+    ({ addVariant }) => addVariant('short', '@media (max-height: 520px) and (orientation: landscape)'),
+  ],
 };
