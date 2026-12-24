@@ -17,8 +17,8 @@ export default function RelatedCourses({ categoryId }: RelatedCoursesProps) {
   return (
     <section aria-labelledby="related-courses-title" className="mt-14 max-w-[46rem]">
       <h2 id="related-courses-title" className="text-xl font-semibold tracking-tight text-t1">Pour aller plus loin, en cours</h2>
-      <ul className="mt-2">
-        {courses.map((course) => <li key={course.slug}><CourseRow course={course} dense /></li>)}
+      <ul className="mt-5 space-y-4">
+        {courses.map((course) => <li key={course.slug}><CourseRow course={course} /></li>)}
       </ul>
     </section>
   );
