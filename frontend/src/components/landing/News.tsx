@@ -20,10 +20,10 @@ interface NewsProps {
 export default function News({ articles, themes, events, eventsLoading, hasNextEvent }: NewsProps) {
   const written = themes.filter((theme) => theme.articleCount > 0);
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-10 border-t border-line px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:py-20">
+    <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:py-20">
       <section id="blog" aria-labelledby="articles-title" className="min-w-0 scroll-mt-24">
         <SectionHeading id="articles-title" title="À lire" action={{ to: '/blog', label: 'Tous les articles' }} />
-        {articles.length > 0 && <ul className="mt-4 border-t border-line">{articles.map((article) => <li key={article.id}><ArticleRow article={article} dense /></li>)}</ul>}
+        {articles.length > 0 && <ul className="mt-4 space-y-1">{articles.map((article) => <li key={article.id}><ArticleRow article={article} /></li>)}</ul>}
         {written.length > 0 && (
           <ul aria-label="Thèmes" className="mt-5 flex flex-wrap gap-2">
             {written.map((theme) => (
@@ -40,8 +40,8 @@ export default function News({ articles, themes, events, eventsLoading, hasNextE
       <section id="rendez-vous" aria-labelledby="events-title" className="min-w-0 scroll-mt-24">
         <SectionHeading id="events-title" title="Agenda" action={{ to: '/rendez-vous', label: 'Tout l’agenda' }} />
         {events.length > 0
-          ? <ul className="mt-4 border-t border-line">{events.map((event) => <li key={event.id}><EventRow event={event} dense /></li>)}</ul>
-          : !eventsLoading && <p className="mt-4 border-t border-line pt-4 text-sm text-t3">{hasNextEvent ? 'Pas d’autre rendez-vous annoncé pour l’instant.' : 'Aucun rendez-vous annoncé pour l’instant.'}</p>}
+          ? <ul className="mt-4 space-y-1">{events.map((event) => <li key={event.id}><EventRow event={event} /></li>)}</ul>
+          : !eventsLoading && <p className="mt-4 text-sm text-t3">{hasNextEvent ? 'Pas d’autre rendez-vous annoncé pour l’instant.' : 'Aucun rendez-vous annoncé pour l’instant.'}</p>}
       </section>
     </div>
   );
