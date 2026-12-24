@@ -71,3 +71,29 @@ export function shelvesOf(items: SurpriseItem[]): Shelf[] {
   }
   return [...shelves].map(([domain, held]) => ({ domain, items: held }));
 }
+
+export interface ShelfPage { columns: number; rows: number; /** Width of a cover, in pixels. */ card: number; gap: number }
+
+/**
+ * How many gifts fit in the room left on the screen, and how large: the collection turns pages and
+ * never scrolls. As few rows as the gifts need, so that a small collection gets large covers.
+ */
+export function shelfPage(width: number, height: number, count: number): ShelfPage {
+  const phone = width < 640;
+  const gap = phone ? 12 : 24;
+  const caption = phone ? 58 : 70;
+  const smallest = phone ? 92 : 150;
+  const most = Math.max(1, Math.floor((height + gap) / ((smallest * 4) / 3 + caption + gap)));
+  const tall = (rows: number) => (((height - (rows - 1) * gap) / rows - caption) * 3) / 4;
+  for (let rows = 1; rows <= most; rows += 1) {
+    const columns = Math.ceil(count / rows);
+    const card = Math.floor(Math.min(tall(rows), (width - (columns - 1) * gap) / columns, 280));
+    if (card >= smallest * 1.2) return { columns: Math.floor((width + gap) / (card + gap)), rows, card, gap };
+  }
+  // The height decides how large a cover can be; one more column is squeezed in when it nearly fits.
+  const largest = Math.max(48, Math.min(tall(most), (width - gap) / 2, 280));
+  const fits = (width + gap) / (largest + gap);
+  const squeezed = (width + gap) / Math.ceil(fits) - gap;
+  const more = fits % 1 > 0.35 && squeezed >= smallest;
+  return { columns: Math.max(1, more ? Math.ceil(fits) : Math.floor(fits)), rows: most, card: Math.floor(more ? squeezed : largest), gap };
+}
