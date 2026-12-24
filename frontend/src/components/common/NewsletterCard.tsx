@@ -38,7 +38,7 @@ export default function NewsletterCard() {
   }
 
   return (
-    <section aria-labelledby="newsletter-card-title" className="flex items-center justify-between gap-4">
+    <section aria-labelledby="newsletter-card-title" className="flex items-center justify-between gap-4 rounded-card bg-card p-4 sm:p-5">
       <div className="min-w-0">
         <h2 id="newsletter-card-title" className="text-base font-semibold tracking-tight">Newsletter</h2>
         <p className="mt-0.5 text-sm text-t3">{subscribed ? 'Tu reçois les nouveautés par email.' : 'Les nouveaux articles et rendez-vous, par email.'}</p>

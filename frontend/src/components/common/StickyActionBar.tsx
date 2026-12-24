@@ -46,7 +46,7 @@ export default function StickyActionBar({ anchor, children, phoneOnly = false, l
     // The data attribute is what makes the footer keep room under its links (index.css).
     <div data-action-bar={phoneOnly ? 'phone' : 'all'} role="region" aria-label={label} aria-hidden={!visible}
       className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 px-3 pb-2 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none lg:bottom-6 lg:px-0 lg:pb-0 ${visible ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-3 opacity-0'} ${phoneOnly ? 'lg:hidden' : ''}`}>
-      <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-card border border-line-soft bg-page/90 p-2 pl-4 shadow-float backdrop-blur-xl">
+      <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-card bg-noir-800 p-2 pl-4 shadow-float">
         {children}
       </div>
     </div>

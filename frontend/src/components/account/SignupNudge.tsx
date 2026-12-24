@@ -39,7 +39,7 @@ export default function SignupNudge() {
   const from = `${pathname}${search}`;
   return (
     <aside aria-labelledby="nudge-title"
-      className="relative mx-4 mb-8 rounded-lg border border-line-strong bg-card p-5 sm:mx-8 sm:max-w-md">
+      className="relative mx-4 mb-8 rounded-card bg-card p-5 sm:mx-8 sm:max-w-md">
       <button type="button" onClick={later} aria-label="Fermer" className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded text-t4 transition-colors hover:text-t1"><X className="h-4 w-4" aria-hidden /></button>
       <p id="nudge-title" className="pr-8 font-medium text-t1">Crée ton compte LesCracks</p>
       <p className="mt-1.5 text-sm leading-relaxed text-t3">Les nouveaux articles par email et les ateliers. Dix secondes avec Google.</p>

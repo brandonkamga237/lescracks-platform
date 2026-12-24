@@ -9,7 +9,7 @@ export default function ThemeChoice({ className }: { className?: string }) {
   const [preference, choose] = useThemePreference();
   const name = useId();
   return (
-    <fieldset className={cn('inline-flex rounded-control border border-line p-0.5', className)}>
+    <fieldset className={cn('inline-flex rounded-control bg-tint/[0.05] p-0.5', className)}>
       <legend className="sr-only">Thème</legend>
       {THEME_PREFERENCES.map((option) => (
         <label key={option} className="cursor-pointer">

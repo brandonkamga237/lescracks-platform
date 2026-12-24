@@ -7,7 +7,7 @@ export default function InstallAppCard() {
   if (!canInstall) return null;
 
   return (
-    <section aria-labelledby="install-card-title" className="flex items-center justify-between gap-4 border-b border-line pb-4">
+    <section aria-labelledby="install-card-title" className="flex items-center justify-between gap-4 rounded-card bg-card p-4 sm:p-5">
       <div className="min-w-0 flex-1">
         <h2 id="install-card-title" className="text-base font-semibold tracking-tight">L’appli LesCracks</h2>
         <p className="mt-0.5 text-sm text-t3">Sur ton écran d’accueil, en plein écran.</p>
