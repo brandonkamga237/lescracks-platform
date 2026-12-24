@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import ThemeSync from '@/components/common/ThemeSync';
 import { rememberArrival } from '@/lib/arrival';
 import { useSession } from '@/hooks/useSession';
@@ -132,7 +133,7 @@ function AdminRoute({ bare = false }: AdminRouteProps) {
   if (!isSignedIn) return <Navigate to={`/admin/connexion?retour=${encodeURIComponent(`${location.pathname}${location.search}${location.hash}`)}`} replace />;
   if (!isAdmin) return <Navigate to="/blog" replace />;
   if (bare) return <Suspense fallback={<Waiting />}><Outlet /></Suspense>;
-  return <AdminLayout><Suspense fallback={<Waiting />}><Outlet /></Suspense></AdminLayout>;
+  return <AdminLayout><ErrorBoundary resetKey={location.pathname}><Suspense fallback={<Waiting />}><Outlet /></Suspense></ErrorBoundary></AdminLayout>;
 }
 
 /** One address, two doors: a visitor gets the landing, a member their dashboard. */
