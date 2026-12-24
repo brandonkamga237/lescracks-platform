@@ -50,12 +50,12 @@ export default function CatalogLayout({ noun, plural, themes, tags, theme, tag, 
   if (!filters) return <Container className="max-w-[1320px] pb-16">{toolbar && <div className="mb-4">{toolbar}</div>}{list}</Container>;
 
   return (
-    <Container className="grid gap-x-10 gap-y-5 pb-16 lg:grid-cols-[14rem_minmax(0,1fr)]">
+    <Container className="grid gap-x-12 gap-y-6 pb-20 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <aside aria-label="Filtres" className="hidden min-w-0 lg:sticky lg:top-6 lg:block lg:self-start">
         <CatalogFilters themes={themes} tags={tags} theme={theme} tag={tag} onTheme={onTheme} onTag={onTag} />
       </aside>
       <div className="min-w-0">
-        <div className="sticky top-16 z-30 -mx-4 space-y-3 border-b border-line-soft bg-page/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:hidden">
+        <div className="sticky top-16 z-30 -mx-4 space-y-3 bg-page/90 px-4 pb-3 pt-2 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <div className="min-w-0 flex-1"><ThemeChips themes={themes} theme={theme} onTheme={onTheme} /></div>
             <CatalogFilterSheet noun={noun} plural={plural} themes={themes} tags={tags} theme={theme} tag={tag} onTheme={onTheme} onTag={onTag} onClear={onClear} found={found} />
