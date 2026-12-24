@@ -1,7 +1,8 @@
 import { TYPE_LABEL } from '@/components/events/AgendaItem';
+import { DateTile } from '@/components/ui/date-tile';
 import { ListRow } from '@/components/ui/list-row';
 import { PulseDot } from '@/components/ui/pulse-dot';
-import { eventDay, eventHour, eventMonth } from '@/lib/eventMoment';
+import { eventHour } from '@/lib/eventMoment';
 import { eventPath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
 import type { MyEvent, RegistrationStatus } from '@/services/types';
@@ -19,21 +20,13 @@ function stateOf(event: MyEvent, tense: Tense): string {
 /** One of the member's own rendez-vous as an agenda line: the day, what it is, and where they stand. */
 export default function MyEventRow({ event, tense }: { event: MyEvent; tense: Tense }) {
   const state = stateOf(event, tense);
-  const what = `${TYPE_LABEL[event.type]} · ${state}`;
+  const facts = [state, TYPE_LABEL[event.type], eventHour(event.startDate)].join(', ');
   return (
     <ListRow
       to={eventPath(event)}
-      dense
-      columns="grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:grid-cols-[4rem_minmax(0,1fr)_auto]"
-      leading={(
-        <time dateTime={event.startDate} className="pl-2 leading-none">
-          <span className={cn('block text-2xl font-semibold tracking-tight sm:text-3xl', tense === 'past' ? 'text-t4' : 'text-gold-ink')}>{eventDay(event.startDate)}</span>
-          <span className="mt-1.5 block whitespace-nowrap text-xs text-t3">{eventMonth(event.startDate)}</span>
-          <span className="mt-1 block whitespace-nowrap text-xs text-t4">{eventHour(event.startDate)}</span>
-        </time>
-      )}
+      leading={<DateTile date={event.startDate} past={tense === 'past'} />}
       title={event.title}
-      subtitle={<span className={cn('inline-flex items-center gap-2', tense === 'live' && 'text-gold-ink')}>{tense === 'live' && <PulseDot />}{what}</span>}
+      subtitle={<span className={cn('inline-flex items-center gap-2', tense === 'live' && 'text-gold-ink')}>{tense === 'live' && <PulseDot />}{facts}</span>}
     />
   );
 }
