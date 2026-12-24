@@ -108,6 +108,8 @@ export default {
     sky: 'rgb(var(--sky) / <alpha-value>)',
     lavender: 'rgb(var(--lavender) / <alpha-value>)',
     mint: 'rgb(var(--mint) / <alpha-value>)',
+    // The night of the seasonal event: one deep red for its keeper, everything else is night, snow and lamplight.
+    yule: { night: '#0a101c', dusk: '#15233a', haze: '#24385a', snow: '#e6edf7', frost: '#a9bbd6', cloak: '#a62a33', shade: '#6a1820', wood: '#43291b', bark: '#2a1911', lamp: '#ffd584' },
     // The light band of the redesigned pages: warm, never pure white.
     ivory: '#fafaf7',
     // Noir pur pour fond
@@ -195,6 +197,12 @@ export default {
       appear: 'page-in 180ms var(--ease-out) 300ms both',
       // The landing's one gesture: the gold line over the article of the moment.
       'draw-line': 'draw-line 900ms var(--ease-out) 150ms both',
+      // The keeper of the seasonal event: his lantern, his step, his eyes.
+      lantern: 'lantern 2.6s ease-in-out infinite',
+      stride: 'stride 520ms ease-in-out infinite',
+      step: 'step 520ms ease-in-out infinite',
+      blink: 'blink 5.2s linear infinite',
+      flame: 'flame 1.7s ease-in-out infinite',
     },
     keyframes: {
       rise: {
@@ -209,6 +217,11 @@ export default {
         from: { transform: 'scaleX(0)' },
         to: { transform: 'scaleX(1)' },
       },
+      lantern: { '0%, 100%': { transform: 'rotate(-7deg)' }, '50%': { transform: 'rotate(7deg)' } },
+      stride: { '0%, 100%': { transform: 'translateY(0) rotate(-1.5deg)' }, '50%': { transform: 'translateY(-3px) rotate(1.5deg)' } },
+      step: { '0%, 100%': { transform: 'translate(-5px, 0)' }, '50%': { transform: 'translate(6px, -3px)' } },
+      blink: { '0%, 94%, 100%': { transform: 'scaleY(1)' }, '97%': { transform: 'scaleY(0.08)' } },
+      flame: { '0%, 100%': { opacity: '0.85', transform: 'scale(1)' }, '40%': { opacity: '1', transform: 'scale(1.12)' }, '70%': { opacity: '0.75', transform: 'scale(0.94)' } },
     },
     // Overrides Tailwind's weak defaults so every existing `ease-out` / `ease-in-out` gets the strong curve.
     transitionTimingFunction: {
