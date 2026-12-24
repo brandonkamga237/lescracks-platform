@@ -13,9 +13,12 @@ public interface SurpriseService {
 
     StorageService.StoredObject cover(Long id);
 
-    ItemFile file(Long id);
+    /** What a member shows to take files, good for a few minutes. Its caller made sure they are signed in. */
+    String pass();
 
-    CollectionArchive archive();
+    ItemFile file(Long id, String pass);
+
+    CollectionArchive archive(String pass);
 
     void countDownload(List<Long> ids);
 }

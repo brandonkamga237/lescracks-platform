@@ -61,7 +61,8 @@ class SurpriseControllerTest {
     }
 
     @Test
-    @DisplayName("a visitor who comes too early gets a refusal, not a sign-in")
+    @DisplayName("a member who comes too early is refused")
+    @WithMockUser(roles = "USER")
     void tooEarly() throws Exception {
         when(surprise.collection()).thenThrow(new ForbiddenException("Ce n'est pas encore l'heure."));
 
@@ -69,12 +70,32 @@ class SurpriseControllerTest {
     }
 
     @Test
+    @DisplayName("without a session, neither the collection nor a pass is given")
+    void membersOnly() throws Exception {
+        for (String path : List.of("collection", "pass")) {
+            mockMvc.perform(get("/api/surprise/" + path)).andExpect(status().isUnauthorized());
+        }
+        verifyNoInteractions(surprise);
+    }
+
+    @Test
+    @DisplayName("a member gets the collection and a pass")
+    @WithMockUser(roles = "USER")
+    void member() throws Exception {
+        when(surprise.collection()).thenReturn(List.of());
+        when(surprise.pass()).thenReturn("abc");
+
+        mockMvc.perform(get("/api/surprise/collection")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/surprise/pass")).andExpect(status().isOk()).andExpect(jsonPath("$.pass").value("abc"));
+    }
+
+    @Test
     @DisplayName("a file comes as an attachment nobody caches, and is counted")
     void file() throws Exception {
-        when(surprise.file(3L)).thenReturn(new ItemFile("Réseau.pdf", "application/pdf",
+        when(surprise.file(3L, "abc")).thenReturn(new ItemFile("Réseau.pdf", "application/pdf",
                 new StorageService.StoredObject(new ByteArrayInputStream(new byte[]{1, 2}), "application/pdf", 2)));
 
-        mockMvc.perform(get("/api/surprise/items/3/file"))
+        mockMvc.perform(get("/api/surprise/items/3/file").param("pass", "abc"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "private, no-store"))
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
