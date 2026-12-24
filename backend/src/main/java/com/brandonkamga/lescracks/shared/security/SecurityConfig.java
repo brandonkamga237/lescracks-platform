@@ -70,8 +70,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/resources", "/api/resources/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories", "/api/tags", "/api/figures").permitAll()
                 .requestMatchers("/api/files/**").permitAll()
-                // Open to everyone, but only during the event: the use case checks the hour of the server.
-                .requestMatchers(HttpMethod.GET, "/api/surprise", "/api/surprise/collection", "/api/surprise/archive",
+                // Anyone sees the door; what is behind it (collection, pass) is for members. The browser
+                // downloads the files without a bearer token: the use case asks them for a member's pass.
+                .requestMatchers(HttpMethod.GET, "/api/surprise", "/api/surprise/archive",
                         "/api/surprise/items/*/cover", "/api/surprise/items/*/file").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/resources/*/likes", "/api/resources/*/comments", "/api/lessons/*/comments").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/newsletter/public/subscribe", "/api/newsletter/public/confirm", "/api/newsletter/public/unsubscribe").permitAll()

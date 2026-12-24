@@ -29,13 +29,13 @@ export function useArchive(source: SurpriseSource, onTaken: () => void) {
     try {
       // The window that asks where to save only opens right after the click: before anything else.
       const target = pick && await pick({ suggestedName: NAME, types: [{ description: 'Archive ZIP', accept: { 'application/zip': ['.zip'] } }] });
-      await source.check();
+      const archive = source.archive(await source.pass());
       if (!target) {
-        saveWithBrowser(http.address(source.archive));
+        saveWithBrowser(http.address(archive));
         setState({ step: 'handed' });
       } else {
         setState({ step: 'saving', share: 0 });
-        await writeStream(source.archive, target, stop.signal, (share) => setState({ step: 'saving', share }));
+        await writeStream(archive, target, stop.signal, (share) => setState({ step: 'saving', share }));
         setState({ step: 'done' });
       }
       onTaken();

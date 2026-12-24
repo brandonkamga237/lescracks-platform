@@ -143,8 +143,10 @@ export const api = {
   surprise: (signal?: AbortSignal) => http.get<SurpriseStatus>('/surprise', undefined, signal),
   surpriseCollection: (signal?: AbortSignal) => http.get<{ items: SurpriseItem[] }>('/surprise/collection', undefined, signal),
   surpriseCover: (id: number) => http.address(`/surprise/items/${id}/cover`),
-  surpriseFile: (id: number) => http.address(`/surprise/items/${id}/file`),
-  surpriseArchive: '/surprise/archive',
+  /** Members only: what the address of a file must carry for a few minutes. */
+  surprisePass: () => http.get<{ pass: string }>('/surprise/pass'),
+  surpriseFile: (id: number, pass: string) => http.address(`/surprise/items/${id}/file?pass=${encodeURIComponent(pass)}`),
+  surpriseArchive: (pass: string) => `/surprise/archive?pass=${encodeURIComponent(pass)}`,
 };
 
 export default api;
