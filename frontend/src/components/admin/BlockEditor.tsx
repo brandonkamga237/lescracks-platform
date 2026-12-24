@@ -396,7 +396,7 @@ const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(function Blo
         <Plus className="h-4 w-4" aria-hidden /> Ajouter un bloc
       </button>
       <p className="mt-4 text-xs leading-relaxed text-t4">
-        Astuce — tape <kbd className="rounded bg-noir-800 px-1.5 py-0.5">/</kbd> dans un paragraphe vide pour choisir un bloc,
+        Tape <kbd className="rounded bg-noir-800 px-1.5 py-0.5">/</kbd> dans un paragraphe vide pour choisir un bloc,
         sélectionne du texte pour le mettre en forme, <kbd className="rounded bg-noir-800 px-1.5 py-0.5">Entrée</kbd> crée un nouveau bloc.
       </p>
     </div>
