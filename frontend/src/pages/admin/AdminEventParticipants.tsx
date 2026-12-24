@@ -1,12 +1,14 @@
-import { useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Download, ExternalLink, Info, Loader2 } from '@/components/icons';
+import { useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
 
-import { AdminRow, AdminSection, AdminState } from '@/components/admin/AdminTable';
+import { AdminRow, AdminState, StatusBadge } from '@/components/admin/AdminTable';
 import EventCertificates from '@/components/admin/EventCertificates';
+import Workspace from '@/components/admin/kit/Workspace';
 import WriteToRegistrants from '@/components/admin/WriteToRegistrants';
-import { SEGMENT, Segmented } from '@/components/admin/viz';
+import { Download, ExternalLink, Loader2 } from '@/components/icons';
+import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
+import { eventPath } from '@/lib/slugs';
 import { adminApi } from '@/services/adminApi';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
@@ -22,6 +24,8 @@ const PROJECT_LABEL: Record<ProjectStatus, string> = {
   SUBMITTED: 'Soumis', UNDER_REVIEW: 'En revue', ACCEPTED: 'Retenu', REJECTED: 'Non retenu',
 };
 
+const counted = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
+
 /** Who signed up, built by hand into a CSV: names and emails stay in the admin's browser. */
 function downloadCsv(title: string, rows: AdminRegistration[]) {
   const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
@@ -32,15 +36,6 @@ function downloadCsv(title: string, rows: AdminRegistration[]) {
   link.download = `inscrits-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
   link.click();
   URL.revokeObjectURL(link.href);
-}
-
-/** One sentence above each tab: what it is for and what a click does. */
-function Explainer({ children }: { children: ReactNode }) {
-  return (
-    <p className="mb-5 flex gap-2.5 rounded-lg border border-gold-400/25 bg-gold-400/5 p-4 text-sm leading-relaxed text-t2">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-ink" aria-hidden /><span>{children}</span>
-    </p>
-  );
 }
 
 interface RegistrationsProps {
@@ -55,6 +50,7 @@ function Registrations({ eventId, title, hackathon }: RegistrationsProps) {
   const [busy, setBusy] = useState<number | null>(null);
   const [failure, setFailure] = useState('');
   const rows = (list.data ?? []).map((row) => ({ ...row, status: statuses[row.id] ?? row.status }));
+  const active = rows.filter((row) => row.status !== 'CANCELLED').length;
   const present = rows.filter((row) => row.status === 'ATTENDED').length;
 
   // Clicking the active choice again takes the mark back: a mistaken click is never final.
@@ -74,30 +70,26 @@ function Registrations({ eventId, title, hackathon }: RegistrationsProps) {
 
   return (
     <div>
-      <Explainer>
-        {hackathon
-          ? 'Les personnes inscrites au hackathon. Le pointage est facultatif ici : les attestations viennent des projets (onglet Projets).'
-          : 'Après le rendez-vous, pointe qui était là. Seules les personnes « Présent » recevront une attestation.'}
-        {' '}Un nouveau clic sur le bouton actif annule le pointage.
-      </Explainer>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-t3">{rows.filter((row) => row.status !== 'CANCELLED').length} inscrits · {present} présents · {rows.filter((row) => row.status === 'REGISTERED').length} non pointés</p>
+      <p className="mb-4 max-w-3xl text-sm text-t3">
+        {hackathon ? 'Le pointage est facultatif : les attestations d’un hackathon viennent des projets.' : 'Après le rendez-vous, pointe qui était là. Seuls les présents reçoivent une attestation.'}
+      </p>
+      <p className="mb-4 text-sm text-t2">{counted(active, 'inscrit')}, {counted(present, 'présent')}, {rows.filter((row) => row.status === 'REGISTERED').length} à pointer</p>
+      <WriteToRegistrants eventId={eventId} activeCount={active} beside={(
         <button type="button" disabled={!rows.length} onClick={() => downloadCsv(title, rows)} className="btn-secondary inline-flex items-center gap-2">
-          <Download className="h-4 w-4" aria-hidden />CSV
+          <Download className="h-4 w-4" aria-hidden />Exporter
         </button>
-      </div>
-      <WriteToRegistrants eventId={eventId} activeCount={rows.filter((row) => row.status !== 'CANCELLED').length} />
+      )} />
       {failure && <p role="alert" className="mb-4 text-sm text-error-ink">{failure}</p>}
       <AdminState loading={list.loading} error={list.error} empty={!rows.length} emptyMessage="Personne n’est encore inscrit." onRetry={list.reload}>
         {rows.map((row) => (
           <AdminRow key={row.id}>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-full sm:basis-0">
               <p className="truncate text-sm font-medium text-t1">{row.name || row.email}</p>
-              <p className="truncate text-xs text-t3">{row.email} · {dateFormat.format(new Date(row.registeredAt))}</p>
+              <p className="truncate text-xs text-t3">{row.email}, inscrit le {dateFormat.format(new Date(row.registeredAt))}</p>
             </div>
             {row.status === 'CANCELLED' ? <span className="text-xs text-t4">A annulé son inscription</span> : (
               <div className="flex items-center gap-2" role="group" aria-label={`Présence de ${row.name || row.email}`}>
-                {row.status === 'REGISTERED' && <span className="mr-1 text-xs text-t4">Non pointé</span>}
+                {row.status === 'REGISTERED' && <span className="mr-1 hidden text-xs text-t4 sm:inline">Non pointé</span>}
                 {(['ATTENDED', 'ABSENT'] as const).map((status) => (
                   <button key={status} type="button" aria-pressed={row.status === status} disabled={busy === row.id} onClick={() => void mark(row, status)}
                     className={`min-h-9 rounded border px-3 text-xs font-medium transition-colors disabled:opacity-50 ${row.status === status
@@ -177,7 +169,7 @@ function ProjectReviewCard({ project, onSaved }: ProjectReviewCardProps) {
         <label className="block text-xs text-t3">Classement
           <select value={rank} onChange={(event) => setRank(event.target.value)} className="input mt-1.5">
             <option value="">—</option>
-            {Array.from({ length: 10 }, (_, i) => i + 1).map((value) => <option key={value} value={value}>{value === 1 ? '1 · lauréat' : value}</option>)}
+            {Array.from({ length: 10 }, (_, i) => i + 1).map((value) => <option key={value} value={value}>{value === 1 ? '1, lauréat' : value}</option>)}
           </select>
         </label>
         <label className="col-span-2 block text-xs text-t3 sm:col-span-3">Commentaire du jury (reste dans l’admin)
@@ -186,7 +178,7 @@ function ProjectReviewCard({ project, onSaved }: ProjectReviewCardProps) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" disabled={busy} onClick={() => void save()} className="btn-primary">{busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}Enregistrer</button>
-        {message && <p role={message.ok ? 'status' : 'alert'} className={`text-sm ${message.ok ? 'text-gold-ink' : 'text-error-ink'}`}>{message.text}</p>}
+        {message && <p role={message.ok ? 'status' : 'alert'} className={`text-sm ${message.ok ? 'text-success-ink' : 'text-error-ink'}`}>{message.text}</p>}
       </div>
     </article>
   );
@@ -199,11 +191,9 @@ function Projects({ eventId }: { eventId: number }) {
 
   return (
     <>
-    <Explainer>
-      « Soumis » : l’équipe peut encore modifier son projet. « En revue » le verrouille. « Retenu » ouvre droit à une attestation,
-      « Non retenu » n’en donne pas. Classement 1 = lauréat, 2 et 3 = podium : une attestation et un badge en plus.
-      Rien n’est envoyé aux équipes tant que tu n’émets pas les attestations.
-    </Explainer>
+    <p className="mb-4 max-w-3xl text-sm text-t3">
+      Une équipe peut modifier son projet tant qu’il est « Soumis ». Un projet « Retenu » donne droit à une attestation, et les trois premiers du classement à un badge en plus.
+    </p>
     <AdminState loading={list.loading} error={list.error} empty={!projects.length} emptyMessage="Aucun projet soumis pour l’instant." onRetry={list.reload}>
       {projects.map((project) => (
         <ProjectReviewCard key={project.id} project={project} onSaved={(saved) => setUpdated((current) => ({ ...current, [saved.id]: saved }))} />
@@ -213,46 +203,28 @@ function Projects({ eventId }: { eventId: number }) {
   );
 }
 
-/** One event's people: who signed up and was there, and the projects to review. */
+const SECTIONS = ['', 'projets', 'attestations'];
+
+/** One rendez-vous after it is published: who signed up, their projects, their certificates. */
 export default function AdminEventParticipants() {
-  const { id = '' } = useParams();
+  const { id = '', section = '' } = useParams();
   const eventId = Number(id);
   const event = useApi((signal) => api.event(eventId, signal), [eventId]);
-  const [tab, setTab] = useState<'registrations' | 'projects' | 'certificates'>('registrations');
-  const title = event.data?.title ?? 'Rendez-vous';
+  const base = `/admin/rendez-vous/${id}`;
+  const projects = Boolean(event.data?.acceptsSubmissions);
 
+  if (event.error) return <ErrorState title={event.error.message} onRetry={event.reload} />;
+  if (!event.data) return <p role="status" className="rounded-lg border border-line-soft bg-card px-5 py-10 text-center text-sm text-t3">Chargement…</p>;
+  if (!SECTIONS.includes(section) || (section === 'projets' && !projects)) return <Navigate to={base} replace />;
+  const { title } = event.data;
   return (
-    <AdminSection title={title} description="Inscrits, présence, projets et attestations de ce rendez-vous."
-      action={<Link to="/admin/rendez-vous" className="btn-secondary inline-flex items-center gap-2"><ArrowLeft className="h-4 w-4" aria-hidden />Agenda</Link>}>
-      <AdminState loading={event.loading} error={event.error} empty={false} emptyMessage="" onRetry={event.reload}>
-        <ol className="mb-6 grid gap-3 sm:grid-cols-3">
-          {[
-            ['Inscrits', event.data?.acceptsSubmissions ? 'Qui participe. Rien à faire, sauf exporter la liste.' : 'Après le rendez-vous, pointe qui était présent.'],
-            ...(event.data?.acceptsSubmissions ? [['Projets', 'Évalue chaque projet : statut, note, classement.']] : []),
-            ['Attestations', 'Prépare les brouillons, vérifie-les, puis émets : chacun reçoit un email.'],
-          ].map(([step, text], index) => (
-            <li key={step} className="rounded-lg border border-line-soft bg-card p-4">
-              <p className="text-sm font-semibold text-t1"><span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-gold-400 text-xs font-bold text-black">{index + 1}</span>{step}</p>
-              <p className="mt-2 text-xs leading-relaxed text-t3">{text}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mb-5">
-          <Segmented label="Vue">
-            {([
-              ['registrations', 'Inscrits'],
-              ...(event.data?.acceptsSubmissions ? [['projects', 'Projets']] : []),
-              ['certificates', 'Attestations'],
-            ] as Array<[typeof tab, string]>).map(([value, label]) => (
-              <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}
-                className={`${SEGMENT} ${tab === value ? 'bg-gold-400 text-black' : 'text-t3 hover:text-t1'}`}>{label}</button>
-            ))}
-          </Segmented>
-        </div>
-        {tab === 'projects' && event.data?.acceptsSubmissions ? <Projects eventId={eventId} />
-          : tab === 'certificates' ? <EventCertificates eventId={eventId} acceptsSubmissions={Boolean(event.data?.acceptsSubmissions)} />
-            : <Registrations eventId={eventId} title={title} hackathon={Boolean(event.data?.acceptsSubmissions)} />}
-      </AdminState>
-    </AdminSection>
+    <Workspace back={{ to: '/admin/rendez-vous', label: 'Tous les rendez-vous' }} base={base} current={section} menuLabel={title} menu={[]}
+      title={<h1 className="truncate px-2 font-display text-lg font-bold text-t1 sm:text-xl" title={title}>{title}</h1>} state={<StatusBadge status={event.data.status} />}
+      actions={event.data.status === 'PUBLISHED' && <Link to={eventPath(event.data)} target="_blank" className="btn-secondary">Voir sur le site</Link>}
+      tabs={[{ path: '', label: 'Inscrits' }, ...(projects ? [{ path: 'projets', label: 'Projets' }] : []), { path: 'attestations', label: 'Attestations' }]}>
+      {section === '' && <Registrations eventId={eventId} title={title} hackathon={projects} />}
+      {section === 'projets' && <Projects eventId={eventId} />}
+      {section === 'attestations' && <EventCertificates eventId={eventId} acceptsSubmissions={projects} />}
+    </Workspace>
   );
 }

@@ -68,13 +68,10 @@ export default function EventCertificates({ eventId, acceptsSubmissions }: Event
 
   return (
     <div>
-      <ol className="mb-5 space-y-1.5 rounded-lg border border-gold-400/25 bg-gold-400/5 p-4 text-sm leading-relaxed text-t2">
-        <li><strong className="text-t1">1. Préparer les brouillons</strong> : {acceptsSubmissions
-          ? 'une attestation pour chaque membre d’un projet non rejeté, plus le lauréat (1re place) et le podium (2e et 3e).'
-          : 'une attestation pour chaque inscrit pointé « Présent ».'} Tu peux recommencer : personne n’est compté deux fois.</li>
-        <li><strong className="text-t1">2. Vérifier</strong> : « Aperçu » montre le document ; supprime un brouillon qui ne doit pas exister.</li>
-        <li><strong className="text-t1">3. Émettre</strong> : coche puis « Émettre ». Chaque personne reçoit un email avec son lien. Une erreur ? « Révoquer ».</li>
-      </ol>
+      <p className="mb-4 max-w-3xl text-sm text-t3">
+        {acceptsSubmissions ? 'Chaque membre d’un projet non rejeté a droit à une attestation, plus celles du lauréat et du podium.' : 'Chaque inscrit pointé « Présent » a droit à une attestation.'}
+        {' '}Prépare les brouillons, relis-les, puis émets-les : chacun reçoit son lien par e-mail.
+      </p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <button type="button" disabled={busy} onClick={() => void run(() => adminApi.prepareCertificates(eventId), 'Brouillons préparés.')} className="btn-secondary inline-flex items-center gap-2">
           {busy && !confirm ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <FileCheck2 className="h-4 w-4" aria-hidden />}Préparer les brouillons
@@ -90,15 +87,15 @@ export default function EventCertificates({ eventId, acceptsSubmissions }: Event
           </>
         )}
       </div>
-      {notice && <p role="status" className="mb-4 text-sm text-gold-ink">{notice}</p>}
+      {notice && <p role="status" className="mb-4 text-sm text-success-ink">{notice}</p>}
 
       <AdminState loading={list.loading} error={list.error} empty={!certificates.length}
-        emptyMessage="Aucune attestation pour l’instant : prépare les brouillons." onRetry={list.reload}>
+        emptyMessage="Aucune attestation pour le moment." onRetry={list.reload}>
         {certificates.map((certificate) => (
           <AdminRow key={certificate.id}>
             {certificate.status === 'DRAFT' && (
               <input type="checkbox" checked={selected.has(certificate.id)} onChange={() => toggle(certificate.id)}
-                aria-label={`Sélectionner ${certificate.holderName}`} className="h-4 w-4 shrink-0 accent-[#d4af37]" />
+                aria-label={`Sélectionner ${certificate.holderName}`} className="h-4 w-4 shrink-0 accent-gold-400" />
             )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-t1">{certificate.holderName}</p>

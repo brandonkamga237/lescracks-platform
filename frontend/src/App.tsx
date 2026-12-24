@@ -234,7 +234,7 @@ function AppRoutes() {
         <Route path="examens/:id/:section?/:item?" element={<AdminExamWorkspace />} />
         <Route path="rendez-vous" element={<AdminEvents />} />
         <Route path="rendez-vous/participation" element={<AdminParticipation />} />
-        <Route path="rendez-vous/:id" element={<AdminEventParticipants />} />
+        <Route path="rendez-vous/:id/:section?" element={<AdminEventParticipants />} />
         <Route path="membres" element={<AdminUsers />} />
         <Route path="membres/segments" element={<AdminSegments />} />
         <Route path="membres/portrait" element={<AdminMemberPortrait />} />
