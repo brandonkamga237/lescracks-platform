@@ -36,6 +36,9 @@ const CourseDetail = lazy(() => import('@/pages/CourseDetail'));
 const CourseLesson = lazy(() => import('@/pages/CourseLesson'));
 const Exams = lazy(() => import('@/pages/Exams'));
 const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
+const Surprise = lazy(() => import('@/pages/Surprise'));
+// After the page itself: it is an extra, never a reason to wait.
+const SurpriseTeaser = lazy(() => import('@/components/surprise/SurpriseTeaser'));
 const ExamSitting = lazy(() => import('@/pages/ExamSitting'));
 
 // The back office is never part of a visitor's first load: it ships as its own chunk.
@@ -57,6 +60,8 @@ const AdminCourseWorkspace = lazy(() => import('@/pages/admin/AdminCourseWorkspa
 const AdminExams = lazy(() => import('@/pages/admin/AdminExams'));
 const AdminCourses = lazy(() => import('@/pages/admin/AdminCourses'));
 const AdminExamPreview = lazy(() => import('@/pages/admin/AdminExamPreview'));
+const AdminSurprise = lazy(() => import('@/pages/admin/AdminSurprise'));
+const AdminSurprisePreview = lazy(() => import('@/pages/admin/AdminSurprisePreview'));
 const AdminLessonEditor = lazy(() => import('@/pages/admin/AdminLessonEditor'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const ArticleStudio = lazy(() => import('@/pages/admin/ArticleStudio'));
@@ -132,7 +137,7 @@ function Home() {
 }
 
 // Pages where the welcome questions must not interrupt: signing in, legal reading, the welcome itself.
-const WELCOME_EXEMPT = ['/bienvenue', '/desabonnement', '/newsletter/confirmer', '/auth/callback', '/connexion', '/inscription', '/reinitialiser', '/verifier-email', '/conditions-utilisation', '/politique-confidentialite', '/admin'];
+const WELCOME_EXEMPT = ['/bienvenue', '/surprise', '/desabonnement', '/newsletter/confirmer', '/auth/callback', '/connexion', '/inscription', '/reinitialiser', '/verifier-email', '/conditions-utilisation', '/politique-confidentialite', '/admin'];
 
 function AppRoutes() {
   const location = useLocation();
@@ -172,6 +177,7 @@ function AppRoutes() {
       <Route path="/bienvenue" element={<MemberRoute><Suspense fallback={<Waiting />}><Welcome /></Suspense></MemberRoute>} />
       {/* Sitting an exam takes the whole screen: nothing else to read or click. */}
       <Route path="/examens/:slug/epreuve" element={<MemberRoute><ExamSitting /></MemberRoute>} />
+      <Route path="/surprise" element={<Surprise />} />
       {/* The platform: one frame for every page, members and visitors alike. Reading stays open. */}
       <Route element={<SiteShell />}>
         <Route path="/" element={<Home />} />
@@ -204,6 +210,7 @@ function AppRoutes() {
         <Route path="/admin/articles/nouveau" element={<ArticleStudio />} />
         <Route path="/admin/articles/:id" element={<ArticleStudio />} />
         <Route path="/admin/examens/:id/apercu" element={<AdminExamPreview />} />
+        <Route path="/admin/surprise/apercu" element={<AdminSurprisePreview />} />
       </Route>
       <Route path="/admin" element={<AdminRoute />}>
         <Route index element={<AdminHome />} />
@@ -221,6 +228,7 @@ function AppRoutes() {
         <Route path="newsletter/:section?" element={<AdminNewsletter />} />
         <Route path="statistiques/:view?" element={<AdminStatistics />} />
         <Route path="liens" element={<AdminShareLinks />} />
+        <Route path="surprise" element={<AdminSurprise />} />
         <Route path="themes" element={<AdminTaxonomy />} />
         <Route path="administrateurs" element={<AdminAdmins />} />
         {Object.entries(MOVED_ADMIN_PAGES).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
@@ -290,6 +298,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ThemeSync />
       <div className="min-h-screen bg-background text-foreground">
+        <ErrorBoundary silent resetKey="surprise"><Suspense fallback={null}><SurpriseTeaser /></Suspense></ErrorBoundary>
         <AppRoutes />
       </div>
     </MotionConfig>

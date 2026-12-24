@@ -52,6 +52,10 @@ spring:
       mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
 
 app:
+  # The hours of the event, Africa/Douala. The server alone decides whether it is open.
+  surprise:
+    opens-at: "2026-12-25T00:00:00+01:00"
+    closes-at: "2026-12-26T00:00:00+01:00"
   # Canonical origin used by the SEO snapshots and the sitemap.
   site:
     url: ${SITE_URL:http://localhost:5173}

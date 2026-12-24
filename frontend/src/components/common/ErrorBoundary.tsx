@@ -6,6 +6,8 @@ import { ErrorState } from '@/components/ui/states';
 interface ErrorBoundaryProps {
   /** Another page starts afresh. */
   resetKey: string;
+  /** An extra that breaks simply goes away: the page did not need it. */
+  silent?: boolean;
   children: ReactNode;
 }
 
@@ -27,6 +29,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
 
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.silent) return null;
     return <ErrorState title="Cette page n’a pas pu s’afficher." message="Le reste de l’administration fonctionne." onRetry={() => this.setState({ failed: false })} />;
   }
 }

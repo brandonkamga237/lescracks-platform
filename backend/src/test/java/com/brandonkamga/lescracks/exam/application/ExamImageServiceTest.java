@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +31,16 @@ class ExamImageServiceTest {
             String key = UUID.randomUUID() + originalName.substring(originalName.indexOf('.'));
             stored.put(key, contentType);
             return key;
+        }
+
+        @Override
+        public String store(String originalName, InputStream content, long size, String contentType) {
+            throw new UnsupportedOperationException("the exams send their files whole");
+        }
+
+        @Override
+        public boolean exists(String key) {
+            return stored.containsKey(key);
         }
 
         @Override
