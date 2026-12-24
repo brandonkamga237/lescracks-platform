@@ -19,7 +19,7 @@ export default function ExamProofPanel({ exam }: ExamProofPanelProps) {
         <div>
           <h3 className="mb-2 text-sm font-medium text-t2">Compétences évaluées</h3>
           <ul className="flex flex-wrap gap-2">
-            {exam.skills.map((skill) => <li key={skill} className="rounded-full border border-line px-3 py-1 text-sm text-t2">{skill}</li>)}
+            {exam.skills.map((skill) => <li key={skill} className="rounded-full bg-tint/[0.06] px-3 py-1 text-sm text-t2">{skill}</li>)}
           </ul>
         </div>
       )}
@@ -27,9 +27,9 @@ export default function ExamProofPanel({ exam }: ExamProofPanelProps) {
       {exam.steps && exam.steps.length > 0 && (
         <div>
           <h3 className="mb-2 text-sm font-medium text-t2">Étapes de l’épreuve</h3>
-          <ul className="border-t border-line">
+          <ul>
             {exam.steps.map((step) => (
-              <li key={step.title} className="flex items-center gap-3 border-b border-line py-2.5 text-sm">
+              <li key={step.title} className="flex items-center gap-3 py-2.5 text-sm">
                 {step.acquired ? <Check className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden="true" /> : <Clock className="h-4 w-4 shrink-0 text-t4" aria-hidden="true" />}
                 <span className="min-w-0 flex-1">{step.title}</span>
                 <span className={step.acquired ? 'text-gold-ink' : 'text-t3'}>{step.acquired ? 'Acquis' : 'À revoir'}</span>

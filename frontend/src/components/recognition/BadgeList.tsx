@@ -15,7 +15,7 @@ export default function BadgeList({ badges, compact = false }: BadgeListProps) {
     <ul className={compact ? 'flex flex-wrap gap-2' : 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3'}>
       {badges.map((badge) => (
         <li key={badge.code} title={`${badge.description}${badge.reason ? ` · ${badge.reason}` : ''}`}
-          className={compact ? 'flex items-center gap-1.5 rounded-full bg-tint/[0.06] py-1 pl-1 pr-3' : 'flex min-w-0 items-center gap-3 rounded-card border border-line p-3'}>
+          className={compact ? 'flex items-center gap-1.5 rounded-full bg-tint/[0.06] py-1 pl-1 pr-3' : 'flex min-w-0 items-center gap-3 rounded-card bg-tint/[0.04] p-3'}>
           <BadgeIcon icon={badge.icon} size={compact ? 'sm' : 'lg'} />
           <span className="min-w-0">
             <span className={`block truncate font-medium text-t1 ${compact ? 'text-xs' : 'text-sm'}`}>{badge.name}</span>
