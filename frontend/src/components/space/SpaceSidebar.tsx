@@ -80,7 +80,7 @@ export default function SpaceSidebar({ member }: { member: boolean }) {
 
   return (
     <aside className="hidden bg-tint/[0.025] lg:block">
-      <div className="sticky top-0 flex h-screen flex-col overflow-y-auto px-4 pb-4 pt-7">
+      <div className="sticky top-0 flex h-[calc(100vh-var(--top-bar,0px))] flex-col overflow-y-auto px-4 pb-4 pt-7">
         <Link to="/" aria-label={member ? 'LesCracks, mon espace' : 'LesCracks, accueil'} className="px-3"><LesCracksLogo height={34} className="w-auto" /></Link>
 
         <nav aria-label="Navigation principale" className="mt-8">

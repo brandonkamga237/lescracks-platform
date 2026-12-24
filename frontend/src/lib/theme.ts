@@ -14,9 +14,16 @@ const PAGE_COLOUR: Record<Theme, string> = { dark: '#15171c', light: '#f3f3ef' }
 /** Screens a candidate sees, previewed from the back office: they follow the reader like the public pages. */
 const CANDIDATE_SCREEN = /^\/admin\/examens\/\d+\/apercu\/?$/;
 
-/** The back office is designed for the dark page only. */
-export function resolveTheme(preference: ThemePreference, deviceIsLight: boolean, pathname: string): Theme {
-  if (pathname.startsWith('/admin') && !CANDIDATE_SCREEN.test(pathname)) return 'dark';
+/** The seasonal page takes place at night. */
+const NIGHT_SCREEN = /^\/surprise\/?$/;
+
+/**
+ * The back office is designed for the dark page only. Where it is closed, its addresses are unknown
+ * pages like any other and follow the reader.
+ */
+export function resolveTheme(preference: ThemePreference, deviceIsLight: boolean, pathname: string, backOfficeOpen: boolean): Theme {
+  if (NIGHT_SCREEN.test(pathname)) return 'dark';
+  if (backOfficeOpen && pathname.startsWith('/admin') && !CANDIDATE_SCREEN.test(pathname)) return 'dark';
   if (preference === 'system') return deviceIsLight ? 'light' : 'dark';
   return preference;
 }

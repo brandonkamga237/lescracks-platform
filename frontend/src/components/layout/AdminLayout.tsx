@@ -81,7 +81,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   async function logout() {
     setBusy(true);
     setFailure(null);
-    try { await signOut(); navigate('/admin/connexion', { replace: true }); }
+    try { await signOut(); navigate('/connexion', { replace: true }); }
     catch (error) { setFailure(error instanceof ApiError ? error.message : 'La déconnexion a échoué. Réessaie.'); }
     finally { setBusy(false); }
   }

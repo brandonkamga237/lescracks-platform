@@ -3,8 +3,14 @@ import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
   NewsletterStatus, ResourceLikeStatus, Tag, UserIdentity, UserProfile,
   UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, ExamSitting, LessonReading, QuestionAnswer, ReviewSession,
+  SurpriseItem,
+  SurpriseStatus,
 } from '@/services/types';
 
+export interface SessionOwner {
+  name: string;
+  role: 'ADMIN' | 'MEMBER';
+}
 
 export interface RegisterRequest {
   email: string;
@@ -18,7 +24,9 @@ export interface RegisterRequest {
 }
 
 export const api = {
-  login: (email: string, password: string) => http.post('/auth/login', { email, password }),
+  login: (email: string, password: string) => http.post<SessionOwner>('/auth/login', { email, password }),
+  /** Who the session belongs to; a 401 when nobody is signed in. */
+  session: () => http.get<SessionOwner>('/auth/session'),
   register: (body: RegisterRequest) => http.post('/auth/register', body),
   forgotPassword: (email: string) => http.post<void>('/auth/forgot-password', { email }),
   resetPassword: (token: string, password: string) => http.post<void>('/auth/reset-password', { token, password }),
@@ -130,6 +138,11 @@ export const api = {
   editComment: (id: number, body: string) => http.put<ArticleComment>(`/comments/${id}`, { body }),
   deleteComment: (id: number) => http.delete<void>(`/comments/${id}`),
   reportComment: (id: number, reason?: string) => http.post<void>(`/comments/${id}/reports`, { reason }),
+  surprise: (signal?: AbortSignal) => http.get<SurpriseStatus>('/surprise', undefined, signal),
+  surpriseCollection: (signal?: AbortSignal) => http.get<{ items: SurpriseItem[] }>('/surprise/collection', undefined, signal),
+  surpriseCover: (id: number) => http.address(`/surprise/items/${id}/cover`),
+  surpriseFile: (id: number) => http.address(`/surprise/items/${id}/file`),
+  surpriseArchive: '/surprise/archive',
 };
 
 export default api;

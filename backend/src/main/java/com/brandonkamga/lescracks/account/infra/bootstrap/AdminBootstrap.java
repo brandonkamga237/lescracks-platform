@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Creates the first admin of an empty back office from ADMIN_USERNAME / ADMIN_PASSWORD.
+ * The username is the email address typed on the sign-in page.
  *
  * Once any admin exists it does nothing: re-creating a missing username on every boot meant a
  * deployment without those variables opened an "admin"/"admin" account next to the real ones.

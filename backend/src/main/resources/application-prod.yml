@@ -30,7 +30,7 @@ springdoc:
 
 app:
   admin:
-    bootstrap-username: ${ADMIN_USERNAME:admin}
+    bootstrap-username: ${ADMIN_USERNAME:admin@example.com}
     # Only read while no admin exists; an empty value then stops the startup.
     bootstrap-password: ${ADMIN_PASSWORD:}
   site:

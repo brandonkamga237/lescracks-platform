@@ -190,9 +190,52 @@ async function download(path: string, filename: string): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * A file sent with its progress, from 0 to 1. `fetch` cannot report it, and a book on a slow
+ * line takes longer than the two minutes given to other writes: here, only silence is an error.
+ */
+function upload<T>(method: string, path: string, form: FormData, onProgress: (share: number) => void): Promise<T> {
+  const { headers, mode } = credentialsFor(path);
+  return new Promise((resolve, reject) => {
+    const call = new XMLHttpRequest();
+    call.open(method, `${ENV.API_BASE_URL}${path}`);
+    call.withCredentials = mode === 'cookie';
+    Object.entries(headers).forEach(([name, value]) => call.setRequestHeader(name, value));
+    call.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(event.loaded / event.total); };
+    call.onerror = () => reject(new ApiError(0, { message: 'L’envoi a été interrompu. Vérifie ta connexion et réessaie.' }));
+    call.onload = () => {
+      if (call.status === 401) window.dispatchEvent(new Event('lescracks:session-expired'));
+      let body: unknown = null;
+      try { body = safeParse(call.responseText); } catch { /* the status alone says enough */ }
+      if (call.status === 413) reject(new ApiError(413, { message: 'Ce fichier est trop lourd pour le serveur.' }));
+      else if (call.status < 200 || call.status >= 300 || body === null) reject(new ApiError(call.status, (body ?? {}) as Partial<ApiErrorBody>));
+      else resolve(body as T);
+    };
+    call.send(form);
+  });
+}
+
+/** The address of something the browser fetches by itself: a picture, a file it saves. */
+const address = (path: string) => `${ENV.API_BASE_URL}${path}`;
+
+/** A long answer read piece by piece, for a download that shows where it stands. */
+async function stream(path: string, signal: AbortSignal): Promise<{ body: ReadableStream<Uint8Array>; size: number }> {
+  const { headers, mode } = credentialsFor(path);
+  const response = await fetch(address(path), { headers, signal, credentials: mode === 'cookie' ? 'include' : 'omit' });
+  if (!response.ok || !response.body) {
+    let body: Partial<ApiErrorBody> = {};
+    try { body = await response.json(); } catch { /* the status alone says enough */ }
+    throw new ApiError(response.ok ? 502 : response.status, body);
+  }
+  return { body: response.body, size: Number(response.headers.get('Content-Length') ?? 0) };
+}
+
 export const http = {
   blob,
   download,
+  upload,
+  address,
+  stream,
   get: <T>(path: string, query?: Query, signal?: AbortSignal, transport?: AuthTransport) =>
     request<T>('GET', path, { query, signal, transport }),
   post: <T>(path: string, body?: unknown, query?: Query) =>

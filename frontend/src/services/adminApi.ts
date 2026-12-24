@@ -2,7 +2,7 @@ import { ENV } from '@/config/env';
 import { fitCoverImage, prepareImage } from '@/lib/image';
 import { http } from '@/services/http';
 import type { Query } from '@/services/http';
-import type { AdminAttemptReview, AdminExamAttempt, ExamResult, AdminExamRegistration, Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonPage, CourseImport, CourseStatistics } from '@/services/types';
+import type { AdminAttemptReview, AdminExamAttempt, ExamResult, AdminExamRegistration, Activation, DataQuality, Opportunities, AdminArticle, AdminBadge, AdminComment, AdminCertificate, BadgeHolder, AdminProject, AdminRegistration, ProjectStatus, AdminSubscriber, AdminSummary, AdminUser, ArticleBlock, AudienceStats, AuthProvider, Category, ContentViews, MemberPortrait, EventFormat, EventStatus, EventSummary, EventType, NewsletterCampaign, NewsletterStats, PageResponse, ResourceStatus, Tag, TopResource, SubscriberFlowPoint, UserGrowthPoint, WatchSignal, BulkAwardResult, MemberActivity, Conversions, ContentPerformance, Dashboard, Returns, Segments, Exam, ExamPresentation, ExamRules, ExamStep, ExamSummary, ExamVariant, ExamVariants, Course, CourseLesson, CourseRow, LessonPage, CourseImport, CourseStatistics, PreparedSurpriseItem, SurpriseItem, SurpriseItemDetails } from '@/services/types';
 
 export interface ArticleRequest {
   title: string;
@@ -136,9 +136,6 @@ function downloadText(text: string, filename: string) {
 }
 
 export const adminApi = {
-  login: (username: string, password: string) => http.post('/admin/auth/login', { username, password }),
-  me: () => http.get<{ username: string; role: string }>('/admin/auth/me'),
-  logout: () => http.post<void>('/admin/auth/logout'),
   dashboard: (signal?: AbortSignal) => http.get<Dashboard>('/admin/stats/dashboard', undefined, signal),
   contentPerformance: (signal?: AbortSignal) => http.get<ContentPerformance>('/admin/stats/content-performance', undefined, signal),
   segments: (signal?: AbortSignal) => http.get<Segments>('/admin/stats/segments', undefined, signal),
@@ -290,6 +287,26 @@ export const adminApi = {
   admins: (signal?: AbortSignal) => http.get<AdminSummary[]>('/admin/admins', undefined, signal),
   createAdmin: (username: string, password: string) => http.post<AdminSummary>('/admin/admins', { username, password }),
   deleteAdmin: (id: number) => http.delete<void>(`/admin/admins/${id}`),
+  surpriseItems: (signal?: AbortSignal) => http.get<PreparedSurpriseItem[]>('/surprise/admin/items', undefined, signal),
+  surpriseBroken: (signal?: AbortSignal) => http.get<number[]>('/surprise/admin/broken', undefined, signal),
+  surprisePreview: (signal?: AbortSignal) => http.get<{ items: SurpriseItem[] }>('/surprise/admin/collection', undefined, signal),
+  surpriseCover: (id: number, version = '') => http.address(`/surprise/admin/items/${id}/cover${version && `?v=${encodeURIComponent(version)}`}`),
+  surpriseFile: (id: number) => http.address(`/surprise/admin/items/${id}/file`),
+  surpriseArchive: '/surprise/admin/archive',
+  addSurpriseItem: (file: File, onProgress: (share: number) => void) => http.upload<PreparedSurpriseItem>('POST', '/surprise/admin/items', formOf('file', file), onProgress),
+  replaceSurpriseFile: (id: number, file: File, onProgress: (share: number) => void) => http.upload<PreparedSurpriseItem>('PUT', `/surprise/admin/items/${id}/file`, formOf('file', file), onProgress),
+  editSurpriseItem: (id: number, details: SurpriseItemDetails) => http.put<PreparedSurpriseItem>(`/surprise/admin/items/${id}`, details),
+  changeSurpriseCover: async (id: number, image: File) => http.putForm<PreparedSurpriseItem>(`/surprise/admin/items/${id}/cover`, formOf('image', await prepareImage(image, { maxWidth: 900 }))),
+  removeSurpriseCover: (id: number) => http.delete<PreparedSurpriseItem>(`/surprise/admin/items/${id}/cover`),
+  publishSurpriseItem: (id: number, published: boolean) => http.put<PreparedSurpriseItem>(`/surprise/admin/items/${id}/publication`, { published }),
+  orderSurpriseItems: (ids: number[]) => http.put<void>('/surprise/admin/order', { ids }),
+  deleteSurpriseItem: (id: number) => http.delete<void>(`/surprise/admin/items/${id}`),
 };
+
+function formOf(part: string, file: File): FormData {
+  const form = new FormData();
+  form.append(part, file);
+  return form;
+}
 
 export default adminApi;

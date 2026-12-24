@@ -10,5 +10,5 @@ logging:
 
 app:
   admin:
-    bootstrap-username: ${ADMIN_USERNAME:admin}
+    bootstrap-username: ${ADMIN_USERNAME:admin@example.com}
     bootstrap-password: ${ADMIN_PASSWORD:admin}

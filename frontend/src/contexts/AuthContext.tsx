@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import { SessionContext } from '@/hooks/useSession';
 import type { SessionIdentity } from '@/hooks/useSession';
 import { api } from '@/services/api';
-import { adminApi } from '@/services/adminApi';
 import { currentAccessToken, safeReturnPath } from '@/services/auth';
 import { ApiError, getAuthTransport, setAuthTransport } from '@/services/http';
 import type { UserProfile } from '@/services/types';
@@ -78,7 +77,7 @@ export function SessionProvider({ children }: SessionProviderProps) {
     setError(null);
     try {
       if (getAuthTransport() === 'oidc') await renewExpiredOidcToken();
-      const probe = () => Promise.allSettled([api.me(), adminApi.me()] as const);
+      const probe = () => Promise.allSettled([api.me(), api.session()] as const);
       let mode = getAuthTransport();
       let results = await probe();
       const noCookie = results.every((result) => result.status === 'rejected' && isMissingIdentity(result.reason));
@@ -88,12 +87,12 @@ export function SessionProvider({ children }: SessionProviderProps) {
         results = await probe();
       }
       if (requestId !== revision.current) return;
-      const [member, admin] = results;
-      if (admin.status === 'fulfilled' && admin.value.role === 'ADMIN') {
+      const [member, owner] = results;
+      if (owner.status === 'fulfilled' && owner.value.role === 'ADMIN') {
         excludeTeamBrowser();
-        setIdentity({ ...anonymous, isSignedIn: true, isAdmin: true, name: admin.value.username });
-      } else if (admin.status === 'rejected' && !isMissingIdentity(admin.reason)) {
-        throw admin.reason;
+        setIdentity({ ...anonymous, isSignedIn: true, isAdmin: true, name: owner.value.name });
+      } else if (owner.status === 'rejected' && !isMissingIdentity(owner.reason)) {
+        throw owner.reason;
       } else if (member.status === 'fulfilled' && typeof member.value.id === 'number' && typeof member.value.email === 'string') {
         const profile = member.value;
         const oidcProvider = sessionStorage.getItem('lescracks.oidc.provider');
@@ -105,7 +104,7 @@ export function SessionProvider({ children }: SessionProviderProps) {
       } else {
         const failed = results.find((result) => result.status === 'rejected' && !isMissingIdentity(result.reason));
         if (failed?.status === 'rejected') throw failed.reason;
-        if (results.some((result) => result.status === 'fulfilled')) throw new ApiError(502, { message: 'Le serveur a renvoyé une session invalide.' });
+        if (member.status === 'fulfilled') throw new ApiError(502, { message: 'Le serveur a renvoyé une session invalide.' });
         const oidcProfile = authRef.current.user?.profile;
         const missingLocalProfile = member.status === 'rejected' && member.reason instanceof ApiError && member.reason.status === 404;
         const oidcProvider = sessionStorage.getItem('lescracks.oidc.provider');
@@ -145,13 +144,13 @@ export function SessionProvider({ children }: SessionProviderProps) {
     };
   }, [reload]);
 
-  const cookieLogin = async (action: () => Promise<unknown>, verify = () => api.me() as Promise<unknown>) => {
+  const cookieLogin = async (action: () => Promise<unknown>) => {
     try {
       await action();
       setAuthTransport('cookie');
       authRef.current.stopSilentRenew();
       await authRef.current.removeUser();
-      await verify();
+      await api.session();
       await reload();
     } catch (cause) {
       throw unavailable(cause);
@@ -166,8 +165,7 @@ export function SessionProvider({ children }: SessionProviderProps) {
     const mode = getAuthTransport();
     const idToken = authRef.current.user?.id_token;
     try {
-      if (identity.isAdmin) await adminApi.logout();
-      else await api.logout();
+      await api.logout();
       ++revision.current;
       setAuthTransport('cookie');
       authRef.current.stopSilentRenew();
@@ -206,14 +204,17 @@ export function SessionProvider({ children }: SessionProviderProps) {
     signIn: (returnTo) => openAuth('/connexion', returnTo),
     register: (returnTo) => openAuth('/inscription', returnTo),
     signOut,
-    login: (email, password) => cookieLogin(() => api.login(email, password)),
+    login: async (email, password) => {
+      let admin = false;
+      await cookieLogin(async () => { admin = (await api.login(email, password)).role === 'ADMIN'; });
+      return admin;
+    },
     // Sign-up opens the session server-side, so the new member is signed in like after a login.
     createAccount: (body) => cookieLogin(async () => {
       const created = await api.register(body);
       track('Compte créé', { méthode: 'email' });
       return created;
     }),
-    loginAdmin: (username, password) => cookieLogin(() => adminApi.login(username, password), () => adminApi.me()),
     socialSignIn,
   }}>{children}</SessionContext.Provider>;
 }

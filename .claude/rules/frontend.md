@@ -32,7 +32,8 @@ paths:
   of the sidebar; a visitor gets the spaces and a way to join. Pages render their content only, never a frame of their own. A space still
   marked `soon` stays out of the phone's bottom tabs and is linked from the footer
 - **The airlock** (sign-in, sign-up, password reset, welcome, links opened from an email):
-  `AuthShell`, without any menu
+  without any menu. Signing in, signing up and a new password use `AuthSplit`, the gold block of
+  the logo joined to the form; the others use `AuthShell`
 - The back office keeps `AdminLayout`
 
 ## Building pages
@@ -91,3 +92,7 @@ paths:
   `lib/theme.ts`); the back office stays dark. Public screens take their colours from role tokens
   (`bg-page`, `bg-tint/N`, `text-t1`, `border-line`, `text-gold-ink`, `shadow-float`), never from
   `white` or `black`, which are kept for text on gold and for veils over images and videos
+- The seasonal event (`components/surprise/`, route `/surprise`) opens and closes on the server's
+  clock alone: `useSurprise` asks `/api/surprise` and only measures the time since. `SurpriseTeaser`
+  (countdown bar, keeper) is mounted once in `App.tsx`, outside the routes, and what is behind the
+  door is a lazy chunk never fetched before it opens. Its night colours are the `yule-*` tokens

@@ -19,9 +19,9 @@ export interface SessionContextValue extends SessionIdentity {
   signIn: (returnTo?: string) => void;
   register: (returnTo?: string) => void;
   signOut: () => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
+  /** Resolves to true when the account opens the back office. */
+  login: (email: string, password: string) => Promise<boolean>;
   createAccount: (body: RegisterRequest) => Promise<void>;
-  loginAdmin: (username: string, password: string) => Promise<void>;
   socialSignIn: (provider: 'google' | 'github', returnTo?: string) => Promise<void>;
 }
 

@@ -40,7 +40,7 @@ export default function SiteHeader({ items, isSignedIn, nextEvent }: SiteHeaderP
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
+      <header className={cn('fixed inset-x-0 z-50 px-3 pt-3 transition-[top] duration-300 ease-out motion-reduce:transition-none sm:px-4', scrolled || menu ? 'top-0' : 'top-[var(--top-bar,0px)]')}>
         <div className={cn(
           'relative mx-auto flex h-[72px] items-center justify-between gap-4 rounded-full border pl-5 pr-3 transition-[max-width,background-color,border-color,box-shadow] duration-700 ease-out sm:pl-6',
           island ? 'max-w-[1140px] border-line bg-page/90 shadow-float backdrop-blur-xl' : 'max-w-[1320px] border-transparent',
