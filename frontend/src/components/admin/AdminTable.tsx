@@ -118,7 +118,7 @@ export function AdminAction({ icon: Icon, label, onClick, disabled = false, dang
   );
 }
 
-interface StatusBadgeProps { status: ResourceStatus | EventStatus; resource?: boolean; scheduledAt?: string }
+interface StatusBadgeProps { status: ResourceStatus | EventStatus; scheduledAt?: string }
 
 export function StatusBadge({ status, scheduledAt }: StatusBadgeProps) {
   if (status === 'DRAFT' && scheduledAt) return <ScheduledBadge scheduledAt={scheduledAt} />;
@@ -210,7 +210,7 @@ export function AdminPagination({ page, totalPages, totalElements, busy, onChang
 }
 
 /** A draft waiting for its publication date. */
-export function ScheduledBadge({ scheduledAt }: { scheduledAt: string; feminine?: boolean }) {
+export function ScheduledBadge({ scheduledAt }: { scheduledAt: string }) {
   return (
     <span title={`Publication automatique le ${formatScheduleLong(scheduledAt)}`} className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-gold-ink">
       <CalendarClock className="h-4 w-4" aria-hidden />{formatScheduleShort(scheduledAt)}
