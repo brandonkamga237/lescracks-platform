@@ -39,7 +39,7 @@ const ExamDetail = lazy(() => import('@/pages/ExamDetail'));
 const ExamSitting = lazy(() => import('@/pages/ExamSitting'));
 
 // The back office is never part of a visitor's first load: it ships as its own chunk.
-const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
+const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
 const AdminAudience = lazy(() => import('@/pages/admin/AdminAudience'));
 const AdminAcquisition = lazy(() => import('@/pages/admin/AdminAcquisition'));
 const AdminParticipation = lazy(() => import('@/pages/admin/AdminParticipation'));
@@ -217,7 +217,7 @@ function AppRoutes() {
         <Route index element={<AdminExamPreview />} />
       </Route>
       <Route path="/admin" element={<AdminRoute />}>
-        <Route index element={<AdminDashboard />} />
+        <Route index element={<AdminHome />} />
         <Route path="croissance" element={<AdminAcquisition />} />
         <Route path="croissance/audience" element={<AdminAudience />} />
         <Route path="croissance/activation" element={<AdminActivation />} />
