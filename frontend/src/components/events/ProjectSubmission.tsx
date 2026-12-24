@@ -81,7 +81,7 @@ export default function ProjectSubmission({ event }: ProjectSubmissionProps) {
   }
 
   return (
-    <section aria-labelledby="project-heading" className="mt-12 rounded-lg border border-line-soft bg-card p-5 sm:p-8">
+    <section aria-labelledby="project-heading" className="mt-12 rounded-card bg-card p-5 sm:p-8">
       <h2 id="project-heading" className="text-xl text-t1 sm:text-2xl">Ton projet</h2>
       <p className="mt-2 text-sm text-t3">
         {event.maxTeamSize > 1 ? `Seul ou en équipe, jusqu’à ${event.maxTeamSize} personnes.` : 'Projet individuel.'}
