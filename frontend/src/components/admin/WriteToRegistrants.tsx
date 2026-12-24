@@ -10,9 +10,11 @@ interface WriteToRegistrantsProps {
   eventId: number;
   /** Registrations not cancelled; suspended accounts are skipped by the server, so it is an upper bound. */
   activeCount: number;
+  /** Another action on the same people, next to the button. */
+  beside?: React.ReactNode;
 }
 
-export default function WriteToRegistrants({ eventId, activeCount }: WriteToRegistrantsProps) {
+export default function WriteToRegistrants({ eventId, activeCount, beside }: WriteToRegistrantsProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -46,6 +48,7 @@ export default function WriteToRegistrants({ eventId, activeCount }: WriteToRegi
           className="btn-secondary inline-flex items-center gap-2">
           <Mail className="h-4 w-4" aria-hidden />Écrire aux inscrits
         </button>
+        {beside}
         {notice && <p role="status" className="text-sm text-emerald-400">{notice}</p>}
       </div>
     );
