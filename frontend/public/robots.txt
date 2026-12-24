@@ -2,12 +2,11 @@ Sitemap: https://lescracks.com/sitemap.xml
 
 # robots.txt — LesCracks (https://lescracks.com)
 # Public content is open to everyone, including AI / generative engines (GEO):
-# we WANT to be crawled and cited. Only auth/admin/API surfaces are off-limits.
+# we WANT to be crawled and cited. Only account and API surfaces are off-limits.
 # /api/files/ stays open: covers and article pictures live there.
 
 User-agent: *
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /oauth2/
@@ -19,49 +18,42 @@ Disallow: /profil
 # AI / GEO crawlers — explicitly welcome (groups don't inherit, so rules repeated).
 User-agent: GPTBot
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /profil
 
 User-agent: OAI-SearchBot
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /profil
 
 User-agent: ChatGPT-User
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /profil
 
 User-agent: ClaudeBot
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /profil
 
 User-agent: PerplexityBot
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /profil
 
 User-agent: Google-Extended
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /profil
 
 User-agent: Applebot-Extended
 Allow: /
-Disallow: /admin
 Allow: /api/files/
 Disallow: /api/
 Disallow: /profil
