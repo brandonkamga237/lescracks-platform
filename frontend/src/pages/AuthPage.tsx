@@ -73,7 +73,7 @@ export function ResetPasswordPage() {
               </fieldset>
             </form>
           )}
-          <p className="mt-8 border-t border-line pt-6 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-ink underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
+          <p className="mt-8 text-center text-sm"><Link to="/connexion" replace className="font-medium text-gold-ink underline-offset-4 hover:underline">Revenir à la connexion</Link></p>
         </AuthCard>
       </div>
     </AuthShell>
@@ -206,7 +206,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
             </fieldset>
           </form>
 
-          <p className="mt-8 border-t border-line pt-6 text-center text-sm text-t3">
+          <p className="mt-8 text-center text-sm text-t3">
             {registering ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
             <Link to={other} className="font-medium text-gold-ink underline-offset-4 hover:underline">{registering ? 'Connecte-toi' : 'Crée-le en une minute'}</Link>
           </p>
