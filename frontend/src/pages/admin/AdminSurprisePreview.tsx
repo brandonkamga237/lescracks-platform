@@ -24,14 +24,14 @@ const VIEWS: Array<[SurprisePhase | 'INSIDE', string]> = [['BEFORE', 'Avant'], [
 export default function AdminSurprisePreview() {
   const [view, setView] = useState<SurprisePhase | 'INSIDE'>('OPEN');
   return (
-    <main id="main-content">
+    <main id="main-content" className={cn('h-[100dvh] overflow-hidden bg-yule-night', view === 'INSIDE' && 'pb-20')}>
       {view === 'INSIDE'
         ? <Collection source={PREVIEW_SOURCE} onReplay={() => setView('OPEN')} />
         : <DoorScene key={view} moment={STILL[view]} onEnter={() => setView('INSIDE')} />}
       <nav aria-label="Aperçu" className="fixed inset-x-0 bottom-4 z-[60] mx-auto flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full bg-noir-700 p-1.5 font-geist text-sm shadow-float">
         <Link to="/admin/surprise" aria-label="Quitter l’aperçu" title="Quitter l’aperçu" className="grid h-10 w-10 place-items-center rounded-full text-t2 hover:text-t1"><ArrowLeft className="h-4 w-4" aria-hidden /></Link>
         {VIEWS.map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={view === key} onClick={() => { setView(key); window.scrollTo({ top: 0, behavior: 'instant' }); }}
+          <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}
             className={cn('h-10 rounded-full px-3 transition-colors sm:px-4', view === key ? 'bg-gold-400 font-semibold text-black' : 'text-t2 hover:text-t1')}>{label}</button>
         ))}
       </nav>
