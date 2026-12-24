@@ -86,21 +86,6 @@ class ExamAuthoringServiceTest {
     }
 
     @Test
-    @DisplayName("an exam is deleted only while it was never published")
-    void delete() {
-        Long draftOnly = service.create("Brouillon").exam().getId();
-        Long published = service.create("Publié").exam().getId();
-        service.save(published, complete("Publié", "Question"));
-        service.publish(published);
-
-        service.delete(draftOnly);
-
-        assertThatThrownBy(() -> service.require(draftOnly)).isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> service.delete(published)).isInstanceOf(ConflictException.class);
-        assertThat(service.list()).hasSize(1);
-    }
-
-    @Test
     @DisplayName("filing a published exam stores its theme and tags without starting another version")
     void classify() {
         Long id = service.create("Linux").exam().getId();

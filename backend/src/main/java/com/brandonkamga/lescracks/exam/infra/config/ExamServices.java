@@ -19,6 +19,8 @@ import com.brandonkamga.lescracks.exam.application.ExamProofsImpl;
 import com.brandonkamga.lescracks.exam.application.ExamImageServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamRegistrationService;
 import com.brandonkamga.lescracks.exam.application.ExamRegistrationServiceImpl;
+import com.brandonkamga.lescracks.exam.application.ExamRemovalService;
+import com.brandonkamga.lescracks.exam.application.ExamRemovalServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamSittingService;
 import com.brandonkamga.lescracks.exam.application.ExamSittingServiceImpl;
 import com.brandonkamga.lescracks.exam.application.ExamVariantService;
@@ -104,6 +106,12 @@ public class ExamServices {
     @Bean
     ExamVariantService examVariantService(ExamStore exams, ExamVariantStore variants, PrivateStorage storage) {
         return new ExamVariantServiceImpl(exams, variants, storage, Clock.systemUTC());
+    }
+
+    /** Not transactional: the exam goes in one statement, then its files leave object storage. */
+    @Bean
+    ExamRemovalService examRemovalService(ExamStore exams, ExamVariantStore variants, ExamAttemptStore attempts, PrivateStorage storage) {
+        return new ExamRemovalServiceImpl(exams, variants, attempts, storage);
     }
 
     @Bean

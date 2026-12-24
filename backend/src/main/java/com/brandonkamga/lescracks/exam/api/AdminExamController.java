@@ -6,6 +6,7 @@ import com.brandonkamga.lescracks.exam.api.dto.ExamRequest;
 import com.brandonkamga.lescracks.exam.api.dto.ExamResponse;
 import com.brandonkamga.lescracks.exam.api.dto.ExamSummaryResponse;
 import com.brandonkamga.lescracks.exam.application.ExamAuthoringService;
+import com.brandonkamga.lescracks.exam.application.ExamRemovalService;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,9 +21,11 @@ import java.util.List;
 public class AdminExamController {
 
     private final ExamAuthoringService exams;
+    private final ExamRemovalService removal;
 
-    public AdminExamController(ExamAuthoringService exams) {
+    public AdminExamController(ExamAuthoringService exams, ExamRemovalService removal) {
         this.exams = exams;
+        this.removal = removal;
     }
 
     @GetMapping
@@ -69,6 +72,6 @@ public class AdminExamController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        exams.delete(id);
+        removal.remove(id);
     }
 }
