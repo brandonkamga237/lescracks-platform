@@ -68,7 +68,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/exams", "/api/exams/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/courses/questions/*/answer").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/resources", "/api/resources/*").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/categories", "/api/tags").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/categories", "/api/tags", "/api/figures").permitAll()
                 .requestMatchers("/api/files/**").permitAll()
                 // Open to everyone, but only during the event: the use case checks the hour of the server.
                 .requestMatchers(HttpMethod.GET, "/api/surprise", "/api/surprise/collection", "/api/surprise/archive",
