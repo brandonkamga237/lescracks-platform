@@ -8,6 +8,7 @@ import ListToolbar from '@/components/admin/kit/ListToolbar';
 import RecordTable from '@/components/admin/kit/RecordTable';
 import { Download, ExternalLink, EyeOff, Pencil, Plus, Send, Trash2 } from '@/components/icons';
 import { useApi } from '@/hooks/useApi';
+import { ratingText } from '@/lib/courseRating';
 import { matches } from '@/lib/matches';
 import { afterSaves } from '@/lib/pendingSave';
 import { adminApi } from '@/services/adminApi';
@@ -22,6 +23,9 @@ const is = (filter: Filter) => (course: CourseRow) => filter === 'all' || course
 
 export default function AdminCourses() {
   const courses = useApi((signal) => afterSaves(() => adminApi.courses(signal)), []);
+  // The list opens without waiting for the figures: they fill their columns when they come.
+  const figures = useApi((signal) => adminApi.courseFigures(signal), []);
+  const figuresOf = (course: CourseRow) => figures.data?.find((line) => line.courseId === course.id);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
@@ -57,9 +61,12 @@ export default function AdminCourses() {
         emptyMessage={all.length === 0 ? 'Aucun cours pour le moment.' : 'Aucun cours ne correspond.'}>
         <RecordTable label="Cours" nameHeader="Cours" rows={shown} rowKey={(course) => course.id} name={(course) => course.title} open={base}
           state={(course) => <StatusBadge status={course.status} />}
+          brief={(course) => { const line = figuresOf(course); return line && <span className="text-xs text-t3">{line.readers} personne{line.readers > 1 ? 's' : ''}{line.rating.average !== null && `, note ${ratingText(line.rating)}`}</span>; }}
           columns={[
             { header: 'Thème', from: 'lg', cell: (course) => course.theme ?? <span className="text-t4">Aucun</span> },
             { header: 'Leçons', numeric: true, cell: (course) => course.lessons },
+            { header: 'Personnes', numeric: true, cell: (course) => (figures.data ? figuresOf(course)?.readers ?? 0 : '—') },
+            { header: 'Note', from: 'lg', cell: (course) => { const rating = figuresOf(course)?.rating; return rating && rating.average !== null ? ratingText(rating) : <span className="text-t4">Aucune</span>; } },
             { header: 'Modifié', from: 'lg', cell: (course) => day.format(new Date(course.updatedAt)) },
           ]}
           menu={(course) => [
