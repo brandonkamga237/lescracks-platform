@@ -18,6 +18,8 @@ final class SnapshotMarkdown {
     private static final Pattern IMAGE = Pattern.compile("^!\\[([^\\]]*)]\\(([^)\\s]+)\\)$");
     private static final Pattern VIDEO = Pattern.compile("^::video\\[([^\\]]*)]\\(([^)\\s]+)\\)$");
     private static final Pattern QUESTION = Pattern.compile("^::question\\[[^\\]]*]$");
+    private static final Pattern PANELS = Pattern.compile("^:::[a-z]*$");
+    private static final Pattern PANEL = Pattern.compile("^\\+\\+\\+\\s+(.*)$");
     private static final Pattern SAFE_URL = Pattern.compile("(?i)(https?://|/).*");
 
     private SnapshotMarkdown() {
@@ -25,7 +27,24 @@ final class SnapshotMarkdown {
 
     /** The words of a lesson for a description: its question and video markers are not words. */
     static String excerpt(String markdown, int max) {
-        return PlainText.excerpt(markdown == null ? "" : markdown.replaceAll("(?m)^::(question|video)\\[.*$", ""), max);
+        return PlainText.excerpt(markdown == null ? "" : iconsAsWords(markdown).replaceAll("(?m)^(::(question|video)\\[|:::|\\+\\+\\+).*$", ""), max);
+    }
+
+    /** A yes or a no drawn in a table is a word; the other icons only repeat the text beside them. */
+    private static String iconsAsWords(String markdown) {
+        return markdown.replace(":icon[check]", "Oui").replace(":icon[no]", "Non").replaceAll(":icon\\[[a-z-]+]\\s*", "");
+    }
+
+    /** The highest title of a lesson is a section, whatever level it was written at, as on its page. */
+    private static int highestHeading(String markdown) {
+        int highest = 6;
+        boolean inCode = false;
+        for (String raw : markdown.split("\\R", -1)) {
+            if (raw.strip().startsWith("```")) inCode = !inCode;
+            Matcher heading = HEADING.matcher(raw.strip());
+            if (!inCode && heading.matches()) highest = Math.min(highest, heading.group(1).length());
+        }
+        return highest;
     }
 
     /** Empty when there is nothing to show. Every value taken from the body is escaped. */
@@ -34,10 +53,12 @@ final class SnapshotMarkdown {
         StringBuilder out = new StringBuilder();
         StringBuilder paragraph = new StringBuilder();
         String openList = null;
+        int section = highestHeading(markdown);
+        boolean running = false;
         boolean inCode = false;
         StringBuilder code = new StringBuilder();
 
-        for (String raw : markdown.split("\\R", -1)) {
+        for (String raw : iconsAsWords(markdown).split("\\R", -1)) {
             String line = raw.strip();
             if (line.startsWith("```")) {
                 if (inCode) {
@@ -76,11 +97,20 @@ final class SnapshotMarkdown {
                 flush(out, paragraph);
             } else if (QUESTION.matcher(line).matches()) {
                 flush(out, paragraph);
+            } else if (PANELS.matcher(line).matches()) {
+                flush(out, paragraph);
+                running = line.equals(":::trace");
+            } else if (PANEL.matcher(line).matches()) {
+                flush(out, paragraph);
+                Matcher panel = PANEL.matcher(line);
+                panel.matches();
+                // The title of a step of a run holds line numbers and values, which mean nothing without the code beside.
+                if (!running) out.append("<p><strong>").append(SnapshotBody.inline(panel.group(1))).append("</strong></p>");
             } else if (HEADING.matcher(line).matches()) {
                 flush(out, paragraph);
                 Matcher heading = HEADING.matcher(line);
                 heading.matches();
-                String tag = heading.group(1).length() <= 2 ? "h2" : "h3";
+                String tag = heading.group(1).length() <= section ? "h2" : "h3";
                 out.append('<').append(tag).append('>').append(SnapshotBody.inline(heading.group(2))).append("</").append(tag).append('>');
             } else if (line.equals("---")) {
                 flush(out, paragraph);
