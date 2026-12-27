@@ -7,6 +7,7 @@ import CreateDialog from '@/components/admin/kit/CreateDialog';
 import Workspace, { TitleField } from '@/components/admin/kit/Workspace';
 import RichEditor from '@/components/editor/RichEditor';
 import RichText from '@/components/editor/RichText';
+import { levelHeadings } from '@/lib/lessonSections';
 import { ChevronLeft, ChevronRight, ExternalLink, FileCheck2, Plus, Trash2 } from '@/components/icons';
 import { ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
@@ -123,7 +124,7 @@ function OpenLesson({ course, page, view, onLessons }: OpenLessonProps) {
         ) : (
           <article className="mx-auto w-full min-w-0 max-w-[46rem] space-y-5">
             {form.objective.trim() && <p className="text-lg leading-relaxed text-t2">{form.objective.trim()}</p>}
-            {form.body.trim() ? <RichText value={form.body} /> : <p className="text-sm text-t3">La leçon est vide pour le moment.</p>}
+            {form.body.trim() ? <RichText value={levelHeadings(form.body)} className="lesson-text" /> : <p className="text-sm text-t3">La leçon est vide pour le moment.</p>}
           </article>
         )}
       </div>

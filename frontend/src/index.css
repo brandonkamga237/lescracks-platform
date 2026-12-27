@@ -493,6 +493,8 @@ main:has([data-action-bar]) ~ footer {
 .rich-text table { @apply w-full border-collapse text-[0.94em]; }
 .rich-text th,
 .rich-text td { @apply relative min-w-24 border border-line px-3 py-2 text-left align-top; }
+/* Room for an icon and its word on one line. */
+.rich-text td:first-child:has(.node-lessonIcon) { @apply min-w-[9.5rem]; }
 .rich-text th { @apply bg-noir-800 font-semibold text-t1; }
 .rich-text .selectedCell { @apply bg-gold-400/10; }
 .rich-text mark { @apply rounded-sm bg-gold-400/25 px-0.5 text-t1; }
@@ -501,6 +503,74 @@ main:has([data-action-bar]) ~ footer {
 .rich-text mark[data-color='blue'] { @apply bg-tone-note/25; }
 .rich-text .ProseMirror-selectednode { @apply outline outline-2 outline-gold-400; }
 .rich-text p.is-editor-empty:first-child::before { content: attr(data-placeholder); @apply pointer-events-none float-left h-0 text-t4; }
+
+/* A lesson is read for a long time: two levels of titles, told apart by their size and the room above. */
+.lesson-text > .rich-text { @apply text-[1.0625rem]; line-height: 1.75; }
+.lesson-text > .rich-text > * { @apply mt-5; }
+.lesson-text > .rich-text > :first-child { @apply mt-0; }
+.lesson-text .rich-text > h2 { @apply mt-16 scroll-mt-24 text-[1.6rem] leading-[1.2] sm:text-[1.875rem]; }
+.lesson-text .rich-text > h2:first-child { @apply mt-0; }
+.lesson-text .rich-text > h2 + * { @apply mt-4; }
+.lesson-text .rich-text > h3 { @apply mt-10 scroll-mt-24 text-[1.2rem] sm:text-[1.3125rem]; }
+.lesson-text .rich-text > h3 + * { @apply mt-3; }
+
+.rich-text .lesson-icon { @apply inline-flex align-[-0.2em]; }
+.rich-text .lesson-icon:not([role]) { @apply text-gold-ink; }
+.lesson-text .rich-text > h3 > .node-lessonIcon:first-child .lesson-icon { @apply mr-1; }
+
+.rich-text .code-mark { @apply pointer-events-none absolute inset-x-0 -z-10 bg-gold-400/15; top: calc(1rem + (var(--from) - 1) * 1.421875rem); height: calc(var(--lines) * 1.421875rem); }
+.rich-text .code-here { display: none; }
+/* The editor wraps code by default, which breaks a line in two and shifts the marked ones: it scrolls instead. */
+.rich-text .code-lines pre { @apply m-0; line-height: 1.421875rem; }
+.rich-text .code-lines pre, .rich-text .code-lines pre * { white-space: pre !important; }
+
+/* Blocks of panels: files, before and after, steps, a hidden answer, the run of a code. */
+.rich-text .panels { @apply my-7; }
+.rich-text .panel-title { @apply mt-0 font-semibold leading-snug text-t1; }
+.rich-text .panel-body [data-node-view-content-react] > * { @apply mt-4; }
+.rich-text .panel-body [data-node-view-content-react] > :first-child { @apply mt-0; }
+.rich-text .panel-body .code-block, .rich-text .panel-body figure { @apply my-0; }
+.rich-text .panels-tabs, .rich-text .panels-trace { @apply overflow-hidden rounded-card bg-card; }
+.rich-text .panels-bar { @apply flex gap-1 overflow-x-auto p-2 [scrollbar-width:none]; }
+.rich-text .panels-tabs .panel-title, .rich-text .panels-trace .panel-title, .rich-text .panels-reveal .panel-title { @apply sr-only; }
+.rich-text .panels-tabs .panel-body, .rich-text .panels-trace .panel-body { @apply p-4 sm:p-5; }
+/* A code or a drawing alone in a tab fills it: no frame inside a frame. */
+.rich-text .panels-tabs .panel-body:has(> * > .node-codeBlock:only-child) { @apply p-0; }
+.rich-text .panels-tabs .panel-body > * > .node-codeBlock:only-child .code-block,
+.rich-text .panels-trace > .panels-body > * > .node-codeBlock .code-block { @apply rounded-none border-0; }
+.rich-text .panels-trace > .panels-body > * > .node-codeBlock .code-block { @apply my-0; }
+.rich-text .panels-trace .code-here { @apply block bg-gold-400/25 transition-[top,height] duration-200 motion-reduce:transition-none; }
+.rich-text .panels-trace .panel-body { @apply min-h-[5.5rem] text-base; }
+.rich-text .panels[data-open] > .panels-body > * > .node-panel { display: none; }
+.rich-text .panels-tabs[data-open='1'] > .panels-body > * > .node-panel:nth-child(1),
+.rich-text .panels-tabs[data-open='2'] > .panels-body > * > .node-panel:nth-child(2),
+.rich-text .panels-tabs[data-open='3'] > .panels-body > * > .node-panel:nth-child(3),
+.rich-text .panels-tabs[data-open='4'] > .panels-body > * > .node-panel:nth-child(4),
+.rich-text .panels-tabs[data-open='5'] > .panels-body > * > .node-panel:nth-child(5),
+.rich-text .panels-tabs[data-open='6'] > .panels-body > * > .node-panel:nth-child(6),
+.rich-text .panels-tabs[data-open='7'] > .panels-body > * > .node-panel:nth-child(7),
+.rich-text .panels-tabs[data-open='8'] > .panels-body > * > .node-panel:nth-child(8),
+.rich-text .panels-tabs[data-open='9'] > .panels-body > * > .node-panel:nth-child(9),
+.rich-text .panels-tabs[data-open='10'] > .panels-body > * > .node-panel:nth-child(10),
+.rich-text .panels-trace[data-open='1'] > .panels-body > * > .node-panel:nth-child(2),
+.rich-text .panels-trace[data-open='2'] > .panels-body > * > .node-panel:nth-child(3),
+.rich-text .panels-trace[data-open='3'] > .panels-body > * > .node-panel:nth-child(4),
+.rich-text .panels-trace[data-open='4'] > .panels-body > * > .node-panel:nth-child(5),
+.rich-text .panels-trace[data-open='5'] > .panels-body > * > .node-panel:nth-child(6),
+.rich-text .panels-trace[data-open='6'] > .panels-body > * > .node-panel:nth-child(7),
+.rich-text .panels-trace[data-open='7'] > .panels-body > * > .node-panel:nth-child(8),
+.rich-text .panels-trace[data-open='8'] > .panels-body > * > .node-panel:nth-child(9),
+.rich-text .panels-trace[data-open='9'] > .panels-body > * > .node-panel:nth-child(10),
+.rich-text .panels-trace[data-open='10'] > .panels-body > * > .node-panel:nth-child(11) { display: block; }
+.rich-text .panels-reveal { @apply overflow-hidden rounded-card bg-gold-400/10; }
+.rich-text .panels-reveal .panel-body { @apply px-4 pb-5 pt-1 sm:px-5; }
+.rich-text .panels-reveal[data-shown='false'] > .panels-body { display: none; }
+.rich-text .panels-steps > .panels-body { counter-reset: step; }
+.rich-text .panels-steps > .panels-body > * > .node-panel { @apply relative mt-10; counter-increment: step; }
+.rich-text .panels-steps > .panels-body > * > .node-panel:first-child { @apply mt-0; }
+.rich-text .panels-steps > .panels-body > * > .node-panel > .panel > .panel-title { @apply flex min-h-9 items-center pl-12 text-[1.1em]; }
+.rich-text .panels-steps > .panels-body > * > .node-panel::before { content: counter(step); @apply absolute left-0 top-0 grid h-9 w-9 place-items-center rounded-control bg-gold-400 font-display text-base font-bold leading-none text-black; }
+.rich-text .panels-steps > .panels-body > * > .node-panel > .panel > .panel-body { @apply mt-3 sm:pl-12; }
 
 /* Mermaid names its own nodes « label », which is also a class of ours. */
 .diagram .label { font-family: inherit; font-size: inherit; letter-spacing: normal; text-transform: none; }
