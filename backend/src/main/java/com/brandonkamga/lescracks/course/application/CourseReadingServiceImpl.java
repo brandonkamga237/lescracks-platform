@@ -12,7 +12,9 @@ import com.brandonkamga.lescracks.course.domain.model.LessonProgress;
 import com.brandonkamga.lescracks.course.domain.model.LessonQuestion;
 import com.brandonkamga.lescracks.course.domain.model.LessonSize;
 import com.brandonkamga.lescracks.course.domain.model.QuestionAttempt;
+import com.brandonkamga.lescracks.course.domain.model.RatingFigures;
 import com.brandonkamga.lescracks.course.domain.port.CourseEvents;
+import com.brandonkamga.lescracks.course.domain.port.CourseRatings;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.domain.port.LessonStore;
 import com.brandonkamga.lescracks.course.domain.port.ProgressStore;
@@ -47,18 +49,20 @@ public class CourseReadingServiceImpl implements CourseReadingService {
     private final QuestionStore questions;
     private final ProgressStore progress;
     private final ReviewStore review;
+    private final CourseRatings ratings;
     private final TaxonomyService taxonomy;
     private final AccountDirectory accounts;
     private final CourseEvents events;
     private final Clock clock;
 
-    public CourseReadingServiceImpl(CourseStore courses, LessonStore lessons, QuestionStore questions, ProgressStore progress, ReviewStore review,
+    public CourseReadingServiceImpl(CourseStore courses, LessonStore lessons, QuestionStore questions, ProgressStore progress, ReviewStore review, CourseRatings ratings,
                                     TaxonomyService taxonomy, AccountDirectory accounts, CourseEvents events, Clock clock) {
         this.courses = courses;
         this.lessons = lessons;
         this.questions = questions;
         this.progress = progress;
         this.review = review;
+        this.ratings = ratings;
         this.taxonomy = taxonomy;
         this.accounts = accounts;
         this.events = events;
@@ -66,17 +70,18 @@ public class CourseReadingServiceImpl implements CourseReadingService {
     }
 
     @Override
-    public CourseListing searchCourses(Long categoryId, Long tagId, PageQuery page, String email) {
-        Paged<Course> found = courses.searchPublished(new CourseSearch(categoryId, tagId), page);
+    public CourseListing searchCourses(Long categoryId, Long tagId, Integer minStars, PageQuery page, String email) {
+        Paged<Course> found = courses.searchPublished(new CourseSearch(categoryId, tagId, minStars), page);
         List<Long> ids = found.items().stream().map(Course::getId).toList();
         Map<Long, Integer> counts = lessons.countByCourse(ids);
         Map<Long, Category> themes = taxonomy.findCategories(found.items().stream().map(Course::getCategoryId).filter(id -> id != null).collect(Collectors.toSet()));
         Map<Long, Tag> tags = taxonomy.findTags(found.items().stream().flatMap(course -> course.getTagIds().stream()).collect(Collectors.toSet()));
+        Map<Long, RatingFigures> rated = ratings.figures(ids);
         Long account = accountId(email);
         Map<Long, Integer> done = new HashMap<>();
         if (account != null) progress.lessonProgress(account, ids).stream().filter(LessonProgress::done).forEach(lesson -> done.merge(lesson.courseId(), 1, Integer::sum));
         Paged<CourseCard> cards = found.map(course -> new CourseCard(course, themeName(themes, course), tagNames(tags, course), counts.getOrDefault(course.getId(), 0),
-                account == null ? null : done.getOrDefault(course.getId(), 0)));
+                account == null ? null : done.getOrDefault(course.getId(), 0), rated.getOrDefault(course.getId(), RatingFigures.NONE)));
         return new CourseListing(cards, facets(courses.countPublishedByCategory(), taxonomy.findCategories(courses.countPublishedByCategory().keySet()), Category::getName, Category::getSlug),
                 facets(courses.countPublishedByTag(), taxonomy.findTags(courses.countPublishedByTag().keySet()), Tag::getName, tag -> null));
     }
@@ -94,7 +99,8 @@ public class CourseReadingServiceImpl implements CourseReadingService {
         String resume = !started ? null : lines.stream().filter(line -> !line.done()).map(line -> line.lesson().slug()).findFirst().orElse(null);
         Course next = course.getNextCourseId() == null ? null : courses.findById(course.getNextCourseId()).filter(Course::isPublished).orElse(null);
         return new CourseOverview(course, themeName(taxonomy.findCategories(course.getCategoryId() == null ? Set.of() : Set.of(course.getCategoryId())), course),
-                tagNames(taxonomy.findTags(course.getTagIds()), course), lines, next == null ? null : new CourseOverview.Next(next.getSlug(), next.getTitle()), resume);
+                tagNames(taxonomy.findTags(course.getTagIds()), course), lines, next == null ? null : new CourseOverview.Next(next.getSlug(), next.getTitle()), resume,
+                ratings.figures(List.of(course.getId())).getOrDefault(course.getId(), RatingFigures.NONE));
     }
 
     @Override
@@ -114,7 +120,7 @@ public class CourseReadingServiceImpl implements CourseReadingService {
     @Override
     public List<SitemapPage> listSitemap() {
         List<SitemapPage> pages = new ArrayList<>();
-        courses.searchPublished(new CourseSearch(null, null), new PageQuery(0, MAX_SITEMAP_COURSES)).items()
+        courses.searchPublished(new CourseSearch(null, null, null), new PageQuery(0, MAX_SITEMAP_COURSES)).items()
                 .forEach(course -> pages.add(new SitemapPage(course.path(), course.getUpdatedAt())));
         lessons.listPublished().forEach(lesson -> pages.add(new SitemapPage(lesson.path(), lesson.updatedAt())));
         return pages;

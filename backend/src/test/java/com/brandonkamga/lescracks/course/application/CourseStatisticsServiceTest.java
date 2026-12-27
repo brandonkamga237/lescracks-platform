@@ -54,6 +54,7 @@ class CourseStatisticsServiceTest {
     private final QuestionStatistics statistics = new QuestionStatistics() {
         @Override public List<LessonFigures> lessons(Long courseId) { return lessonFigures; }
         @Override public List<QuestionFigures> questions(Long courseId) { return questionFigures; }
+        @Override public Reach reach(Long courseId) { return new Reach(0, 0); }
     };
     private final CourseStatisticsService service = new CourseStatisticsServiceImpl(courses, lessons, questions, statistics);
     private Long course;

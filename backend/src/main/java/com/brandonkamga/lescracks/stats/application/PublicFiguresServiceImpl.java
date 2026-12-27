@@ -29,7 +29,7 @@ public class PublicFiguresServiceImpl implements PublicFiguresService {
         long members = accounts.membersByStatus().getOrDefault(AccountStatus.ACTIVE.name(), 0L);
         return new PublicFigures(members - members % 10,
                 content.articlesByStatus().getOrDefault(ArticleStatus.PUBLISHED.name(), 0L),
-                courses.searchCourses(null, null, COUNT_ONLY, null).courses().total(),
+                courses.searchCourses(null, null, null, COUNT_ONLY, null).courses().total(),
                 exams.searchExams(null, null, COUNT_ONLY).exams().total());
     }
 }

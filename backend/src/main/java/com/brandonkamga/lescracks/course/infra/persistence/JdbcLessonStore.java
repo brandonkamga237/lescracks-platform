@@ -57,6 +57,13 @@ class JdbcLessonStore implements LessonStore {
     }
 
     @Override
+    public Map<Long, Long> courseByLesson() {
+        Map<Long, Long> found = new HashMap<>();
+        jdbc.sql("SELECT id, course_id FROM course_lessons").query(row -> { found.put(row.getLong("id"), row.getLong("course_id")); });
+        return found;
+    }
+
+    @Override
     public List<PublishedLesson> findPublished(Collection<Long> ids) {
         if (ids.isEmpty()) return List.of();
         return jdbc.sql("""

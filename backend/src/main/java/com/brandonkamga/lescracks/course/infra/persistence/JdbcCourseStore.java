@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -73,8 +74,10 @@ class JdbcCourseStore implements CourseStore {
                 WHERE c.status = 'PUBLISHED'
                   AND (CAST(:category AS BIGINT) IS NULL OR c.category_id = :category)
                   AND (CAST(:tag AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM course_tags t WHERE t.course_id = c.id AND t.tag_id = :tag))
+                  AND (CAST(:stars AS INTEGER) IS NULL
+                       OR (SELECT coalesce(round(avg(r.stars), 1), 5) FROM course_ratings r WHERE r.course_id = c.id) >= :stars)
                 ORDER BY c.published_at DESC, c.id DESC LIMIT :limit OFFSET :offset""")
-                .param("category", search.categoryId()).param("tag", search.tagId())
+                .param("category", search.categoryId()).param("tag", search.tagId()).param("stars", search.minStars())
                 .param("limit", page.size()).param("offset", (long) page.page() * page.size())
                 .query((row, number) -> {
                     if (number == 0) totals.add(row.getLong("total"));
@@ -111,6 +114,14 @@ class JdbcCourseStore implements CourseStore {
     @Override
     public Optional<Course> findById(Long id) {
         return withTags(jdbc.sql("SELECT " + COLUMNS + " FROM courses WHERE id = :id").param("id", id).query(ROW).list()).stream().findFirst();
+    }
+
+    @Override
+    public Map<Long, String> titles(Collection<Long> ids) {
+        Map<Long, String> found = new HashMap<>();
+        if (ids.isEmpty()) return found;
+        jdbc.sql("SELECT id, title FROM courses WHERE id IN (:ids)").param("ids", ids).query(row -> { found.put(row.getLong("id"), row.getString("title")); });
+        return found;
     }
 
     @Override

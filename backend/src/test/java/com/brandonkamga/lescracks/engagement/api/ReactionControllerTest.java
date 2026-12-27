@@ -33,16 +33,19 @@ class ReactionControllerTest {
     @MockitoBean private ReactionService reactions;
 
     @Test
-    @DisplayName("an anonymous browser is counted on an event or an article by the id it sends")
+    @DisplayName("an anonymous browser is counted on an event, an article or a lesson by the id it sends")
     void countsAnAnonymousBrowser() throws Exception {
         UUID browser = UUID.randomUUID();
         when(reactions.recordView(eq(Target.event(9L)), eq(VisitorKeys.anonymous(browser)))).thenReturn(12);
         when(reactions.recordView(eq(Target.article(3L)), eq(VisitorKeys.anonymous(browser)))).thenReturn(5);
+        when(reactions.recordView(eq(Target.lesson(4L)), eq(VisitorKeys.anonymous(browser)))).thenReturn(2);
 
         mockMvc.perform(post("/api/events/9/views").contentType(MediaType.APPLICATION_JSON).content("{\"visitorId\":\"" + browser + "\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.viewCount").value(12));
         mockMvc.perform(post("/api/resources/3/views").contentType(MediaType.APPLICATION_JSON).content("{\"visitorId\":\"" + browser + "\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.viewCount").value(5));
+        mockMvc.perform(post("/api/lessons/4/views").contentType(MediaType.APPLICATION_JSON).content("{\"visitorId\":\"" + browser + "\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.viewCount").value(2));
     }
 
     @Test

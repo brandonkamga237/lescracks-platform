@@ -1,5 +1,6 @@
 package com.brandonkamga.lescracks.engagement.infra.persistence;
 
+import com.brandonkamga.lescracks.engagement.application.Readership;
 import com.brandonkamga.lescracks.account.domain.model.Account;
 import com.brandonkamga.lescracks.account.domain.port.AccountStore;
 import com.brandonkamga.lescracks.engagement.application.EngagementStatistics;
@@ -21,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+import java.time.LocalDate;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -59,6 +62,26 @@ class JdbcEngagementIT extends PostgresIT {
 
         assertThat(statistics.countViewers(TargetType.ARTICLE, List.of("m:twice", "m:elsewhere", "m:never"))).isEqualTo(1);
         assertThat(statistics.countViewers(TargetType.ARTICLE, List.of())).isZero();
+    }
+
+    @Test
+    @DisplayName("a person who opened several lessons is one reader, a newcomer on the day of the first, and members are told apart")
+    void readership() {
+        Target intro = Target.lesson(900_031L);
+        Target stash = Target.lesson(900_032L);
+        reactions.addView(intro, "m:awa");
+        reactions.addView(stash, "m:awa");
+        reactions.addView(stash, "a:kofi");
+        jdbc.sql("UPDATE content_views SET viewed_at = '2026-12-20T23:30:00Z' WHERE target_id = :id").param("id", intro.id()).update();
+        jdbc.sql("UPDATE content_views SET viewed_at = '2026-12-25T10:00:00Z' WHERE target_id = :id").param("id", stash.id()).update();
+
+        Readership all = statistics.readership(TargetType.LESSON, List.of(intro.id(), stash.id()), LocalDate.parse("2026-12-01"));
+        assertThat(all.people()).isEqualTo(2);
+        assertThat(all.members()).isEqualTo(1);
+        assertThat(all.newcomers()).containsExactly(new Readership.Day(LocalDate.parse("2026-12-21"), 1), new Readership.Day(LocalDate.parse("2026-12-25"), 1));
+        assertThat(statistics.readership(TargetType.LESSON, List.of(intro.id(), stash.id()), LocalDate.parse("2026-12-22")).newcomers()).hasSize(1);
+        assertThat(statistics.readership(TargetType.LESSON, List.of(), LocalDate.parse("2026-12-01"))).isEqualTo(new Readership(0, 0, List.of()));
+        assertThat(statistics.countReaders(TargetType.LESSON, Map.of(intro.id(), 1L, stash.id(), 1L, 900_039L, 2L))).containsExactly(Map.entry(1L, 2));
     }
 
     @Test

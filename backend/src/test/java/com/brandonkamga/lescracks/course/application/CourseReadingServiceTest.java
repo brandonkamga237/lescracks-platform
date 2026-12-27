@@ -1,5 +1,7 @@
 package com.brandonkamga.lescracks.course.application;
 
+import com.brandonkamga.lescracks.course.domain.model.RatingFigures;
+import com.brandonkamga.lescracks.course.domain.model.CourseRating;
 import com.brandonkamga.lescracks.account.application.AccountDirectory;
 import com.brandonkamga.lescracks.account.application.AccountSummary;
 import com.brandonkamga.lescracks.course.domain.model.CourseCompleted;
@@ -61,12 +63,13 @@ class CourseReadingServiceTest {
     private final InMemoryCourses.Questions questions = new InMemoryCourses.Questions();
     private final InMemoryCourses.Progress progress = new InMemoryCourses.Progress(lessons, questions);
     private final InMemoryCourses.Review review = new InMemoryCourses.Review(lessons, questions);
+    private final InMemoryCourses.Ratings ratings = new InMemoryCourses.Ratings();
     private final InMemoryTaxonomy taxonomy = new InMemoryTaxonomy();
     private final AccountDirectory accounts = mock(AccountDirectory.class);
     private final CourseEvents events = mock(CourseEvents.class);
     private final CourseAuthoringService authoring = new CourseAuthoringServiceImpl(courses, lessons, taxonomy.service, mock(EngagementCounts.class), CLOCK);
     private final LessonPageService pages = new LessonPageServiceImpl(lessons, questions, CLOCK);
-    private final CourseReadingService service = new CourseReadingServiceImpl(courses, lessons, questions, progress, review, taxonomy.service, accounts, events, CLOCK);
+    private final CourseReadingService service = new CourseReadingServiceImpl(courses, lessons, questions, progress, review, ratings, taxonomy.service, accounts, events, CLOCK);
     private Category tools;
     private Tag git;
     private Long course;
@@ -97,7 +100,7 @@ class CourseReadingServiceTest {
     @Test
     @DisplayName("a draft is not readable: no listing, no page, no lesson, no answer")
     void draftsAreHidden() {
-        assertThat(service.searchCourses(null, null, new PageQuery(0, 12), null).courses().items()).isEmpty();
+        assertThat(service.searchCourses(null, null, null, new PageQuery(0, 12), null).courses().items()).isEmpty();
         assertThatThrownBy(() -> service.requireCourse("git", null)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.requireLesson("git", "mettre-de-cote", null)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.answer(asked().get(0).id(), List.of(1), 1, null)).isInstanceOf(NotFoundException.class);
@@ -119,7 +122,7 @@ class CourseReadingServiceTest {
     void catalogue() {
         publish();
 
-        CourseListing listing = service.searchCourses(null, null, new PageQuery(0, 12), null);
+        CourseListing listing = service.searchCourses(null, null, null, new PageQuery(0, 12), null);
 
         assertThat(listing.courses().items()).hasSize(1);
         CourseCard card = listing.courses().items().get(0);
@@ -129,7 +132,7 @@ class CourseReadingServiceTest {
         assertThat(card.done()).isNull();
         assertThat(listing.themes()).extracting(CourseListing.Facet::name).containsExactly("Outils");
         assertThat(listing.tags()).extracting(CourseListing.Facet::courses).containsExactly(1L);
-        assertThat(service.searchCourses(tools.getId() + 99, null, new PageQuery(0, 12), null).courses().items()).isEmpty();
+        assertThat(service.searchCourses(tools.getId() + 99, null, null, new PageQuery(0, 12), null).courses().items()).isEmpty();
     }
 
     @Test
@@ -195,7 +198,7 @@ class CourseReadingServiceTest {
         CourseOverview overview = service.requireCourse("git", AWA);
         assertThat(overview.lessons()).extracting(CourseOverview.Line::done).containsExactly(false, true);
         assertThat(overview.resume()).isEqualTo("introduction");
-        assertThat(service.searchCourses(null, null, new PageQuery(0, 12), AWA).courses().items().get(0).done()).isEqualTo(1);
+        assertThat(service.searchCourses(null, null, null, new PageQuery(0, 12), AWA).courses().items().get(0).done()).isEqualTo(1);
     }
 
     @Test
@@ -264,5 +267,18 @@ class CourseReadingServiceTest {
         service.finish("git", "introduction", AWA);
 
         verify(events, never()).completed(any());
+    }
+
+    @Test
+    @DisplayName("a course nobody rated has no average; once rated, the catalogue and its page show the members' own")
+    void showsTheRating() {
+        publish();
+        assertThat(service.requireCourse("git", null).rating()).isEqualTo(RatingFigures.NONE);
+
+        ratings.save(new CourseRating(course, 7L, 4, "", CLOCK.instant()));
+        ratings.save(new CourseRating(course, 8L, 3, "", CLOCK.instant()));
+
+        assertThat(service.requireCourse("git", null).rating()).isEqualTo(new RatingFigures(3.5, 2));
+        assertThat(service.searchCourses(null, null, null, new PageQuery(0, 12), null).courses().items().get(0).rating()).isEqualTo(new RatingFigures(3.5, 2));
     }
 }

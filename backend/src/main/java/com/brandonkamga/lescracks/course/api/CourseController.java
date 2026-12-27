@@ -32,9 +32,9 @@ public class CourseController {
     }
 
     @GetMapping
-    public CourseListingResponse search(@RequestParam(required = false) Long categoryId, @RequestParam(required = false) Long tagId,
+    public CourseListingResponse search(@RequestParam(required = false) Long categoryId, @RequestParam(required = false) Long tagId, @RequestParam(required = false) Integer stars,
                                         @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "12") int size, Authentication who) {
-        return CourseListingResponse.of(reading.searchCourses(categoryId, tagId, new PageQuery(Math.max(0, page), Math.clamp(size, 1, MAX_PAGE_SIZE)), email(who)));
+        return CourseListingResponse.of(reading.searchCourses(categoryId, tagId, stars, new PageQuery(Math.max(0, page), Math.clamp(size, 1, MAX_PAGE_SIZE)), email(who)));
     }
 
     @GetMapping("/{slug}")

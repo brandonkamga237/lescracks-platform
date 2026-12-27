@@ -1,5 +1,9 @@
 package com.brandonkamga.lescracks.course.application;
 
+import com.brandonkamga.lescracks.course.domain.port.CourseRatings;
+import com.brandonkamga.lescracks.course.domain.model.RatingFigures;
+import com.brandonkamga.lescracks.course.domain.model.FeedbackSearch;
+import com.brandonkamga.lescracks.course.domain.model.CourseRating;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
@@ -90,6 +94,13 @@ final class InMemoryCourses {
         }
 
         @Override
+        public Map<Long, String> titles(Collection<Long> ids) {
+            Map<Long, String> found = new HashMap<>();
+            ids.stream().filter(rows::containsKey).forEach(id -> found.put(id, rows.get(id).getTitle()));
+            return found;
+        }
+
+        @Override
         public boolean slugTaken(String slug) {
             return rows.values().stream().anyMatch(course -> course.getSlug().equals(slug));
         }
@@ -138,6 +149,13 @@ final class InMemoryCourses {
         @Override
         public boolean slugTaken(Long courseId, String slug) {
             return list(courseId).stream().anyMatch(lesson -> lesson.slug().equals(slug));
+        }
+
+        @Override
+        public Map<Long, Long> courseByLesson() {
+            Map<Long, Long> found = new HashMap<>();
+            rows.values().forEach(lesson -> found.put(lesson.id(), lesson.courseId()));
+            return found;
         }
 
         @Override
@@ -350,6 +368,49 @@ final class InMemoryCourses {
                         Lesson lesson = lessons.rows.get(question.lessonId());
                         return new DueRef(id, "course-" + lesson.courseId(), "Cours " + lesson.courseId(), lesson.slug(), lesson.title(), rows.get(key(accountId, id)).box());
                     }).toList();
+        }
+    }
+
+    /** One rating per member and course, like the primary key. */
+    static final class Ratings implements CourseRatings {
+        private final Map<String, CourseRating> rows = new LinkedHashMap<>();
+
+        @Override
+        public void save(CourseRating rating) {
+            rows.put(rating.courseId() + ":" + rating.accountId(), rating);
+        }
+
+        @Override
+        public Optional<CourseRating> find(Long courseId, Long accountId) {
+            return Optional.ofNullable(rows.get(courseId + ":" + accountId));
+        }
+
+        @Override
+        public Map<Long, RatingFigures> figures(Collection<Long> courseIds) {
+            Map<Long, RatingFigures> found = new HashMap<>();
+            courseIds.forEach(id -> {
+                List<CourseRating> held = rows.values().stream().filter(rating -> rating.courseId().equals(id)).toList();
+                if (!held.isEmpty()) found.put(id, new RatingFigures(Math.round(held.stream().mapToInt(CourseRating::stars).average().orElseThrow() * 10) / 10.0, held.size()));
+            });
+            return found;
+        }
+
+        @Override
+        public Map<Integer, Integer> spread(Long courseId) {
+            Map<Integer, Integer> found = new HashMap<>();
+            rows.values().stream().filter(rating -> rating.courseId().equals(courseId)).forEach(rating -> found.merge(rating.stars(), 1, Integer::sum));
+            return found;
+        }
+
+        @Override
+        public Paged<CourseRating> search(FeedbackSearch search, PageQuery page) {
+            List<CourseRating> held = rows.values().stream()
+                    .filter(rating -> search.courseId() == null || search.courseId().equals(rating.courseId()))
+                    .filter(rating -> search.stars() == null || search.stars() == rating.stars())
+                    .filter(rating -> !search.commented() || !rating.comment().isEmpty())
+                    .sorted(Comparator.comparing(CourseRating::ratedAt).reversed()).toList();
+            int from = Math.min(page.page() * page.size(), held.size());
+            return new Paged<>(held.subList(from, Math.min(from + page.size(), held.size())), page.page(), page.size(), held.size());
         }
     }
 }

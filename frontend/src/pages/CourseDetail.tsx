@@ -4,7 +4,9 @@ import { ArrowRight, BookStack, Check, Clock } from '@/components/icons';
 import SEO from '@/components/common/SEO';
 import CourseCover from '@/components/course/CourseCover';
 import CourseProgress from '@/components/course/CourseProgress';
+import RateCourse from '@/components/course/RateCourse';
 import SameTheme from '@/components/course/SameTheme';
+import Stars from '@/components/course/Stars';
 import DetailLayout from '@/components/layout/DetailLayout';
 import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
@@ -48,6 +50,7 @@ export default function CourseDetail() {
                 <p className="flex items-center gap-2"><TypeTag kind="course">Cours</TypeTag>{course.theme && <span className="text-sm text-t3">{course.theme}</span>}</p>
                 <h1 className="mt-3 text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{course.title}</h1>
                 <p className="mt-3 max-w-2xl leading-relaxed text-t2">{course.summary}</p>
+                <Stars rating={course.rating} className="mt-4 text-sm text-t2" />
               </>
             )}
             aside={(
@@ -90,6 +93,8 @@ export default function CourseDetail() {
               </ol>
 
               {course.tags.length > 0 && <p className="mt-6 flex flex-wrap gap-2 text-xs text-t3">{course.tags.map((tag) => <span key={tag} className="rounded-full bg-tint/[0.06] px-2.5 py-1">#{tag}</span>)}</p>}
+
+              <RateCourse slug={course.slug} onRated={request.reload} className="mt-10" />
 
               {course.next && (
                 <p className="mt-8 rounded-card bg-card p-4 text-sm text-t2">

@@ -434,7 +434,7 @@ public class SeoController {
     }
 
     private void addCourseLinks(SeoHtml html, HttpServletRequest request) {
-        var published = courses.searchCourses(null, null, new PageQuery(0, 50), null).courses().items();
+        var published = courses.searchCourses(null, null, null, new PageQuery(0, 50), null).courses().items();
         if (published.isEmpty()) return;
 
         List<SeoHtml.Link> links = new ArrayList<>();

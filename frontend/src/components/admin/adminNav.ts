@@ -1,4 +1,4 @@
-import { Award, BookOpen, BookStack, CalendarDays, Gift, GraduationCap, LayoutDashboard, Link2, Mail, MessageCircle, Shield, Tags, Target, Users, type IconType } from '@/components/icons';
+import { Award, BookOpen, BookStack, CalendarDays, Gift, GraduationCap, LayoutDashboard, Link2, Mail, MessageCircle, Shield, Star, Tags, Target, Users, type IconType } from '@/components/icons';
 
 export interface AdminNavEntry {
   to: string;
@@ -25,6 +25,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   { label: 'Communauté', entries: [
     { to: '/admin/membres', label: 'Membres', icon: Users },
     { to: '/admin/commentaires', label: 'Commentaires', icon: MessageCircle },
+    { to: '/admin/avis', label: 'Avis sur les cours', icon: Star },
     { to: '/admin/badges', label: 'Badges', icon: Award },
     { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   ] },
