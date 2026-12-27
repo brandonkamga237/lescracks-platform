@@ -25,6 +25,6 @@ class TaxonomyTest {
             assertThat(names.add(theme.getName().toLowerCase(Locale.ROOT))).as("duplicate theme %s", theme.getName()).isTrue();
             assertThat(slugs.add(theme.getSlug())).as("duplicate slug %s", theme.getSlug()).isTrue();
         });
-        assertThat(Taxonomy.THEMES).hasSize(9);
+        assertThat(Taxonomy.THEMES).hasSize(14);
     }
 }
