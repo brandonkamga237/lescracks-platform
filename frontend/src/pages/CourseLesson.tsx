@@ -7,6 +7,7 @@ import ArticleComments from '@/components/community/ArticleComments';
 import CourseOutline from '@/components/course/CourseOutline';
 import CourseProgress from '@/components/course/CourseProgress';
 import QuestionCard from '@/components/course/QuestionCard';
+import RateCourse from '@/components/course/RateCourse';
 import SameTheme from '@/components/course/SameTheme';
 import { QuestionRefContext } from '@/components/editor/questionRefContext';
 import RichText from '@/components/editor/RichText';
@@ -17,6 +18,7 @@ import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
 import { useSession } from '@/hooks/useSession';
+import { useLessonView } from '@/hooks/useLessonView';
 import { formatMinutes, plural } from '@/lib/courseTime';
 import { coursePath } from '@/lib/slugs';
 import { api } from '@/services/api';
@@ -44,6 +46,8 @@ export default function CourseLesson() {
     const question = lesson?.questions.find((item) => item.key === key);
     return question ? <QuestionCard question={question} onCorrect={() => { request.reload(); outline.reload(); }} /> : null;
   }, [lesson, request.reload, outline.reload]);
+
+  useLessonView(lesson?.id);
 
   async function finish() {
     if (!lesson) return;
@@ -129,6 +133,8 @@ export default function CourseLesson() {
                       </Link>
                     )}
               </nav>
+
+              {!lesson.next && <RateCourse key={String(lesson.done)} slug={slug} onRated={outline.reload} className="mt-10" />}
 
               <SameTheme categoryId={lesson.categoryId} />
 
