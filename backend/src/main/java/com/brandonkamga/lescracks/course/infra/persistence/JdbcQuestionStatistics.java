@@ -59,6 +59,26 @@ class JdbcQuestionStatistics implements QuestionStatistics {
     }
 
     @Override
+    public Reach reach(Long courseId) {
+        // A lesson with questions is done when each was answered right once, one without when the member finished it.
+        return jdbc.sql("""
+                        WITH held AS (
+                            SELECT l.id, (SELECT count(*) FROM course_questions q WHERE q.lesson_id = l.id) AS asked
+                            FROM course_lessons l WHERE l.course_id = :course),
+                        solved AS (
+                            SELECT h.id AS lesson_id, a.account_id, h.asked, count(DISTINCT a.question_id) FILTER (WHERE a.correct) AS n
+                            FROM held h JOIN course_questions q ON q.lesson_id = h.id JOIN question_attempts a ON a.question_id = q.id
+                            GROUP BY h.id, a.account_id, h.asked),
+                        steps AS (
+                            SELECT account_id, lesson_id, n >= asked AS done FROM solved
+                            UNION ALL
+                            SELECT c.account_id, c.lesson_id, TRUE FROM lesson_completions c JOIN held h ON h.id = c.lesson_id WHERE h.asked = 0),
+                        members AS (SELECT account_id, count(*) FILTER (WHERE done) AS lessons FROM steps GROUP BY account_id)
+                        SELECT count(*) AS started, count(*) FILTER (WHERE lessons = (SELECT count(*) FROM held)) AS finished FROM members""")
+                .param("course", courseId).query((row, number) -> new Reach(row.getInt("started"), row.getInt("finished"))).single();
+    }
+
+    @Override
     public List<QuestionFigures> questions(Long courseId) {
         return jdbc.sql("""
                         WITH first_try AS (
