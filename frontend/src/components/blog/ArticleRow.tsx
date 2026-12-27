@@ -16,7 +16,7 @@ export default function ArticleRow({ article }: { article: ArticleSummary }) {
         <img src={article.coverImage} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="aspect-video w-28 shrink-0 rounded-control bg-noir-900 object-contain sm:w-36" />
       )}
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-3 font-semibold leading-snug tracking-tight text-t1 transition-colors [overflow-wrap:anywhere] group-hover:text-gold-ink sm:line-clamp-2">{article.title}</span>
+        <span className="line-clamp-3 font-semibold leading-snug tracking-tight text-t1 transition-colors [overflow-wrap:anywhere] group-hover:text-gold-ink">{article.title}</span>
         <span className="mt-1.5 block text-[13px] text-t4"><time dateTime={published}>{dateFormat.format(new Date(published))}</time>, {article.readingMinutes ?? 1} min</span>
       </span>
     </Link>
