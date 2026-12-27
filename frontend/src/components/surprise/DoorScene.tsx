@@ -41,6 +41,8 @@ function Words({ title, text, children, delay = 0 }: WordsProps) {
 
 interface DoorSceneProps {
   moment: SurpriseMoment;
+  /** Someone without a session sees the door but cannot open it: the ways to sign in. */
+  guest?: { signIn: () => void; register: () => void };
   /** The visitor walked through the door. */
   onEnter: () => void;
 }
@@ -50,7 +52,7 @@ interface DoorSceneProps {
  * visitor's hand on the day, and is shut again afterwards. Someone who waits in front of it sees the
  * hour strike without reloading anything.
  */
-export default function DoorScene({ moment, onEnter }: DoorSceneProps) {
+export default function DoorScene({ moment, guest, onEnter }: DoorSceneProps) {
   const [opened, setOpened] = useState(false);
   const [welcoming, setWelcoming] = useState(false);
   const [crossing, setCrossing] = useState(false);
@@ -75,18 +77,27 @@ export default function DoorScene({ moment, onEnter }: DoorSceneProps) {
 
       <header className="flex shrink-0 items-center justify-between px-5 pt-3 sm:px-8 sm:pt-5">
         <Link to="/" aria-label="LesCracks, accueil"><LesCracksLogo height={32} className="w-auto" /></Link>
-        {phase === 'OPEN' && <Button type="button" variant="quiet" size="sm" onClick={onEnter} className="text-yule-frost hover:text-yule-snow">Passer</Button>}
+        {phase === 'BEFORE' && guest && <Button type="button" variant="quiet" size="sm" onClick={guest.signIn} className="text-yule-frost hover:text-yule-snow">Me connecter</Button>}
+        {phase === 'OPEN' && !guest && <Button type="button" variant="quiet" size="sm" onClick={onEnter} className="text-yule-frost hover:text-yule-snow">Passer</Button>}
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col short:flex-row">
         <div className="flex h-[clamp(12.5rem,40dvh,17rem)] shrink-0 items-center justify-center px-5 pt-2 sm:h-[clamp(12.5rem,40dvh,20rem)] short:h-full short:flex-1" aria-live="polite">
           <AnimatePresence mode="wait">
             {act === 'waiting' && (
-              <Words key="waiting" title="Quelque chose se prépare." text="Le veilleur est arrivé en avance. La porte, elle, attendra son heure.">
+              <Words key="waiting" title="Quelque chose se prépare." text={guest ? 'La porte s’ouvrira à minuit, pour les membres.' : 'Le veilleur est arrivé en avance. La porte, elle, attendra son heure.'}>
                 <Countdown moment={moment} size="large" className="text-yule-lamp" />
               </Words>
             )}
-            {act === 'ready' && !opened && (
+            {act === 'ready' && guest && (
+              <Words key="guest" title="C’est l’heure." text="Il te faut juste un compte pour ouvrir la porte." delay={arrives ? 1.6 : 0}>
+                <div className="flex items-center justify-center gap-1 sm:gap-3">
+                  <Button type="button" size="lg" onClick={guest.signIn} className="whitespace-nowrap px-4 sm:px-7">Me connecter</Button>
+                  <Button type="button" size="lg" variant="quiet" onClick={guest.register} className="whitespace-nowrap px-4 text-yule-snow sm:px-7">Créer un compte</Button>
+                </div>
+              </Words>
+            )}
+            {act === 'ready' && !guest && !opened && (
               <Words key="ready" title="C’est l’heure." text="La porte n’attend plus que toi." delay={arrives ? 1.6 : 0}>
                 <Button type="button" size="lg" onClick={() => setOpened(true)}>Ouvrir la porte</Button>
               </Words>

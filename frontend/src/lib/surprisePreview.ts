@@ -7,6 +7,6 @@ export const PREVIEW_SOURCE: SurpriseSource = {
   load: adminApi.surprisePreview,
   cover: adminApi.surpriseCover,
   file: adminApi.surpriseFile,
-  archive: adminApi.surpriseArchive,
-  check: async () => undefined,
+  archive: () => adminApi.surpriseArchive,
+  pass: async () => '',
 };

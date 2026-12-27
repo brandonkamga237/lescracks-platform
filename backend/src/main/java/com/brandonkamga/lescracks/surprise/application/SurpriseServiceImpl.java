@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.surprise.application;
 
 import com.brandonkamga.lescracks.shared.exception.ForbiddenException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
+import com.brandonkamga.lescracks.shared.exception.UnauthenticatedException;
 import com.brandonkamga.lescracks.storage.domain.StorageService;
 import com.brandonkamga.lescracks.surprise.domain.model.EventWindow;
 import com.brandonkamga.lescracks.surprise.domain.model.Phase;
@@ -18,6 +19,7 @@ public class SurpriseServiceImpl implements SurpriseService {
     private final SurpriseShelf shelf;
     private final EventWindow window;
     private final Clock clock;
+    private final TakingPass passes = new TakingPass();
 
     public SurpriseServiceImpl(SurpriseItemStore items, SurpriseShelf shelf, EventWindow window, Clock clock) {
         this.items = items;
@@ -44,12 +46,20 @@ public class SurpriseServiceImpl implements SurpriseService {
     }
 
     @Override
-    public ItemFile file(Long id) {
+    public String pass() {
+        requireOpen();
+        return passes.issue(clock.instant());
+    }
+
+    @Override
+    public ItemFile file(Long id, String pass) {
+        requirePass(pass);
         return shelf.file(published(id));
     }
 
     @Override
-    public CollectionArchive archive() {
+    public CollectionArchive archive(String pass) {
+        requirePass(pass);
         return shelf.archive(collection());
     }
 
@@ -62,6 +72,11 @@ public class SurpriseServiceImpl implements SurpriseService {
     private SurpriseItem published(Long id) {
         requireOpen();
         return items.find(id).filter(SurpriseItem::published).orElseThrow(() -> new NotFoundException("Ressource", "id", id));
+    }
+
+    private void requirePass(String pass) {
+        requireOpen();
+        if (!passes.accepts(pass, clock.instant())) throw new UnauthenticatedException("Connecte-toi pour prendre les cadeaux.");
     }
 
     private void requireOpen() {
