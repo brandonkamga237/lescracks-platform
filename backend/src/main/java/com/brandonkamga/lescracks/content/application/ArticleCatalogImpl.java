@@ -10,6 +10,7 @@ import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
 
 import java.util.Comparator;
 import java.util.List;
@@ -54,6 +55,12 @@ public class ArticleCatalogImpl implements ArticleCatalog {
                 .map(entry -> new ThemeCount(themes.get(entry.getKey()), entry.getValue()))
                 .sorted(Comparator.comparingLong(ThemeCount::published).reversed().thenComparing(count -> count.theme().getName()))
                 .toList();
+    }
+
+    @Override
+    public List<Tag> listTags() {
+        return taxonomy.findTags(articles.findPublishedTagIds()).values().stream()
+                .sorted(Comparator.comparing(Tag::getName, String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
     @Override
