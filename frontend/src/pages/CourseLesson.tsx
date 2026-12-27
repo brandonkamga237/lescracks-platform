@@ -7,6 +7,7 @@ import ArticleComments from '@/components/community/ArticleComments';
 import CourseOutline from '@/components/course/CourseOutline';
 import CourseProgress from '@/components/course/CourseProgress';
 import QuestionCard from '@/components/course/QuestionCard';
+import RateCourse from '@/components/course/RateCourse';
 import SameTheme from '@/components/course/SameTheme';
 import { QuestionRefContext } from '@/components/editor/questionRefContext';
 import RichText from '@/components/editor/RichText';
@@ -16,6 +17,7 @@ import { Container } from '@/components/ui/container';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
+import { useLessonView } from '@/hooks/useLessonView';
 import { useSession } from '@/hooks/useSession';
 import { formatMinutes, plural } from '@/lib/courseTime';
 import { coursePath } from '@/lib/slugs';
@@ -32,6 +34,7 @@ export default function CourseLesson() {
   const outline = useApi((signal) => api.course(slug, signal), [slug], `course:${slug}`);
   const lesson = request.data && request.data.slug === lessonSlug && request.data.courseSlug === slug ? request.data : null;
   const missing = request.error?.status === 404;
+  useLessonView(lesson?.id);
   const [finishing, setFinishing] = useState(false);
   const [failure, setFailure] = useState('');
 
@@ -129,6 +132,8 @@ export default function CourseLesson() {
                       </Link>
                     )}
               </nav>
+
+              {!lesson.next && <RateCourse key={String(lesson.done)} slug={slug} onRated={outline.reload} className="mt-10" />}
 
               <SameTheme categoryId={lesson.categoryId} />
 
