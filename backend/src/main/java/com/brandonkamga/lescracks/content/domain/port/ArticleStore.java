@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ArticleStore {
 
@@ -32,6 +33,9 @@ public interface ArticleStore {
 
     /** Published articles per theme, keyed by category id. */
     Map<Long, Long> countPublishedByCategory();
+
+    /** The tags at least one published article carries. */
+    Set<Long> findPublishedTagIds();
 
     Article save(Article article);
 

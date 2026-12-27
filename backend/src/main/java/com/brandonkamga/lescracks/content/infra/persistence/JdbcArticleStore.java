@@ -141,6 +141,15 @@ class JdbcArticleStore implements ArticleStore {
     }
 
     @Override
+    public Set<Long> findPublishedTagIds() {
+        return jdbc.sql("""
+                        SELECT DISTINCT t.tag_id FROM article_tags t
+                        JOIN articles a ON a.id = t.article_id
+                        WHERE a.status = 'PUBLISHED'
+                        """).query(Long.class).set();
+    }
+
+    @Override
     public Article save(Article article) {
         Map<String, Object> params = new HashMap<>();
         params.put("slug", article.getSlug());
