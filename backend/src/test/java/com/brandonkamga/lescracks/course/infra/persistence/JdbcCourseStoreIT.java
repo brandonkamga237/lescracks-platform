@@ -1,5 +1,9 @@
 package com.brandonkamga.lescracks.course.infra.persistence;
 
+import com.brandonkamga.lescracks.course.domain.port.CourseRatings;
+import com.brandonkamga.lescracks.course.domain.model.CourseRating;
+import com.brandonkamga.lescracks.account.domain.port.AccountStore;
+import com.brandonkamga.lescracks.account.domain.model.Account;
 import com.brandonkamga.lescracks.course.domain.model.Course;
 import com.brandonkamga.lescracks.course.domain.model.CourseSearch;
 import com.brandonkamga.lescracks.course.domain.model.CourseStatus;
@@ -20,6 +24,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -32,6 +37,8 @@ class JdbcCourseStoreIT extends PostgresIT {
     private static final Instant NOW = Instant.parse("2026-12-21T10:00:00Z");
 
     @Autowired private CourseStore courses;
+    @Autowired private CourseRatings ratings;
+    @Autowired private AccountStore accounts;
     @Autowired private CategoryStore categories;
     @Autowired private TagStore tags;
 
@@ -154,17 +161,32 @@ class JdbcCourseStoreIT extends PostgresIT {
         Course second = published("second", NOW.plusSeconds(60), Set.of(git.getId(), terminal.getId()));
         course("brouillon", NOW);
 
-        var all = courses.searchPublished(new CourseSearch(null, null), new PageQuery(0, 10));
+        var all = courses.searchPublished(new CourseSearch(null, null, null), new PageQuery(0, 10));
         assertThat(all.items()).extracting(Course::getId).containsExactly(second.getId(), first.getId());
         assertThat(all.total()).isEqualTo(2);
         assertThat(all.items().get(0).getTagIds()).containsExactlyInAnyOrder(git.getId(), terminal.getId());
-        assertThat(courses.searchPublished(new CourseSearch(theme.getId(), terminal.getId()), new PageQuery(0, 10)).items()).extracting(Course::getId).containsExactly(second.getId());
-        assertThat(courses.searchPublished(new CourseSearch(null, null), new PageQuery(1, 1)).items()).extracting(Course::getId).containsExactly(first.getId());
-        assertThat(courses.searchPublished(new CourseSearch(-1L, null), new PageQuery(0, 10)).items()).isEmpty();
+        assertThat(courses.searchPublished(new CourseSearch(theme.getId(), terminal.getId(), null), new PageQuery(0, 10)).items()).extracting(Course::getId).containsExactly(second.getId());
+        assertThat(courses.searchPublished(new CourseSearch(null, null, null), new PageQuery(1, 1)).items()).extracting(Course::getId).containsExactly(first.getId());
+        assertThat(courses.searchPublished(new CourseSearch(-1L, null, null), new PageQuery(0, 10)).items()).isEmpty();
 
         assertThat(courses.findPublishedBySlug("premier")).isPresent();
         assertThat(courses.findPublishedBySlug("brouillon")).isEmpty();
         assertThat(courses.countPublishedByCategory()).containsEntry(theme.getId(), 2L);
         assertThat(courses.countPublishedByTag()).containsEntry(git.getId(), 2L).containsEntry(terminal.getId(), 1L);
+    }
+
+    @Test
+    @DisplayName("filtering by stars reads the average to one decimal, and a course nobody rated stands at five")
+    void searchByStars() {
+        Course rated = published("note", NOW, Set.of());
+        Course fresh = published("neuf", NOW.plusSeconds(60), Set.of());
+        for (int stars : new int[] {5, 3, 3}) {
+            Long member = accounts.save(Account.builder().email("stars" + System.nanoTime() + "@example.com").firstName("A").lastName("B").passwordHash("h").build()).getId();
+            ratings.save(new CourseRating(rated.getId(), member, stars, "", NOW));
+        }
+
+        assertThat(courses.searchPublished(new CourseSearch(null, null, 3), new PageQuery(0, 10)).items()).extracting(Course::getId).containsExactly(fresh.getId(), rated.getId());
+        assertThat(courses.searchPublished(new CourseSearch(null, null, 4), new PageQuery(0, 10)).items()).extracting(Course::getId).containsExactly(fresh.getId());
+        assertThat(courses.titles(List.of(rated.getId(), -1L))).containsExactly(java.util.Map.entry(rated.getId(), "Cours note"));
     }
 }
