@@ -13,6 +13,7 @@ import com.brandonkamga.lescracks.shared.paging.PageQuery;
 import com.brandonkamga.lescracks.shared.paging.Paged;
 import com.brandonkamga.lescracks.storage.domain.Upload;
 import com.brandonkamga.lescracks.taxonomy.domain.model.Category;
+import com.brandonkamga.lescracks.taxonomy.domain.model.Tag;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -143,5 +144,16 @@ class ArticleControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].slug").value("backend"))
                 .andExpect(jsonPath("$[0].articleCount").value(7));
+    }
+
+    @Test
+    @DisplayName("the blog's tags are public, and the literal path is not read as an article slug")
+    void listsTheTagsOfTheBlog() throws Exception {
+        when(catalog.listTags()).thenReturn(List.of(Tag.builder().id(3L).name("Java").build()));
+
+        mockMvc.perform(get("/api/resources/tags"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(3))
+                .andExpect(jsonPath("$[0].name").value("Java"));
     }
 }

@@ -94,6 +94,18 @@ class ArticleCatalogTest {
     }
 
     @Test
+    @DisplayName("tags list only those of published articles, by name whatever the case")
+    void listsTags() {
+        Tag curl = taxonomy.tag("curl");
+        Tag draftOnly = taxonomy.tag("Brouillon");
+        taxonomy.tag("Cours seulement");
+        articles.save(article("a", backend, ArticleStatus.PUBLISHED, Instant.now()).toBuilder().tagIds(Set.of(java.getId(), curl.getId())).build());
+        articles.save(article("b", mobile, ArticleStatus.DRAFT, null).toBuilder().tagIds(Set.of(draftOnly.getId())).build());
+
+        assertThat(catalog.listTags()).extracting(Tag::getName).containsExactly("curl", "Java");
+    }
+
+    @Test
     @DisplayName("themes list only those with published articles, fullest first, and skip a theme deleted since")
     void listsThemes() {
         article("a", backend, ArticleStatus.PUBLISHED, Instant.now());
