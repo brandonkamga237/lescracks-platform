@@ -23,6 +23,9 @@ public interface LessonStore {
     /** How many lessons each course holds, in one query; a course without any is absent. */
     Map<Long, Integer> countByCourse(Collection<Long> courseIds);
 
+    /** The course of every lesson, keyed by lesson id. */
+    Map<Long, Long> courseByLesson();
+
     /** The lessons among these ids that belong to a published course, in one query. */
     List<PublishedLesson> findPublished(Collection<Long> ids);
 

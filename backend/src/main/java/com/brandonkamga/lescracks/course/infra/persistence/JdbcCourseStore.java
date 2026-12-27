@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -111,6 +112,14 @@ class JdbcCourseStore implements CourseStore {
     @Override
     public Optional<Course> findById(Long id) {
         return withTags(jdbc.sql("SELECT " + COLUMNS + " FROM courses WHERE id = :id").param("id", id).query(ROW).list()).stream().findFirst();
+    }
+
+    @Override
+    public Map<Long, String> titles(Collection<Long> ids) {
+        Map<Long, String> found = new HashMap<>();
+        if (ids.isEmpty()) return found;
+        jdbc.sql("SELECT id, title FROM courses WHERE id IN (:ids)").param("ids", ids).query(row -> { found.put(row.getLong("id"), row.getString("title")); });
+        return found;
     }
 
     @Override
