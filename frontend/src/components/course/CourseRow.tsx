@@ -1,6 +1,7 @@
 import CatalogRow from '@/components/catalog/CatalogRow';
 import CourseCover from '@/components/course/CourseCover';
 import CourseProgress from '@/components/course/CourseProgress';
+import Stars from '@/components/course/Stars';
 import { plural } from '@/lib/courseTime';
 import { coursePath } from '@/lib/slugs';
 import type { CourseCardItem } from '@/services/types';
@@ -19,6 +20,6 @@ export default function CourseRow({ course, mixed = false }: CourseRowProps) {
       label={mixed ? ['Cours', course.theme].filter(Boolean).join(' · ') : course.theme}
       cover={<CourseCover image={course.coverImage} className="h-full" />}
       progress={started && <CourseProgress done={course.done as number} lessons={course.lessons} />}
-      facts={!started && <span className="tabular-nums">{plural(course.lessons, 'leçon')}</span>} />
+      facts={<><Stars rating={course.rating} />{!started && <span className="tabular-nums">{plural(course.lessons, 'leçon')}</span>}</>} />
   );
 }

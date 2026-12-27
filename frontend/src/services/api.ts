@@ -2,7 +2,7 @@ import { http } from '@/services/http';
 import type {
   ArticleComment, ArticleSummary, AuthProvider, BlogTheme, CommentThread, Category, Certificate, MemberBadge, PublicProfile, EventRegistration, MyEvent, Project, ProjectDraft, EventFormat, EventSummary, EventType, PageResponse,
   NewsletterStatus, ResourceLikeStatus, Tag, UserIdentity, UserProfile,
-  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, ExamSitting, LessonReading, PublicFigures, QuestionAnswer, ReviewSession,
+  UserProfileUpdate, OnboardingAnswers, SignupContext, CourseListing, CourseOverview, ExamListing, ExamPage, ExamRegistration, ExamSitting, LessonReading, MyCourseRating, PublicFigures, QuestionAnswer, ReviewSession,
   SurpriseItem,
   SurpriseStatus,
 } from '@/services/types';
@@ -63,7 +63,7 @@ export const api = {
     http.post<{ viewCount: number }>(`/events/${id}/views`, { visitorId }),
   /** The size of the school: members rounded down to the ten, and what is published. */
   figures: (signal?: AbortSignal) => http.get<PublicFigures>('/figures', undefined, signal),
-  courses: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
+  courses: (filters: { categoryId?: number; tagId?: number; stars?: number; page?: number; size?: number }, signal?: AbortSignal) =>
     http.get<CourseListing>('/courses', filters, signal),
   exams: (filters: { categoryId?: number; tagId?: number; page?: number; size?: number }, signal?: AbortSignal) =>
     http.get<ExamListing>('/exams', filters, signal),
@@ -91,6 +91,9 @@ export const api = {
   downloadExamWorkFile: (slug: string, name: string) => http.download(`/exams/${encodeURIComponent(slug)}/sitting/file`, name),
   myExamRegistrations: (signal?: AbortSignal) => http.get<ExamRegistration[]>('/exams/me/registrations', undefined, signal),
   course: (slug: string, signal?: AbortSignal) => http.get<CourseOverview>(`/courses/${encodeURIComponent(slug)}`, undefined, signal),
+  myCourseRating: (slug: string, signal?: AbortSignal) => http.get<MyCourseRating>(`/courses/${encodeURIComponent(slug)}/rating`, undefined, signal),
+  rateCourse: (slug: string, stars: number, comment: string) => http.put<MyCourseRating>(`/courses/${encodeURIComponent(slug)}/rating`, { stars, comment }),
+  recordLessonView: (id: number, visitorId: string) => http.post<{ viewCount: number }>(`/lessons/${id}/views`, { visitorId }),
   reportQuestion: (id: number, reason?: string) => http.post<void>(`/courses/questions/${id}/report`, reason ? { reason } : undefined),
   courseLesson: (slug: string, lessonSlug: string, signal?: AbortSignal) =>
     http.get<LessonReading>(`/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}`, undefined, signal),
@@ -143,8 +146,10 @@ export const api = {
   surprise: (signal?: AbortSignal) => http.get<SurpriseStatus>('/surprise', undefined, signal),
   surpriseCollection: (signal?: AbortSignal) => http.get<{ items: SurpriseItem[] }>('/surprise/collection', undefined, signal),
   surpriseCover: (id: number) => http.address(`/surprise/items/${id}/cover`),
-  surpriseFile: (id: number) => http.address(`/surprise/items/${id}/file`),
-  surpriseArchive: '/surprise/archive',
+  /** Members only: what the address of a file must carry for a few minutes. */
+  surprisePass: () => http.get<{ pass: string }>('/surprise/pass'),
+  surpriseFile: (id: number, pass: string) => http.address(`/surprise/items/${id}/file?pass=${encodeURIComponent(pass)}`),
+  surpriseArchive: (pass: string) => `/surprise/archive?pass=${encodeURIComponent(pass)}`,
 };
 
 export default api;

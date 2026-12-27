@@ -952,6 +952,36 @@ export interface CourseRow {
   updatedAt: string;
 }
 
+/** What members gave a course. average is null until one of them rated it. */
+export interface CourseRating { average: number | null; count: number; }
+
+/** The signed-in member's own rating. open says whether they may rate: only once the course is started. */
+export interface MyCourseRating { open: boolean; stars: number | null; comment: string; }
+
+export interface CourseFigures { courseId: number; readers: number; rating: CourseRating; }
+
+/** newcomers holds the last thirty days, without the empty ones; stars counts the ratings from one to five. */
+export interface CourseReception {
+  readers: number;
+  members: number;
+  started: number;
+  finished: number;
+  newcomers: Array<{ date: string; people: number }>;
+  rating: CourseRating;
+  stars: number[];
+}
+
+export interface CourseFeedback {
+  courseId: number;
+  courseTitle: string;
+  memberId: number;
+  memberName: string | null;
+  memberEmail: string | null;
+  stars: number;
+  comment: string;
+  ratedAt: string;
+}
+
 /** A course as the catalogue lists it. done is the member's finished lessons, null for a visitor. */
 export interface CourseCardItem {
   slug: string;
@@ -962,6 +992,7 @@ export interface CourseCardItem {
   tags: string[];
   lessons: number;
   done: number | null;
+  rating: CourseRating;
 }
 
 export interface CourseFacet { id: number; name: string; slug: string | null; courses: number; }
@@ -985,6 +1016,7 @@ export interface CourseOverview {
   lessons: Array<{ slug: string; title: string; done: boolean; minutes: number; questions: number }>;
   next: { slug: string; title: string } | null;
   resume: string | null;
+  rating: CourseRating;
 }
 
 /** A question as a reader gets it: the texts of its options, never which one is right. */

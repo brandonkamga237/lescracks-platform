@@ -19,6 +19,8 @@ import { api } from '@/services/api';
 import Formations from '@/pages/Formations';
 
 type Progress = 'doing' | 'done';
+type LeastStars = '5' | '4' | '3';
+const LEAST_STARS: Array<[LeastStars, string]> = [['5', '5 étoiles'], ['4', '4 étoiles et plus'], ['3', '3 étoiles et plus']];
 
 function positive(value: string | null): number | undefined {
   if (!value || !/^[1-9]\d{0,9}$/.test(value)) return undefined;
@@ -30,6 +32,7 @@ export default function Courses() {
   const [params, setParams] = useSearchParams();
   const page = positive(params.get('page')) ?? 1;
   const tagId = positive(params.get('tag'));
+  const leastStars = LEAST_STARS.find(([value]) => value === params.get('etoiles'))?.[0];
   const themeSlug = params.get('theme') ?? undefined;
   const [progress, setProgress] = useState<Progress | undefined>();
   const { isSignedIn, isAdmin } = useSession();
@@ -45,16 +48,16 @@ export default function Courses() {
   const tag = tags.find((item) => item.id === tagId);
   const waitingForTheme = Boolean(themeSlug) && !facets.data && !facets.error;
   const catalog = useApi(
-    (signal) => (waitingForTheme ? new Promise<never>(() => undefined) : api.courses({ categoryId: theme?.id, tagId, page: page - 1, size: LIST_PAGE_SIZE }, signal)),
-    [theme?.id, tagId, page, waitingForTheme],
-    waitingForTheme ? undefined : `courses:${theme?.id ?? ''}:${tagId ?? ''}:${page}`,
+    (signal) => (waitingForTheme ? new Promise<never>(() => undefined) : api.courses({ categoryId: theme?.id, tagId, stars: leastStars && Number(leastStars), page: page - 1, size: LIST_PAGE_SIZE }, signal)),
+    [theme?.id, tagId, leastStars, page, waitingForTheme],
+    waitingForTheme ? undefined : `courses:${theme?.id ?? ''}:${tagId ?? ''}:${leastStars ?? ''}:${page}`,
   );
 
   const listed = catalog.data?.courses.content ?? [];
   const signedIn = listed.some((course) => course.done !== null);
   const courses = listed.filter((course) => progress === undefined || (progress === 'done' ? course.done !== null && course.done >= course.lessons && course.lessons > 0 : course.done !== null && course.done > 0 && course.done < course.lessons));
   const total = catalog.data?.courses.totalElements ?? 0;
-  const filtered = Boolean(theme || tag);
+  const filtered = Boolean(theme || tag || leastStars);
   const nothingYet = !filtered && !facets.loading && !facets.error && facets.data?.courses.totalElements === 0;
 
   function update(changes: Record<string, string | undefined>) {
@@ -69,6 +72,8 @@ export default function Courses() {
 
   const chooseTheme = (slug: string | undefined) => update({ theme: slug });
   const chooseTag = (id: number | undefined) => update({ tag: id ? String(id) : undefined });
+  const chooseStars = (least: LeastStars | undefined) => update({ etoiles: least });
+  const separable = (facets.data?.courses.totalElements ?? 0) > 1;
   const clearAll = () => { setProgress(undefined); setParams({}); };
 
   if (nothingYet) return <Formations />;
@@ -82,7 +87,12 @@ export default function Courses() {
 
       <CatalogLayout noun="cours" plural="cours" themes={themes} tags={tags} theme={theme?.slug} tag={tagId} onTheme={chooseTheme} onTag={chooseTag}
         onClear={clearAll} found={catalog.loading ? undefined : total}
-        toolbar={signedIn && (listed.length > 1 || progress) ? <PillTabs<Progress> legend="Avancement" options={[['doing', 'En cours'], ['done', 'Terminés']]} value={progress} onChange={setProgress} allLabel="Tous" /> : undefined}>
+        toolbar={separable || leastStars || progress ? (
+          <div className="flex flex-wrap gap-x-8 gap-y-3">
+            {signedIn && (listed.length > 1 || progress) && <PillTabs<Progress> legend="Avancement" options={[['doing', 'En cours'], ['done', 'Terminés']]} value={progress} onChange={setProgress} allLabel="Tous" />}
+            <PillTabs<LeastStars> legend="Note" options={LEAST_STARS} value={leastStars} onChange={chooseStars} allLabel="Toutes les notes" />
+          </div>
+        ) : undefined}>
         <div role="region" aria-label="Cours" aria-live="polite" aria-busy={catalog.loading}>
           {catalog.loading && listed.length === 0 && (
             <RowsLoading rows={3} label="Chargement des cours…" />
@@ -91,14 +101,14 @@ export default function Courses() {
           {!catalog.loading && !catalog.error && courses.length === 0 && (
             <EmptyState
               title={progress ? (progress === 'done' ? 'Tu n’as pas encore terminé de cours.' : 'Aucun cours en cours.') : 'Aucun cours ne correspond.'}
-              description={progress ? 'Ouvre un cours et ses leçons s’y comptent au fil de tes réponses.' : 'Essaie une autre catégorie ou un autre tag.'}
+              description={progress ? 'Ouvre un cours et ses leçons s’y comptent au fil de tes réponses.' : leastStars ? 'Essaie avec moins d’étoiles, ou une autre catégorie.' : 'Essaie une autre catégorie ou un autre tag.'}
               action={<Button type="button" variant="secondary" onClick={clearAll}>Voir tous les cours</Button>}
             />
           )}
           {courses.length > 0 && !catalog.error && (
             <div className={cn('transition-opacity', catalog.loading && 'opacity-60')}>
               <h2 className="sr-only">Liste des cours</h2>
-              <Stagger key={`${theme?.id}:${tagId}:${page}:${progress}`} className="space-y-5">
+              <Stagger key={`${theme?.id}:${tagId}:${leastStars}:${page}:${progress}`} className="space-y-5">
                 {courses.map((course) => <StaggerItem key={course.slug}><CourseRow course={course} /></StaggerItem>)}
               </Stagger>
               <Pager page={page} totalPages={catalog.data?.courses.totalPages ?? 0} onPageChange={(value) => update({ page: value > 1 ? String(value) : undefined })} />

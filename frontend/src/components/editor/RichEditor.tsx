@@ -53,7 +53,7 @@ export default function RichEditor({ value, onChange, label, placeholder = 'Écr
 
   const editor = useEditor({
     extensions: [
-      ...screenExtensions(placeholder, resolveImage),
+      ...screenExtensions(placeholder, resolveImage, false, lesson),
       ...(answer ? [] : [SlashMenuExtension.configure({ onState: setSlash, onKey: bridge.onKey, pickImage: bridge.pickImage, exclude: [...(tasks ? [] : ['tasks']), ...(lesson ? [] : LESSON_INSERTS.map((insert) => insert.id))] })]),
     ],
     content: value,

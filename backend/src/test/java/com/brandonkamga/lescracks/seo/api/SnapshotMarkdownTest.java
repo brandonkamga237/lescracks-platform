@@ -47,6 +47,33 @@ class SnapshotMarkdownTest {
     }
 
     @Test
+    @DisplayName("panels read one after the other, icons go, and the highest title is a section")
+    void panels() {
+        String html = SnapshotMarkdown.of("""
+                ### :icon[warning] Le problème
+
+                :::steps
+                +++ Chercher
+                Un texte :icon[check].
+                :::
+
+                :::trace
+                ```java
+                int x = 1;
+                ```
+                +++ 1 | x = 1
+                `x` existe.
+                :::
+
+                #### Détail
+                """);
+
+        assertThat(html).isEqualTo("<h2>Le problème</h2><p><strong>Chercher</strong></p><p>Un texte Oui.</p>"
+                + "<pre><code>int x = 1;</code></pre><p><code>x</code> existe.</p><h3>Détail</h3>");
+        assertThat(SnapshotMarkdown.excerpt(":::steps\n+++ Un\nLe texte.\n:::", 160)).isEqualTo("Le texte.");
+    }
+
+    @Test
     @DisplayName("an image keeps its text and a script address is dropped")
     void images() {
         assertThat(SnapshotMarkdown.of("![Un schéma](/img/a.png)")).isEqualTo("<figure><img src=\"/img/a.png\" alt=\"Un schéma\"></figure>");

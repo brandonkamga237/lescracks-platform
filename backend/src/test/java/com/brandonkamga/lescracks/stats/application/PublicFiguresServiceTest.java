@@ -33,7 +33,7 @@ class PublicFiguresServiceTest {
 
     @BeforeEach
     void somePublishedWork() {
-        when(courses.searchCourses(isNull(), isNull(), any(), isNull())).thenReturn(new CourseListing(new Paged<>(List.of(), 0, 1, 3), List.of(), List.of()));
+        when(courses.searchCourses(isNull(), isNull(), isNull(), any(), isNull())).thenReturn(new CourseListing(new Paged<>(List.of(), 0, 1, 3), List.of(), List.of()));
         when(exams.searchExams(isNull(), isNull(), any())).thenReturn(new ExamListing(new Paged<>(List.of(), 0, 1, 2), List.of(), List.of()));
     }
 

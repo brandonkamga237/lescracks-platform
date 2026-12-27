@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, Clock, HelpCircle } from '@/components/icons';
 
@@ -7,6 +7,7 @@ import ArticleComments from '@/components/community/ArticleComments';
 import CourseOutline from '@/components/course/CourseOutline';
 import CourseProgress from '@/components/course/CourseProgress';
 import QuestionCard from '@/components/course/QuestionCard';
+import RateCourse from '@/components/course/RateCourse';
 import SameTheme from '@/components/course/SameTheme';
 import { QuestionRefContext } from '@/components/editor/questionRefContext';
 import RichText from '@/components/editor/RichText';
@@ -16,8 +17,11 @@ import { Container } from '@/components/ui/container';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/hooks/useApi';
+import { useReadingSection } from '@/hooks/useReadingSection';
 import { useSession } from '@/hooks/useSession';
+import { useLessonView } from '@/hooks/useLessonView';
 import { formatMinutes, plural } from '@/lib/courseTime';
+import { lessonSections, levelHeadings } from '@/lib/lessonSections';
 import { coursePath } from '@/lib/slugs';
 import { api } from '@/services/api';
 import { ApiError } from '@/services/http';
@@ -40,10 +44,16 @@ export default function CourseLesson() {
   const line = position >= 0 ? lines[position] : null;
   const done = lines.filter((item) => item.done).length;
 
+  const body = useMemo(() => levelHeadings(lesson?.body ?? ''), [lesson?.body]);
+  const sections = useMemo(() => lessonSections(body), [body]);
+  const section = useReadingSection(sections);
+
   const renderQuestion = useCallback((key: string) => {
     const question = lesson?.questions.find((item) => item.key === key);
     return question ? <QuestionCard question={question} onCorrect={() => { request.reload(); outline.reload(); }} /> : null;
   }, [lesson, request.reload, outline.reload]);
+
+  useLessonView(lesson?.id);
 
   async function finish() {
     if (!lesson) return;
@@ -79,7 +89,7 @@ export default function CourseLesson() {
                   <span className="font-medium">Leçon {position + 1} sur {lines.length}</span>
                   <span className="flex items-center gap-2 text-t3">{done} terminée{done > 1 ? 's' : ''}<ChevronDown className="h-4 w-4" aria-hidden="true" /></span>
                 </summary>
-                <div className="p-2 pt-0"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} /></div>
+                <div className="p-2 pt-0"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} sections={sections} section={section} /></div>
               </details>
             )}
 
@@ -94,7 +104,7 @@ export default function CourseLesson() {
               {lesson.objective && <p className="mt-4 text-lg leading-relaxed text-t2">{lesson.objective}</p>}
 
               <QuestionRefContext.Provider value={renderQuestion}>
-                <RichText value={lesson.body} className="mt-8" />
+                <RichText value={body} className="lesson-text mt-10" />
               </QuestionRefContext.Provider>
 
               {failure && <p role="alert" className="mt-6 rounded-card bg-error/10 p-4 text-sm text-t1">{failure}</p>}
@@ -130,6 +140,8 @@ export default function CourseLesson() {
                     )}
               </nav>
 
+              {!lesson.next && <RateCourse key={String(lesson.done)} slug={slug} onRated={outline.reload} className="mt-10" />}
+
               <SameTheme categoryId={lesson.categoryId} />
 
               <ArticleComments kind="lesson" resourceId={lesson.id} returnPath={coursePath(slug, lessonSlug)} articleSlug={`${slug}/${lesson.slug}`} />
@@ -137,10 +149,10 @@ export default function CourseLesson() {
 
             {lines.length > 0 && (
               <aside aria-label="Sommaire du cours" className="hidden lg:block">
-                <div className="sticky top-6">
+                <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto [scrollbar-width:thin]">
                   <p className="px-2.5 text-sm font-semibold tracking-tight">{lesson.courseTitle}</p>
                   {isSignedIn && done > 0 && <div className="mt-3 px-2.5"><CourseProgress done={done} lessons={lines.length} /></div>}
-                  <div className="mt-3"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} /></div>
+                  <div className="mt-3"><CourseOutline courseSlug={slug} lessons={lines} current={lessonSlug} sections={sections} section={section} /></div>
                 </div>
               </aside>
             )}

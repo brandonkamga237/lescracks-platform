@@ -3,6 +3,7 @@ package com.brandonkamga.lescracks.surprise.application;
 import com.brandonkamga.lescracks.shared.exception.BadRequestException;
 import com.brandonkamga.lescracks.shared.exception.ForbiddenException;
 import com.brandonkamga.lescracks.shared.exception.NotFoundException;
+import com.brandonkamga.lescracks.shared.exception.UnauthenticatedException;
 import com.brandonkamga.lescracks.storage.domain.LargeUpload;
 import com.brandonkamga.lescracks.storage.domain.Upload;
 import com.brandonkamga.lescracks.support.InMemoryTaxonomy;
@@ -53,6 +54,11 @@ class SurpriseServicesTest {
         return new SurpriseServiceImpl(items, shelf, new EventWindow(OPENS, CLOSES), Clock.fixed(now, ZoneOffset.UTC));
     }
 
+    private CollectionArchive archiveDuring() {
+        SurpriseService during = at(DURING);
+        return during.archive(during.pass());
+    }
+
     private static LargeUpload pdf(String name, String text) {
         byte[] bytes = ("%PDF-" + text).getBytes(StandardCharsets.UTF_8);
         return new LargeUpload(name, bytes.length, () -> new ByteArrayInputStream(bytes));
@@ -65,6 +71,29 @@ class SurpriseServicesTest {
     }
 
     @Test
+    @DisplayName("nothing is taken without the pass of a member, and a made-up one is refused")
+    void needsPass() {
+        Long id = published("TCP", "a");
+        SurpriseService open = at(DURING);
+        String foreign = at(DURING).pass();
+
+        for (String pass : new String[]{null, "", ".", "nothing", "99999999999.AAAA", foreign}) {
+            assertThatThrownBy(() -> open.file(id, pass)).as("pass %s", pass).isInstanceOf(UnauthenticatedException.class);
+            assertThatThrownBy(() -> open.archive(pass)).as("pass %s", pass).isInstanceOf(UnauthenticatedException.class);
+        }
+    }
+
+    @Test
+    @DisplayName("a pass runs out after a few minutes")
+    void passExpires() {
+        TakingPass passes = new TakingPass();
+        String pass = passes.issue(DURING);
+
+        assertThat(passes.accepts(pass, DURING.plus(TakingPass.LIFE).minusSeconds(1))).isTrue();
+        assertThat(passes.accepts(pass, DURING.plus(TakingPass.LIFE))).isFalse();
+    }
+
+    @Test
     @DisplayName("before the hour, everything but the status is refused, even with the right id")
     void closedBefore() {
         Long id = published("TCP", "a");
@@ -72,10 +101,11 @@ class SurpriseServicesTest {
 
         assertThat(before.status().phase()).isEqualTo(Phase.BEFORE);
         assertThatThrownBy(before::collection).isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(before::archive).isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(() -> before.file(id)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(before::pass).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> before.archive(null)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> before.file(id, null)).isInstanceOf(ForbiddenException.class);
         assertThatThrownBy(() -> before.cover(id)).isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(() -> before.file(999L)).as("an unknown id gives nothing away").isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> before.file(999L, null)).as("an unknown id gives nothing away").isInstanceOf(ForbiddenException.class);
     }
 
     @Test
@@ -86,8 +116,8 @@ class SurpriseServicesTest {
 
         assertThat(after.status().phase()).isEqualTo(Phase.AFTER);
         assertThatThrownBy(after::collection).isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(() -> after.file(id)).isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(after::archive).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> after.file(id, null)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> after.archive(null)).isInstanceOf(ForbiddenException.class);
     }
 
     @Test
@@ -99,9 +129,9 @@ class SurpriseServicesTest {
 
         assertThat(open.collection()).extracting(given -> given.item().id()).containsExactly(shown);
         assertThat(open.collection().get(0).domain()).isEqualTo("Réseau");
-        assertThat(open.file(shown).name()).isEqualTo("TCP.pdf");
-        assertThat(open.file(shown).content().content().readAllBytes()).isEqualTo("%PDF-a".getBytes(StandardCharsets.UTF_8));
-        assertThatThrownBy(() -> open.file(hidden)).isInstanceOf(NotFoundException.class);
+        assertThat(open.file(shown, open.pass()).name()).isEqualTo("TCP.pdf");
+        assertThat(open.file(shown, open.pass()).content().content().readAllBytes()).isEqualTo("%PDF-a".getBytes(StandardCharsets.UTF_8));
+        assertThatThrownBy(() -> open.file(hidden, open.pass())).isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -109,7 +139,7 @@ class SurpriseServicesTest {
     void archive() throws IOException {
         published("Réseaux : les bases", "un");
         published("Réseaux ? les bases", "deux");
-        CollectionArchive archive = at(DURING).archive();
+        CollectionArchive archive = archiveDuring();
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         archive.writeTo(out);
@@ -128,7 +158,7 @@ class SurpriseServicesTest {
         storage.delete(items.find(lost).orElseThrow().file().key());
 
         assertThat(preparation.listBroken()).containsExactly(lost);
-        assertThat(at(DURING).archive().itemIds()).containsExactly(kept);
+        assertThat(archiveDuring().itemIds()).containsExactly(kept);
     }
 
     @Test

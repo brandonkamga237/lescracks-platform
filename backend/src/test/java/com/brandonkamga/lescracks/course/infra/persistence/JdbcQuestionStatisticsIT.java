@@ -104,5 +104,10 @@ class JdbcQuestionStatisticsIT extends PostgresIT {
                 new LessonFigures(asked.id(), 2, 1),
                 new LessonFigures(plain.id(), 1, 1),
                 new LessonFigures(unseen.id(), 0, 0));
+
+        assertThat(statistics.reach(course)).isEqualTo(new QuestionStatistics.Reach(2, 0));
+        progress.complete(awa, unseen.id(), NOW);
+        assertThat(statistics.reach(course)).isEqualTo(new QuestionStatistics.Reach(2, 1));
+        assertThat(statistics.reach(-1L)).isEqualTo(new QuestionStatistics.Reach(0, 0));
     }
 }

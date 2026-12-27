@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import CourseProgress from '@/components/course/CourseProgress';
 import { Check } from '@/components/icons';
+import type { LessonSection } from '@/lib/lessonSections';
 import { coursePath } from '@/lib/slugs';
 import { cn } from '@/lib/utils';
 
@@ -16,12 +17,16 @@ interface CourseOutlineProps {
   lessons: OutlineLesson[];
   /** The lesson being read; null on the course page. */
   current?: string | null;
+  /** The sections of the lesson being read, listed under its title. */
+  sections?: LessonSection[];
+  /** The section on screen. */
+  section?: string | null;
   /** Show the member's progress above the list: false for a visitor, who has none. */
   progress?: boolean;
 }
 
 /** The lessons of a course as a list a reader can jump through: where they are, what they finished. */
-export default function CourseOutline({ courseSlug, lessons, current = null, progress = false }: CourseOutlineProps) {
+export default function CourseOutline({ courseSlug, lessons, current = null, sections = [], section = null, progress = false }: CourseOutlineProps) {
   const done = lessons.filter((lesson) => lesson.done).length;
   return (
     <div>
@@ -39,6 +44,16 @@ export default function CourseOutline({ courseSlug, lessons, current = null, pro
                 <span className={cn('min-w-0 flex-1 leading-snug', here && 'font-medium')}>{lesson.title}</span>
                 {lesson.done && <span className="sr-only">Terminée</span>}
               </Link>
+              {here && sections.length > 1 && (
+                <ul aria-label="Dans cette leçon" className="mb-2 ml-[2.875rem]">
+                  {sections.map(({ id, title }) => (
+                    <li key={id}>
+                      <a href={`#${id}`} aria-current={id === section ? 'location' : undefined}
+                        className={cn('block py-1.5 pr-2 text-[0.8125rem] leading-snug transition-colors', id === section ? 'font-medium text-gold-ink' : 'text-t3 hover:text-t1')}>{title}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           );
         })}

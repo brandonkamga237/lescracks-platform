@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import SEO from '@/components/common/SEO';
 import DoorScene from '@/components/surprise/DoorScene';
 import { Button } from '@/components/ui/button';
+import { useSession } from '@/hooks/useSession';
 import { useSurprise } from '@/hooks/useSurprise';
 import { track } from '@/lib/analytics';
 import { EVENT_SOURCE } from '@/lib/surpriseSource';
@@ -23,6 +24,7 @@ function remember(inside: boolean) {
 /** The event itself: the door before, during and after, and what is behind it while it is open. */
 export default function Surprise() {
   const { moment, failed, refresh } = useSurprise();
+  const { isSignedIn, isLoading, signIn, register } = useSession();
   const [inside, setInside] = useState(wasInside);
 
   function go(next: boolean) {
@@ -41,9 +43,10 @@ export default function Surprise() {
             <Button type="button" className="mt-6" onClick={refresh}>Réessayer</Button>
           </div>
         )}
-        {moment && (moment.phase === 'OPEN' && inside
+        {/* The door waits for the session: a member must never be asked to sign in for a second. */}
+        {moment && (isSignedIn || !isLoading) && (moment.phase === 'OPEN' && inside && isSignedIn
           ? <Suspense fallback={<div role="status" aria-label="Chargement" className="h-full bg-yule-night" />}><Collection source={EVENT_SOURCE} moment={moment} onReplay={() => go(false)} /></Suspense>
-          : <DoorScene moment={moment} onEnter={() => go(true)} />)}
+          : <DoorScene moment={moment} guest={isSignedIn ? undefined : { signIn: () => signIn('/surprise'), register: () => register('/surprise') }} onEnter={() => go(true)} />)}
       </main>
     </>
   );

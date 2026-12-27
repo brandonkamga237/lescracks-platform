@@ -33,6 +33,12 @@ public class ReactionController {
         return view(Target.event(id), request, authentication);
     }
 
+    @PostMapping("/lessons/{id}/views")
+    public ViewCountResponse viewLesson(@PathVariable Long id, @RequestBody(required = false) ViewRequest request,
+                                        Authentication authentication) {
+        return view(Target.lesson(id), request, authentication);
+    }
+
     private ViewCountResponse view(Target target, ViewRequest request, Authentication authentication) {
         String key = (request != null ? request : new ViewRequest(null)).toVisitorKey(authentication != null ? authentication.getName() : null);
         return new ViewCountResponse(reactions.recordView(target, key));

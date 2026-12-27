@@ -10,7 +10,7 @@ import java.util.List;
  */
 public interface CourseReadingService {
 
-    CourseListing searchCourses(Long categoryId, Long tagId, PageQuery page, String email);
+    CourseListing searchCourses(Long categoryId, Long tagId, Integer minStars, PageQuery page, String email);
 
     CourseOverview requireCourse(String slug, String email);
 

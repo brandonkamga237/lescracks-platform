@@ -38,6 +38,14 @@ describe('rich text kept as Markdown', () => {
     'Avant.\n\n::video[](https://www.youtube.com/watch?v=dQw4w9WgXcQ)\n\nAprès.',
     '::question[stash1]',
     'Avant.\n\n::question[stash1]\n\n::question[revert-2]\n\nAprès.',
+    '## :icon[warning] Pourquoi c’est un problème\n\nUn :icon[check] dans la phrase.',
+    '```java Caisse.java {4-6,9}\nclass Caisse {}\n```',
+    '```text Résultat\n12.7\n```',
+    ':::files\n+++ Note.java\n```java\nrecord Note() {}\n```\n+++ Main.java\n```java\nclass Main {}\n```\n:::',
+    ':::compare\n+++ Avant\nDu texte.\n+++ Après\n- une liste\n:::\n\nAprès.',
+    ':::steps\n+++ Chercher\nUn paragraphe.\n\n:::files\n+++ A.java\n```java\n+++ :::\n:::\n```\n:::\n\nSuite.\n+++ Écrire\nFin.\n:::',
+    ':::reveal\n+++ Voir la réponse\nLa voici.\n:::',
+    ':::trace\n```java\nint x = 1;\n```\n+++ 1 | x = 1\n`x` existe.\n:::',
   ])('gives back %j unchanged', (markdown) => {
     expect(roundTrip(markdown)).toBe(markdown);
   });

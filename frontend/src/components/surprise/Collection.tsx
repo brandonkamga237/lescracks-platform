@@ -71,8 +71,7 @@ export default function Collection({ source, moment, onReplay }: CollectionProps
   async function take(item: SurpriseItem) {
     setFailure(null);
     try {
-      await source.check();
-      saveWithBrowser(source.file(item.id));
+      saveWithBrowser(source.file(item.id, await source.pass()));
       addTaken([item.id]);
       track('Surprise, une ressource', { titre: item.title });
     } catch (cause) {
