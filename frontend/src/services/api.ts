@@ -104,6 +104,8 @@ export const api = {
   answerReview: (id: number, choices: number[], attempt: number) => http.post<QuestionAnswer>(`/me/review/questions/${id}/answer`, { choices, attempt }),
   categories: (signal?: AbortSignal) => http.get<Category[]>('/categories', undefined, signal),
   themes: (signal?: AbortSignal) => http.get<BlogTheme[]>('/resources/themes', undefined, signal),
+  /** Only the tags a published article carries, so no filter of the blog leads to an empty list. */
+  articleTags: (signal?: AbortSignal) => http.get<Tag[]>('/resources/tags', undefined, signal),
   tags: (signal?: AbortSignal) => http.get<Tag[]>('/tags', undefined, signal),
   me: (signal?: AbortSignal) => http.get<UserProfile>('/me', undefined, signal),
   syncOidc: (provider: 'google' | 'github') =>
