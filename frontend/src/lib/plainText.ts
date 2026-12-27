@@ -8,6 +8,7 @@ export function markdownToPlainText(markdown: string): string {
     // A section title glued to the next sentence reads as one garbled phrase in a three-line excerpt.
     .replace(/^\s{0,3}#{1,6}\s+.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/:icon\[[a-z-]+\]\s*/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s{0,3}(>|[-*+]|\d+[.)])\s+/gm, '')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
