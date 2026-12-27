@@ -121,6 +121,17 @@ class JdbcContentIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("published tags leave out those only a draft carries, and count a shared one once")
+    void findsPublishedTags() {
+        Tag draftOnly = tags.save(Tag.builder().name("it-draft-only").build());
+        article("it-one", mobile, ArticleStatus.PUBLISHED, Instant.now(), Set.of(java.getId()));
+        article("it-two", backend, ArticleStatus.PUBLISHED, Instant.now(), Set.of(java.getId()));
+        article("it-draft", mobile, ArticleStatus.DRAFT, null, Set.of(draftOnly.getId()));
+
+        assertThat(articles.findPublishedTagIds()).containsExactly(java.getId());
+    }
+
+    @Test
     @DisplayName("deleting an article takes its tags with it, and a theme in use refuses to go")
     void deletes() {
         Article doomed = article("it-doomed", backend, ArticleStatus.DRAFT, null, Set.of(java.getId()));

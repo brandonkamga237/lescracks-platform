@@ -37,7 +37,7 @@ export default function Blog() {
   const settled = useDebouncedValue(typed.trim(), 350);
 
   const themes = useApi((signal) => api.themes(signal), [], 'themes');
-  const tags = useApi((signal) => api.tags(signal), [], 'tags');
+  const tags = useApi((signal) => api.articleTags(signal), [], 'article-tags');
   const theme = themes.data?.find((item) => item.slug === themeSlug);
   const filterThemes = (themes.data ?? []).map((item) => ({ ...item, count: item.articleCount }));
   const tag = tags.data?.find((item) => item.id === tagId);

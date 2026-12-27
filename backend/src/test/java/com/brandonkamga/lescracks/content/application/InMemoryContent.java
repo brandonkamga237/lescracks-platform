@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
@@ -99,6 +100,12 @@ final class InMemoryContent {
         public List<Long> findScheduledIds(Instant now) {
             return rows.values().stream().filter(article -> article.getStatus() == ArticleStatus.DRAFT
                     && article.getScheduledAt() != null && !article.getScheduledAt().isAfter(now)).map(Article::getId).toList();
+        }
+
+        @Override
+        public Set<Long> findPublishedTagIds() {
+            return rows.values().stream().filter(Article::isPublished)
+                    .flatMap(article -> article.getTagIds().stream()).collect(Collectors.toSet());
         }
 
         @Override
