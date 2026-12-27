@@ -15,6 +15,10 @@ import com.brandonkamga.lescracks.course.domain.port.CourseEvents;
 import com.brandonkamga.lescracks.course.domain.port.CourseStore;
 import com.brandonkamga.lescracks.course.application.CourseMarkdownService;
 import com.brandonkamga.lescracks.course.application.CourseMarkdownServiceImpl;
+import com.brandonkamga.lescracks.course.application.CourseRatingService;
+import com.brandonkamga.lescracks.course.application.CourseRatingServiceImpl;
+import com.brandonkamga.lescracks.course.application.CourseReceptionService;
+import com.brandonkamga.lescracks.course.application.CourseReceptionServiceImpl;
 import com.brandonkamga.lescracks.course.application.LessonPageService;
 import com.brandonkamga.lescracks.course.application.LessonPageServiceImpl;
 import com.brandonkamga.lescracks.course.domain.port.CourseRatings;
@@ -26,6 +30,7 @@ import com.brandonkamga.lescracks.course.domain.port.QuestionStatistics;
 import com.brandonkamga.lescracks.course.domain.port.ReviewStore;
 import com.brandonkamga.lescracks.shared.config.TransactionalServices;
 import com.brandonkamga.lescracks.engagement.application.EngagementCounts;
+import com.brandonkamga.lescracks.engagement.application.EngagementStatistics;
 import com.brandonkamga.lescracks.taxonomy.application.TaxonomyService;
 
 import org.springframework.context.annotation.Bean;
@@ -73,5 +78,16 @@ public class CourseServices {
     CourseStatisticsService courseStatisticsService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, QuestionStore questions,
                                                     QuestionStatistics statistics) {
         return transactional.wrap(CourseStatisticsService.class, new CourseStatisticsServiceImpl(courses, lessons, questions, statistics));
+    }
+
+    @Bean
+    CourseRatingService courseRatingService(TransactionalServices transactional, CourseStore courses, ProgressStore progress, CourseRatings ratings, AccountDirectory accounts) {
+        return transactional.wrap(CourseRatingService.class, new CourseRatingServiceImpl(courses, progress, ratings, accounts, Clock.systemUTC()));
+    }
+
+    @Bean
+    CourseReceptionService courseReceptionService(TransactionalServices transactional, CourseStore courses, LessonStore lessons, QuestionStatistics statistics,
+                                                  CourseRatings ratings, EngagementStatistics engagement, AccountDirectory accounts) {
+        return transactional.wrap(CourseReceptionService.class, new CourseReceptionServiceImpl(courses, lessons, statistics, ratings, engagement, accounts, Clock.systemUTC()));
     }
 }
