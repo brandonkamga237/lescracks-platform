@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import {
-  Code, FileCode2, Heading2, Heading3, ImagePlus, List, ListOrdered, ListTodo, Minus, Network, Quote, Table, Terminal, Video, HelpCircle,
+  Code, FileCode2, Heading2, Heading3, ImagePlus, List, ListOrdered, ListTodo, Minus, Network, Quote, Table, Terminal, Video, HelpCircle, Files, Columns2, Eye, Play, Smile,
   type IconType,
 } from '@/components/icons';
 import { CALLOUTS, CALLOUT_TONES } from '@/lib/callouts';
@@ -43,6 +43,12 @@ export const BLOCK_INSERTS: Insert[] = [
 
 /** Blocks only a lesson can hold. */
 export const LESSON_INSERTS: Insert[] = [
+  { id: 'files', label: 'Fichiers', hint: 'Plusieurs codes en onglets', icon: Files, words: 'onglets code classes', run: (editor) => { editor.chain().focus().insertPanels('files').run(); } },
+  { id: 'compare', label: 'Avant / après', hint: 'Deux versions à comparer', icon: Columns2, words: 'comparer correction différence', run: (editor) => { editor.chain().focus().insertPanels('compare').run(); } },
+  { id: 'steps', label: 'Étapes', hint: 'Numérotées, avec leur contenu', icon: ListOrdered, words: 'méthode démarche numéros', run: (editor) => { editor.chain().focus().insertPanels('steps').run(); } },
+  { id: 'reveal', label: 'Réponse à dévoiler', hint: 'Le lecteur cherche avant de voir', icon: Eye, words: 'cacher solution indice', run: (editor) => { editor.chain().focus().insertPanels('reveal').run(); } },
+  { id: 'trace', label: 'Exécution pas à pas', hint: 'Le code ligne par ligne, avec les valeurs', icon: Play, words: 'trace variables débogueur', run: (editor) => { editor.chain().focus().insertPanels('trace').run(); } },
+  { id: 'icon', label: 'Icône', hint: 'Dans un titre, une phrase ou un tableau', icon: Smile, words: 'symbole pictogramme', run: (editor) => { editor.chain().focus().insertIcon('idea').run(); } },
   { id: 'video', label: 'Vidéo', hint: 'Lue dans la page', icon: Video, words: 'youtube film lecteur', run: (editor) => { editor.chain().focus().insertVideo().run(); } },
   { id: 'question', label: 'Question', hint: 'À choix multiple, corrigée par la plateforme', icon: HelpCircle, words: 'qcm quiz réponse test', run: (editor) => { editor.chain().focus().insertQuestion().run(); } },
 ];
