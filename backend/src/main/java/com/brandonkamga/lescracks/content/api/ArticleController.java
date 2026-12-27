@@ -2,6 +2,7 @@ package com.brandonkamga.lescracks.content.api;
 
 import com.brandonkamga.lescracks.content.api.dto.ArticleRequest;
 import com.brandonkamga.lescracks.content.api.dto.ArticleResponse;
+import com.brandonkamga.lescracks.content.api.dto.ArticleTagResponse;
 import com.brandonkamga.lescracks.content.api.dto.ThemeResponse;
 import com.brandonkamga.lescracks.content.application.ArticleAdminService;
 import com.brandonkamga.lescracks.content.application.ArticleCatalog;
@@ -51,6 +52,12 @@ public class ArticleController {
     @Operation(summary = "Les thèmes qui contiennent des articles publiés, avec leur nombre")
     public List<ThemeResponse> themes() {
         return catalog.listThemes().stream().map(ThemeResponse::of).toList();
+    }
+
+    @GetMapping("/tags")
+    @Operation(summary = "Les tags portés par des articles publiés, par ordre alphabétique")
+    public List<ArticleTagResponse> tags() {
+        return catalog.listTags().stream().map(ArticleTagResponse::of).toList();
     }
 
     @GetMapping("/{slug}")
