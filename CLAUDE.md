@@ -87,6 +87,9 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   candidate's code
 - **Cours**: the courses tab (`/cours`), "coming soon": there is no course model yet. Screens
   never say "formation"
+- **Rating** (`course_ratings`): a member's stars on a course they started, with a private word for
+  the team. A course nobody rated shows five stars and « Nouveau », without a figure; the first real
+  rating replaces them and they never enter the average
 - **SEO snapshot**: server-rendered HTML that nginx serves to crawlers instead of the SPA
 
 ## Where to look
