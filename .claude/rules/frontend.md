@@ -82,6 +82,11 @@ paths:
   by the article studio and the exams. Text is Markdown: a new kind of block needs its round trip in
   `extensions/markdown.test.ts`, and, for articles, `lib/articleMarkdown.ts`, `ArticleRenderer` and
   `seo/api/SnapshotBody.java`. A picture in an exam is private: the text keeps `exam-image:{key}`
+- Lessons have blocks articles do not: `:::files`, `:::compare`, `:::steps`, `:::reveal` and `:::trace`
+  (one `+++ title` per panel, closed by `:::`), `:icon[name]` (`lib/lessonIcons.ts`), and a file name
+  with highlighted lines on a code fence (```` ```java Bill.java {4-6} ````). Their crawler version is
+  `seo/api/SnapshotMarkdown.java`. A lesson shows two levels of titles whatever its author typed:
+  `lib/lessonSections.ts` raises them and lists them in the course outline
 - Links, social accounts and the platform spaces live in `config/site.ts`; never hardcode the
   community URL or a space's route in a component
 - Behaviour shared by several components is a hook (`useNewsletter`, `useScrolledPast`,
