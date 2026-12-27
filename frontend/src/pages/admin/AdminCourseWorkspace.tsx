@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
 import { AdminConfirm, StatusBadge } from '@/components/admin/AdminTable';
+import CourseAudience from '@/components/admin/course/CourseAudience';
 import { courseDeletionText } from '@/components/admin/course/courseActions';
 import CourseOverview from '@/components/admin/course/CourseOverview';
 import CourseReading from '@/components/admin/course/CourseReading';
 import CourseSettings from '@/components/admin/course/CourseSettings';
+import FeedbackList from '@/components/admin/course/FeedbackList';
 import LessonList from '@/components/admin/course/LessonList';
 import Workspace, { TitleField } from '@/components/admin/kit/Workspace';
 import { Download, ExternalLink, EyeOff, Trash2 } from '@/components/icons';
@@ -119,7 +121,16 @@ function OpenCourse({ course, section }: { course: Course; section: string }) {
         <CourseSettings value={form} categories={categories.data ?? []} tags={tags.data ?? []} others={(courses.data?.content ?? []).filter((other) => other.id !== course.id)}
           onChange={work.update} onTagCreated={tags.reload} />
       )}
-      {section === 'suivi' && <CourseReading base={base} statistics={statistics.data} error={statistics.error} onRetry={statistics.reload} />}
+      {section === 'suivi' && (
+        <div className="space-y-10">
+          <CourseAudience courseId={course.id} />
+          <section>
+            <h2 className="mb-3 text-base font-semibold text-t1">Avis des membres</h2>
+            <FeedbackList courseId={course.id} />
+          </section>
+          <CourseReading base={base} statistics={statistics.data} error={statistics.error} onRetry={statistics.reload} />
+        </div>
+      )}
 
       <AdminConfirm open={decision === 'unpublish'} busy={busy} error={failure} title="Mettre ce cours hors ligne ?" label="Mettre hors ligne"
         description="Il disparaît du site. Les leçons et la progression des membres sont gardées, et tu peux le publier de nouveau quand tu veux."
